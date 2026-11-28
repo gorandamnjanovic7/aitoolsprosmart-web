@@ -1,6 +1,6 @@
 // ============================================================================
 // FAJL: src/hide/GoranExif.jsx
-// RUTA / NAMENA: /goran-exif | Visionary Factory V10 — EXIF + 200 English Bundle Dropdown + CSV Reaktor
+// RUTA / NAMENA: /goran-exif | Visionary Factory V10 — EXIF + 300 English Bundle Dropdown (uključujući SL1 Cinematic & Legacy) + CSV Reaktor
 // ============================================================================
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 
@@ -28,7 +28,7 @@ const resolvePlacementDirective = (placement) => {
 };
 
 const V10_EXIF_GUARDRAILS =
-  'subject completely visible inside frame, no cropped edges, zero letterbox bars, 100% IP-safe unbranded commercial composition, zero text, zero typography, zero magazine mastheads, zero logos, zero badges, zero watermarks, zero UI overlays';
+  'subject completely visible inside frame, no cropped edges, zero letterbox bars, 100% IP-safe unbranded commercial composition, zero text, zero typography, zero magazine mastheads, zero SPQR, zero lambda symbols, zero logos, zero badges, zero watermarks, zero UI overlays';
 
 // OPTIČKI UGLOVI KADA JE UKLJUČEN "SAMO MOJ OPIS" (SPREČAVA SUDAR OKRUŽENJA I DRŽI 5,000 UNIKATNIH KOMBINACIJA)
 const PURE_OPTICAL_FRAMINGS = [
@@ -45,7 +45,8 @@ const PURE_OPTICAL_FRAMINGS = [
 ];
 
 // ============================================================================
-// DROPDOWN BIBLIOTEKA: TAČNO 200 ENGLESKIH KOMERCIJALNIH MOTIVA ZA V10 PAKETE (10 × 20)
+// DROPDOWN BIBLIOTEKA: 300 ENGLESKIH KOMERCIJALNIH MOTIVA ZA V10 PAKETE (15 × 20)
+// Grupe 11–15 su specijalno napravljene za SL1: CINEMATIC & LEGACY (/stock)
 // ============================================================================
 export const BUNDLE_KEYWORDS_200 = [
   {
@@ -306,6 +307,140 @@ export const BUNDLE_KEYWORDS_200 = [
       'moody 35mm portrait of enigmatic woman casting rainbow prism band across her cheek',
       'executive founder portrait in bespoke navy wool suit standing in dark walnut library',
       'striking couture portrait in sculpted burgundy leather and silk evening silhouette'
+    ]
+  },
+
+  // ==========================================================================
+  // 5 NOVIH GRUPA ZA SL1: CINEMATIC & LEGACY NA /STOCK STRANICI (100 MOTIVA)
+  // ==========================================================================
+  {
+    group: '11. [SL1 • CINEMATIC & LEGACY] Drevne Civilizacije, Potopljene Palate & Akvadukti (20)',
+    placement: 'center',
+    items: [
+      'megalithic weathered stone temple complex shrouded in dense silver morning valley mist pierced by golden sunbeams',
+      'over-under split-waterline view of a half-submerged Venetian Gothic palazzo with turquoise underwater caustics on carved marble arches below and sunlit gilded loggias above',
+      'submerged ancient stone cathedral nave in crystal-clear sapphire water with sunbeams illuminating rose-window tracery and mosaic floors',
+      'monumental two-tier ancient Roman stone aqueduct spanning a misty forested mountain gorge above a rushing emerald river',
+      'abandoned moss-covered stone sanctuary carved directly into a vertical jungle canyon cliffside framed by twin waterfalls',
+      'ancient sunken Istrian-marble Venetian courtyard with underwater caustic light ripples dancing across submerged columns and stone steps',
+      'colossal megalithic standing-stone circle on a windswept highland cliff at dawn with low drifting fog and crepuscular rays',
+      'forgotten ancient stone sanctuary inside a narrow slot canyon illuminated by warm brass oil lanterns and a vertical shaft of sunlight',
+      'ruined classical marble colonnade rising from mirror-still shallow coastal lagoon water at golden hour',
+      'ancient terraced mountain stone citadel emerging out of thick monsoon cloud-forest mist at sunrise',
+      'subterranean flooded Roman stone basilica cistern with rows of ancient columns reflecting warm torchlight in crystal-clear dark water',
+      'weathered monumental stone bridge and ruined gatehouse spanning a deep misty alpine ravine in autumn',
+      'half-submerged ancient amphitheater steps visible beneath glassy turquoise Mediterranean coastal water',
+      'ancient cliffside monastery sanctuary carved into sheer ochre rock high above a river gorge veiled in morning mist',
+      'moss-reclaimed megalithic stone portal framed by giant primeval banyan roots and shafts of jungle sunlight',
+      'over-under waterline documentary view of sunken Greco-Roman marble statues and fluted columns beneath calm azure waves',
+      'ancient stepped stone temple pyramid rising above a silver sea of dawn jungle canopy mist',
+      'abandoned vaulted stone sanctuary hall with collapsed skylight oculus letting rain and sunbeams fall onto wet flagstones',
+      'monumental ancient harbor lighthouse ruins on jagged coastal rock battered by emerald sea spray at dusk',
+      'forgotten underground carved-rock archive rotunda with ancient stone alcoves lit by dusty shafts of daylight'
+    ]
+  },
+  {
+    group: '12. [SL1 • CINEMATIC & LEGACY] Mračne Imperijalne Relikvije & Opsidijan (20)',
+    placement: 'right',
+    items: [
+      'Roman-inspired blackened bronze ceremonial helmet with abstract antique 24k gold laurel inlay and dark horsehair crest on fractured black obsidian plinth in torch-lit stone crypt with warm right-side fire glow',
+      'imperial guard blackened-iron helmet with heavy cheek guards and cracked 24k gold acanthus relief resting on honed Nero Marquina marble altar in smoky underground shrine',
+      'cracked dark marble Roman-inspired noble bust with kintsugi-like antique 24k gold-filled fracture lines on black onyx pedestal in torch-lit chamber',
+      'blackened bronze Roman cuirass breastplate with non-readable abstract gold vine-scroll relief mounted on cracked basalt plinth amidst warm brazier firelight and candle bokeh',
+      'Roman cavalry-inspired dark patinated bronze helmet with abstract chariot-curve gold trim resting on sharp volcanic obsidian shards in smoky sanctuary',
+      'ancient patinated gladius sword relic with bronze hilt and antique gold guard filigree resting diagonally across fractured black obsidian slab in fire-lit armory',
+      'battle-worn dented dark bronze shield relic with worn antique gold laurel rim and soot patina upright on black stone altar in torch-lit temple vault',
+      'aged bronze and 24k gold-edged imperial laurel crown relic resting on glossy fractured obsidian pedestal with drifting smoke haze and orange fire reflections',
+      'partial dark bronze equestrian rider-and-horse-neck relic sculpture with antique gold edge inlay on veined black marble plinth in ruined torch-lit hall',
+      'mysterious broken blackened-metal Roman faceplate relic with hollow eye apertures and fine gold linework resting on wet black onyx shards',
+      'richly ornamented parade helmet in smoked dark brass with dense non-readable Roman-key geometric gold borders on polished obsidian cube in dark vault',
+      'broken Roman general stone bust fragment with carved shoulder armor and gold-filled cracks on soot-marked basalt altar in candle-lit crypt',
+      'ceremonial Roman standard-inspired blackened bronze relic with abstract eagle-wing curves and laurel rings on dark volcanic stone base without letters',
+      'shrine-sentinel dark iron helmet with tall charcoal plume and burnished antique gold brow-band on fractured volcanic glass base in firelight',
+      'sacred dark Roman relic altar featuring a dominant gold-inlaid bronze helmet surrounded by scattered obsidian chips and dim background candle bokeh',
+      'heavy blackened steel centurion-inspired transverse-crested relic helmet with oxidized gold trim on black marble pedestal in smoky subterranean chamber',
+      'weathered antique bronze ceremonial fire-bowl and laurel-engraved chalice relic on cracked obsidian slab with warm right-side ember glow',
+      'pair of blackened bronze Roman greaves and forearm vambrace relics with acanthus gold inlay displayed on dark basalt block in torch-lit armory',
+      'monolithic dark onyx imperial reliquary chest with non-readable bronze relief panels and antique gold corners in smoky stone vault',
+      'flagship dark Roman commander helmet in forged blackened bronze with embedded 24k gold scroll filigree on razor-sharp obsidian shard base with deep blue-black left negative space'
+    ]
+  },
+  {
+    group: '13. [SL1 • CINEMATIC & LEGACY] Brutalistički Svetovi, Biblioteke od Aerogela & Svetionici (20)',
+    placement: 'center',
+    items: [
+      'infinite monumental brutalist library interior carved entirely from translucent pale-blue silica aerogel with cantilevered stairs receding into sunlit mist',
+      'multi-tiered brutalist concrete temple sanctuary carved into a sheer basalt cliffside with roaring waterfalls plunging past warm amber-lit galleries',
+      'solitary weathered stone and raw-concrete lighthouse anchored to a jagged black volcanic sea stack amidst towering storm waves and lightning breaks',
+      'cantilevered brutalist concrete eco-resort built into a misty jungle gorge with hanging botanical gardens and suspended glass infinity pools',
+      'cavernous brutalist monolithic hall with a circular oculus skylight pouring a dramatic vertical column of sunlight onto a still black reflection pool',
+      'endless archive corridors and suspended bridges sculpted from luminous porous aerogel slabs diffusing cool morning light across floating dust motes',
+      'monolithic dark-basalt brutalist coastal fortress sanctuary battered by translucent turquoise Atlantic storm surf at blue hour',
+      'brutalist concrete mountain observatory perched on a razor-sharp snow-dusted granite summit ridge above a sea of twilight clouds',
+      'subterranean brutalist water temple with giant stepped raw-concrete columns rising from emerald geothermal pools in rising steam',
+      'solitary brutalist black-concrete lighthouse standing on a narrow volcanic basalt headland as a colossal storm wave explodes into backlit spray',
+      'monumental desert brutalist sanctuary of towering travertine monoliths casting razor-sharp geometric sunset shadows across red dunes',
+      'spiral brutalist library rotunda of translucent aerogel and raw board-formed concrete descending into a misty sunlit atrium',
+      'cantilevered raw-concrete cliff monastery connected by a narrow dizzying stone sky-bridge high above a foggy Nordic fjord',
+      'brutalist concrete dam-scale waterfall sanctuary with recessed warm-lit habitable arches veiled in rainbow canyon spray',
+      'minimalist monolithic concrete tidal monument standing half-submerged in turbulent dark northern ocean swells under moody storm clouds',
+      'soaring cathedral-scale brutalist archive vault with towering vertical concrete fins and diagonal crepuscular sunbeams',
+      'remote Arctic brutalist research sanctuary clad in blackened steel and concrete glowing warmly amidst blowing snow squalls at twilight',
+      'stepped brutalist amphitheater sanctuary carved into a volcanic crater rim overlooking a glowing turquoise mineral lake',
+      'translucent silica-aerogel spiral staircase monument rising cleanly inside a raw basalt cavern lit from above by natural daylight',
+      'twin monolithic brutalist sea towers linked by a glass walkway above crashing whitewater surf on a black-sand coast'
+    ]
+  },
+  {
+    group: '14. [SL1 • CINEMATIC & LEGACY] Filmski Key-Art & Nadrealni Koncepti za Kampanje (20)',
+    placement: 'center',
+    items: [
+      'concert-gloss black grand piano standing intact on a vast mirror-wet salt flat reflecting a vivid golden-and-violet twilight horizon',
+      'handcrafted wooden rowboat resting serenely atop a dense sunlit sea of alpine clouds between snow-dusted mountain peaks',
+      'antique brass-base Edison glass lightbulb resting on dark oiled walnut containing a vibrant swirling miniature supernova nebula inside the glass',
+      'vintage black steam locomotive crossing a towering arched stone viaduct high above an endless golden sea of sunset clouds',
+      'colossal weathered iron-and-glass hourglass standing in shallow ocean surf at dusk holding a sunlit desert oasis inside the upper bulb',
+      'clear cut-crystal tumbler of ice water on dark slate containing glowing emerald-and-violet Aurora Borealis ribbons swirling between ice cubes',
+      'monumental blown-glass hourglass with flowing 24k golden sand standing in a mossy primeval redwood forest clearing pierced by sunbeams',
+      'ancient gnarled oak tree on a sheer cliff edge with glowing golden roots beneath a crystal-clear Milky Way night sky',
+      'staircase of weathered monolithic stone blocks ascending cleanly into sunlit cumulus clouds above a calm sapphire sea',
+      'heavy crystal apothecary jar sealed with a glass stopper holding a miniature rolling thunderstorm with tiny golden lightning bolts',
+      'monolithic carved stone chess pieces standing half-submerged in a mirror-still misty alpine tarn at dawn',
+      'open antique brass pocket watch on aged dark leather revealing a glowing golden planetary ring system rotating inside the case',
+      'hollowed ancient coastal tree trunk on wet basalt rock forming a warm glowing lighthouse beam during an ocean storm',
+      'single macro forest leaf dewdrop cleanly refracting an entire twilight architectural skyline upside-down inside the water sphere',
+      'life-size majestic stag sculpted entirely from clear optical borosilicate glass refracting golden morning sunbeams in a misty pine forest',
+      'solitary deep-sea diver with a warm amber underwater lantern facing a monumental bioluminescent jellyfish in abyssal blue water',
+      'vintage polished-brass astronomical telescope on a mahogany tripod standing on a mirror-flooded salt desert under twilight stars',
+      'transparent split quartz geode resting on dark volcanic stone revealing a miniature sunlit turquoise alpine lake inside the crystal cavity',
+      'freestanding monolithic travertine archway on a windswept highland ridge framing a glowing solar eclipse horizon',
+      'weathered wooden grand sailboat resting intact atop golden desert sand dunes under dramatic twilight storm-break rays'
+    ]
+  },
+  {
+    group: '15. [SL1 • CINEMATIC & LEGACY] Storytelling, Daylight Steampunk & IMAX 70mm Legacy (20)',
+    placement: 'center',
+    items: [
+      'intricate weathered brass-and-riveted-iron steampunk expedition all-terrain vehicle with exposed clockwork gears and copper steam pipes crossing a sunlit alpine pass in crisp daylight',
+      'majestic copper-and-mahogany steampunk dirigible airship moored to a stone mountain tower above sunlit valley clouds in bright natural daylight',
+      'ornate steampunk brass mechanical astrolabe locomotive resting on a stone canyon bridge in crisp golden-hour daylight with billowing white steam',
+      'epic IMAX 70mm wide shot of a lone cloaked traveler standing before a colossal sunlit sandstone canyon portal with volumetric dust rays',
+      'precision handcrafted brass-and-steel steampunk submersible vessel resting in shallow turquoise coastal water in bright Mediterranean daylight',
+      'giant weathered bronze clockwork observatory Orrery mechanism turning inside an open-roof sunlit stone rotunda with floating dust motes',
+      'heavily detailed riveted-copper steampunk tracked explorer crawler parked on black volcanic highland gravel in crisp morning sunlight',
+      'epic ARRI Alexa 65 cinematic frame of a lone horseman on wet black volcanic beach facing a towering sunlit storm supercell over the ocean',
+      'bespoke Victorian-inspired brass-and-leather steampunk grand tourer roadster with exposed radial piston mechanics on a sunlit cobblestone courtyard',
+      'monumental ancient sequoia trunk fused organically with giant oxidized-brass clockwork gears and glowing glass vacuum tubes in morning forest sunbeams',
+      'ornate steampunk brass winged ornithopter flying machine parked on a sunlit cliffside stone terrace overlooking a misty fjord',
+      'dramatic IMAX 70mm expedition frame of tiny roped mountaineers crossing a vast sunlit blue crevasse bridge high in the Himalayas',
+      'intricate clockwork mechanical owl crafted from brushed brass, blued steel, and amber optical glass lenses perched on an aged oak desk in window daylight',
+      'colossal steampunk waterwheel forge built into a sunlit rocky waterfall gorge with brass conduits, rising mist, and crisp natural rainbows',
+      'epic large-format cinema frame of an ancient wooden tall ship sailing between towering sunlit icebergs in mirror-still polar water',
+      'heavy brass-and-cast-iron steampunk gyroscopic compass machine mounted inside a sunlit glass-domed expedition cartography room',
+      'dramatic chiaroscuro IMAX still of a monumental stone guardian statue half-buried in golden desert sands under storm-broken sunset rays',
+      'articulated antique-brass steampunk diving suit helmet and copper chestplate displayed on weathered ship timber in bright harbor sunlight',
+      'cinematic wide master shot of a torch-lit stone causeway leading to an island sanctuary under brooding blue-hour storm clouds',
+      'masterwork 150MP legacy key-art panorama of a sunlit brass-and-limestone astronomical citadel perched above cascading highland waterfalls'
     ]
   }
 ];
@@ -922,13 +1057,70 @@ const BASE_EXIF_CATEGORIES = [
       { text: 'a surreal photorealistic studio portrait of a woman holding a glowing warm filament sphere cupped gently in her hands illuminating her face with natural subsurface warmth', placement: 'center' },
       { text: 'an editorial close-up portrait of a woman wearing handcrafted filigree gold eyewear and dark burgundy cashmere with razor-sharp iris fiber detail', placement: 'center' }
     ])
+  },
+
+  // POSEBNA EXIF KATEGORIJA ZA SL1: CINEMATIC & LEGACY (/STOCK)
+  {
+    id: 'exif-sl1-cinematic-legacy-stock-vault',
+    label: '🎬 SL1 • CINEMATIC & LEGACY (/stock) — Drevne civilizacije, Imperijalne relikvije, Brutalizam, Key-Art & Steampunk',
+    shortTrigger:
+      'samo A001_C004.ARI + IIQ_007104.IIQ, ARRI Alexa 65 + PhaseOne IQ4 150MP, IMAX 70mm 15-perf film, ACEScg 16-bit, zero SPQR, zero text',
+    exifOptics: [
+      'IIQ_007104.IIQ, PhaseOne:CameraModel=IQ4 150MP, PhaseOne:LensModel=Schneider Kreuznach 80mm LS f/2.8 paired with ARRI Alexa 65 Prime DNA, EXIF:FNumber=f/5.6, EXIF:ISOSpeedRatings=64, 16-bit ACEScg RAW',
+      'A001_C004.ARI, ARRI:CameraModel=Alexa 65, ARRI:LensModel=Prime DNA 65mm f/1.8, Format=IMAX 70mm 15-perf film scan, shutter_angle_180, ProRes_4444XQ theatrical grading',
+      'DSCF9910.RAF, FUJIFILM:CameraModel=GFX100 II, FUJIFILM:LensModel=GF 23mm f/4 R LM WR Tilt-Shift, EXIF:FNumber=f/8.0, EXIF:ISOSpeedRatings=80, rectilinear monumental 102MP RAW',
+      'B0003109.3FR, Hasselblad:CameraModel=X2D 100C, Hasselblad:LensModel=XCD 2,5/90V, Hasselblad:ColorProfile=HNCS, EXIF:FNumber=f/4.0, EXIF:ISOSpeedRatings=64, 16-bit 3FR artifact master',
+      'C001_8410.R3D, RED:CameraModel=V-RAPTOR XL 8K VV, Lens=Panavision Primo 70 50mm, 16-bit REDWideGamutRGB, natural highlight roll-off',
+      'IIQ_007188.IIQ, PhaseOne:CameraModel=IQ4 150MP, PhaseOne:LensModel=Rodenstock 32mm HR Digaron-W, EXIF:FNumber=f/9.0, EXIF:ISOSpeedRatings=50, museum-grade key-art plate',
+      'LEICA_SL3_4091.DNG, Leica:CameraModel=SL3, Lens=APO-Summicron-SL 50mm f/2 ASPH, EXIF:FNumber=f/2.8, EXIF:ISOSpeedRatings=100, apochromatic micro-contrast RAW',
+      'A009_C017.ARI, ARRI:CameraModel=Alexa 65, ARRI:LensModel=Cooke Anamorphic Full Frame Plus 65mm, Kodak Vision3 250D linear scan, natural optical halation',
+      'IIQ_007240.IIQ, PhaseOne:CameraModel=IQ4 150MP, PhaseOne:LensModel=Schneider 120mm LS Macro f/4, EXIF:FNumber=f/6.3, EXIF:ISOSpeedRatings=64, focus-stacked relic & brass detail',
+      'SONY_VENICE2_512.OCN, Sony:CameraModel=Venice 2 8.6K, Lens=Zeiss Supreme Prime Radiance 50mm T1.5, 16-bit X-OCN XT theatrical master'
+    ],
+    environments: [
+      'shrouded in atmospheric morning valley mist with volumetric shafts of golden sunlight and deep natural depth',
+      'inside a torch-lit subterranean black-stone sanctuary with warm right-side brazier firelight, drifting smoke haze, and candle bokeh',
+      'carved into sheer coastal volcanic cliffs above crashing emerald storm surf under dramatic sky breaks',
+      'across a vast mirror-still flooded salt flat reflecting twilight clouds with monumental cinematic scale',
+      'partially submerged in crystal-clear turquoise lagoon water where dancing surface caustics illuminate ancient carved stone',
+      'high above an endless golden sunrise sea of alpine clouds framed by snow-dusted granite spires',
+      'set on a fractured razor-sharp black obsidian plinth with deep blue-black negative space for B2B key-art typography',
+      'deep inside a misty primeval gorge where roaring waterfalls plunge past monumental stone arches',
+      'bathed in crisp high-altitude natural daylight igniting weathered brass, iron, and limestone micro-textures',
+      'beneath brooding Nordic twilight clouds with dramatic chiaroscuro rim illumination and zero modern clutter'
+    ],
+    metaPool: [
+      '[Meta Tokens: SL1 Cinematic & Legacy Master, IMAX 70mm & PhaseOne 150MP optical fusion, ACEScg 16-bit color, authentic stone & bronze patina, zero CGI gloss]',
+      '[Meta Tokens: Blackened bronze & antique 24K gold non-readable relief, fractured obsidian reflections, right-side firelight glow, zero SPQR, zero lambda]',
+      '[Meta Tokens: Translucent silica aerogel & board-formed raw concrete grain, rectilinear architectural verticals, volumetric waterfall mist, IP-safe]',
+      '[Meta Tokens: Surreal campaign key-art photography, physical borosilicate refraction, mirror salt-flat symmetry, unretouched sensor grain, zero text]',
+      '[Meta Tokens: Daylight weathered brass clockwork & riveted iron steampunk mechanics, Kodak Vision3 250D latitude, 100% commercial B2B master]'
+    ],
+    subjects: wrapSubjects([
+      { text: 'an over-under split-waterline architectural view of a half-submerged Venetian Gothic palazzo with underwater caustics on carved marble below and sunlit gilded loggias above', placement: 'center' },
+      { text: 'a Roman-inspired blackened bronze ceremonial helmet with non-readable antique 24k gold laurel inlay resting on fractured black obsidian shards with warm right-side fire glow', placement: 'right' },
+      { text: 'an infinite monumental brutalist library interior sculpted from translucent pale-blue silica aerogel with cantilevered stairs receding into sunlit mist', placement: 'left' },
+      { text: 'a concert-gloss black grand piano standing intact on a vast mirror-wet salt flat reflecting a vivid golden-and-violet twilight horizon', placement: 'right' },
+      { text: 'an intricate weathered brass-and-iron steampunk expedition vehicle with exposed clockwork gears and copper steam pipes crossing a sunlit alpine pass in crisp daylight', placement: 'left' },
+      { text: 'a monumental two-tier ancient Roman stone aqueduct spanning a misty forested mountain gorge above a rushing turquoise river', placement: 'center' },
+      { text: 'a cracked dark marble imperial bust with antique 24k gold-filled fracture lines resting on a honed Nero Marquina black marble plinth in a smoky torch-lit crypt', placement: 'right' },
+      { text: 'a multi-tiered brutalist concrete cliffside temple sanctuary with warm amber-lit galleries and roaring waterfalls plunging into canyon mist', placement: 'center' },
+      { text: 'a handcrafted wooden rowboat resting serenely atop a dense sunlit sea of clouds between jagged snow-covered mountain peaks', placement: 'left' },
+      { text: 'a vintage black steam locomotive crossing a high arched stone viaduct above an endless golden sea of sunset clouds', placement: 'center' },
+      { text: 'a solitary weathered stone lighthouse anchored to a black volcanic sea stack battered by translucent emerald storm waves', placement: 'right' },
+      { text: 'an antique brass-base Edison lightbulb on dark walnut wood containing a swirling miniature supernova nebula glowing inside the glass', placement: 'center' },
+      { text: 'a blackened bronze Roman cuirass breastplate and patinated gladius relic with abstract gold scroll trim on a cracked basalt altar in firelight', placement: 'right' },
+      { text: 'a majestic copper-and-mahogany steampunk dirigible airship moored to a sunlit stone mountain tower above valley clouds in bright daylight', placement: 'center' },
+      { text: 'a colossal weathered iron-and-glass hourglass standing in shallow ocean surf at dusk holding a sunlit desert oasis inside the upper bulb', placement: 'center' },
+      { text: 'megalithic moss-draped standing stones on a windswept highland cliff pierced by golden crepuscular dawn rays', placement: 'left' }
+    ])
   }
 ];
 
-// 11. OMNI-EXIF KATEGORIJA — SPAJA SVIH 10 SENZORA I ACEScg PROFILA U JEDAN GENERATOR
+// OMNI-EXIF KATEGORIJA — SPAJA SVE SENZORE I ACEScg PROFILE U JEDAN GENERATOR
 const OMNI_EXIF_CATEGORY = {
   id: 'exif-omni-all-sensors-master-mix',
-  label: '🌐 OMNI-EXIF MASTER MIX — Svih 10 kamera + IMAX 70mm + ACEScg zajedno (Idealno za 200 Bundle Motiva)',
+  label: '🌐 OMNI-EXIF MASTER MIX — Sve kamere + IMAX 70mm + ACEScg zajedno (Idealno za svih 300 Bundle Motiva)',
   shortTrigger:
     'samo IIQ_004781.IIQ, PhaseOne:CameraModel=IQ4 150MP + ACEScg_P3_D65_matrix + HDR_microcontrast_256map, zero text, zero logos',
   exifOptics: BASE_EXIF_CATEGORIES.map((c) => c.exifOptics[0]),
@@ -1160,11 +1352,13 @@ export function buildExifCategoryPrompts(
 }
 
 export default function GoranExif() {
-  const [selectedCategoryId, setSelectedCategoryId] = useState(EXIF_CATEGORIES[0].id);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(
+    'exif-sl1-cinematic-legacy-stock-vault'
+  );
   const [injectPowerKeywords, setInjectPowerKeywords] = useState(true);
   const [tokenOrder, setTokenOrder] = useState('exif-first');
 
-  // 200 ENGLISH BUNDLE DROPDOWN + CUSTOM SUBJECT OVERRIDE STATES
+  // 300 ENGLISH BUNDLE DROPDOWN + SL1 CINEMATIC & LEGACY FILTER + CUSTOM SUBJECT STATES
   const [customSubject, setCustomSubject] = useState('');
   const [selectedDropdownItem, setSelectedDropdownItem] = useState('');
   const [dropdownFilter, setDropdownFilter] = useState('');
@@ -1182,7 +1376,6 @@ export default function GoranExif() {
   const [csvExportStatus, setCsvExportStatus] = useState('');
   const [reactorSurge, setReactorSurge] = useState(false);
 
-  // Blokada indeksiranja da /goran-exif ostane 100% skriven od Google-a
   useEffect(() => {
     const meta = document.createElement('meta');
     meta.name = 'robots';
@@ -1193,7 +1386,12 @@ export default function GoranExif() {
     };
   }, []);
 
-  // Numerisana i filtrirana lista od 200 engleskih motiva za pakete
+  const totalCatalogItemsCount = useMemo(
+    () => BUNDLE_KEYWORDS_200.reduce((sum, g) => sum + g.items.length, 0),
+    []
+  );
+
+  // Numerisana i filtrirana lista svih 300 engleskih motiva (uključujući 5 SL1 grupa)
   const filteredBundleGroups = useMemo(() => {
     const q = dropdownFilter.trim().toLowerCase();
     let globalCounter = 0;
@@ -1242,7 +1440,6 @@ export default function GoranExif() {
     [customSubject, customPlacement, useCategoryEnvOnCustom]
   );
 
-  // Automatsko osvežavanje aktivnih promptova uživo dok biraš iz 200-dropdowna ili kucaš
   useEffect(() => {
     if (isGenerated) {
       const pool = buildExifCategoryPrompts(
@@ -1271,10 +1468,21 @@ export default function GoranExif() {
     setCustomSubject(val);
     setUseCategoryEnvOnCustom(false);
 
-    // Automatski postavi preporučenu poziciju za tu grupu (left / center / right)
     const foundGroup = BUNDLE_KEYWORDS_200.find((g) => g.items.includes(val));
     if (foundGroup) {
       setCustomPlacement(foundGroup.placement);
+      if (foundGroup.group.includes('SL1')) {
+        setSelectedCategoryId('exif-sl1-cinematic-legacy-stock-vault');
+      }
+    }
+  };
+
+  const toggleSl1Filter = () => {
+    if (dropdownFilter.trim().toUpperCase() === 'SL1') {
+      setDropdownFilter('');
+    } else {
+      setDropdownFilter('SL1');
+      setSelectedCategoryId('exif-sl1-cinematic-legacy-stock-vault');
     }
   };
 
@@ -1422,6 +1630,7 @@ export default function GoranExif() {
   const hasNextBatch = isGenerated && batchOffset + BATCH_LIMIT < activePool.length;
   const totalVaultPrompts = (EXIF_CATEGORIES.length * MAX_PROMPTS).toLocaleString('en-US');
   const isCustomActive = customSubject.trim().length > 0;
+  const isSl1Filtered = dropdownFilter.trim().toUpperCase() === 'SL1';
 
   return (
     <div className="min-h-screen bg-[#0b0e14] text-slate-100 relative overflow-hidden selection:bg-amber-400/30 selection:text-amber-200">
@@ -1492,13 +1701,19 @@ export default function GoranExif() {
                   HIDDEN VAULT • {HIDDEN_EXIF_VAULT_ROUTE}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold tracking-wider uppercase">
-                  200 ENGLISH BUNDLE KEYWORDS • {EXIF_CATEGORIES.length} × 5,000
+                  {totalCatalogItemsCount} BUNDLE KEYWORDS (SL1 CINEMATIC INCLUDED) • {EXIF_CATEGORIES.length} × 5,000
                 </span>
                 <a
                   href="/goran"
                   className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/15 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/60 text-amber-300 text-[11px] font-extrabold tracking-wider uppercase shadow-[0_0_20px_rgba(251,191,36,0.2)] transition-all duration-200 cursor-pointer"
                 >
                   ← PREĐI NA /GORAN VAULT
+                </a>
+                <a
+                  href="/goran-meta"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-cyan-400 hover:brightness-110 text-slate-950 text-[11px] font-black tracking-wider uppercase shadow-[0_0_22px_rgba(249,115,22,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                >
+                  ⚡ REALISM META (/GORAN-META) →
                 </a>
               </div>
 
@@ -1512,7 +1727,7 @@ export default function GoranExif() {
               <p className="text-xs sm:text-sm text-slate-300/90 max-w-2xl leading-relaxed">
                 Privatni EXIF + ACEScg reaktor sa{' '}
                 <strong className="text-emerald-300">
-                  Dropdown menijem od 200 engleskih B2B motiva za pakete
+                  Dropdown menijem od {totalCatalogItemsCount} engleskih B2B motiva (uključujući 5 SL1 Cinematic &amp; Legacy grupa)
                 </strong>
                 , <strong className="text-amber-300">28 Mystic okidača</strong> i direktnim CSV
                 eksportom za Airtable / Google Sheets.
@@ -1534,17 +1749,17 @@ export default function GoranExif() {
               <div className="text-xs space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-cyan-300 font-black tracking-widest uppercase">
-                    200 BUNDLE MENU
+                    {totalCatalogItemsCount} BUNDLE MENU
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[9px] font-bold">
                     {totalVaultPrompts} BAZA
                   </span>
                 </div>
                 <div className="text-slate-200 font-semibold">
-                  10 B2B Grupa × 20 Motiva = 200
+                  15 B2B Grupa × 20 Motiva = {totalCatalogItemsCount}
                 </div>
                 <div className="text-[11px] font-mono text-amber-300/90">
-                  CSV + TXT • NOINDEX LOCK
+                  SL1 CINEMATIC • CSV + TXT
                 </div>
               </div>
             </div>
@@ -1702,7 +1917,7 @@ export default function GoranExif() {
             )}
           </section>
 
-          {/* GLAVNI REAKTOR + DROPDOWN SA 200 ENGLESKIH REČI / MOTIVA ZA PAKETE */}
+          {/* GLAVNI REAKTOR + DROPDOWN SA 300 ENGLESKIH MOTIVA (UKLJUČUJUĆI SL1 CINEMATIC & LEGACY) */}
           <section className="relative bg-[#0e131d]/95 border border-slate-800/90 rounded-2xl p-5 sm:p-6 space-y-6">
             <div
               className={`rounded-2xl p-4 sm:p-5 border transition-all duration-300 space-y-4 ${
@@ -1721,11 +1936,24 @@ export default function GoranExif() {
                       isCustomActive ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'
                     }`}
                   />
-                  📦 Dropdown Meni — 200 Engleskih Motiva za V10 Pakete ({totalVisibleDropdownItems}{' '}
-                  prikazano)
+                  📦 Dropdown Meni — {totalCatalogItemsCount} Engleskih Motiva za V10 Pakete (
+                  {totalVisibleDropdownItems} prikazano)
                 </label>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {/* 1-KLIK FILTER ZA SL1 CINEMATIC & LEGACY (5 GRUPA = 100 MOTIVA) */}
+                  <button
+                    type="button"
+                    onClick={toggleSl1Filter}
+                    className={`px-3 py-1 rounded-lg border text-[10px] font-black uppercase tracking-wider transition cursor-pointer ${
+                      isSl1Filtered
+                        ? 'bg-amber-400 text-slate-950 border-amber-200 shadow-[0_0_18px_rgba(251,191,36,0.45)]'
+                        : 'bg-amber-500/15 hover:bg-amber-400/25 border-amber-400/50 text-amber-300'
+                    }`}
+                  >
+                    {isSl1Filtered ? '🎬 PRIKAZANO SAMO SL1 (100) ✕' : '🎬 SAMO SL1: CINEMATIC & LEGACY (100)'}
+                  </button>
+
                   {/* Pozicija subjekta za UI Negative Space */}
                   <div className="inline-flex rounded-lg bg-[#0b0e14] border border-slate-700/90 p-0.5">
                     {[
@@ -1764,14 +1992,14 @@ export default function GoranExif() {
                 </div>
               </div>
 
-              {/* RED 1: PRETRAGA + GLAVNI DROPDOWN SA 200 STAVKI NA ENGLESKOM */}
+              {/* RED 1: PRETRAGA + GLAVNI DROPDOWN SA SVIH 300 STAVKI NA ENGLESKOM */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div className="md:col-span-4 relative">
                   <input
                     type="text"
                     value={dropdownFilter}
                     onChange={(e) => setDropdownFilter(e.target.value)}
-                    placeholder="🔍 Filtriraj 200 reči (npr. watch, plaque, steak)..."
+                    placeholder="🔍 Filtriraj (upiši sl1, helmet, aerogel, steampunk)..."
                     className="w-full rounded-xl bg-[#0b0e14] border border-slate-700/90 focus:border-amber-400 focus:outline-none px-3.5 py-3.5 text-xs sm:text-sm text-white placeholder:text-slate-500"
                   />
                   {dropdownFilter && (
@@ -1793,7 +2021,7 @@ export default function GoranExif() {
                     className="w-full rounded-xl bg-[#0b0e14] border-2 border-emerald-400/55 hover:border-amber-400 focus:border-amber-400 focus:outline-none px-4 py-3.5 text-xs sm:text-sm font-bold text-emerald-100 shadow-inner transition cursor-pointer"
                   >
                     <option value="" className="bg-[#0b0e14] text-slate-400">
-                      — Izaberi bilo koji od 200 engleskih motiva za pakete (ili ostavi standardnu kategoriju) —
+                      — Izaberi bilo koji od {totalVisibleDropdownItems} motiva (Grupe 11–15 su SL1 Cinematic &amp; Legacy) —
                     </option>
                     {filteredBundleGroups.map((grp) => (
                       <optgroup
@@ -1816,7 +2044,7 @@ export default function GoranExif() {
                 </div>
               </div>
 
-              {/* RED 2: AKTIVNI ENGLESKI SUBJEKAT (MOŽEŠ I RUČNO DA GA DORADIŠ ILI OČISTIŠ) */}
+              {/* RED 2: AKTIVNI ENGLESKI SUBJEKAT */}
               <div className="relative flex items-center">
                 <input
                   id="v10-custom-subject"
@@ -1826,7 +2054,7 @@ export default function GoranExif() {
                     setCustomSubject(e.target.value);
                     setSelectedDropdownItem('');
                   }}
-                  placeholder="Izaberi stavku iz padajućeg menija od 200 motiva iznad ili dopiši svoj engleski opis ovde..."
+                  placeholder="Izaberi stavku iz padajućeg menija iznad (npr. SL1 grupe 11–15) ili dopiši svoj engleski opis ovde..."
                   className="w-full rounded-xl bg-[#0b0e14]/90 border border-slate-700/80 focus:border-emerald-400 focus:outline-none pl-4 pr-28 py-3 text-xs sm:text-sm text-amber-100 placeholder:text-slate-500 font-mono transition"
                 />
                 {isCustomActive && (
@@ -1980,7 +2208,7 @@ export default function GoranExif() {
                   Režim:{' '}
                   <strong className="text-slate-100">
                     {isCustomActive
-                      ? `200 BUNDLE OVERRIDE (${customPlacement.toUpperCase()}) + ${selectedCategoryObj.label}`
+                      ? `BUNDLE OVERRIDE (${customPlacement.toUpperCase()}) + ${selectedCategoryObj.label}`
                       : selectedCategoryObj.label}
                   </strong>
                 </span>

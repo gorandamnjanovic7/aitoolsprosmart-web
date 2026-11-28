@@ -1,5 +1,6 @@
 // ============================================================================
-// POČETAK FAJLA: src/V8SecureCheckout.jsx (STRICT FIREBASE PAYMENT VERIFICATION GATE + PRIVATE VAULT)
+// POČETAK FAJLA: src/V8SecureCheckout.jsx (STRICT FIREBASE GATE + $99 VIP ORDER BUMP)
+// ============================================================================
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { db, auth } from './firebase';
@@ -8,7 +9,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon,
-  Download, FileText, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock
+  Download, FileText, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Sparkles
 } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 
@@ -19,6 +20,7 @@ const countryList = [
 const getBackendUrl = () => "https://aitoolsprosmart-becend-production.up.railway.app";
 const N8N_WHATSAPP_WEBHOOK = "https://aitools-n8n.app.n8n.cloud/webhook/v10-sale-alert";
 const TIER_ICONS = [Rocket, Briefcase, Crown, Package];
+const VIP_ORDER_BUMP_PRICE = 99;
 
 const isFirebasePaymentConfirmed = (data) => {
   if (!data) return false;
@@ -52,6 +54,7 @@ const V8SecureCheckout = ({
 
   const [selectedTier, setSelectedTier] = useState(defaultTierId);
   const [paymentMethod, setPaymentMethod] = useState('card');
+  const [orderBumpSelected, setOrderBumpSelected] = useState(false);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -67,14 +70,23 @@ const V8SecureCheckout = ({
   const [pendingVerificationRef, setPendingVerificationRef] = useState(null);
 
   const activeTierObj = hasMultipleTiers ? availableTiers.find(t => t.id === selectedTier) : null;
-  const activePrice = hasMultipleTiers ? activeTierObj?.price : price;
-  const activeName = hasMultipleTiers ? activeTierObj?.name : productName;
-  const activeIsMonthly = hasMultipleTiers ? activeTierObj?.isMonthly : false;
+  const baseActivePrice = hasMultipleTiers ? activeTierObj?.price : price;
+  const baseActiveName = hasMultipleTiers ? activeTierObj?.name : productName;
+  const activeIsMonthly = hasMultipleTiers ? Boolean(activeTierObj?.isMonthly) : false;
   const activePlanId = hasMultipleTiers ? activeTierObj?.planId : null;
+
+  const canShowOrderBump = !activeIsMonthly && (parseFloat(baseActivePrice) || 0) > 0;
+  const activePrice = (
+    (parseFloat(baseActivePrice) || 0) + (canShowOrderBump && orderBumpSelected ? VIP_ORDER_BUMP_PRICE : 0)
+  ).toFixed(2);
+  const activeName =
+    canShowOrderBump && orderBumpSelected
+      ? `${baseActiveName} + [VIP 4K VIDEO LOOPS & PRIORITY PACK +$${VIP_ORDER_BUMP_PRICE}]`
+      : baseActiveName;
 
   const isEnterpriseLicense = licenseTier
     ? licenseTier === 'enterprise'
-    : (/ENTERPRISE/i.test(String(activeName || '')) || (!/STANDARD COMMERCIAL/i.test(String(activeName || '')) && parseFloat(activePrice) >= 299));
+    : (/ENTERPRISE|BESPOKE/i.test(String(baseActiveName || '')) || (!/STANDARD COMMERCIAL/i.test(String(baseActiveName || '')) && parseFloat(baseActivePrice) >= 299));
   const resolvedLicenseName = isEnterpriseLicense
     ? 'Global Enterprise License (Unlimited Clients, TV & OOH)'
     : 'Standard Commercial License (Single-Project Rights)';
@@ -88,21 +100,15 @@ const V8SecureCheckout = ({
     if (docData?.zipLink) return docData.zipLink;
     if (docData?.downloadUrl) return docData.downloadUrl;
     if (paketId) {
-      try {
-        const vaultSnap = await getDoc(doc(db, "v8_stock_vault_links", paketId));
-        if (vaultSnap.exists() && vaultSnap.data().zipLink) {
-          return vaultSnap.data().zipLink;
+      for (const colName of ["v8_stock_vault_links", "v8_stock_paketi", "v8_standard_mockups", "v8_stock2_paketi"]) {
+        try {
+          const snap = await getDoc(doc(db, colName, paketId));
+          if (snap.exists() && snap.data().zipLink) {
+            return snap.data().zipLink;
+          }
+        } catch (err) {
+          console.error(`Vault lookup (${colName}):`, err);
         }
-      } catch (err) {
-        console.error("Greška pri čitanju iz sefa:", err);
-      }
-      try {
-        const pkgSnap = await getDoc(doc(db, "v8_stock_paketi", paketId));
-        if (pkgSnap.exists() && pkgSnap.data().zipLink) {
-          return pkgSnap.data().zipLink;
-        }
-      } catch (err) {
-        console.error("Greška pri čitanju paketa:", err);
       }
     }
     return zipLink || null;
@@ -112,7 +118,7 @@ const V8SecureCheckout = ({
     try {
       const fullBuyerName = `${firstName} ${lastName}`.trim() || 'B2B Client';
       const buyerWithCountry = country ? `${fullBuyerName} (${country})` : fullBuyerName;
-      const finalProduct = customProductName || (hasMultipleTiers ? `${productName} - ${activeName}` : productName);
+      const finalProduct = customProductName || (hasMultipleTiers ? `${productName} - ${activeName}` : activeName);
       const finalAmount = customPrice || activePrice;
 
       await fetch(N8N_WHATSAPP_WEBHOOK, {
@@ -124,6 +130,7 @@ const V8SecureCheckout = ({
           email: email || user?.email || 'Nepoznat email',
           product: finalProduct,
           license: resolvedLicenseName,
+          orderBumpIncluded: Boolean(canShowOrderBump && orderBumpSelected),
           amount: String(finalAmount).startsWith('$') ? String(finalAmount) : `$${finalAmount}`,
           method: methodLabel
         })
@@ -163,6 +170,7 @@ const V8SecureCheckout = ({
       setLoading(false);
       setSuccess(false);
       setShowPayPalModal(false);
+      setOrderBumpSelected(false);
       setFirebaseVerifiedPaid(false);
       setVerifiedDownloadUrl(null);
       setPendingVerificationRef(null);
@@ -196,7 +204,9 @@ const V8SecureCheckout = ({
     if (!user || !firstName || !lastName || !country || !email) return alert("Please complete all fields.");
 
     setLoading(true);
-    const finalProductName = hasMultipleTiers ? `${productName} - ${activeName}` : productName;
+    const finalProductName = hasMultipleTiers && productName !== baseActiveName
+      ? `${productName} - ${activeName}`
+      : activeName;
 
     try {
       if (paymentMethod === 'payoneer' || paymentMethod === 'b2b') {
@@ -213,6 +223,7 @@ const V8SecureCheckout = ({
           productName: finalProductName,
           licenseType: resolvedLicenseName,
           licensePdf: resolvedLicensePdf,
+          orderBump99: Boolean(canShowOrderBump && orderBumpSelected),
           cenaPaketa: activePrice,
           price: activePrice,
           isMonthly: activeIsMonthly,
@@ -240,6 +251,7 @@ const V8SecureCheckout = ({
           productName: finalProductName,
           licenseType: resolvedLicenseName,
           licensePdf: resolvedLicensePdf,
+          orderBump99: Boolean(canShowOrderBump && orderBumpSelected),
           price: activePrice,
           isMonthly: activeIsMonthly,
           method: "crypto",
@@ -292,13 +304,13 @@ const V8SecureCheckout = ({
               initial={{ scale: 0.95, y: 20, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.95, y: 20, opacity: 0 }}
-              className="bg-white w-full max-w-6xl rounded-[2.5rem] border border-slate-200 shadow-[0_20px_80px_rgba(0,0,0,0.1)] flex flex-col md:flex-row relative overflow-hidden h-auto min-h-[600px]"
+              className="bg-white w-full max-w-6xl rounded-[2.5rem] border border-slate-200 shadow-[0_20px_80px_rgba(0,0,0,0.1)] flex flex-col md:flex-row relative overflow-hidden h-auto min-h-[600px] max-h-[95vh] overflow-y-auto"
             >
 
-              <div className="w-full md:w-2/3 flex flex-col md:flex-row p-8 md:p-10 gap-10">
+              <div className="w-full md:w-2/3 flex flex-col md:flex-row p-6 sm:p-8 md:p-10 gap-8">
 
                 <div className="w-full md:w-1/2 flex flex-col">
-                  <h2 className="text-slate-500 text-[11px] font-black uppercase tracking-widest mb-6 flex items-center gap-2">
+                  <h2 className="text-slate-500 text-[11px] font-black uppercase tracking-widest mb-5 flex items-center gap-2">
                     <Box className="w-4 h-4 text-blue-600" /> {hasMultipleTiers ? 'Select License' : 'Selected Asset & License'}
                   </h2>
 
@@ -309,19 +321,20 @@ const V8SecureCheckout = ({
                         return (
                           <button
                             key={tier.id}
+                            type="button"
                             onClick={() => setSelectedTier(tier.id)}
-                            className={`text-left p-6 rounded-2xl border transition-all duration-300 relative overflow-hidden ${
+                            className={`text-left p-5 rounded-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
                               selectedTier === tier.id
                                 ? 'bg-blue-50/50 border-blue-500 shadow-[0_10px_20px_rgba(59,130,246,0.1)] ring-1 ring-blue-500'
                                 : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                             }`}
                           >
                             {selectedTier === tier.id && <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-blue-500"></div>}
-                            <div className="flex items-center gap-3 mb-2">
+                            <div className="flex items-center gap-3 mb-1.5">
                               <IconComponent className={`w-5 h-5 ${selectedTier === tier.id ? 'text-blue-600' : 'text-slate-400'}`} />
                               <h3 className={`font-black uppercase tracking-wider text-sm ${selectedTier === tier.id ? 'text-blue-900' : 'text-slate-700'}`}>{tier.name}</h3>
                             </div>
-                            <p className="text-slate-500 text-[10px] uppercase tracking-widest mb-4 ml-8">{tier.desc}</p>
+                            <p className="text-slate-500 text-[10px] uppercase tracking-widest mb-3 ml-8">{tier.desc}</p>
                             <div className="text-slate-900 font-black text-2xl ml-8 flex items-baseline gap-1">
                               ${tier.price} {tier.isMonthly && <span className="text-xs text-slate-400 font-bold uppercase">/mo</span>}
                             </div>
@@ -333,13 +346,13 @@ const V8SecureCheckout = ({
                         isEnterpriseLicense ? 'bg-amber-50/60 border-amber-400' : 'bg-blue-50 border-blue-300'
                       }`}>
                         <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${isEnterpriseLicense ? 'bg-amber-500' : 'bg-blue-500'}`}></div>
-                        <div className="flex items-center gap-3 mb-3">
+                        <div className="flex items-center gap-3 mb-2.5">
                           {isEnterpriseLicense ? (
                             <Crown className="w-6 h-6 text-amber-600 shrink-0" />
                           ) : (
                             <ShieldCheck className="w-6 h-6 text-blue-600 shrink-0" />
                           )}
-                          <h3 className="text-slate-900 font-black uppercase tracking-wider text-sm leading-snug">{productName}</h3>
+                          <h3 className="text-slate-900 font-black uppercase tracking-wider text-sm leading-snug">{baseActiveName}</h3>
                         </div>
 
                         <p className={`text-[10px] font-black uppercase tracking-widest mb-2 ml-9 ${
@@ -348,12 +361,39 @@ const V8SecureCheckout = ({
                           {resolvedLicenseName}
                         </p>
 
-                        <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-4 ml-9">
-                          <Lock className="w-3.5 h-3.5 text-emerald-600" /> ZIP &amp; Official License PDF unlock after Firebase payment confirmation
+                        <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-3 ml-9">
+                          <Lock className="w-3.5 h-3.5 text-emerald-600" /> Instant Unlock After Payment Verification
                         </p>
 
-                        <div className="text-slate-900 font-black text-4xl ml-9">${price}</div>
+                        <div className="text-slate-900 font-black text-3xl ml-9">${activePrice}</div>
                       </div>
+                    )}
+
+                    {/* 🔥 VIP B2B ORDER BUMP (+$99) 🔥 */}
+                    {canShowOrderBump && !success && (
+                      <label
+                        className={`p-4 rounded-2xl border-2 transition-all cursor-pointer select-none flex items-start gap-3 ${
+                          orderBumpSelected
+                            ? 'bg-amber-50 border-amber-500 shadow-md'
+                            : 'bg-slate-50 border-dashed border-amber-400/80 hover:bg-amber-50/40'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={orderBumpSelected}
+                          onChange={(e) => setOrderBumpSelected(e.target.checked)}
+                          className="mt-1 w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0"
+                        />
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-900">
+                            <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                            ADD 3 MATCHING 4K WEBM HERO VIDEO LOOPS (+${VIP_ORDER_BUMP_PRICE})
+                          </div>
+                          <p className="text-[11px] text-slate-700 leading-snug font-medium">
+                            Upgrade your campaign with <strong>3 seamless 4K motion hero loops</strong> matched to this aesthetic + 1 custom size/ratio crop adjustment on demand.
+                          </p>
+                        </div>
+                      </label>
                     )}
 
                     <AnimatePresence>
@@ -365,16 +405,16 @@ const V8SecureCheckout = ({
                           transition={{ duration: 0.3, ease: "easeOut" }}
                           className="overflow-hidden"
                         >
-                          <div className="p-5 rounded-2xl bg-amber-50 border-2 border-amber-500 flex gap-3.5 items-start shadow-md mt-2">
-                            <div className="p-2 rounded-xl bg-amber-500 text-white flex-shrink-0 mt-0.5 shadow-sm">
-                              <Clock className="w-5 h-5" />
+                          <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 flex gap-3 items-start shadow-sm">
+                            <div className="p-2 rounded-xl bg-amber-500 text-white flex-shrink-0 mt-0.5">
+                              <Clock className="w-4 h-4" />
                             </div>
-                            <div className="flex flex-col gap-1.5">
+                            <div className="flex flex-col gap-1">
                               <h4 className="text-slate-950 text-xs font-black uppercase tracking-wider">
                                 Payoneer B2B Protocol
                               </h4>
-                              <p className="text-slate-900 text-[13px] font-semibold leading-relaxed">
-                                Access to package downloads unlocks <strong className="font-black text-amber-900 underline decoration-amber-500">strictly after balance settlement</strong> (6–12 hours). Once payment is confirmed in our ledger, your ZIP &amp; License PDF unlock automatically.
+                              <p className="text-slate-900 text-xs font-semibold leading-relaxed">
+                                Access unlocks <strong className="font-black text-amber-900 underline">strictly after balance settlement</strong> (6–12h). Your ZIP &amp; License PDF unlock automatically.
                               </p>
                             </div>
                           </div>
@@ -386,20 +426,23 @@ const V8SecureCheckout = ({
                 </div>
 
                 <div className="w-full md:w-1/2 flex flex-col">
-                  <h2 className="text-slate-500 text-[11px] font-black uppercase tracking-widest mb-6 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Billing Info
+                  <h2 className="text-slate-500 text-[11px] font-black uppercase tracking-widest mb-5 flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Billing Info
+                    </span>
+                    <span className="text-slate-900 font-black text-sm">Total: ${activePrice}</span>
                   </h2>
 
-                  <div className="flex gap-3 mb-8">
-                    <button type="button" onClick={() => setPaymentMethod('card')} className={`flex-1 py-4 flex flex-col items-center justify-center gap-2 rounded-xl border transition-all cursor-pointer ${paymentMethod === 'card' ? 'bg-blue-50 border-blue-600 text-blue-800 ring-2 ring-blue-500/30' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}>
+                  <div className="flex gap-3 mb-6">
+                    <button type="button" onClick={() => setPaymentMethod('card')} className={`flex-1 py-3.5 flex flex-col items-center justify-center gap-1.5 rounded-xl border transition-all cursor-pointer ${paymentMethod === 'card' ? 'bg-blue-50 border-blue-600 text-blue-800 ring-2 ring-blue-500/30' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}>
                       <CreditCard className="w-5 h-5" />
                       <span className="text-[10px] font-black uppercase tracking-widest">Card</span>
                     </button>
-                    <button type="button" onClick={() => setPaymentMethod('payoneer')} className={`flex-1 py-4 flex flex-col items-center justify-center gap-2 rounded-xl border transition-all cursor-pointer ${paymentMethod === 'payoneer' ? 'bg-amber-50 border-amber-500 text-slate-950 ring-2 ring-amber-500/40 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}>
+                    <button type="button" onClick={() => setPaymentMethod('payoneer')} className={`flex-1 py-3.5 flex flex-col items-center justify-center gap-1.5 rounded-xl border transition-all cursor-pointer ${paymentMethod === 'payoneer' ? 'bg-amber-50 border-amber-500 text-slate-950 ring-2 ring-amber-500/40 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}>
                       <LinkIcon className={`w-5 h-5 ${paymentMethod === 'payoneer' ? 'text-amber-600' : ''}`} />
                       <span className="text-[10px] font-black uppercase tracking-widest">B2B Link</span>
                     </button>
-                    <button type="button" onClick={() => setPaymentMethod('crypto')} className={`flex-1 py-4 flex flex-col items-center justify-center gap-2 rounded-xl border transition-all cursor-pointer ${paymentMethod === 'crypto' ? 'bg-blue-50 border-blue-600 text-blue-800 ring-2 ring-blue-500/30' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}>
+                    <button type="button" onClick={() => setPaymentMethod('crypto')} className={`flex-1 py-3.5 flex flex-col items-center justify-center gap-1.5 rounded-xl border transition-all cursor-pointer ${paymentMethod === 'crypto' ? 'bg-blue-50 border-blue-600 text-blue-800 ring-2 ring-blue-500/30' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}>
                       <Bitcoin className="w-5 h-5" />
                       <span className="text-[10px] font-black uppercase tracking-widest">Crypto</span>
                     </button>
@@ -450,19 +493,19 @@ const V8SecureCheckout = ({
                       )}
                     </div>
                   ) : (
-                    <form onSubmit={handleSubmit} className="flex flex-col gap-5 flex-1">
+                    <form onSubmit={handleSubmit} className="flex flex-col gap-4 flex-1">
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="flex flex-col gap-2">
+                        <div className="flex flex-col gap-1.5">
                           <label className="text-[10px] font-black uppercase tracking-widest text-slate-700">First Name</label>
                           <input type="text" value={firstName} onChange={e => setFirstName(e.target.value)} required className="bg-slate-50 border border-slate-300 text-slate-900 p-3 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-semibold" />
                         </div>
-                        <div className="flex flex-col gap-2">
+                        <div className="flex flex-col gap-1.5">
                           <label className="text-[10px] font-black uppercase tracking-widest text-slate-700">Last Name</label>
                           <input type="text" value={lastName} onChange={e => setLastName(e.target.value)} required className="bg-slate-50 border border-slate-300 text-slate-900 p-3 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-semibold" />
                         </div>
                       </div>
 
-                      <div className="flex flex-col gap-2">
+                      <div className="flex flex-col gap-1.5">
                         <label className="text-[10px] font-black uppercase tracking-widest text-slate-700 flex items-center justify-between">
                           <span>Verified Email</span>
                           <Lock size={12} className="text-emerald-600" />
@@ -470,7 +513,7 @@ const V8SecureCheckout = ({
                         <input type="email" value={email} readOnly className="bg-slate-100 border border-slate-300 text-slate-700 p-3 rounded-xl focus:outline-none cursor-not-allowed font-semibold" />
                       </div>
 
-                      <div className="flex flex-col gap-2 mb-4">
+                      <div className="flex flex-col gap-1.5 mb-3">
                         <label className="text-[10px] font-black uppercase tracking-widest text-slate-700">Country</label>
                         <div className="relative">
                           <select required value={country} onChange={e => setCountry(e.target.value)} className="w-full bg-slate-50 border border-slate-300 text-slate-900 p-3 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all appearance-none cursor-pointer font-semibold">
@@ -489,7 +532,7 @@ const V8SecureCheckout = ({
                         disabled={loading || !country || !firstName || !lastName || !user}
                         className="mt-auto w-full bg-slate-900 hover:bg-blue-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-black py-4 rounded-xl text-xs tracking-widest uppercase transition-all shadow-lg hover:shadow-[0_10px_30px_rgba(37,99,235,0.3)] active:scale-95 cursor-pointer"
                       >
-                        {loading ? 'Processing...' : paymentMethod === 'card' ? 'PROCEED TO SECURE PAYMENT' : 'REQUEST B2B INVOICE'}
+                        {loading ? 'Processing...' : paymentMethod === 'card' ? `PROCEED TO SECURE PAYMENT ($${activePrice})` : `REQUEST B2B INVOICE ($${activePrice})`}
                       </button>
                     </form>
                   )}
@@ -530,7 +573,7 @@ const V8SecureCheckout = ({
               exit={{ opacity: 0, scale: 0.95 }}
               className="relative flex flex-col md:flex-row w-full max-w-4xl bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-slate-200"
             >
-              <button onClick={() => setShowPayPalModal(false)} className="absolute top-4 right-4 z-[100] w-8 h-8 flex items-center justify-center bg-slate-100 rounded-full border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors">
+              <button onClick={() => setShowPayPalModal(false)} className="absolute top-4 right-4 z-[100] w-8 h-8 flex items-center justify-center bg-slate-100 rounded-full border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors cursor-pointer">
                 <X size={16} />
               </button>
 
@@ -548,14 +591,15 @@ const V8SecureCheckout = ({
 
               <div className="w-full md:w-[55%] p-8 md:p-12 flex flex-col justify-center bg-white min-h-[400px]">
                 <div className="mb-8 border-b border-slate-100 pb-6">
-                  <h3 className="text-slate-900 font-black text-xl uppercase tracking-widest mb-1">{activeName}</h3>
+                  <h3 className="text-slate-900 font-black text-lg uppercase tracking-wider mb-1 leading-snug">{activeName}</h3>
                   <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700 mb-2">{resolvedLicenseName}</p>
-                  <p className="text-slate-500 text-sm font-bold tracking-widest">${activePrice}{activeIsMonthly ? '/mo' : ''}</p>
+                  <p className="text-slate-900 text-2xl font-black tracking-wider">${activePrice}{activeIsMonthly ? '/mo' : ''}</p>
                 </div>
 
                 <div className="relative z-10 w-full">
                   {activeIsMonthly ? (
                     <PayPalButtons
+                      forceReRender={[activePlanId, activeIsMonthly]}
                       style={{ layout: "vertical", color: "blue", shape: "rect", label: "subscribe" }}
                       createSubscription={(data, actions) => {
                         return actions.subscription.create({ plan_id: activePlanId });
@@ -590,10 +634,11 @@ const V8SecureCheckout = ({
                     />
                   ) : (
                     <PayPalButtons
+                      forceReRender={[activePrice, activeName]}
                       style={{ layout: "vertical", color: "blue", shape: "rect", label: "pay" }}
                       createOrder={(data, actions) => {
                         return actions.order.create({
-                          purchase_units: [{ description: `${activeName} (${resolvedLicenseName})`, amount: { value: activePrice.toString() } }]
+                          purchase_units: [{ description: `${activeName} (${resolvedLicenseName})`.slice(0, 125), amount: { value: activePrice.toString() } }]
                         });
                       }}
                       onApprove={async (data, actions) => {
@@ -614,6 +659,7 @@ const V8SecureCheckout = ({
                             productName: activeName,
                             licenseType: resolvedLicenseName,
                             licensePdf: resolvedLicensePdf,
+                            orderBump99: Boolean(canShowOrderBump && orderBumpSelected),
                             price: activePrice,
                             status: "verifying_backend",
                             isPaid: false,

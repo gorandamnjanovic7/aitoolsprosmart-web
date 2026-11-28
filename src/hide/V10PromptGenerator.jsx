@@ -1,8 +1,13 @@
+// ============================================================================
+// FAJL: src/V10PromptGenerator.jsx
+// RUTA / NAMENA: /goran (V10 Prompt Generator — Srpski UI + RAW fajl prefiksi na 0. poziciji + kontekstualni EXIF)
+// ============================================================================
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Zap,
   Flame,
   ChevronLeft,
+  ChevronsLeft,
   ChevronRight,
   Copy,
   Check,
@@ -45,58 +50,143 @@ const wrapSubjects = (items) =>
     };
   });
 
-const resolvePlacementDirective = (placement) => {
+const resolveCompositionClause = (placement, isCarPart = false) => {
+  if (isCarPart) {
+    return 'Framed tightly on the left half of the composition showing only this installed vehicle section, while the entire right half of the frame remains completely empty pitch-black negative space with nothing visible there';
+  }
   if (placement === 'left') {
-    return 'full intact subject completely visible inside the frame with generous margin around all edges, never cropped or cut off at the borders, positioned within the left third with clean open negative space on the right';
+    return 'Positioned cleanly within the left third of the widescreen frame with generous margin around the subject and expansive, unobstructed negative space across the right side for UI or editorial copy';
   }
   if (placement === 'right') {
-    return 'full intact subject completely visible inside the frame with generous margin around all edges, never cropped or cut off at the borders, positioned within the right third with clean open negative space on the left';
+    return 'Positioned cleanly within the right third of the widescreen frame with generous margin around the subject and expansive, unobstructed negative space across the left side for UI headlines';
   }
-  return 'full intact subject centered cleanly in the frame with generous breathing room around all edges, completely visible and never cut off at the borders';
+  return 'Centered cleanly in the frame with balanced breathing room around all edges so the entire subject remains intact and never awkwardly cut off';
 };
 
-const NO_FULL_CAR_DIRECTIVE =
-  'strictly framing only this specific installed component on the left with completely empty pitch-black negative space on the right so nothing is visible on the right side, flawless mirror-gloss metallic automotive clearcoat with zero dust specks, zero scratches, and zero surface anomalies, all lights brightly powered on where applicable, no full car ever shown';
+// NULTA POZICIJA: Pravi RAW / Cinema / 32-bit EXR prefiksi fajlova po tipu produkcije
+const RAW_PREFIX_TEMPLATES = {
+  mediumFormat: [
+    (n) => `RAW_${n}.3FR:`,
+    (n) => `IQ4_${n}.IIQ:`,
+    (n) => `H6D_${n}.3FR:`,
+    (n) => `GFX_${n}.RAF:`
+  ],
+  exrOptical: [
+    (n) => `render_${n}.EXR:`,
+    (n) => `RAW_${n}.3FR:`,
+    (n) => `IQ4_${n}.IIQ:`,
+    (n) => `aces_${n}.EXR:`
+  ],
+  cinemaLeica: [
+    (n) => `LEICA_M11_${n}.DNG:`,
+    (n) => `A001_C004_${n}.ari:`,
+    (n) => `SL2S_${n}.DNG:`,
+    (n) => `C001_${n}.R3D:`
+  ],
+  wildlifeAction: [
+    (n) => `DSC_${n}.NEF:`,
+    (n) => `IMG_${n}.CR2:`,
+    (n) => `A1_${n}.ARW:`,
+    (n) => `C002_${n}.R3D:`
+  ],
+  culinaryRaw: [
+    (n) => `RAW_${n}.3FR:`,
+    (n) => `IMG_${n}.CR2:`,
+    (n) => `LEICA_SL2_${n}.DNG:`,
+    (n) => `GFX_${n}.RAF:`
+  ]
+};
+
+// FIZIČKI TAČNI EXIF ZAPISI UPARENI SA OPTIČKOM GRUPOM
+const EXIF_BY_OPTICS_GROUP = {
+  macro: [
+    'EXIF: f/5.6, 1/250s, ISO 64, White Balance: 5400K Studio',
+    'EXIF: f/8.0, 1/160s, ISO 64, White Balance: 5500K Daylight Strobe',
+    'EXIF: f/4.5, 1/320s, ISO 50, White Balance: 5200K Neutral'
+  ],
+  architectural: [
+    'EXIF: f/8.0, 1/125s, ISO 64, White Balance: 5600K Daylight',
+    'EXIF: f/11, 1/60s, ISO 64, Tilt-Shift Zero-Distortion, WB: 5400K',
+    'EXIF: f/9.0, 1/100s, ISO 50, Dynamic Range: 15-Stop Linear RAW'
+  ],
+  telephoto: [
+    'EXIF: f/2.8, 1/2500s, ISO 200, White Balance: 5800K Natural',
+    'EXIF: f/4.0, 1/2000s, ISO 160, Continuous AF Eye-Lock, WB: Daylight',
+    'EXIF: f/2.8, 1/3200s, ISO 250, Uncompressed 14-bit RAW'
+  ],
+  portrait: [
+    'EXIF: f/1.8, 1/250s, ISO 100, White Balance: 5200K Natural Skin Tone',
+    'EXIF: f/2.0, 1/320s, ISO 80, Apochromatic Prime, WB: 5000K',
+    'EXIF: f/1.4, 1/400s, ISO 64, True Epidermal Micro-Texture'
+  ],
+  culinary: [
+    'EXIF: f/1.4, 1/160s, ISO 100, White Balance: 4600K Warm Dining Ambience',
+    'EXIF: f/2.0, 1/125s, ISO 80, Ultra-Shallow DOF Bokeh, WB: 4800K',
+    'EXIF: f/1.8, 1/200s, ISO 100, Tack-Sharp Plated Plane, WB: 4500K'
+  ],
+  universal: [
+    'EXIF: f/2.8, 1/250s, ISO 80, White Balance: 5400K True-Color',
+    'EXIF: f/4.0, 1/200s, ISO 64, 16-bit Linear RAW Capture',
+    'EXIF: f/2.0, 1/320s, ISO 100, Zero Artificial Sharpening'
+  ]
+};
+
+const POST_PIPELINE_TAGS = [
+  'color graded in DaVinci Resolve, uncompressed 16-bit ACEScg linear RAW',
+  'developed in Capture One Pro 16-bit TIFF pipeline, natural optical film grain',
+  'calibrated in ACEScct wide-gamut color space, unretouched studio master'
+];
 
 const CATEGORIES = [
   {
     id: 'luxury-car-parts-brakes-seats-lights',
-    label: 'Luksuzni auto-delovi i makro enterijer (Na vozilu)',
+    label: 'Luksuzni auto-delovi, volan, kokpit i detalji enterijera (Na vozilu)',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'macro',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Shot on Phase One IQ4 150MP • Upaljena LED svetla, besprekoran metalik lak visokog sjaja bez prašine i potpuno prazan taman prostor sa desne strane.',
+      'RAW_4082.3FR • Phase One IQ4 150MP • Volan, instrument tabla, dugmići za podešavanje, kokpit, farovi i kočnice uz praznu desnu stranu.',
     subjects: wrapSubjects([
       {
-        text: 'a dedicated macro close-up of the entire right rear taillight cluster flush-mounted into the rear fender of a luxury sports coupe with intensely glowing crimson-red 3D LED light blades powered on, framed by flawless mirror-gloss metallic dark grey bodywork with zero dust specks, zero scratches, and zero surface anomalies',
+        text: 'a macro close-up of a bespoke flat-bottom luxury performance steering wheel wrapped in perforated Nappa leather and exposed high-gloss woven carbon fiber, featuring illuminated LED shift indicators, brushed-aluminum paddle shifters, and backlit rotary drive-mode dials powered on inside a dark cockpit with zero logos or text',
         placement: 'left'
       },
       {
-        text: 'a macro close-up of the entire front headlight assembly mounted in the front fender of a luxury supercar with intensely glowing white-and-amber LED projector beams and daytime running light blades powered on, surrounded by flawless high-gloss metallic automotive paintwork with zero dust, zero blemishes, and zero anomalies',
+        text: 'a tight interior macro of a sculpted luxury center console crafted from high-gloss woven carbon fiber, hand-stitched aniline leather, and precision-knurled brushed aluminum toggle switches, rotary climate dials, and illuminated backlit adjustment buttons glowing softly inside a dark cabin with zero branding',
         placement: 'left'
       },
       {
-        text: 'an ultra-sharp macro photograph of a complete cross-drilled carbon-ceramic brake disc with glossy racing-yellow multi-piston brake calipers and pads mounted inside a forged wheel on a luxury supercar, framed by flawless mirror-gloss metallic fender paintwork with zero dust or defects, no full car visible',
+        text: 'an interior architectural close-up of an entire curved panoramic digital instrument cluster, illuminated ambient light strips, and sculpted multi-layered leather-and-carbon dashboard inside a luxury flagship cockpit with all displays and buttons glowing, zero logos or text',
         placement: 'left'
       },
       {
-        text: 'a close-up detail of a complete grooved performance brake rotor with electric sapphire-blue brake calipers and pads installed inside a dark twin-spoke forged wheel on a sports coupe, surrounded by pristine high-gloss metallic clearcoat bodywork with zero scratches or anomalies, no full car visible',
+        text: 'a close-up interior detail of an ergonomic luxury door panel upholstered in quilted cognac leather and glossy carbon-fiber trim, featuring precision metallic seat-adjustment switches, backlit memory buttons, speaker grille micro-perforations, and glowing ambient contour lighting',
         placement: 'left'
       },
       {
-        text: 'a close-up exterior framing of the complete rear taillight and quarter-panel section of a luxury hypercar with bright glowing red LED light bars powered on, showcasing flawless mirror-finish metallic obsidian paintwork with zero dust particles, zero micro-scratches, and zero panel anomalies, no full car visible',
+        text: 'an interior close-up of a bolstered sport bucket seat upholstered in supple cognac aniline leather with precision diamond stitching, illuminated headrest accent, and exposed high-gloss carbon-fiber seat-back shell bolted inside a luxury coupe cabin',
         placement: 'left'
       },
       {
-        text: 'a close-up exterior framing of the complete front headlamp and sculpted aero intake section of a luxury grand tourer with bright illuminated LED headlights turned on, featuring pristine high-gloss metallic silver-grey paintwork with zero imperfections or anomalies, no full car visible',
+        text: 'a tight interior detail of a luxury driver footwell and lower cockpit featuring CNC-machined brushed-aluminum sport pedals with rubber grip studs, illuminated carbon-fiber door sill plate, and tailored hand-stitched leather floor trim in warm ambient light',
         placement: 'left'
       },
       {
-        text: 'a tight interior macro shot of an entire illuminated digital instrument cluster and curved cockpit display glowing inside the leather-wrapped dashboard of a luxury sports car with zero visible branding or logos, no full car visible',
+        text: 'a macro close-up of a sculpted rear taillight cluster flush-mounted into the rear quarter-panel of a luxury sports coupe, featuring intensely glowing crimson-red 3D LED light blades powered on, flawless mirror-gloss metallic dark titanium bodywork paired with a visible glossy woven carbon-fiber rear diffuser trim, zero dust, and zero surface anomalies',
         placement: 'left'
       },
       {
-        text: 'an interior close-up of a complete sculpted luxury bucket seat in supple cognac aniline leather with precision double stitching bolted inside the cabin of a luxury grand tourer beside glossy metallic door sill paintwork with zero defects, no full car visible',
+        text: 'a macro close-up of an angular front headlight assembly mounted in the front fender of a luxury supercar with bright glowing white-and-amber LED projector beams and daytime running lights powered on, surrounded by liquid-smooth high-gloss metallic midnight-blue paintwork and glossy exposed carbon-fiber splitter aero blades',
+        placement: 'left'
+      },
+      {
+        text: 'an ultra-sharp detail of a cross-drilled carbon-ceramic brake rotor with glossy racing-yellow multi-piston calipers mounted inside a forged dark alloy wheel on a supercar, framed by immaculate mirror-gloss metallic gunmetal fender paintwork and a glossy woven carbon-fiber side skirt',
+        placement: 'left'
+      },
+      {
+        text: 'an exterior close-up of the rear taillight bar and aerodynamic quarter-panel of a hypercar with glowing red LED light strips turned on, combining mirror-finish metallic obsidian paintwork with visible high-gloss woven carbon-fiber aero winglets and zero panel imperfections',
         placement: 'left'
       }
     ])
@@ -104,33 +194,36 @@ const CATEGORIES = [
   {
     id: 'luxury-watches',
     label: 'Luksuzni satovi',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'macro',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Shot on Phase One IQ4 150MP • Visoko časovničarstvo izloženo na jastučetu od toplog ćilibarnog somota u luksuznoj kutiji ili na mermernom pultu.',
+      'IQ4_5120.IIQ • Phase One IQ4 150MP • Visoko časovničarstvo na jastučetu od toplog ćilibarnog somota bez ikakvih oznaka brenda.',
     subjects: wrapSubjects([
       {
-        text: 'a complete skeleton mechanical tourbillon wristwatch with brushed titanium case and full strap inspired by Audemars Piguet design language with zero visible branding or logos',
+        text: 'a complete octagonal skeleton mechanical tourbillon wristwatch with brushed grade-5 titanium case, exposed gear bridges, and integrated titanium bracelet, completely unmarked with zero dial text or logos',
         placement: 'center'
       },
       {
-        text: 'a complete minimalist 18k rose-gold dress watch with full matte alligator strap inspired by Patek Philippe Calatrava proportions with zero visible branding or logos',
+        text: 'a complete ultra-thin 18k rose-gold dress wristwatch with stepped lugs, clean sunburst champagne dial, dauphine hands, and hand-stitched matte brown alligator strap, completely free of any branding',
         placement: 'center'
       },
       {
-        text: 'a complete heavy-duty ceramic and steel diving chronograph with sapphire bezel and full bracelet inspired by Omega Seamaster and Rolex Submariner silhouettes with zero visible branding or logos',
+        text: 'a complete professional ceramic-and-steel mechanical diving chronograph with unidirectional glossy black ceramic bezel, luminous baton indices, and brushed oyster-style steel bracelet, zero logos or dial typography',
         placement: 'center'
       },
       {
-        text: 'a complete platinum perpetual calendar timepiece with openworked dial and full strap inspired by Vacheron Constantin and A. Lange & Söhne craftsmanship with zero visible branding or logos',
+        text: 'a complete platinum mechanical timepiece with openworked multi-layered moonphase dial, blued steel hands, sapphire crystal reflection, and navy alligator leather strap, strictly unmarked',
         placement: 'center'
       },
       {
-        text: 'a complete avant-garde carbon-fiber tourbillon watch resting upright with full strap inspired by Richard Mille and Audemars Piguet engineering with zero visible branding or logos',
+        text: 'a complete tonneau-shaped forged-carbon tourbillon watch with exposed titanium movement bridges, skeletonized baseplate, and fitted black fluoroelastomer strap, zero visible branding',
         placement: 'center'
       },
       {
-        text: 'a complete monolithic black DLC-coated mechanical watch with exposed balance wheel and full strap inspired by Rolex and Omega modern tool watches with zero visible branding or logos',
+        text: 'a complete monolithic matte-black DLC-coated mechanical wristwatch with exposed balance wheel at six o’clock, domed anti-reflective sapphire crystal, and black integrated strap, zero text or emblems',
         placement: 'center'
       }
     ])
@@ -138,63 +231,167 @@ const CATEGORIES = [
   {
     id: 'diamonds-jewelry',
     label: 'Dijamanti i visoki nakit',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'macro',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Shot on Hasselblad H6D-100c • Visoki nakit izložen u luksuznoj kolekcionarskoj kutiji obloženoj toplim ćilibarnim somotom.',
+      'H6D_3094.3FR • Hasselblad H6D-100c • Visoki nakit u luksuznoj kolekcionarskoj kutiji obloženoj toplim ćilibarnim somotom.',
     subjects: wrapSubjects([
       {
-        text: 'a complete uncut raw octahedron diamond resting beside a complete precision-cut solitaire with zero visible branding or logos',
+        text: 'a complete uncut raw octahedron diamond resting beside a precision-cut brilliant solitaire diamond refracting crisp spectral fire',
         placement: 'center'
       },
       {
-        text: 'an entire platinum high-jewelry necklace arranged neatly with zero visible branding or logos',
+        text: 'an entire platinum high-jewelry rivière necklace set with graduated emerald-cut white diamonds arranged in a graceful arc',
         placement: 'center'
       },
       {
-        text: 'a complete emerald-cut diamond ring mounted cleanly with zero visible branding or logos',
+        text: 'a complete architectural emerald-cut diamond solitaire ring set in hand-polished platinum prongs',
         placement: 'center'
       },
       {
-        text: 'a complete pair of sculptural gold and baguette-diamond cuffs arranged cleanly with zero visible branding or logos',
+        text: 'a complete pair of sculptural 18k yellow-gold cuffs channel-set with precision baguette-cut diamonds',
         placement: 'center'
       },
       {
-        text: 'a complete bespoke sapphire and platinum ring displayed cleanly with zero visible branding or logos',
+        text: 'a complete bespoke royal-blue Ceylon sapphire and tapered-baguette diamond ring forged in platinum',
         placement: 'center'
       },
       {
-        text: 'a complete cushion-cut diamond ring set in brushed 18k yellow gold displayed cleanly with zero visible branding or logos',
+        text: 'a complete cushion-cut canary diamond ring mounted in brushed 18k champagne gold with micro-pavé shoulders',
         placement: 'center'
+      }
+    ])
+  },
+  {
+    id: 'obsidian-24k-gold-vault',
+    label: 'Hero pozadine: Crni opsidijan i 24K zlato (Luksuzni UI)',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'macro',
+    rawGroup: 'exrOptical',
+    previewImage:
+      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=85',
+    previewNote:
+      'render_1084.EXR + RAW_4019.3FR • Ogledalski crni opsidijan, tečni hrom i tanke ivice 24K zlata sa čistim negativnim prostorom.',
+    subjects: wrapSubjects([
+      {
+        text: 'a deep sculptural vortex of mirror-polished black liquid obsidian spiraling inward, framed by a razor-thin 24k gold-coated optical rim catching a warm specular highlight',
+        placement: 'right'
+      },
+      {
+        text: 'flowing diagonal waves of high-gloss black volcanic enamel split by a luminous vein of suspended 24k gold micro-dust and creamy golden bokeh',
+        placement: 'right'
+      },
+      {
+        text: 'two razor-thin curved smoked-black optical glass crescents with brushed 24k champagne-gold beveled edges casting warm golden caustics onto dark slate',
+        placement: 'right'
+      },
+      {
+        text: 'undulating ribbons of poured piano-black liquid chrome interleaved with shimmering strata of crushed 24k gold leaf and subtle amber rim glints',
+        placement: 'right'
+      },
+      {
+        text: 'a recessed concave lens of mirror-black onyx catching a grazing studio beam along its upper curve to form a molten 24k gold eclipse arc',
+        placement: 'right'
+      }
+    ])
+  },
+  {
+    id: 'cyan-optics-obsidian-prisms',
+    label: 'Hero pozadine: Cijan optika i staklene prizme (Tech & SaaS UI)',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'macro',
+    rawGroup: 'exrOptical',
+    previewImage:
+      'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=900&q=85',
+    previewNote:
+      'render_2094.EXR • Optička staklena peraja i kristalni polumeseci na crnom opsidijanu uz lomljenje cijan i kobalt svetlosti.',
+    subjects: wrapSubjects([
+      {
+        text: 'razor-sharp transparent optical glass spikes radiating from a glossy black obsidian spiral while refracting crisp electric-cyan and cobalt-blue laser caustics',
+        placement: 'right'
+      },
+      {
+        text: 'three translucent borosilicate glass fins rising cleanly from concentric black liquid-metal ripples illuminated by a narrow beam of icy cyan rim light',
+        placement: 'right'
+      },
+      {
+        text: 'curved optical crystal crescents framing a fractured black volcanic obsidian shard with glowing cyan-blue internal light dispersion along the bevels',
+        placement: 'right'
+      },
+      {
+        text: 'interlocking iridescent optical glass sails mounted along a smooth matte-black dome, projecting sharp cobalt and cyan caustic fans across dark stone',
+        placement: 'right'
+      },
+      {
+        text: 'precision edge-lit clear crystal blades anchored into stacked polished black basalt discs with subtle cyan-blue subsurface refraction',
+        placement: 'right'
+      }
+    ])
+  },
+  {
+    id: 'hero-pozadine-obsidian-prism',
+    label: 'Hero pozadine: Tečni opsidijan i smaragdno-ljubičaste prizme',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'macro',
+    rawGroup: 'exrOptical',
+    previewImage: '/46.jpg',
+    previewNote:
+      'render_3042.EXR • Phase One IQ4 150MP • Crni tečni talasi sa oštrim optičkim staklenim prizmama i čistim negativnim prostorom za sajt.',
+    subjects: wrapSubjects([
+      {
+        text: 'glossy black liquid obsidian silk folds intersected by razor-sharp transparent optical glass spears with subtle emerald-green and violet spectral dispersion along their beveled edges',
+        placement: 'right'
+      },
+      {
+        text: 'ultra-sleek dark liquid chrome ripples flowing smoothly beneath crossing crystal-clear borosilicate glass needles with delicate cyan, emerald, and violet caustics',
+        placement: 'right'
+      },
+      {
+        text: 'deep pitch-black liquid metal satin waves sculpted in fluid motion with intersecting sharp-tipped optical quartz shards refracting emerald and amethyst light beams',
+        placement: 'right'
+      },
+      {
+        text: 'flowing dark anodized liquid waves with silver-grey specular ridges and crossed transparent prism cones displaying subtle teal and violet internal dispersion',
+        placement: 'right'
+      },
+      {
+        text: 'smooth undulating black ferro-silk folds and sharp intersecting glass lance structures with delicate iridescent optical refraction',
+        placement: 'right'
       }
     ])
   },
   {
     id: 'smoke-and-gold-leaf-mask',
     label: 'Maska od dima i zlatnog listića',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'portrait',
+    rawGroup: 'cinemaLeica',
     previewImage:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85',
+      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'High-speed sync flash • Studijski portret sa maskom od crno-indigo dima i listićima 24k zlata.',
+      'LEICA_M11.DNG • Studijski portret sa maskom od crno-indigo dima i listićima 24K zlata.',
     subjects: wrapSubjects([
       {
-        text: 'a human silhouette wearing a complete mask sculpted from swirling solid black and indigo smoke trails accented with delicate fractured pieces of 24k gold leaf suspended within the vapor',
+        text: 'a human silhouette wearing an intricate sculptural mask formed from swirling black and deep indigo smoke trails accented with suspended fragments of 24k gold leaf',
         placement: 'left'
       },
       {
-        text: 'an enigmatic human profile wearing a complete structured smoke mask formed from dense curling obsidian and deep indigo vapor with floating 24k gold leaf fragments caught in mid-motion',
+        text: 'an enigmatic human profile wearing a structured mask sculpted from dense curling obsidian and indigo vapor with floating 24k gold leaf flakes caught in mid-air',
         placement: 'right'
       },
       {
-        text: 'a dramatic studio study of a human silhouette whose entire facial mask is formed from coiled black and indigo smoke filaments interwoven with micro-fractured 24k gold leaf catching sharp specular glints',
+        text: 'a studio portrait silhouette whose facial mask is woven from coiled black and indigo smoke filaments studded with micro-fractured 24k gold leaf catching sharp specular glints',
         placement: 'center'
       },
       {
-        text: 'a high-speed sync studio portrait showing a complete sculpted mask of solidified black and indigo smoke swirls studded with delicate 24k gold leaf shards suspended in the mist',
+        text: 'a high-speed sync portrait showing a sculpted mask of solidified black and indigo smoke swirls embedded with delicate 24k gold leaf shards',
         placement: 'left'
       },
       {
-        text: 'a medium editorial silhouette wearing an entire intricate mask of swirling black and indigo smoke trails embedded with fragile 24k gold leaf flakes',
+        text: 'a medium editorial silhouette wearing an entire ceremonial mask of billowing black-indigo vapor and radiant 24k gold leaf particles',
         placement: 'right'
       }
     ])
@@ -202,29 +399,32 @@ const CATEGORIES = [
   {
     id: 'bioluminescent-porcelain-portrait',
     label: 'Bioluminiscentni portret od porcelana',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'portrait',
+    rawGroup: 'cinemaLeica',
     previewImage:
       'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Leica SL2-S APO-Summicron • Umetnički portret prelaza prirodne kože u ispucali porcelan sa plavim bioluminiscentnim venama.',
+      'LEICA_M11.DNG • Umetnički portret prelaza prirodne kože sa porama u ispucali porcelan sa plavim bioluminiscentnim venama.',
     subjects: wrapSubjects([
       {
-        text: 'a head-and-shoulders portrait of a human face where natural skin with visible pores and fine vellus hair transitions seamlessly into cracked antique white porcelain with glowing blue bioluminescent veins pulsing beneath the surface and along the fractures while dark reflective eyes hold sharp focus',
+        text: 'a head-and-shoulders portrait where natural human skin with authentic pores and fine vellus hair transitions seamlessly into cracked antique white porcelain with glowing cyan-blue bioluminescent veins pulsing along the fractures',
         placement: 'center'
       },
       {
-        text: 'an intimate head-and-shoulders face study blending lifelike skin grain and peach fuzz into fine crackled antique porcelain as subtle bioluminescent cyan-blue veins glow within the hairline fissures and dark reflective eyes remain calm',
+        text: 'an intimate face study blending lifelike skin grain into fine crackled glaze porcelain while subtle electric-blue bioluminescent veins illuminate the hairline fissures and dark reflective eyes hold tack-sharp focus',
         placement: 'center'
       },
       {
-        text: 'a dramatic low-key head-and-shoulders portrait where unblemished skin with crisp pores and delicate vellus hairs gives way to fractured vintage white porcelain laced with luminous blue bioluminescent lines inside the cracks',
+        text: 'a low-key editorial portrait where real epidermal texture gives way across the cheekbone to fractured vintage white porcelain laced with luminous sapphire-blue bioluminescent filaments',
         placement: 'center'
       },
       {
-        text: 'a head-and-shoulders editorial portrait showing detailed skin texture and fine hair merging smoothly into crazed antique white porcelain with faint glowing blue bioluminescent veins pulsing under the glaze',
+        text: 'a head-and-shoulders portrait showing detailed natural skin merging smoothly into crazed translucent porcelain with soft glowing cobalt-blue veins beneath the ceramic surface',
         placement: 'center'
       },
       {
-        text: 'a moody head-and-shoulders face portrait where natural epidermal pores and fine vellus hair transition into cracked cream-white porcelain with glowing electric-blue bioluminescent filaments running through the cracks',
+        text: 'a moody fine-art face portrait where natural skin pores transition into cracked ivory porcelain illuminated from within by delicate cyan bioluminescent lines',
         placement: 'center'
       }
     ])
@@ -232,29 +432,32 @@ const CATEGORIES = [
   {
     id: 'human-scale-surrealism',
     label: 'Nadrealizam ljudske skale',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'portrait',
+    rawGroup: 'cinemaLeica',
     previewImage:
       'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Arri Alexa 65 • Intimni portreti spajanja ljudske kože sa optičkim staklom, titanijumom i kvarcom.',
+      'A001_C004.ari • Arri Alexa 65 • Intimni portreti spajanja ljudske kože sa optičkim staklom, titanijumom i kvarcom.',
     subjects: wrapSubjects([
       {
-        text: 'a head-and-shoulders portrait of a calm face where fine natural skin pores and peach fuzz transition seamlessly into delicate translucent optical glass filaments along the cheekbone with subtle light refraction',
+        text: 'a head-and-shoulders portrait of a calm human face where natural skin pores transition seamlessly into delicate translucent optical glass filaments along the cheekbone with subtle light refraction',
         placement: 'center'
       },
       {
-        text: 'an intimate human-scale head-and-shoulders portrait showing detailed skin texture, natural lip grain, and fine stray hairs alongside brushed dark titanium latticework emerging smoothly from beneath the temple skin',
+        text: 'an intimate portrait showing authentic skin texture and natural lip grain alongside brushed dark grade-5 titanium latticework emerging smoothly beneath the temple',
         placement: 'center'
       },
       {
-        text: 'a dramatic studio study of a complete human hand with visible knuckle creases and fine epidermal texture cradling a glowing liquid-amber glass sphere formed directly from the palm lines',
+        text: 'a sculptural studio study of a complete human hand with crisp epidermal creases cradling a glowing liquid-amber optical glass sphere rising from the palm',
         placement: 'center'
       },
       {
-        text: 'a refined profile portrait of a human eye and face with crisp iris fibers and natural eyelashes set beside a precision mechanical camera shutter ring seamlessly embedded into the surrounding skin',
+        text: 'a close profile portrait of a human face with razor-sharp iris fibers set beside precision brushed-brass mechanical aperture blades integrated into the temple',
         placement: 'center'
       },
       {
-        text: 'a human-scale editorial portrait where soft natural skin tone and fine collarbone shadows blend into sculpted smoked quartz facets with internal light dispersion',
+        text: 'a fine-art editorial portrait where natural collarbone shadows blend organically into sculpted smoked-quartz crystal facets with internal dispersion',
         placement: 'center'
       }
     ])
@@ -262,29 +465,32 @@ const CATEGORIES = [
   {
     id: 'submerged-venetian-palazzo',
     label: 'Potopljena venecijanska palata',
+    lightingGroup: 'underwater',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Over-under dokumentarni kadar • Venecijanska gotička palata napola pod vodom lagune a napola na otvorenom vazduhu.',
+      'RAW_1080.3FR • Over-under dokumentarni kadar • Venecijanska gotička palata napola pod vodom lagune, a napola na vazduhu.',
     subjects: wrapSubjects([
       {
-        text: 'a wide cross-section view of an entire sunken Venetian Gothic palazzo resting on the seabed with its lower half submerged in crystal clear deep blue Mediterranean water showing shimmering caustic light patterns across ornate stone carvings and a decaying fresco while its upper half rises into open air with gilded crumbling architecture',
+        text: 'an over-under split-level architectural view of a Venetian Gothic palazzo with its lower arches submerged in crystal-clear azure water showing dancing light caustics over carved stone, while its gilded upper loggias rise into open air',
         placement: 'center'
       },
       {
-        text: 'a split-level wide view of an entire ancient Venetian palazzo half-submerged in clear azure sea water with delicate caustic ripples dancing over carved stone arches and faded wall frescoes below the waterline while weathered gilded cornices and open Gothic loggias meet the sky above',
+        text: 'a wide split-waterline view of an ancient Venetian palace half-submerged in clear Mediterranean water with delicate caustic ripples across faded frescoes below the surface and sunlit weathered Istrian stonework above',
         placement: 'center'
       },
       {
-        text: 'a wide view of a half-sunken Venetian Gothic hall where shimmering underwater caustics and fine suspended particles illuminate carved stone tracery and damp fresco remnants below while dry gilded stonework and crumbling arches stand exposed above the surface',
+        text: 'a half-sunken Venetian Gothic courtyard where underwater sunbeams illuminate submerged marble columns and stone tracery below the waterline while dry arched balconies stand open to the sky',
         placement: 'center'
       },
       {
-        text: 'a documentary over-under wide study of an entire sunken Venetian Gothic palace showing intricate caustics across submerged carved stone and decaying fresco pigment in deep blue water paired with crumbling gilded facades open to the air above',
+        text: 'a documentary over-under wide composition of a sunken Venetian palazzo facade pairing submerged carved stone colonnades in clear turquoise lagoon water with ornate upper Gothic windows above the waves',
         placement: 'center'
       },
       {
-        text: 'a dramatic over-under wide composition of an entire sunken Venetian palazzo with shimmering light networks on submerged stone carvings and fading frescoes below the surface and crumbling gilded Gothic architecture open to the sky above',
+        text: 'a dramatic split-level architectural study of a flooded Venetian palace hall with crisp underwater caustics on mosaic floors below and weathered gilded cornices above the water surface',
         placement: 'center'
       }
     ])
@@ -292,29 +498,32 @@ const CATEGORIES = [
   {
     id: 'infinite-library-of-aerogel',
     label: 'Beskonačna biblioteka od aerogela',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      '24mm tilt-shift • Monumentalna arhitektura biblioteke od poluprovidnog aerogela sa galerijama i stepeništima.',
+      'IQ4_6021.IIQ • 24mm tilt-shift • Monumentalna arhitektura biblioteke od poluprovidnog aerogela sa galerijama.',
     subjects: wrapSubjects([
       {
-        text: 'a wide-angle cinematic shot inside an infinite brutalist-style library where all shelving units, floors, and stairs are constructed from monolithic translucent silica aerogel receding into a hazy atmospheric vanishing point with dust motes dancing in soft cool sunlight',
+        text: 'a monumental brutalist library interior where towering shelving galleries, cantilevered stairs, and walkways are sculpted from monolithic translucent pale-blue silica aerogel receding into soft atmospheric haze',
         placement: 'left'
       },
       {
-        text: 'towering brutalist balconies, spiral staircases, and deep archive shelves carved out of pale blue-tinted silica aerogel with cool volumetric shafts filtering through the translucent slabs into a misty distance',
+        text: 'soaring brutalist balconies, spiral staircases, and deep archive alcoves carved from luminous translucent aerogel slabs diffusing cool daylight across floating dust motes',
         placement: 'right'
       },
       {
-        text: 'an endless cavernous hall of monolithic aerogel columns, stepped galleries, and floating reading bridges dissolving into soft atmospheric haze with floating dust motes in cool light',
+        text: 'an endless architectural hall of monolithic silica-aerogel columns, stepped reading terraces, and suspended bridges dissolving into a misty vanishing point',
         placement: 'center'
       },
       {
-        text: 'a brutalist atrium built entirely from ethereal translucent aerogel walls, stepped tiers, and deep alcoves where cool diffused daylight scatters through porous glass-like edges toward a distant horizon',
+        text: 'a serene brutalist atrium built entirely from porous glass-like aerogel walls and stepped tiers scattering soft opalescent light through its edges',
         placement: 'left'
       },
       {
-        text: 'a dramatic architectural perspective along rows of monolithic aerogel bookshelves and monumental brutalist stairs fading into a pale misty fog with fine dust particles suspended in cool light beams',
+        text: 'a dramatic architectural perspective along rows of translucent aerogel archive shelves and monumental stairs fading into pale morning mist',
         placement: 'right'
       }
     ])
@@ -322,29 +531,32 @@ const CATEGORIES = [
   {
     id: 'ferrofluid-sculpture',
     label: 'Skulptura od ferofluida',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'macro',
+    rawGroup: 'exrOptical',
     previewImage:
-      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=85',
+      'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'High-speed 1/4000s • Laboratorijski snimak ferofluida pod dejstvom neodimijumskog magneta na mokrom opsidijanu.',
+      'render_4099.EXR • High-speed 1/4000s • Ferofluid pod dejstvom neodimijumskog magneta na mokrom opsidijanu.',
     subjects: wrapSubjects([
       {
-        text: 'a complete sculptural blob of black ferrofluid reacting to a powerful Neodymium magnet beneath it, pulling the fluid into sharp, spiky, fractal magnetic field formations on a perfectly reflective wet obsidian surface',
+        text: 'a complete sculptural crown of glossy black ferrofluid pulled into razor-sharp fractal magnetic spikes over a submerged neodymium magnet on a mirror-wet obsidian plate',
         placement: 'center'
       },
       {
-        text: 'a complete high-speed liquid ferrofluid cluster forming dense interlocking magnetic spikes and rhythmic ridges above a submerged neodymium core across the dark metallic peaks',
+        text: 'a high-speed liquid ferrofluid cluster forming rhythmic interlocking metallic peaks and mirror-smooth valleys across a dark glass stage',
         placement: 'center'
       },
       {
-        text: 'an entire sculptural ferrofluid dome splitting into fine needle-like magnetic flux columns over a mirror-dark wet obsidian slab in a dark laboratory chamber',
+        text: 'an entire symmetrical ferrofluid dome splitting into needle-sharp magnetic flux spires with crisp silver-blue rim reflections',
         placement: 'center'
       },
       {
-        text: 'a complete dense black ferrofluid cluster pulled into towering fractal spires by dual magnetic fields beneath a wet black glass stage',
+        text: 'dual interacting ferrofluid sculptures pulled into towering liquid-chrome spikes by opposing magnetic fields on wet black basalt',
         placement: 'center'
       },
       {
-        text: 'a complete symmetrical crown of sharp black ferrofluid spikes sculpted by magnetic attraction on a wet obsidian mirror plane',
+        text: 'a precision macro capture of viscous black ferrofluid geometry showcasing mirror-like surface tension on a dark laboratory plinth',
         placement: 'center'
       }
     ])
@@ -352,29 +564,32 @@ const CATEGORIES = [
   {
     id: 'frozen-strawberry-micro-scan',
     label: 'Mikro-sken zamrznute jagode',
+    lightingGroup: 'cryoLab',
+    opticsGroup: 'macro',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Kriogeni makro snimak • Zamrznuta jagoda sa kristalima inja u laboratoriji.',
+      'IQ4_7012.IIQ • Kriogeni makro snimak • Zamrznuta jagoda sa kristalima inja i leda u tamnoj laboratoriji.',
     subjects: wrapSubjects([
       {
-        text: 'a single complete perfectly ripe strawberry undergoing cryopreservation with an intricate lattice of microscopic ice crystals and hoarfrost across its entire surface while internal cold illumination reveals its translucent red cellular structure and frozen achenes in razor focus',
+        text: 'a single complete ripe strawberry undergoing cryopreservation, covered in an intricate lattice of microscopic ice crystals and hoarfrost with glowing ruby cellular translucency',
         placement: 'center'
       },
       {
-        text: 'a complete cryopreserved wild strawberry cross-section showing frost-rimmed cellular walls, delicate ice needles along the flesh, and deep crimson translucent pulp',
+        text: 'a precision botanical cross-section of a flash-frozen wild strawberry revealing frost-rimmed cellular walls, delicate ice needles, and deep crimson pulp',
         placement: 'center'
       },
       {
-        text: 'a complete scientific studio study of an entire frozen strawberry with leafy calyx encrusted in micro-hoarfrost and frost-covered achenes',
+        text: 'a complete frozen strawberry with its green calyx encrusted in crystalline hoarfrost dendrites and tack-sharp golden achenes',
         placement: 'center'
       },
       {
-        text: 'a single complete deep-crimson strawberry suspended in sub-zero cryo-vapor with microscopic frost dendrites forming across its entire dimpled skin',
+        text: 'a single deep-crimson strawberry suspended in faint sub-zero nitrogen vapor with feathery frost crystals across its dimpled skin',
         placement: 'center'
       },
       {
-        text: 'a laboratory macro capture of a complete frozen strawberry where crystalline achenes sit in tack-sharp focus amidst frosted red pulp',
+        text: 'an ultra-sharp cryo-macro study of a whole frosted strawberry catching crisp cold rim highlights across every ice crystal',
         placement: 'center'
       }
     ])
@@ -382,33 +597,36 @@ const CATEGORIES = [
   {
     id: 'natgeo-bbc-wildlife',
     label: 'National Geographic i BBC živi svet',
+    lightingGroup: 'daylight',
+    opticsGroup: 'telephoto',
+    rawGroup: 'wildlifeAction',
     previewImage:
       'https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Telephoto wildlife • Divlje životinje isključivo u svom prirodnom staništu (Arktik, Himalaji, tajga, savana).',
+      'DSC_8423.NEF / A1_4092.ARW • Divlje životinje u prirodnom staništu (Arktik, Himalaji, tajga, okean).',
     subjects: wrapSubjects([
       {
-        text: 'a full-body polar bear prowling low across slushy sea ice and shallow freezing meltwater in the high Arctic',
+        text: 'a full-body polar bear prowling low across fractured sea ice and freezing Arctic meltwater with visible breath vapor',
         placement: 'left'
       },
       {
-        text: 'a massive full-body polar bear wading through icy coastal water and wet snow at eye level with falling snowflakes',
+        text: 'a massive full-body polar bear wading through icy coastal surf during light snowfall at eye level',
         placement: 'right'
       },
       {
-        text: 'a lone full-body snow leopard stalking across steep jagged granite ridges in the high Himalayas',
+        text: 'a lone full-body snow leopard stalking silently along steep snow-dusted granite ridges in the high Himalayas',
         placement: 'left'
       },
       {
-        text: 'a full-body Arctic fox with thick white winter coat moving silently across deep windswept snowdrifts',
+        text: 'a full-body Arctic fox in thick winter-white fur trotting across windswept tundra snowdrifts',
         placement: 'right'
       },
       {
-        text: 'a solitary full-body Siberian tiger walking silently through deep snow-covered boreal taiga forest with frost riming its fur',
+        text: 'a solitary full-body Amur tiger walking through snow-blanketed boreal pine forest with frost riming its whiskers',
         placement: 'left'
       },
       {
-        text: 'a pod of humpback whales breaching gracefully through deep indigo pelagic ocean waters off a rugged coastal cliff',
+        text: 'a humpback whale breaching powerfully above deep indigo sub-polar ocean swells with cascading sea spray',
         placement: 'center'
       }
     ])
@@ -416,29 +634,32 @@ const CATEGORIES = [
   {
     id: 'marine-underwater-life',
     label: 'Podvodni i rečni živi svet',
+    lightingGroup: 'underwater',
+    opticsGroup: 'universal',
+    rawGroup: 'wildlifeAction',
     previewImage:
       'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Podvodna optika • Morske i rečne vrste isključivo u svom prirodnom podvodnom ekosistemu.',
+      'IMG_9104.CR2 • Podvodna optika • Morske vrste u autentičnom podvodnom ekosistemu sa kaustikom.',
     subjects: wrapSubjects([
       {
-        text: 'a complete full-body humpback whale gliding smoothly through deep pelagic ocean water',
+        text: 'a complete full-body humpback whale gliding effortlessly through deep cobalt pelagic ocean water',
         placement: 'left'
       },
       {
-        text: 'a complete full-body great white shark cruising silently above sandy ocean seabed in clear cool blue water',
+        text: 'a complete great white shark cruising calmly above rippled white seabed sand in crystal-clear blue water',
         placement: 'right'
       },
       {
-        text: 'a complete green sea turtle swimming effortlessly over a vibrant natural coral reef',
+        text: 'a complete green sea turtle gliding gracefully over a vibrant natural coral reef garden',
         placement: 'left'
       },
       {
-        text: 'a complete giant manta ray sweeping its wide wings through open blue ocean water',
+        text: 'a giant oceanic manta ray banking smoothly with wide pectoral wings through open sapphire water',
         placement: 'center'
       },
       {
-        text: 'a complete Pacific octopus camouflaged along rocky marine reef ledges in crystal-clear coastal water',
+        text: 'a complete giant Pacific octopus moving across textured volcanic reef ledges in clear coastal water',
         placement: 'right'
       }
     ])
@@ -446,29 +667,32 @@ const CATEGORIES = [
   {
     id: 'underwater-cafes-sunken-worlds',
     label: 'Podvodni kafei i potopljeni svetovi',
+    lightingGroup: 'underwater',
+    opticsGroup: 'architectural',
+    rawGroup: 'cinemaLeica',
     previewImage:
       'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Podvodna kinematografija • Ronilac pored potopljenog bistroa i olupine jedrenjaka na morskom dnu.',
+      'A001_C008.ari • Podvodna kinematografija • Ronilac pored potopljenog bistroa i olupine jedrenjaka.',
     subjects: wrapSubjects([
       {
-        text: 'a full-body scuba diver in a sleek black-and-gold wetsuit swimming past a submerged vintage bistro cafe terrace with warm glowing globe lamps and a massive sunken wooden galleon on the seabed',
+        text: 'a full-body scuba diver in a sleek black-and-gold wetsuit gliding past a submerged Parisian-style bistro terrace with warm waterproof globe lamps and a sunken wooden galleon resting behind',
         placement: 'left'
       },
       {
-        text: 'a full-body scuba diver leaning over a round bistro table with a porcelain cup and glass on a submerged cafe patio while a towering antique sailing ship rests on the ocean floor behind',
+        text: 'a full-body diver hovering beside a marble-topped underwater cafe table with porcelain cups while a weathered antique tall ship rises from the sandy seabed in the distance',
         placement: 'left'
       },
       {
-        text: 'a full-body diver gliding horizontally past a submerged outdoor cafe awning and small bistro chairs with a weathered sailing vessel rising from the sandy seabed',
+        text: 'a full-body scuba diver swimming past a submerged stone cafe colonnade and bentwood chairs beside an ancient ship hull on the ocean floor',
         placement: 'right'
       },
       {
-        text: 'a full-body scuba diver hovering near a candlelit marble-topped cafe table and brass railing on the ocean floor beside a colossal sunken tall ship',
+        text: 'a full-body diver exploring a sunken outdoor espresso terrace illuminated by warm amber lanterns amidst drifting reef fish',
         placement: 'left'
       },
       {
-        text: 'a full-body diver approaching a classic submerged cafe facade with warm glowing lamps and bentwood chairs on the reef floor',
+        text: 'a full-body diver approaching a submerged Belle Époque cafe awning and wrought-iron railing on a sunlit sandy reef floor',
         placement: 'right'
       }
     ])
@@ -476,273 +700,564 @@ const CATEGORIES = [
   {
     id: 'extreme-weather-sky',
     label: 'Ekstremni vremenski i nebeski fenomeni',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'IMAX 70mm atmosferska fotografija • Superćelijski oblaci, polarna svetlost i oluje nad otvorenim predelima.',
+      'RAW_5502.3FR • IMAX 70mm atmosferska fotografija • Superćelijski oblaci, polarna svetlost i oluje.',
     subjects: wrapSubjects([
-      { text: 'towering dark storm clouds with distant lightning bolts illuminating a turbulent deep ocean swell', placement: 'left' },
-      { text: 'vivid emerald and violet northern lights dancing above snow-covered arctic peaks and a frozen fjord', placement: 'right' },
-      { text: 'dramatic sunbeams breaking through dense low mist over rugged mountain ridges', placement: 'center' },
-      { text: 'a massive supercell cloud formation casting deep shadow across wide open prairie plains', placement: 'left' },
-      { text: 'swirling sea fog rolling over steep coastal cliffs as pale twilight settles across the ocean horizon', placement: 'right' }
+      {
+        text: 'towering mesocyclone storm clouds with forked lightning bolts illuminating turbulent dark ocean swells',
+        placement: 'left'
+      },
+      {
+        text: 'vivid emerald and violet aurora borealis ribbons dancing across a crisp polar sky above snow-covered fjord peaks',
+        placement: 'right'
+      },
+      {
+        text: 'dramatic crepuscular sunbeams breaking through dense storm clouds over jagged highland mountain ridges',
+        placement: 'center'
+      },
+      {
+        text: 'a colossal sculpted supercell storm structure casting a deep slate shadow across golden prairie plains',
+        placement: 'left'
+      },
+      {
+        text: 'dense coastal sea fog cascading like a waterfall over sheer basalt cliffs into the ocean',
+        placement: 'right'
+      }
     ])
   },
   {
     id: 'futuristic-architecture',
     label: 'Futuristička arhitektura i monoliti',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      '24mm tilt-shift arhitektura • Objekti uklopljeni u realne pejzaže kanjona, planina, šuma i obala.',
+      'IQ4_8820.IIQ • 24mm tilt-shift arhitektura • Brutalistički i moderni objekti u pejzažima litica i vodopada.',
     subjects: wrapSubjects([
-      { text: 'a complete cantilevered glass and raw concrete architectural pavilion jutting out from a sheer red-rock desert cliff', placement: 'left' },
-      { text: 'an entire monumental dark basalt architectural pavilion standing in a vast misty highland valley', placement: 'right' },
-      { text: 'a complete sleek curved glass-and-steel observatory perched on a snowy alpine mountain ridge', placement: 'center' },
-      { text: 'a complete sculptural smoked-glass residence built onto dark volcanic coastal rock beside calm ocean water', placement: 'left' },
-      { text: 'an entire towering geometric stone-and-glass tower rising above a low sea of mountain clouds', placement: 'right' }
+      {
+        text: 'a cantilevered raw-concrete and structural-glass architectural pavilion jutting dramatically from a sheer red-rock canyon cliff',
+        placement: 'left'
+      },
+      {
+        text: 'a monumental dark basalt cultural sanctuary with warm amber interior glow standing in a misty highland valley',
+        placement: 'right'
+      },
+      {
+        text: 'a sleek curved glass-and-brushed-steel alpine observatory anchored onto a snow-dusted granite summit ridge',
+        placement: 'center'
+      },
+      {
+        text: 'a tiered brutalist concrete eco-resort overgrown with hanging botanical gardens built into a misty waterfall gorge',
+        placement: 'left'
+      },
+      {
+        text: 'a monolithic travertine desert retreat with a sunken courtyard firepit and zero-edge reflection pool',
+        placement: 'right'
+      }
     ])
   },
   {
     id: 'luxury-fragrances-spirits',
     label: 'Luksuzna pića, parfemi i bočice',
+    lightingGroup: 'culinary',
+    opticsGroup: 'universal',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Komercijalna fotografija • Bočice parfema i kristalnih dekantera u realnom enterijeru (bar od hrasta, mermerni pult, garderoba).',
+      'H6D_4410.3FR • Komercijalna fotografija • Bočice parfema i kristalni dekanteri bez teksta i etiketa.',
     subjects: wrapSubjects([
-      { text: 'a complete heavy square glass fragrance bottle with its dark brushed metal cap resting on a honed travertine vanity counter', placement: 'center' },
-      { text: 'a complete crystal decanter filled with aged amber whiskey beside a cut-glass rocks tumbler on a dark walnut bar counter', placement: 'center' },
-      { text: 'a complete minimalist smoked-glass perfume flacon standing on a dark marble bathroom console beside a folded linen towel', placement: 'center' },
-      { text: 'a complete ornate dark amber glass bottle with brushed brass accents resting on a leather-inlaid dressing table', placement: 'center' },
-      { text: 'a complete sleek architectural glass fragrance bottle beside a crystal tumbler on a polished stone lounge table', placement: 'center' }
+      {
+        text: 'a heavy beveled architectural glass fragrance flacon with brushed gunmetal cap and amber liquid, completely unmarked with zero labels or text',
+        placement: 'center'
+      },
+      {
+        text: 'a hand-cut crystal whiskey decanter filled with rich mahogany-amber spirit beside a heavy crystal rocks glass with a single clear ice sphere, zero labels',
+        placement: 'center'
+      },
+      {
+        text: 'a minimalist smoked-obsidian glass perfume bottle with a solid brushed-brass cylindrical cap catching warm rim light, zero typography',
+        placement: 'center'
+      },
+      {
+        text: 'a fluted crystal cognac carafe with luminous copper-gold reflections resting beside two tulip tasting glasses, zero branding',
+        placement: 'center'
+      },
+      {
+        text: 'a sleek monolithic emerald-tinted optical glass fragrance bottle with a weighted gold stopper, completely free of text or logos',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'ancient-abandoned-sanctuaries',
     label: 'Napušteni i drevni prostori u prirodi',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
-      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85',
+      'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Kodak Portra 400 • Drevne kamene ruševine, akvadukti i vodenice u šumi i planinskim klisurama.',
+      'GFX_6109.RAF • Drevne kamene ruševine, akvadukti i hramovi u šumi i planinskim klisurama.',
     subjects: wrapSubjects([
-      { text: 'complete weathered stone arches of an ancient Roman ruin overgrown with wild moss and forest ferns', placement: 'left' },
-      { text: 'an old stone aqueduct stretching across a misty green valley with dense woodland and a quiet river below', placement: 'right' },
-      { text: 'a quiet historic stone monastery courtyard with cracked plaster walls, tall arched windows, and wild ivy', placement: 'center' },
-      { text: 'a complete abandoned stone watermill beside a rushing mountain stream surrounded by wet boulders and autumn foliage', placement: 'right' },
-      { text: 'complete weathered marble temple columns standing in shallow calm coastal water at twilight', placement: 'left' }
+      {
+        text: 'weathered limestone arches of an ancient classical sanctuary overgrown with emerald moss and wild woodland ferns',
+        placement: 'left'
+      },
+      {
+        text: 'a monumental ancient stone aqueduct spanning a misty forested mountain gorge above a rushing turquoise river',
+        placement: 'right'
+      },
+      {
+        text: 'a quiet historic stone monastery cloister with carved colonnades, rain-washed flagstones, and climbing ivy',
+        placement: 'center'
+      },
+      {
+        text: 'an old stone watermill nestled beside a cascading mountain stream framed by mossy boulders and autumn trees',
+        placement: 'right'
+      },
+      {
+        text: 'weathered fluted marble temple columns rising from calm shallow Mediterranean coastal water',
+        placement: 'left'
+      }
     ])
   },
   {
     id: 'night-automotive-urban',
     label: 'Noćni urbani i auto-moto kadrovi',
+    lightingGroup: 'night',
+    opticsGroup: 'universal',
+    rawGroup: 'cinemaLeica',
     previewImage:
       'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Leica SL2-S noćni kadar • Automobili na mokrom asfaltu bulevara, planinskih prevoja i obalskih puteva sa upaljenim svetlima i besprekornim metalik lakom.',
+      'LEICA_M11.DNG / C001.R3D • Vozila sa upaljenim svetlima, besprekornim metalik lakom i sjajnim karbonom.',
     subjects: wrapSubjects([
-      { text: 'a complete sleek dark metallic sports coupe with flawless mirror-gloss clearcoat driving along a rain-slicked city boulevard at night with bright glowing LED headlights and red taillights powered on', placement: 'center' },
-      { text: 'a complete modern grand tourer with immaculate high-gloss metallic paintwork parked under warm streetlamps on wet European cobblestone streets after midnight with illuminated headlights and taillights', placement: 'center' },
-      { text: 'a complete metallic obsidian performance car with pristine mirror-finish paint cruising along a misty mountain highway at night with crisp white LED headlight beams turned on', placement: 'center' },
-      { text: 'a complete lone sports coupe in flawless high-gloss metallic silver-grey paint on a coastal cliff road at night beside dark ocean waves with glowing headlights and red rear light bar', placement: 'center' },
-      { text: 'a complete luxury performance sedan with spotless mirror-gloss metallic bodywork parked along an illuminated modern waterfront promenade at blue-hour nightfall with headlights powered on', placement: 'center' }
+      {
+        text: 'a sleek dark metallic titanium sports coupe with glossy exposed carbon-fiber aero splitters and spotless mirror-gloss clearcoat driving on wet asphalt at night with bright white LED headlights and crimson taillights powered on, zero bodywork anomalies',
+        placement: 'left'
+      },
+      {
+        text: 'a modern luxury grand tourer finished in flawless high-gloss metallic midnight-emerald paint with glossy woven carbon-fiber roof and side mirrors, parked on rain-slicked European cobblestones with illuminated LED headlamps and rear light bar',
+        placement: 'left'
+      },
+      {
+        text: 'a low-slung metallic obsidian supercar featuring visible high-gloss carbon-fiber side blades and immaculate mirror-finish bodywork cruising a dark alpine pass road with piercing white LED projector beams turned on',
+        placement: 'left'
+      },
+      {
+        text: 'a sculpted performance coupe in liquid-smooth metallic silver-grey paintwork with glossy carbon-fiber hood vents and active glowing LED headlights and taillights along a coastal cliff road at night',
+        placement: 'left'
+      },
+      {
+        text: 'an executive flagship sports sedan combining flawless mirror-gloss metallic gunmetal paint and glossy carbon-fiber trim, parked along an architectural waterfront promenade at night with all LED light signatures brightly illuminated',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'nature-seasons-rivers',
     label: 'Priroda: Godišnja doba, planine i reke',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Fujifilm Velvia 50 • Planinske reke, kanjoni, jezera i vrhovi kroz sva četiri godišnja doba.',
+      'GFX_7204.RAF • Planinske reke, kanjoni, jezera i vrhovi kroz sva četiri godišnja doba.',
     subjects: wrapSubjects([
-      { text: 'a wild mountain river winding through a lush spring alpine valley filled with blooming wildflowers and emerald birch trees', placement: 'left' },
-      { text: 'a crystal-clear turquoise alpine river carving through sun-drenched summer granite gorges lined with pine forests', placement: 'right' },
-      { text: 'a calm broad autumn river reflecting fiery amber, copper, and crimson forest foliage beneath misty mountain ridges', placement: 'center' },
-      { text: 'a dramatic jagged alpine mountain peak catching warm alpenglow at sunrise above a mirror-still glacial lake', placement: 'right' },
-      { text: 'a cascading mountain waterfall feeding a wide emerald river through a steep rocky canyon in spring thaw', placement: 'center' }
+      {
+        text: 'a wild glacial river winding through a lush spring alpine valley carpeted with blooming wildflowers and emerald larches',
+        placement: 'left'
+      },
+      {
+        text: 'a crystal-clear turquoise mountain river carving through sunlit granite canyon walls lined with old-growth pines',
+        placement: 'right'
+      },
+      {
+        text: 'a calm broad autumn river reflecting fiery amber, copper, and crimson deciduous forests beneath misty peaks',
+        placement: 'center'
+      },
+      {
+        text: 'jagged snow-draped alpine summits catching warm rose-gold alpenglow above a mirror-still mountain tarn',
+        placement: 'right'
+      },
+      {
+        text: 'tiered mountain waterfalls feeding an emerald river basin surrounded by moss-covered boulders in spring thaw',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'surreal-fantasy-worlds',
     label: 'Nadrealni svetovi i fantazija',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'cinemaLeica',
     previewImage:
       'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'ACEScg kinematografski pejzaži • Kamene citadele iznad oblaka, svetionici na hridima i drevne pećine.',
+      'A001_C004.ari • ACEScg kinematografski pejzaži • Kamene citadele iznad oblaka, svetionici i drevne pećine.',
     subjects: wrapSubjects([
-      { text: 'an entire grand ancient stone citadel built atop a high mountain peak rising above a sea of golden-lit clouds with waterfalls pouring down the cliffs', placement: 'center' },
-      { text: 'a complete sculpted bronze-and-stone dragon perched on a carved pedestal inside a grand vaulted stone castle hall', placement: 'center' },
-      { text: 'an entire colossal floating rock island with ancient stone ruins and waterfalls suspended above a misty alpine valley', placement: 'center' },
-      { text: 'an entire towering bioluminescent ancient tree growing inside a vast subterranean cavern with stone walkways and underground pools', placement: 'center' },
-      { text: 'a complete solitary stone lighthouse standing on a jagged coastal basalt spire amidst crashing ocean waves', placement: 'right' }
+      {
+        text: 'a monumental ancient stone citadel crowning a sheer mountain spire above a golden sea of clouds with cascading waterfalls',
+        placement: 'center'
+      },
+      {
+        text: 'a colossal sculpted bronze-and-basalt guardian dragon poised on a stone plinth inside a sunlit vaulted cathedral hall',
+        placement: 'center'
+      },
+      {
+        text: 'suspended monolithic rock islands with ancient stone arches and waterfalls drifting above a misty alpine valley',
+        placement: 'center'
+      },
+      {
+        text: 'a towering bioluminescent ancient tree illuminating a vast subterranean limestone cavern with still mirror pools',
+        placement: 'center'
+      },
+      {
+        text: 'a solitary weathered stone lighthouse anchored to a jagged basalt sea stack amidst towering ocean spray',
+        placement: 'right'
+      }
     ])
   },
   {
     id: 'unusual-luxury-collisions',
     label: 'Neobični luksuzni sudari',
+    lightingGroup: 'daylight',
+    opticsGroup: 'universal',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Urednički koncepti • Luksuzni objekti u neočekivanim ali potpuno prirodnim ambijentima.',
+      'RAW_3319.3FR • Urednički koncepti • Luksuzni objekti u neočekivanim, potpuno prirodnim ambijentima.',
     subjects: wrapSubjects([
-      { text: 'a complete fine mechanical wristwatch resting on a brass stand inside a glass bell jar placed on a mossy forest table surrounded by ferns', placement: 'center' },
-      { text: 'a complete sleek champagne-gold metallic supercar with flawless high-gloss paintwork and illuminated LED headlights parked on a scenic alpine mountain pass turnout with a camera drone hovering above the valley', placement: 'center' },
-      { text: 'a complete vintage leather-bound book resting on a weathered wooden dock beside a misty forest lake', placement: 'center' },
-      { text: 'a complete crystal decanter and two glasses set on an outdoor wooden table overlooking a mountain river at twilight', placement: 'center' },
-      { text: 'a complete sleek luxury coupe with pristine mirror-gloss metallic paintwork and glowing headlights parked on a quiet gravel overlook beside a mirror-still autumn mountain lake', placement: 'center' }
+      {
+        text: 'an unmarked skeleton mechanical wristwatch on a brushed brass stand inside a glass bell jar resting on a mossy forest boulder surrounded by ferns',
+        placement: 'center'
+      },
+      {
+        text: 'a champagne-gold metallic supercar with glossy carbon-fiber aero trim and glowing LED headlights parked on a high alpine pass overlook while a cinema drone hovers above',
+        placement: 'center'
+      },
+      {
+        text: 'a hand-tooled cognac leather travel trunk resting at the end of a weathered timber pier jutting into a misty mountain lake',
+        placement: 'center'
+      },
+      {
+        text: 'an unmarked crystal whiskey decanter and two cut-glass tumblers arranged on a natural slate boulder beside a rushing highland river',
+        placement: 'center'
+      },
+      {
+        text: 'a mirror-gloss metallic dark-green grand tourer with glossy carbon-fiber splitters and illuminated LED lights parked beside a mirror-still autumn lake',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'cinematic-portraits-glamour',
     label: 'Filmski portreti i glamur',
+    lightingGroup: 'culinary',
+    opticsGroup: 'portrait',
+    rawGroup: 'cinemaLeica',
     previewImage:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Arri Alexa 65 85mm Prime • Večernja moda i portreti u istorijskim salonima, galerijama i bibliotekama.',
+      'A001_C001.ari / LEICA_M11.DNG • Večernja moda i portreti u istorijskim salonima i galerijama.',
     subjects: wrapSubjects([
-      { text: 'a full-length poised woman with blonde bob hair in a structured crimson satin evening gown standing inside a grand historic palace hall with crystal chandeliers', placement: 'left' },
-      { text: 'a three-quarter editorial portrait of a person in tailored dark wool inside a classical art gallery with tall arched windows', placement: 'right' },
-      { text: 'a refined three-quarter evening portrait in an architectural salon with dark velvet drapery and warm chandelier light', placement: 'center' },
-      { text: 'a full-length striking editorial figure in a structured emerald silk coat standing beside a grand marble staircase', placement: 'left' },
-      { text: 'an atmospheric three-quarter portrait inside a wood-paneled private library with warm desk lamp light', placement: 'left' }
+      {
+        text: 'a full-length poised woman in a structured crimson silk-satin evening gown standing inside a historic European palace hall beneath crystal chandeliers',
+        placement: 'left'
+      },
+      {
+        text: 'a three-quarter editorial portrait of a figure in bespoke charcoal wool tailoring inside a classical stone gallery with tall arched windows',
+        placement: 'right'
+      },
+      {
+        text: 'a refined evening portrait in an architectural salon framed by deep velvet drapery and warm chandelier bokeh',
+        placement: 'center'
+      },
+      {
+        text: 'a full-length editorial silhouette in a sculptural emerald silk coat standing beside a sweeping travertine staircase',
+        placement: 'left'
+      },
+      {
+        text: 'an atmospheric three-quarter portrait inside a walnut-paneled private library illuminated by warm brass reading lamps',
+        placement: 'left'
+      }
     ])
   },
   {
     id: 'unusual-photography',
     label: 'Neobične fotografije',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Konceptualna umetnička fotografija • Klavir na slanoj ravnici, čamac iznad oblaka i svetionik na crnom pesku.',
+      'RAW_6810.3FR • Konceptualna umetnička fotografija • Koncertni klavir na slanoj ravnici, čamac iznad oblaka.',
     subjects: wrapSubjects([
-      { text: 'a complete solitary wooden rowboat floating calmly above a dense sea of white clouds between snow-dusted alpine peaks', placement: 'left' },
-      { text: 'an entire antique black grand piano standing on a vast mirror-wet salt flat reflecting the sunset sky', placement: 'right' },
-      { text: 'a complete giant glass hourglass standing on a mossy clearing inside an ancient misty redwood forest', placement: 'center' },
-      { text: 'a complete vintage brass telescope mounted on a wooden tripod inside an open-dome mountain observatory at twilight', placement: 'center' },
-      { text: 'an entire solitary lighthouse standing on a narrow spit of black volcanic beach between calm ocean waters', placement: 'left' }
+      {
+        text: 'a handcrafted wooden rowboat resting serenely atop a dense sea of sunlit clouds between snow-dusted mountain peaks',
+        placement: 'left'
+      },
+      {
+        text: 'a concert-gloss black grand piano standing on a vast mirror-wet salt flat reflecting a vivid twilight horizon',
+        placement: 'right'
+      },
+      {
+        text: 'a monumental blown-glass hourglass with flowing golden sand standing in a mossy ancient redwood clearing',
+        placement: 'center'
+      },
+      {
+        text: 'a vintage polished-brass astronomical telescope on a mahogany tripod inside an open-dome mountain observatory at dusk',
+        placement: 'center'
+      },
+      {
+        text: 'a solitary whitewashed stone lighthouse standing on a narrow black volcanic sandbar between calm turquoise seas',
+        placement: 'left'
+      }
     ])
   },
   {
     id: 'womens-eyewear',
     label: 'Ženske luksuzne naočare',
+    lightingGroup: 'daylight',
+    opticsGroup: 'macro',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Luksuzni aksesoari • Ženske naočare izložene na mermernom toaletnom stolu, kožnom sedištu ili terasi.',
+      'H6D_2290.3FR • Luksuzni aksesoari • Ženske naočare bez logotipa na mermernom stolu, kožnoj konzoli ili terasi.',
     subjects: wrapSubjects([
-      { text: 'a complete pair of oversized sculptural black acetate women’s sunglasses with 18k gold temple hardware', placement: 'center' },
-      { text: 'a complete pair of avant-garde rimless titanium cat-eye sunglasses with gradient amber lenses', placement: 'center' },
-      { text: 'a complete pair of handcrafted Havana tortoiseshell women’s frames with beveled edges and gold hinges', placement: 'center' },
-      { text: 'a complete pair of geometric hexagonal gold-wire women’s sunglasses with smoked rose-tinted glass lenses', placement: 'center' },
-      { text: 'a complete pair of ultra-thin brushed champagne-titanium women’s aviator sunglasses with crystal lenses', placement: 'center' }
+      {
+        text: 'a pair of oversized sculptural black acetate women’s sunglasses with polished 18k gold hinges and smoked lenses, zero visible logos',
+        placement: 'center'
+      },
+      {
+        text: 'a pair of avant-garde rimless brushed-titanium cat-eye sunglasses with warm gradient amber optical lenses, completely unmarked',
+        placement: 'center'
+      },
+      {
+        text: 'a pair of handcrafted Havana tortoiseshell women’s sunglasses with beveled edges and champagne-gold temple hardware, zero text',
+        placement: 'center'
+      },
+      {
+        text: 'a pair of geometric gold-wire women’s sunglasses with rose-tinted crystal lenses casting soft caustic shadows, zero branding',
+        placement: 'center'
+      },
+      {
+        text: 'a pair of ultra-light champagne-titanium aviator sunglasses with anti-reflective green-tinted lenses, zero logos',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'womens-handbags',
     label: 'Ženske luksuzne torbe',
+    lightingGroup: 'daylight',
+    opticsGroup: 'universal',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Hasselblad X2D 100C • Kožne torbe na mermernom stolu butika, kožnoj fotelji ili u luksuznom garderoberu.',
+      'RAW_7741.3FR • Hasselblad X2D 100C • Kožne torbe bez logotipa na mermernom postolju butika ili u salonu.',
     subjects: wrapSubjects([
-      { text: 'an entire structured matte-black box-calfskin women’s top-handle handbag with brushed palladium clasp', placement: 'center' },
-      { text: 'an entire exotic emerald-green alligator-embossed leather evening clutch with sculpted gold frame', placement: 'center' },
-      { text: 'an entire minimalist warm-taupe full-grain Epsom leather tote bag standing upright', placement: 'center' },
-      { text: 'an entire quilted lambskin chain-strap luxury shoulder bag in deep burgundy leather', placement: 'center' },
-      { text: 'an entire architectural ivory-white saddle handbag with hand-stitched saddle seams and brass hardware', placement: 'center' }
+      {
+        text: 'a structured matte-black box-calfskin top-handle handbag with brushed palladium turn-lock hardware, strictly unmarked with zero logos',
+        placement: 'center'
+      },
+      {
+        text: 'an emerald-green alligator-embossed leather evening clutch with a sculpted 18k gold clasp frame, zero branding',
+        placement: 'center'
+      },
+      {
+        text: 'a minimalist warm-taupe full-grain leather architectural tote bag with clean saddle stitching standing upright, zero emblems',
+        placement: 'center'
+      },
+      {
+        text: 'a supple quilted burgundy lambskin shoulder bag with woven gold-chain strap, completely free of brand monograms',
+        placement: 'center'
+      },
+      {
+        text: 'an ivory full-grain leather curved saddle handbag with hand-burnished edges and brushed brass hardware, zero logos',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'luxury-home-interiors',
     label: 'Luksuzan enterijer kuća',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Architectural Digest enterijeri • Dnevni boravci, kuhinje, spavaće sobe, vinski podrumi i spa kupatila.',
+      'IQ4_9012.IIQ • Architectural Digest enterijeri • Dnevni boravci, kuhinje, spavaće sobe i spa kupatila.',
     subjects: wrapSubjects([
-      { text: 'a wide architectural view of a double-height modern penthouse living room with floor-to-ceiling bronze-framed glass, travertine fireplace, and low bouclé seating', placement: 'center' },
-      { text: 'a wide architectural view of a minimalist luxury kitchen featuring a monolithic veined Calacatta Viola marble island and smoked-oak cabinetry', placement: 'center' },
-      { text: 'a wide architectural view of a serene master bedroom suite with recessed warm cove lighting, raw linen drapery, and a honed limestone accent wall', placement: 'center' },
-      { text: 'a wide architectural view of a sculptural spa bathroom with a freestanding carved black-basalt soaking tub overlooking an indoor Zen garden courtyard', placement: 'center' },
-      { text: 'a wide architectural view of an executive private library with floor-to-ceiling matte walnut bookshelves, brass reading lamps, and cognac leather lounge chairs', placement: 'center' }
+      {
+        text: 'a double-height modern penthouse living room featuring floor-to-ceiling bronze-framed glass, a monolithic travertine fireplace, and cream bouclé modular seating',
+        placement: 'center'
+      },
+      {
+        text: 'a minimalist architectural kitchen anchored by a bookmatched Calacatta Viola marble waterfall island and smoked-oak cabinetry',
+        placement: 'center'
+      },
+      {
+        text: 'a serene master bedroom suite with warm recessed cove lighting, Belgian linen drapery, and a fluted limestone feature wall',
+        placement: 'center'
+      },
+      {
+        text: 'a skylit private cave-and-marble spa bathroom with a cantilevered carved stone soaking pool overlooking a tranquil courtyard',
+        placement: 'center'
+      },
+      {
+        text: 'an executive private library with floor-to-ceiling matte walnut bookshelves, warm architectural brass lighting, and cognac leather lounge chairs',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'oceanfront-villas',
     label: 'Luksuzan eksterijer vila na obali okeana',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Eksterijeri vila • Rezidencije na obali okeana sa bazenima, terasama i pogledom na otvoreno more.',
+      'IQ4_3490.IIQ • Eksterijeri vila • Rezidencije na obali okeana sa infiniti bazenima i terasama.',
     subjects: wrapSubjects([
-      { text: 'an entire cantilevered white-concrete and glass cliffside modern villa with a zero-edge infinity pool merging into the deep blue ocean', placement: 'center' },
-      { text: 'an entire sprawling Mediterranean limestone coastal estate with sunken firepit lounge terraces overlooking dramatic rocky cliffs', placement: 'center' },
-      { text: 'an entire tropical minimalist teak-and-basalt oceanfront villa surrounded by reflection ponds and palm trees above turquoise water', placement: 'center' },
-      { text: 'an entire multi-level architectural coastal mansion with glowing warm interior lights reflecting across a glassy infinity pool at blue hour', placement: 'center' },
-      { text: 'an entire isolated Nordic coastal glass-and-granite villa anchored onto rugged dark sea cliffs facing a calm steel-blue ocean', placement: 'center' }
+      {
+        text: 'a cantilevered white architectural-concrete cliffside villa with a glass-edged infinity pool merging into the deep sapphire ocean',
+        placement: 'center'
+      },
+      {
+        text: 'a Mediterranean honed-limestone coastal estate with a sunken travertine firepit terrace and ancient olive courtyard overlooking the sea',
+        placement: 'center'
+      },
+      {
+        text: 'a minimalist teak-and-black-basalt tropical oceanfront villa surrounded by reflection ponds above turquoise lagoon water',
+        placement: 'center'
+      },
+      {
+        text: 'a multi-level contemporary coastal residence glowing with warm interior light beside a mirror-still infinity pool overlooking rocky sea cliffs',
+        placement: 'center'
+      },
+      {
+        text: 'an architectural charred-timber and glass Nordic coastal house anchored onto dark volcanic rocks above a calm steel-blue inlet',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'forest-cabins',
     label: 'Luksuzan enterijer koliba u šumi',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Planinske i šumske kolibe • Drvene grede, kamini, saune i panoramski prozori ka borovoj šumi.',
+      'RAW_2188.3FR • Planinske i šumske kolibe • Drvene grede, kamini, saune i panoramski prozori ka borovoj šumi.',
     subjects: wrapSubjects([
-      { text: 'a wide interior view of an A-frame luxury forest cabin living room with soaring charred-cedar beams, a suspended matte-black fireplace, and panoramic glass framing misty pines', placement: 'center' },
-      { text: 'a wide interior view of a cozy ultra-luxury timber-and-stone woodland sanctuary with low shearling armchairs, raw river-stone hearth, and tall moss-covered forest views', placement: 'center' },
-      { text: 'a wide interior view of a modern Scandinavian woodland cabin bedroom with warm Douglas-fir paneling, wool throws, and floor-to-ceiling windows looking into snowy spruce trees', placement: 'center' },
-      { text: 'a wide interior view of a secluded forest cabin spa lounge featuring a cedar wood-fired sauna, cold plunge stone basin, and rain-streaked glass overlooking dense ferns', placement: 'center' },
-      { text: 'a wide interior view of a minimalist Japanese-inspired forest cabin tea room with tatami-level seating, shoji-screen light diffusion, and open sliding doors to a misty cedar forest', placement: 'center' }
+      {
+        text: 'an A-frame luxury forest chalet living room with soaring charred-cedar beams, a suspended matte-black hearth, and panoramic glass framing misty pines',
+        placement: 'center'
+      },
+      {
+        text: 'a timber-and-travertine alpine dining sanctuary with hanging indoor botanicals and floor-to-ceiling windows overlooking misty mountain peaks and an infinity pond',
+        placement: 'center'
+      },
+      {
+        text: 'a Scandinavian woodland bedroom suite clad in warm Douglas-fir planks with wool throws and tall frameless windows facing snow-dusted spruces',
+        placement: 'center'
+      },
+      {
+        text: 'a private woodland cabin spa lounge featuring a cedar sauna, carved basalt cold-plunge pool, and rain-washed glass overlooking dense forest ferns',
+        placement: 'center'
+      },
+      {
+        text: 'a minimalist Japanese-inspired cedar pavilion interior opening onto a misty bamboo grove and tranquil dark reflecting pond',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'aviation-yachts',
     label: 'Avijacija i jahte',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Privatna avijacija i superjahte • Kabine privatnih aviona, hangari i palube jahti na Mediteranu.',
+      'IQ4_6400.IIQ • Privatna avijacija i superjahte • Kabine privatnih aviona, hangari i palube jahti.',
     subjects: wrapSubjects([
-      { text: 'a wide interior view of a sleek private jet cabin with hand-stitched cream leather seats and panoramic oval windows above the clouds', placement: 'center' },
-      { text: 'a complete aerodynamic carbon-fiber private business jet flying smoothly above sunlit clouds', placement: 'center' },
-      { text: 'a wide architectural view of a superyacht aft deck lounge with teak flooring and cream sofas overlooking calm deep-blue Mediterranean water', placement: 'center' },
-      { text: 'an entire teak-decked luxury tender yacht cutting through mirror-still morning sea near a rocky coastline', placement: 'center' },
-      { text: 'a wide view of a cantilevered superyacht glass infinity pool deck anchored in a tranquil turquoise bay', placement: 'center' }
+      {
+        text: 'a bespoke private jet cabin interior with hand-stitched cream aniline leather club seating, walnut veneer consoles, and oval panoramic windows above sunlit clouds',
+        placement: 'center'
+      },
+      {
+        text: 'a sleek unmarked long-range business jet in metallic pearl-grey livery banking smoothly above a golden-hour cloud sea',
+        placement: 'center'
+      },
+      {
+        text: 'a superyacht aft deck lounge with Burmese teak planking, custom cream sunbeds, and frameless glass railings overlooking calm Mediterranean water',
+        placement: 'center'
+      },
+      {
+        text: 'an aerodynamic dark-hull luxury day-yacht cutting cleanly through mirror-still turquoise water along a dramatic limestone coast',
+        placement: 'center'
+      },
+      {
+        text: 'a superyacht beach-club stern terrace with a glass-walled infinity pool anchored in a secluded sapphire cove',
+        placement: 'center'
+      }
     ])
   },
   {
     id: 'gourmet-culinary',
     label: 'Luksuzna gastronomija (Luksuzan sto + 2 priloga + jak bokeh)',
+    lightingGroup: 'culinary',
+    opticsGroup: 'culinary',
+    rawGroup: 'culinaryRaw',
     previewImage:
       'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Michelin fine-dining • Svako jelo je servirano na luksuzno postavljenom stolu uz obavezna dva priloga i izrazito kremasto zamućenu (bokeh) pozadinu.',
+      'RAW_1080.3FR + EXIF f/1.4 • Michelin fine-dining • Luksuzno postavljen sto, dva obavezna priloga i jak bokeh.',
     subjects: wrapSubjects([
       {
-        text: 'an entire seared Japanese A5 Wagyu steak plated on a handcrafted porcelain dinner plate alongside two distinct gourmet side dishes of roasted truffle-butter baby potatoes and charred green asparagus spears with rich red-wine jus reduction',
+        text: 'a seared Japanese A5 Wagyu ribeye steak sliced cleanly on a handcrafted stoneware plate, served with two distinct gourmet side dishes of truffle-butter baby potatoes and charred green asparagus spears finished with glossy red-wine jus',
         placement: 'center'
       },
       {
-        text: 'a complete pan-roasted wild sea bass fillet served on fine bone-china tableware accompanied by two distinct side dishes of creamy saffron risotto quenelle and butter-glazed baby carrots with lemon herb emulsion',
+        text: 'a crispy-skin wild Mediterranean sea bass fillet plated on fine bone china alongside two distinct side dishes of golden saffron risotto quenelle and honey-glazed baby heirloom carrots with citrus-herb emulsion',
         placement: 'center'
       },
       {
-        text: 'an entire herb-crusted rack of lamb plated on a luxury stoneware dinner plate with two distinct side dishes of velvety parsnip purée and sautéed wild chanterelle mushrooms with rosemary demi-glace',
+        text: 'an herb-crusted rack of lamb presented on a warm artisanal ceramic plate accompanied by two distinct side dishes of silky smoked-parsnip purée and butter-sautéed wild chanterelle mushrooms with rosemary demi-glace',
         placement: 'center'
       },
       {
-        text: 'a complete butter-poached lobster tail arranged on an artisanal ceramic plate alongside two distinct gourmet side dishes of charred broccolini florets and golden dauphinoise potato gratin with Champagne beurre blanc',
+        text: 'a butter-poached Atlantic lobster tail arranged on an upscale porcelain plate alongside two distinct gourmet side dishes of layered potato dauphinoise pavé and charred tenderstem broccolini with Champagne beurre blanc',
         placement: 'center'
       },
       {
-        text: 'an entire crispy-skin duck breast sliced cleanly on a fine-dining porcelain plate accompanied by two distinct side dishes of caramelized fig compote and roasted heirloom root vegetables with port reduction',
+        text: 'a glazed roast duck breast scored and sliced on fine porcelain tableware accompanied by two distinct side dishes of caramelized black-fig compote and roasted baby turnips with aged port reduction',
         placement: 'center'
       },
       {
-        text: 'a complete prime beef tenderloin tournedos served on an upscale restaurant plate alongside two distinct side dishes of creamed morel mushrooms and crispy rosemary potato pavé with black truffle jus',
+        text: 'a center-cut beef tenderloin tournedos plated on a gold-rimmed fine-dining charger alongside two distinct side dishes of creamed wild morel mushrooms and crispy rosemary fondant potatoes with black truffle glaze',
         placement: 'center'
       }
     ])
@@ -750,44 +1265,65 @@ const CATEGORIES = [
   {
     id: 'abstract-concepts',
     label: 'Unikatni koncepti',
+    lightingGroup: 'daylight',
+    opticsGroup: 'universal',
+    rawGroup: 'cinemaLeica',
     previewImage:
       'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Konceptualna fotografija • Umetničke instalacije u realnim prostorima i pejzažima.',
+      'LEICA_SL2.DNG • Konceptualna fotografija • Umetničke instalacije u realnim prostorima i pejzažima.',
     subjects: wrapSubjects([
-      { text: 'the full-figure physical embodiment of Silence as a poised figure draped in dark velvet standing inside a misty birch forest clearing', placement: 'left' },
-      { text: 'a full-body lone traveler carrying a warm glowing glass lantern across an arid cracked salt plain at dusk', placement: 'right' },
-      { text: 'an entire ancient gnarled oak tree with exposed aged-brass clockwork gears integrated into its hollow trunk inside a sunlit meadow', placement: 'center' },
-      { text: 'a full-body majestic stag sculpted from clear spun optical glass standing in a quiet misty pine forest', placement: 'left' },
-      { text: 'an entire monumental carved stone archway standing on a misty highland ridge framing a golden sunrise horizon', placement: 'right' }
+      {
+        text: 'a poised cloaked figure draped in heavy matte-black velvet standing silently inside a misty white-birch forest clearing',
+        placement: 'left'
+      },
+      {
+        text: 'a lone traveler carrying a warm glowing amber glass lantern across a vast cracked salt desert plain at twilight',
+        placement: 'right'
+      },
+      {
+        text: 'an ancient gnarled oak tree with intricate brushed-brass horological gears integrated organically within its hollow trunk in a sunlit meadow',
+        placement: 'center'
+      },
+      {
+        text: 'a life-size majestic stag sculpted entirely from clear optical borosilicate glass refracting morning sunbeams in a misty pine forest',
+        placement: 'left'
+      },
+      {
+        text: 'a freestanding monolithic carved travertine archway standing on a windswept highland ridge framing the golden horizon',
+        placement: 'right'
+      }
     ])
   },
   {
     id: 'ai-generated',
-    label: 'AI Generated (Hardverski moduli u galeriji)',
+    label: 'AI Hardver i kvantni moduli (U izložbenoj galeriji)',
+    lightingGroup: 'studioDark',
+    opticsGroup: 'macro',
+    rawGroup: 'exrOptical',
     previewImage:
-      'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=900&q=85',
+      'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'CNC crni anodizovani aluminijum i ćilibarno staklo na postolju od Nero Marquina mermera u izložbenoj galeriji.',
+      'render_8090.EXR • CNC crni anodizovani aluminijum i ćilibarno optičko staklo na postolju od Nero Marquina mermera.',
     subjects: wrapSubjects([
       {
-        text: 'a complete luxury matte-black anodized aluminum AI compute core featuring precision machined cooling fins, a dark sapphire-tinted optical glass viewport with zero text or UI, and fan-like golden-amber translucent glass blades mounted on a polished black Nero Marquina marble plinth',
+        text: 'a bespoke matte-black CNC-machined anodized aluminum AI compute core featuring precision cooling fins, a clean dark sapphire optical viewport, and fan-like golden-amber glass blades mounted on a Nero Marquina marble plinth, zero text',
         placement: 'right'
       },
       {
-        text: 'a complete monolithic black anodized metal quantum processing module framed by four sculpted golden-amber edge-lit glass fins resting on a veined black marble pedestal inside a dark architectural showroom',
+        text: 'a monolithic black anodized quantum processor module framed by four sculpted edge-lit amber crystal fins resting on a veined black marble pedestal',
         placement: 'right'
       },
       {
-        text: 'an entire precision-milled matte obsidian hardware node with slotted heat-sink louvers, a deep blue-black optical sensor window, and cascading warm amber glass fins resting on a dark marble console',
+        text: 'a precision-milled matte obsidian neural hardware node with slotted heat-sink louvers and cascading champagne-amber optical glass fins on a dark stone console',
         placement: 'left'
       },
       {
-        text: 'a complete sculptural luxury AI hardware monolith in brushed gunmetal and matte black alloy surrounded by layered translucent champagne-gold crystal plates on a black veined marble slab',
+        text: 'a sculptural gunmetal-and-black alloy compute monolith surrounded by layered translucent gold-tinted optical crystal plates on polished black marble',
         placement: 'center'
       },
       {
-        text: 'a complete compact black anodized neural engine cube featuring a recessed dark optical lens aperture and symmetrical golden-amber glass wings on a dark Nero Marquina marble plinth',
+        text: 'a compact black anodized optical-compute cube featuring a recessed dark glass lens aperture and symmetrical warm-amber crystal wings',
         placement: 'right'
       }
     ])
@@ -795,63 +1331,33 @@ const CATEGORIES = [
   {
     id: 'vila-na-moru',
     label: 'Vila na moru (Luksuzni eksterijeri na liticama)',
+    lightingGroup: 'daylight',
+    opticsGroup: 'architectural',
+    rawGroup: 'mediumFormat',
     previewImage:
-      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=85',
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'Shot on Phase One IQ4 150MP • Moderne bele vile uklesane u morske litice sa konzolnim bazenom iznad tirkiznog mora.',
+      'IQ4_7721.IIQ • Phase One IQ4 150MP • Moderne bele vile uklesane u morske litice sa konzolnim bazenom.',
     subjects: wrapSubjects([
       {
-        text: 'an entire luxury modern cliffside villa cantilevered over a sheer coastal cliff face, featuring white concrete architecture, floor-to-ceiling glass sliding doors, and a dramatic infinity pool extending out into the air, anchored on rugged natural cliff rock with sparse coastal vegetation, overlooking an expansive deep turquoise-blue sea stretching to a hazy mountainous coastline',
+        text: 'a modern white architectural-concrete villa cantilevered over a sheer limestone sea cliff with floor-to-ceiling sliding glass and a dramatic glass-front infinity pool projecting above a vast turquoise-blue sea',
         placement: 'left'
       },
       {
-        text: 'a complete multi-level architectural coastal villa built into a steep rocky precipice, showcasing open terrace living spaces, seamless floor-to-ceiling glass facades, and an iconic infinity lap pool hovering high above the sea, overlooking a vast azure ocean and distant misty mountain shores',
+        text: 'a multi-tiered contemporary coastal sanctuary built into a steep rocky precipice with sunlit lounge decks and a cantilevered lap pool hovering high above open azure Mediterranean water',
         placement: 'left'
       },
       {
-        text: 'an entire minimalist white-concrete seaside villa anchored to a natural limestone cliffside, featuring expansive outdoor lounging decks, frameless glass-railed balconies, and a cantilevered swimming pool projecting into space, looking out over the open Mediterranean sea',
+        text: 'a minimalist white-concrete seaside residence anchored to rugged coastal rock with frameless glass balconies and a zero-edge infinity pool overlooking an uninterrupted sapphire ocean horizon',
         placement: 'left'
       },
       {
-        text: 'a complete sculptural contemporary residence integrated into a high coastal rock face, showcasing layered curved white concrete terraces, massive glazed walls, and a dramatic infinity pool jutting out over the deep turquoise ocean',
+        text: 'a sculptural curved white-concrete cliffside villa with recessed shaded terraces and a dramatic suspended swimming pool jutting out above crystal-clear coastal coves',
         placement: 'left'
       },
       {
-        text: 'an entire elite cliffside retreat crafted from raw off-white architectural concrete and structural glass, featuring an indoor-outdoor lounge area, glass-paneled upper levels, and a zero-edge infinity pool floating over the sheer rocky drop with open views of a sparkling sapphire sea',
+        text: 'an elite off-white concrete and structural-glass coastal retreat perched on a dramatic sea cliff with an infinity pool reflecting golden sunbeams above deep blue water',
         placement: 'left'
-      }
-    ])
-  },
-  {
-    id: 'hero-pozadine-obsidian-prism',
-    label: 'Hero pozadine (Crni tečni opsidijan i prizmatično staklo)',
-    previewImage: '/46.jpg',
-    previewNote:
-      'Shot on Phase One IQ4 150MP, 80mm Schneider lens • Crni tečni talasi sa oštrim optičkim staklenim prizmama i čistim negativnim prostorom za sajt.',
-    subjects: wrapSubjects([
-      {
-        text: 'an abstract 3D dark-mode widescreen hero background featuring glossy black liquid obsidian silk folds intersected by razor-sharp transparent optical glass spears with subtle emerald-green and violet spectral dispersion along their beveled edges and clean matte-black negative space on the left',
-        placement: 'right'
-      },
-      {
-        text: 'ultra-sleek dark liquid chrome ripples flowing smoothly beneath crossing crystal-clear borosilicate glass needles with delicate cyan, emerald, and violet light caustics inside the glass facets against a pure black void',
-        placement: 'right'
-      },
-      {
-        text: 'deep pitch-black liquid metal satin waves sculpted in fluid motion with intersecting sharp-tipped optical quartz shards refracting subtle emerald and amethyst light beams and unobstructed left typography space',
-        placement: 'right'
-      },
-      {
-        text: 'flowing dark anodized liquid waves with high-contrast silver-grey specular ridges and crossed transparent prism cones displaying subtle teal and violet internal light dispersion for SaaS hero banners',
-        placement: 'right'
-      },
-      {
-        text: 'luxury dark-mode abstract hero composition of smooth undulating black ferro-silk folds and sharp intersecting glass lance structures with delicate iridescent optical refraction and pure #05070B black negative space',
-        placement: 'right'
-      },
-      {
-        text: 'glossy liquid carbon-black waves rippling diagonally with razor-edged clear crystal beams intersecting at acute angles and emitting subtle green-purple spectral caustics',
-        placement: 'right'
       }
     ])
   }
@@ -859,349 +1365,411 @@ const CATEGORIES = [
 
 const CATEGORY_ENVIRONMENTS = {
   'luxury-car-parts-brakes-seats-lights': [
-    'installed in its native position on the luxury vehicle inside a dark private showroom with a seamless pitch-black non-reflective wall on the right so nothing is visible on the right side, featuring flawless mirror-gloss metallic clearcoat paintwork with zero dust specks, zero scratches, and zero surface anomalies',
-    'mounted intact on the luxury vehicle inside an ultra-clean dark architectural studio garage with completely empty pitch-black negative space on the right half of the frame and pristine high-gloss metallic automotive paintwork free of any dust or blemishes',
-    'fitted cleanly on the luxury vehicle at night with the right half of the frame dissolving into pure unobstructed pitch-black darkness with zero background objects, showcasing concours-grade mirror-gloss metallic bodywork with zero imperfections',
-    'installed natively on the luxury vehicle inside a dark minimalist design bay where the entire right side of the composition is clean empty dark shadow with no other vehicles or structures visible, highlighting flawless liquid-smooth metallic clearcoat paintwork',
-    'mounted in place on the luxury vehicle in a dark night setting with completely blank pitch-black negative space on the right side and immaculate high-gloss metallic paintwork with zero dust, zero orange peel, and zero anomalies'
+    'installed natively on the vehicle inside a pitch-black architectural showroom where the right side dissolves into pure non-reflective black void',
+    'mounted in its authentic position on the vehicle inside a dark studio bay with an unobstructed matte-black right half and crisp floor reflection below',
+    'fitted cleanly onto the vehicle inside a minimalist dark automotive vault with zero background clutter and pure empty darkness across the right side',
+    'captured on the vehicle inside an ultra-clean private collector garage where the entire right half of the frame remains seamless pitch-black negative space',
+    'mounted on the stationary luxury vehicle inside a controlled dark optical studio with pure unobstructed black space across the right half'
   ],
   'luxury-watches': [
-    'nested neatly inside its complete ornate matching presentation box lined with rich warm amber velvet and fitted compartments with zero text or logos',
-    'resting securely on a sculpted cushion wrapped in luminous golden-amber silk inside a complete finely decorated collector case with zero text or logos',
-    'displayed inside an entire ornate carved walnut watch box with plush amber satin interior lining and brass hinges with zero text or logos',
-    'poised on a tailored pillow of rich amber crushed velvet inside a complete embellished collector presentation box with zero text or logos',
-    'housed neatly inside its complete matching luxury watch case lined with warm cognac-amber suede with zero text or logos'
+    'nested inside an unmarked handcrafted walnut collector presentation box lined with rich warm amber velvet',
+    'resting on a tailored cushion of luminous golden-amber silk inside a bespoke unmarked watch case',
+    'displayed inside a dark piano-lacquered watch chest with plush cognac-amber suede lining and brushed brass hinges',
+    'poised on a sculpted pillow of crushed amber velvet set upon a dark Nero Marquina marble boutique counter',
+    'housed inside a bespoke leather-bound collector case lined with warm saffron-amber micro-suede'
   ],
   'diamonds-jewelry': [
-    'nested neatly inside its complete ornate matching jewelry presentation box lined with rich warm amber velvet and fitted slots with zero text or logos',
-    'resting securely on a sculpted cushion wrapped in luminous golden-amber silk inside a complete finely decorated high-jewelry case with zero text or logos',
-    'displayed inside an entire ornate carved wood jewelry chest with plush amber satin interior lining and brass hinges with zero text or logos',
-    'poised on a tailored pillow of rich amber crushed velvet inside a complete luxury boutique presentation box with zero text or logos',
-    'housed neatly inside its complete matching collector jewelry box lined with warm cognac-amber suede with zero text or logos'
+    'nested inside an unmarked handcrafted jewelry presentation box lined with rich warm amber velvet',
+    'resting on a sculpted cushion wrapped in golden-amber silk inside a bespoke high-jewelry collector case',
+    'displayed inside an ornate dark-wood jewelry chest with plush amber satin lining and zero logos',
+    'poised on a tailored pillow of rich amber velvet atop a polished dark marble boutique vitrine',
+    'housed neatly inside an unmarked luxury jewelry box lined with warm cognac-amber suede'
   ],
-  'smoke-and-gold-leaf-mask': [
-    'photographed against a seamless dark charcoal grey portrait studio backdrop with clean atmospheric depth',
-    'set inside a minimalist dark-walled editorial portrait studio with subtle smoky haze and clean negative space',
-    'captured against a matte obsidian studio cyclorama with crisp separation between subject and dark background',
-    'framed inside a moody low-key fine-art portrait studio with deep charcoal shadow gradations',
-    'isolated against a seamless dark slate-grey studio backdrop with clean asymmetric framing'
+  'obsidian-24k-gold-vault': [
+    'set against a pure velvet-black studio void with clean matte-black negative space across the left half for luxury UI typography',
+    'resting on a mirror-black obsidian plane fading seamlessly into unobstructed #05070B dark negative space on the left',
+    'suspended inside a pitch-black optical studio chamber engineered for high-contrast dark-mode hero headers',
+    'emerging from smooth dark charcoal-to-black tonal gradients with wide uncluttered copy space on the left',
+    'framed inside a controlled dark luxury studio with crisp gold specular separation and pure black negative space'
   ],
-  'bioluminescent-porcelain-portrait': [
-    'photographed inside a moody low-key portrait studio with a soft dark charcoal background and subtle depth falloff',
-    'set against a dimly lit classical gallery wall in deep shadow so the subtle blue glow stands out naturally',
-    'captured in an intimate dark portrait studio with soft out-of-focus shadow tones behind the subject',
-    'framed inside a quiet minimalist dark-toned studio with smooth tonal background separation',
-    'set against a deep muted slate-black portrait backdrop with gentle atmospheric depth'
-  ],
-  'human-scale-surrealism': [
-    'captured in a quiet minimalist daylight portrait studio with soft neutral stone-grey background depth',
-    'set inside a refined contemporary gallery room with soft out-of-focus architectural plaster walls',
-    'photographed against a smooth dark charcoal portrait backdrop with clean studio separation',
-    'framed inside an intimate editorial portrait space with natural window light and soft shadow falloff',
-    'set against a muted warm-grey linen studio backdrop with shallow depth of field'
-  ],
-  'submerged-venetian-palazzo': [
-    'submerged in the clear turquoise-blue coastal waters of the Venetian lagoon with natural seabed sand and historic stone pilings',
-    'resting partially beneath calm Adriatic sea water with shimmering surface waves dividing the underwater hall from the open sky above',
-    'situated in clear shallow Mediterranean water along a historic stone canal with sunbeams piercing the water surface',
-    'partially flooded by crystal-clear sea water with natural marine sediment and light rays reaching the submerged stone floor',
-    'resting in calm coastal waters where the waterline cleanly splits the underwater stone arches from the sunlit upper facade'
-  ],
-  'infinite-library-of-aerogel': [
-    'inside a monumental multi-story architectural archive hall receding into soft cool atmospheric mist',
-    'within a vast brutalist reading atrium with towering galleries, bridges, and quiet diffused daylight',
-    'along endless stepped library corridors bathed in cool filtered light and subtle airborne dust motes',
-    'inside a cavernous contemporary museum archive with soaring translucent columns and serene depth',
-    'within an expansive architectural gallery hall dissolving softly into a pale misty vanishing point'
-  ],
-  'ferrofluid-sculpture': [
-    'resting on a mirror-polished black obsidian stage inside a dark scientific photography studio',
-    'positioned over a submerged neodymium magnet array on a wet black glass laboratory plate',
-    'set on a sleek dark anodized metal surface inside a controlled pitch-black optical studio',
-    'captured on a wet dark basalt slab inside a minimalist dark physics demonstration chamber',
-    'resting on a glossy black glass surface against a pure non-reflective black studio background'
-  ],
-  'frozen-strawberry-micro-scan': [
-    'suspended inside a sub-zero cryogenic laboratory chamber with delicate cold vapor and dark scientific backdrop',
-    'mounted on a chilled dark anodized specimen stage inside an optical research studio',
-    'captured inside a frosted glass cryo-preservation cell with cool scientific backlighting and dark background',
-    'isolated on a cold matte-black laboratory plate surrounded by faint sub-zero mist',
-    'set inside a precision botanical cryogenics chamber with clean dark background separation'
-  ],
-  'natgeo-bbc-wildlife': [
-    'in its authentic wild natural habitat with untouched wilderness terrain and soft telephoto background depth',
-    'surrounded by raw unspoiled wilderness scenery under authentic natural weather conditions',
-    'in a remote protected wildlife reserve with natural terrain textures and atmospheric distance',
-    'within its native wild ecosystem with authentic seasonal foliage, snow, or terrain details',
-    'captured on location in the wild with natural environmental depth and zero human presence'
-  ],
-  'marine-underwater-life': [
-    'in its natural open-water marine habitat with authentic sub-surface visibility, water particles, and depth falloff',
-    'swimming freely in clear natural ocean waters with sunbeams filtering down from the surface above',
-    'within a healthy natural underwater reef ecosystem with authentic marine flora and seabed textures',
-    'gliding through deep blue pelagic waters with natural underwater light gradients',
-    'in clear coastal ocean water above natural sandy and rocky seabed formations'
-  ],
-  'underwater-cafes-sunken-worlds': [
-    'resting on a sandy coral-rimmed ocean floor bathed in warm sun-filtered golden-amber underwater haze',
-    'situated on the seabed amidst drifting marine particles, gentle currents, and warm glowing cafe lamps',
-    'submerged in clear warm coastal waters with shafts of sunlight piercing down toward the sunken terrace',
-    'set on a quiet rocky ocean floor surrounded by small reef fish and warm underwater light glow',
-    'resting on the seabed in glowing golden-amber water with soft underwater depth falloff'
-  ],
-  'extreme-weather-sky': [
-    'stretching across a vast untamed natural horizon with dramatic atmospheric scale and weather depth',
-    'overlooking rugged mountain ridges and open valleys under shifting storm and twilight skies',
-    'above dark ocean swells and remote coastal cliffs in raw natural weather conditions',
-    'across wide open highlands with dramatic cloud formations and natural atmospheric perspective',
-    'over a remote arctic fjord and snow-covered peaks under vivid polar sky light'
-  ],
-  'futuristic-architecture': [
-    'integrated seamlessly into a dramatic natural landscape of cliffs, mountains, or coastline with realistic terrain contact',
-    'set on a rugged rocky ridge overlooking a vast misty valley with natural vegetation and stone',
-    'anchored into a sheer coastal rock face above calm ocean waters under open sky light',
-    'nestled within a serene alpine landscape surrounded by pine forest and mountain peaks',
-    'built onto natural desert sandstone terrain with realistic shadows and atmospheric horizon depth'
-  ],
-  'luxury-fragrances-spirits': [
-    'placed on a honed travertine vanity counter inside a sunlit luxury dressing room with soft linen curtains in the background',
-    'resting on a dark walnut and brushed-brass bar counter inside an intimate private lounge with warm out-of-focus bottles behind',
-    'set on a dark Nero Marquina marble bathroom console beside a folded white cotton towel and soft morning window light',
-    'arranged on a leather-inlaid oak study table inside a quiet executive salon with warm ambient lamp glow',
-    'placed on a polished stone tasting table inside a high-end cocktail lounge with subtle warm bokeh lights'
-  ],
-  'ancient-abandoned-sanctuaries': [
-    'nestled deep within an overgrown woodland valley with wild moss, ferns, and morning mist',
-    'standing in a secluded mountain gorge beside a clear rushing stream and weathered boulders',
-    'surrounded by ancient Mediterranean olive trees and wild greenery under soft natural daylight',
-    'set along a quiet forested riverbank with damp stones and fallen autumn leaves',
-    'standing in shallow calm coastal water reflecting soft twilight clouds along a quiet shore'
-  ],
-  'night-automotive-urban': [
-    'on a rain-slicked downtown metropolitan avenue at night with warm shopfront and streetlamp reflections on wet asphalt',
-    'along a quiet wet European cobblestone street at night under warm vintage streetlamps',
-    'on a winding dark alpine mountain pass road at night beneath a clear starry sky',
-    'along a coastal highway overlooking dark ocean waves at night with wet road reflections',
-    'parked along an illuminated architectural harbor promenade at blue-hour nightfall'
-  ],
-  'nature-seasons-rivers': [
-    'in an untouched national park wilderness with crystal-clear water, natural river stones, and old-growth forest',
-    'across a sweeping alpine mountain valley with crisp clean air and natural seasonal foliage',
-    'along a wild winding river canyon with authentic geological rock strata and forest banks',
-    'in a serene high-altitude glacial basin surrounded by rugged snow-dusted summits',
-    'across a pristine river valley at dawn with low drifting mist over the water'
-  ],
-  'surreal-fantasy-worlds': [
-    'set within a breathtaking high-altitude landscape of jagged mountain peaks, waterfalls, and golden cloud seas',
-    'inside a monumental vaulted stone hall with tall Gothic windows and shafts of natural daylight',
-    'amidst a dramatic coastal seascape of towering basalt sea stacks and crashing ocean surf',
-    'within a vast subterranean crystal cavern illuminated by natural bioluminescent flora',
-    'standing in a tranquil misty highland valley at sunrise with sweeping atmospheric depth'
-  ],
-  'unusual-luxury-collisions': [
-    'set on a rustic weathered wooden table in a sunlit forest clearing surrounded by ferns and wildflowers',
-    'positioned on a scenic alpine mountain road turnout overlooking snow-dusted peaks and valleys',
-    'placed on a weathered timber lakeside pier beside calm mountain water at twilight',
-    'set on an outdoor stone terrace overlooking a peaceful river valley at golden hour',
-    'parked along a quiet scenic lakefront road with mirror-still water reflections'
-  ],
-  'cinematic-portraits-glamour': [
-    'inside a grand historic European palace ballroom with crystal chandeliers, gilded moldings, and marble floors',
-    'within a moody classical museum gallery surrounded by tall arched windows and textured plaster walls',
-    'inside a candlelit architectural salon with rich velvet drapery and warm ambient glow',
-    'beside a sweeping marble staircase inside a classic luxury hotel lobby',
-    'inside a quiet wood-paneled private library with floor-to-ceiling bookshelves and warm lamp light'
-  ],
-  'unusual-photography': [
-    'set across a vast mirror-still salt flat at twilight reflecting the glowing horizon sky',
-    'floating above a dense sea of white alpine clouds between rugged mountain summits',
-    'standing inside an ancient misty redwood forest clearing with soft shafts of morning light',
-    'inside an open-dome mountain astronomical observatory overlooking starry night peaks',
-    'on a narrow strip of black volcanic sand beach between calm ocean swells at dusk'
-  ],
-  'womens-eyewear': [
-    'resting neatly on a honed white Calacatta marble vanity table beside a silk scarf in a bright boutique dressing room',
-    'placed on a tan quilted leather console inside a luxury grand tourer cabin in soft daylight',
-    'resting on a travertine cafe table on a sunlit Mediterranean hotel terrace overlooking the sea',
-    'displayed on a brushed brass and suede tray inside an upscale optical boutique',
-    'set on a warm oak dressing table near tall sheer-curtained windows in soft morning light'
-  ],
-  'womens-handbags': [
-    'standing upright on a honed travertine display plinth inside a minimalist luxury fashion boutique',
-    'resting on a cognac leather armchair inside a sunlit Parisian apartment salon',
-    'placed on a polished marble console table in a high-end hotel suite foyer',
-    'set on a tailored suede bench inside a bespoke walk-in wardrobe with soft warm cove lighting',
-    'resting on a white-linen terrace table overlooking a calm coastal garden in soft afternoon light'
-  ],
-  'luxury-home-interiors': [
-    'inside an architectural private residence designed with natural stone, warm timber, and expansive floor-to-ceiling glass views',
-    'within a serene contemporary penthouse overlooking a distant city skyline and soft horizon light',
-    'inside a tranquil courtyard villa where natural daylight filters across honed limestone and oak surfaces',
-    'within a bespoke modernist home blending indoor living spaces with lush exterior garden views',
-    'inside an executive architectural residence with balanced natural light and refined material textures'
-  ],
-  'oceanfront-villas': [
-    'perched along dramatic coastal cliffs overlooking a vast turquoise and deep-blue ocean horizon',
-    'set directly above a secluded rocky cove with crystal-clear coastal water and gentle surf',
-    'integrated into a sun-drenched Mediterranean hillside overlooking the open sea and distant islands',
-    'anchored onto rugged coastal granite cliffs facing a calm steel-blue ocean at twilight',
-    'surrounded by coastal palms and reflection pools overlooking a tranquil tropical bay'
-  ],
-  'forest-cabins': [
-    'nestled deep inside a quiet old-growth pine and cedar forest with misty woodland views through every window',
-    'surrounded by snow-laden spruce trees in a serene alpine winter forest',
-    'set beside a mossy woodland clearing in the Pacific Northwest during soft morning fog',
-    'tucked into a secluded mountain forest hillside overlooking tall fir trees at dusk',
-    'surrounded by lush forest ferns and ancient redwoods with soft filtered canopy light'
-  ],
-  'aviation-yachts': [
-    'cruising high above a sunlit sea of clouds at golden hour with crisp sky clarity',
-    'anchored in a calm deep-blue Mediterranean bay surrounded by distant coastal hills',
-    'parked inside a spotless modern architectural private aviation hangar with polished epoxy floors',
-    'gliding across mirror-still turquoise coastal waters at sunrise',
-    'high above twilight cloud tops with warm horizon light illuminating the cabin'
-  ],
-  'gourmet-culinary': [
-    'set on a luxuriously dressed fine-dining restaurant table with crisp white damask linen, polished silver cutlery, stemmed crystal wine glasses, and a heavily blurred candlelit dining room background with creamy bokeh',
-    'arranged on a dark solid-walnut Michelin-starred restaurant table with gold-rimmed charger plates, fine crystal stemware, folded linen napkin, and a deeply out-of-focus warm restaurant interior behind',
-    'served on a honed Calacatta marble luxury restaurant table with brushed brass cutlery, crystal water goblet, and an ultra-shallow depth of field blurring the distant chandelier-lit dining hall into smooth bokeh',
-    'presented at an upscale European gourmet restaurant table dressed with fine linen, crystal wine glass, and small porcelain condiment bowls against a richly blurred warm ambient restaurant background',
-    'placed on an opulent dark-oak fine-dining table with silver flatware, crystal glassware, and soft candlelight while the background dining room dissolves into deep creamy optical blur'
-  ],
-  'abstract-concepts': [
-    'set inside a serene mist-filled forest clearing with soft shafts of natural morning sunlight',
-    'positioned on a vast quiet salt plain under dramatic twilight sky gradations',
-    'surrounded by wild meadow grasses and soft golden-hour sunlight in an open valley',
-    'standing on a rugged misty highland ridge overlooking distant mountain silhouettes',
-    'within a tranquil subterranean cavern illuminated by soft natural mineral glow'
-  ],
-  'ai-generated': [
-    'displayed on a black Nero Marquina marble pedestal inside a minimalist dark architectural technology gallery',
-    'set on a dark stone executive console inside a modern private showroom with subtle architectural lighting',
-    'positioned inside a sleek dark anodized exhibition space with clean shadow lines and zero clutter',
-    'resting on a beveled dark marble plinth inside a quiet contemporary design studio',
-    'presented on a polished obsidian display block in a dark-toned architectural interior'
-  ],
-  'vila-na-moru': [
-    'set high above a vast shimmering turquoise and deep cobalt sea with a clean open horizon on the right and soft atmospheric coastal haze',
-    'perched along dramatic sun-drenched limestone cliffs overlooking crystal-clear coastal coves and expansive open ocean negative space',
-    'anchored into rugged natural coastal rock formations with calm deep-blue Mediterranean waters stretching uninterrupted across the right side of the frame',
-    'suspended above steep rocky seaside precipices with bright turquoise water near the base of the cliffs and serene distant mountain silhouettes',
-    'framed against an expansive sunlit coastal panorama with glassy infinity-pool reflections and vast open sky and sea space'
+  'cyan-optics-obsidian-prisms': [
+    'set against a pure #05070B pitch-black studio void with wide unobstructed dark negative space on the left for SaaS and AI hero headlines',
+    'resting on a sculpted matte-black basalt plane dissolving smoothly into clean dark negative space across the left half',
+    'captured in a dark optical research chamber with zero background clutter and crisp cyan refraction trails',
+    'emerging from deep velvety obsidian shadow planes tailored for modern widescreen UI overlays',
+    'mounted on a mirror-dark anodized surface with expansive dark negative space on the left third'
   ],
   'hero-pozadine-obsidian-prism': [
-    'suspended in an infinite pitch-black studio void with zero background clutter and smooth gradient falloff',
+    'suspended in an infinite pitch-black studio void with smooth gradient falloff and clean left negative space',
     'set against a deep matte obsidian dark-mode canvas engineered for high-contrast website hero overlays',
     'floating inside a dark architectural optical chamber with pure #05070B black negative space on the left',
     'emerging from deep velvety shadow planes with mirror-smooth dark liquid surface reflections',
-    'framed in a widescreen 16:9 dark editorial environment with clean asymmetric negative space for headlines'
+    'framed in a widescreen dark editorial studio with clean asymmetric negative space for headlines'
+  ],
+  'smoke-and-gold-leaf-mask': [
+    'against a seamless dark charcoal portrait studio cyclorama with clean atmospheric separation',
+    'inside a minimalist low-key editorial studio with deep obsidian shadow gradations',
+    'against a matte slate-black backdrop that isolates every wisp of smoke and gold leaf glint',
+    'framed inside a quiet dark fine-art studio with clean negative space around the silhouette',
+    'captured against a smooth non-reflective dark studio wall with subtle depth falloff'
+  ],
+  'bioluminescent-porcelain-portrait': [
+    'inside a moody low-key portrait studio with a soft dark charcoal backdrop so the blue bioluminescence glows naturally',
+    'set against a dimly lit classical gallery shadow plane with smooth tonal depth',
+    'captured in an intimate dark portrait studio with creamy out-of-focus background falloff',
+    'framed against a muted obsidian-grey backdrop emphasizing fine skin and porcelain micro-cracks',
+    'set within a quiet dark-toned studio space with subtle atmospheric separation'
+  ],
+  'human-scale-surrealism': [
+    'inside a refined low-key editorial portrait studio with smooth dark slate tonal depth',
+    'set against soft out-of-focus dark plaster gallery walls with clean subject separation',
+    'captured against a matte charcoal backdrop highlighting fine epidermal and optical textures',
+    'framed inside a minimalist dark-toned studio with gentle shadow roll-off',
+    'set against a muted warm-charcoal linen backdrop with shallow depth of field'
+  ],
+  'submerged-venetian-palazzo': [
+    'in the crystal-clear turquoise waters of the Venetian lagoon with natural seabed sand and historic stone pilings',
+    'partially beneath calm Adriatic coastal water where a crisp waterline divides the submerged arches from the open sky',
+    'along a flooded historic stone canal with natural marine particles and clear underwater visibility',
+    'in tranquil shallow Mediterranean water where sunlight dances across submerged marble steps',
+    'resting in clear coastal lagoon water splitting underwater frescoed walls from sunlit Gothic stone above'
+  ],
+  'infinite-library-of-aerogel': [
+    'inside a monumental multi-story architectural archive hall receding into cool atmospheric mist',
+    'within a vast brutalist reading atrium with soaring translucent galleries and suspended walkways',
+    'along endless stepped archive corridors with floating dust motes and serene spatial depth',
+    'inside a cavernous contemporary museum library with towering monolithic columns',
+    'within an expansive architectural hall dissolving into a pale misty vanishing point'
+  ],
+  'ferrofluid-sculpture': [
+    'on a mirror-polished black obsidian stage inside a pitch-black scientific photography studio',
+    'positioned over a hidden neodymium magnet array on a wet black optical glass plate',
+    'set on a sleek dark anodized metal plinth inside a controlled dark optical lab',
+    'captured on a wet dark basalt slab against a pure non-reflective black studio void',
+    'resting on a glossy black glass mirror plane with zero background distractions'
+  ],
+  'frozen-strawberry-micro-scan': [
+    'inside a sub-zero cryogenic chamber with faint cold vapor and a clean pitch-black laboratory backdrop',
+    'mounted on a chilled dark anodized specimen stage inside an optical macro research studio',
+    'inside a frosted cryo-preservation cell with clean dark background separation',
+    'isolated on a cold matte-black laboratory plate surrounded by delicate freezing mist',
+    'set inside a precision botanical cryogenics studio with deep velvet-black depth behind'
+  ],
+  'natgeo-bbc-wildlife': [
+    'in its untouched wild natural habitat with authentic wilderness terrain and creamy telephoto background compression',
+    'surrounded by raw unspoiled wilderness scenery under authentic seasonal weather conditions',
+    'deep within a remote protected natural reserve with zero human structures visible',
+    'within its native ecosystem showcasing authentic snow, rock, or ocean textures',
+    'on location in the wild with natural atmospheric distance and layered horizon depth'
+  ],
+  'marine-underwater-life': [
+    'in its authentic open-ocean habitat with natural water clarity, fine suspended marine particles, and deep blue falloff',
+    'swimming freely through clear coastal ocean water above natural reef and sand formations',
+    'within a thriving marine ecosystem with authentic underwater visibility and depth gradients',
+    'gliding through deep sapphire pelagic water with natural surface ripples overhead',
+    'above natural rocky and coral seabed terrain in crystal-clear sea water'
+  ],
+  'underwater-cafes-sunken-worlds': [
+    'on a sunlit sandy ocean floor with gentle currents, tiny reef fish, and natural underwater depth haze',
+    'submerged in clear coastal turquoise water where surface sunbeams reach the sunken terrace',
+    'resting on a coral-rimmed seabed amidst drifting marine particles and warm waterproof lamp glow',
+    'set on a quiet sandy reef floor with natural blue-green underwater color absorption in the distance',
+    'nestled on the seabed beneath shimmering water-surface caustics'
+  ],
+  'extreme-weather-sky': [
+    'stretching across a vast untamed wilderness horizon with monumental atmospheric scale',
+    'overlooking rugged mountain ridges and wide valleys under raw natural sky drama',
+    'above open ocean swells and remote coastal cliffs with crisp horizon clarity',
+    'across sweeping northern highlands with deep atmospheric perspective',
+    'over a pristine Arctic fjord and snow-covered summits'
+  ],
+  'futuristic-architecture': [
+    'integrated organically into dramatic natural cliff, canyon, or mountain terrain with authentic material contact',
+    'perched above a misty valley surrounded by native rock strata and alpine vegetation',
+    'anchored into a rugged coastal precipice above calm deep-blue sea water',
+    'nestled within an untouched natural landscape with realistic architectural shadows',
+    'set across raw desert or highland stone terrain with sweeping horizon depth'
+  ],
+  'luxury-fragrances-spirits': [
+    'placed on a dark walnut and brushed-brass bar counter inside an intimate luxury lounge with deeply blurred warm ambient lights behind',
+    'resting on a honed Nero Marquina marble console beside fine crystalware in a softly lit executive salon',
+    'set on a travertine vanity counter in a quiet boutique suite with warm architectural accent lighting and creamy bokeh',
+    'arranged on a leather-inlaid oak tasting table inside a private club lounge with soft background blur',
+    'displayed on a polished stone plinth in a warm candlelit luxury interior'
+  ],
+  'ancient-abandoned-sanctuaries': [
+    'nestled deep within an overgrown woodland valley with wild moss, ferns, and drifting morning mist',
+    'standing in a secluded mountain gorge beside a clear rushing stream and weathered boulders',
+    'surrounded by ancient Mediterranean olive groves and wild stone terraces',
+    'along a quiet forested riverbank carpeted with damp stones and autumn leaves',
+    'by calm shallow coastal waters reflecting soft clouds along an unspoiled shore'
+  ],
+  'night-automotive-urban': [
+    'on a rain-slicked metropolitan boulevard at night with warm city lights reflecting cleanly off wet dark asphalt and open dark negative space on the right',
+    'along wet European cobblestone streets after midnight beneath warm architectural streetlamps',
+    'on a dark winding alpine pass road at night with wet tarmac reflections under a deep twilight sky',
+    'along a dramatic coastal cliff highway at night overlooking dark ocean swells',
+    'on a sleek wet harbor promenade at blue-hour nightfall with crisp architectural reflections'
+  ],
+  'nature-seasons-rivers': [
+    'in an untouched national park wilderness with crystal-clear water, river stones, and old-growth forest',
+    'across a sweeping alpine valley with crisp clean air and rich seasonal foliage',
+    'along a wild winding canyon with authentic geological rock strata and pine banks',
+    'in a serene high-altitude glacial basin framed by snow-dusted granite peaks',
+    'across a pristine river valley with low morning mist drifting over the water'
+  ],
+  'surreal-fantasy-worlds': [
+    'within a breathtaking high-altitude panorama of jagged peaks, waterfalls, and sunlit cloud seas',
+    'inside a monumental vaulted stone hall with tall lancet windows and volumetric light shafts',
+    'amidst a dramatic seascape of towering basalt stacks and rolling ocean surf',
+    'inside a vast subterranean cavern lit by natural mineral and bioluminescent glow',
+    'across a misty highland valley with sweeping epic scale'
+  ],
+  'unusual-luxury-collisions': [
+    'in a sunlit woodland clearing surrounded by lush ferns, moss, and natural forest depth',
+    'on a high scenic alpine pass turnout overlooking snow-dusted mountain ranges',
+    'along a quiet timber pier jutting into a mirror-still mountain lake',
+    'on a natural stone overlook above a winding highland river valley',
+    'beside a calm autumn mountain lake reflecting golden foliage'
+  ],
+  'cinematic-portraits-glamour': [
+    'inside a grand historic European ballroom with crystal chandeliers, gilded moldings, and polished marble floors',
+    'within a classical art gallery framed by tall arched windows and textured stone walls',
+    'inside a candlelit architectural salon with rich velvet drapery and soft background bokeh',
+    'beside a sweeping marble staircase in an opulent luxury hotel foyer',
+    'inside a quiet walnut-paneled private library with warm ambient lamp glow'
+  ],
+  'unusual-photography': [
+    'across a vast mirror-still salt flat reflecting a glowing twilight horizon',
+    'above a dense sea of white alpine clouds framed by distant mountain summits',
+    'inside an ancient misty redwood forest clearing pierced by morning sunbeams',
+    'within an open-dome high-altitude observatory beneath clear twilight skies',
+    'along a narrow black volcanic sand beach between calm turquoise waters'
+  ],
+  'womens-eyewear': [
+    'resting neatly on a honed white Calacatta marble vanity table beside a folded silk scarf in soft daylight',
+    'placed on a tan quilted leather console inside a sunlit luxury grand tourer cabin',
+    'set on a travertine cafe table on a sunlit Mediterranean terrace overlooking the sea',
+    'displayed on a brushed-brass and cream-suede tray inside a bright optical boutique',
+    'resting on a warm oak dressing table beside sheer linen curtains in morning sun'
+  ],
+  'womens-handbags': [
+    'standing upright on a honed travertine plinth inside a sunlit minimalist fashion boutique',
+    'resting on a cognac leather armchair inside a bright Parisian Haussmann apartment salon',
+    'placed on a polished Calacatta marble console table in a luxury hotel suite foyer',
+    'set on a tailored suede bench inside a bespoke walk-in wardrobe with soft daylight',
+    'resting on a stone terrace table overlooking a Mediterranean coastal garden'
+  ],
+  'luxury-home-interiors': [
+    'inside an architectural private residence crafted from natural stone, warm timber, and expansive frameless glass',
+    'within a serene penthouse overlooking a sunlit horizon and distant skyline',
+    'inside a tranquil courtyard villa where daylight filters softly across honed limestone and oak',
+    'within a bespoke modernist sanctuary blending indoor living with private garden views',
+    'inside an executive residence with balanced natural light and tactile raw materials'
+  ],
+  'oceanfront-villas': [
+    'perched along dramatic coastal cliffs overlooking an endless turquoise and cobalt ocean horizon',
+    'set directly above a secluded rocky cove with crystal-clear Mediterranean water',
+    'integrated into a sun-drenched limestone hillside overlooking open sea and distant islands',
+    'anchored onto rugged coastal granite cliffs above calm steel-blue water',
+    'surrounded by reflection pools and coastal pines overlooking a tranquil sapphire bay'
+  ],
+  'forest-cabins': [
+    'nestled deep inside an old-growth pine and cedar forest with misty woodland views through panoramic glass',
+    'surrounded by snow-laden spruces in a quiet alpine valley',
+    'beside a mossy Pacific Northwest forest clearing veiled in soft morning fog',
+    'tucked into a secluded mountain forest slope overlooking tall firs',
+    'framed by lush woodland ferns and towering redwoods under filtered canopy light'
+  ],
+  'aviation-yachts': [
+    'cruising smoothly above a sunlit sea of clouds with crisp atmospheric clarity',
+    'anchored in a calm sapphire Mediterranean bay framed by limestone cliffs',
+    'inside a spotless modern architectural aviation hangar with polished concrete floors',
+    'gliding across mirror-still turquoise coastal water near a rocky peninsula',
+    'high above golden-hour cloud tops with warm sunlight entering the cabin'
+  ],
+  'gourmet-culinary': [
+    'served on a luxuriously set fine-dining table dressed in crisp white damask linen, polished silver flatware, and stemmed crystal wine glasses against a heavily blurred candlelit restaurant background with deep creamy bokeh',
+    'presented on a solid dark-walnut Michelin-starred restaurant table with gold-rimmed charger plates, crystal goblets, and a folded linen napkin while the warm dining room behind melts into rich optical blur',
+    'arranged on a honed Calacatta marble fine-dining table with brushed-brass cutlery and crystal stemware, backed by an ultra-shallow depth of field turning distant chandelier lights into smooth circular bokeh',
+    'set at an opulent European gourmet restaurant table with fine silverware, crystal wine glasses, and warm table-lamp glow against a deeply out-of-focus luxury dining hall',
+    'placed on a bespoke dark-oak restaurant table with fine linen, sparkling crystal glassware, and heavily blurred warm ambient restaurant bokeh in the background'
+  ],
+  'abstract-concepts': [
+    'inside a serene mist-filled forest clearing pierced by natural morning sunbeams',
+    'across a quiet expansive salt plain beneath dramatic twilight sky gradients',
+    'surrounded by wild alpine meadow grasses in warm golden-hour sunlight',
+    'on a rugged misty highland ridge overlooking distant mountain silhouettes',
+    'within a tranquil natural limestone cavern with soft mineral reflections'
+  ],
+  'ai-generated': [
+    'displayed on a polished Nero Marquina black marble pedestal inside a dark minimalist technology gallery',
+    'set on a dark stone executive console inside a private architectural showroom with controlled spot lighting',
+    'positioned inside a sleek matte-black exhibition space with crisp shadow geometry and zero clutter',
+    'resting on a beveled dark marble plinth inside a quiet industrial-design studio',
+    'presented on a honed obsidian block in a dark-toned gallery interior'
+  ],
+  'vila-na-moru': [
+    'high above a shimmering turquoise and deep cobalt sea with expansive open ocean negative space across the right half of the frame',
+    'perched along sun-drenched limestone cliffs overlooking crystal-clear coves and an uninterrupted horizon on the right',
+    'anchored into rugged coastal rock formations with calm Mediterranean waters stretching cleanly across the right side',
+    'suspended above sheer rocky seaside cliffs with glowing turquoise water at the base and soft coastal haze',
+    'framed against a sunlit coastal panorama with glassy infinity-pool reflections and wide open sky and sea'
   ]
 };
 
-const CULINARY_SHALLOW_DOF_OPTICS = [
-  'Shot on Hasselblad H6D-100c, HC 100mm f/2.2 lens wide open at f/2.2, razor-sharp focus on the main dish and both side dishes, heavily blurred luxury restaurant background with creamy circular bokeh, RAW unedited color',
-  'Shot on Phase One IQ4 150MP, Schneider 110mm LS f/2.8 lens at f/2.8, shallow depth of field melting the distant dining room into soft bokeh, crisp culinary texture, natural organic film grain',
-  'Shot on Canon EOS R5, RF 85mm f/1.2L USM wide open at f/1.4, extreme background blur, tack-sharp focus across the plated main course and two side dishes, unretouched editorial gastronomy',
-  'Shot on Leica SL2-S, APO-Summicron-SL 90mm f/2 ASPH at f/2.0, velvety out-of-focus restaurant background, luminous specular highlights on sauce and crystal glassware, zero AI gloss',
-  'Shot on Fujifilm GFX 100 II, GF 110mm f/2 R LM WR wide open at f/2.0, medium-format shallow depth of field, deeply blurred warm ambient dining hall behind, authentic food texture',
-  'Shot on Sony Alpha 1, FE 85mm f/1.4 GM at f/1.4, ultra-smooth background bokeh, crisp focus on plated dish and two side accompaniments, natural RAW sensor response',
-  'Shot on Nikon Z9, Nikkor Z 85mm f/1.2 S wide open at f/1.4, dramatic background separation with creamy bokeh, razor-sharp culinary detail, true-to-life color rendition',
-  'Shot on Arri Alexa 65, 85mm Prime DNA lens at f/1.8, cinematic shallow depth of field, deeply blurred restaurant background lights, Kodak Portra 400 tonal warmth'
-];
+const LIGHTING_BY_GROUP = {
+  studioDark: [
+    'sculpted by precision grazing studio rim light and crisp specular strip-box reflections',
+    'illuminated by controlled low-key chiaroscuro studio lighting with deep velvet blacks and razor-sharp edge highlights',
+    'lit by narrow optical spotlighting that ignites surface micro-textures while keeping shadows pure and clean',
+    'highlighted by dual asymmetric rim lights and a soft overhead diffused key with smooth tonal roll-off',
+    'sculpted by high-contrast Broncolor strobe rim illumination and clean specular catchlights',
+    'bathed in dramatic dark-studio directional key light with crisp micro-contrast and zero spill on the black background',
+    'lit by warm-and-cool precision edge lighting separating polished metallic, glass, and carbon surfaces from deep shadow',
+    'illuminated by a focused optical beam grazing across beveled edges with authentic caustic reflections'
+  ],
+  daylight: [
+    'illuminated by low-angle golden-hour sunlight casting long crisp natural shadows and warm highlights',
+    'pierced by volumetric shafts of natural morning sunlight filtering through fine atmospheric mist',
+    'lit by soft diffused daylight with balanced architectural shadow play and natural sky bounce',
+    'bathed in crisp late-afternoon sun igniting natural stone, water, and foliage micro-textures',
+    'under dramatic clearing storm light where warm sunbeams break across cool misty depth',
+    'illuminated by clean high-altitude natural sunlight with deep dynamic range and authentic contact shadows',
+    'bathed in serene blue-hour twilight balanced with warm inviting interior architectural glow',
+    'backlit by radiant horizon sunbeams creating subtle natural rim glow and atmospheric perspective'
+  ],
+  night: [
+    'illuminated by crisp active LED vehicle light signatures, warm streetlamp reflections, and cool midnight sky fill',
+    'lit by dramatic nocturnal urban rim reflections gliding across wet asphalt and mirror-gloss bodywork',
+    'bathed in deep blue-hour nightfall ambient light balanced with glowing white headlights and crimson-red LED taillights',
+    'sculpted by moody overhead sodium-and-LED roadway lighting reflecting cleanly along high-gloss metallic curves',
+    'highlighted by nocturnal architectural grazing light and vivid wet-pavement specular reflections',
+    'lit by crisp moonlight and clean tunnel-style linear reflections across spotless metallic paint and carbon weave'
+  ],
+  underwater: [
+    'lit by shimmering downward sunbeams piercing crystal-clear water and projecting dancing caustic light networks',
+    'illuminated by natural sub-surface solar rays filtering through turquoise water with authentic depth attenuation',
+    'bathed in crisp underwater god-rays and glowing caustic ripples across stone, sand, and marine textures',
+    'highlighted by angled midday sun shafts cutting deep through clear azure ocean water',
+    'lit by balanced natural surface light refraction and warm underwater ambient glow with fine suspended particles',
+    'sculpted by radiant aquatic caustics and crystal-clear pelagic light gradients'
+  ],
+  culinary: [
+    'illuminated by warm directional side-window light paired with soft candlelit amber bokeh in the background',
+    'lit by diffused warm restaurant key lighting that accentuates appetizing glaze sheen and crisp culinary micro-texture',
+    'bathed in intimate Michelin dining-room ambiance with soft warm rim highlights on crystal glassware and porcelain',
+    'sculpted by natural soft north-light fill and golden background chandelier bokeh orbs',
+    'highlighted by clean editorial gastronomy lighting with luminous specular glints on sauces and silverware',
+    'lit by warm low-glare overhead pin-spot lighting for crisp main-dish focus against a softly glowing blurred room'
+  ],
+  cryoLab: [
+    'backlit by cold clinical fiber-optic illumination revealing translucent cellular structure and sparkling frost crystals',
+    'sculpted by crisp icy-blue and neutral-white macro rim strobes against a pitch-black cryo chamber',
+    'illuminated by precision cross-polarized optical lab lighting igniting every microscopic ice dendrite',
+    'lit by a narrow cold collimated light beam highlighting sub-zero vapor and crystalline hoarfrost edges',
+    'highlighted by high-speed macro flash freezing delicate frost needles in tack-sharp clarity'
+  ]
+};
 
-const LIGHTING_RIGS = [
-  'pierced by a single tall vertical shaft of natural midday sunlight with volumetric god rays',
-  'illuminated by low-angle golden-hour sunlight casting long crisp natural shadows',
-  'lit by soft north-facing diffused daylight with smooth tonal falloff and bounce fill',
-  'sculpted by dramatic chiaroscuro rim lighting and crisp specular reflections',
-  'bathed in cool blue-hour twilight ambient fill with warm directional interior glow',
-  'highlighted by clean directional softbox reflections and deep shadow contrast',
-  'under moody overcast sky light creating soft micro-contrast across authentic textures',
-  'backlit by subtle crepuscular light rays cutting through fine atmospheric haze',
-  'illuminated by a narrow directional beam of warm late-afternoon sun',
-  'balanced by soft ambient window light and subtle architectural shadow play',
-  'lit by crisp downward sunbeams cutting through clear water with natural caustics',
-  'illuminated by a precision grazing rim light igniting crisp spectral reflections',
-  'lit by dramatic Rembrandt chiaroscuro lighting with deep shadow contrast and sculpted highlights',
-  'bathed in soft global illumination and natural bounce fill with clean tonal transitions',
-  'sculpted by intense rim lighting and golden-hour backlighting with warm atmospheric haze',
-  'under moody low-key directional lighting with crisp specular highlights'
-];
+const OPTICS_BY_GROUP = {
+  macro: [
+    'Shot on Phase One IQ4 150MP, Schneider Kreuznach 120mm LS Macro, razor-sharp focal plane, authentic micro-contrast, zero plastic smoothing',
+    'Shot on Hasselblad H6D-100c, HC Macro 120mm II, true optical refraction, crisp specular roll-off, unedited commercial master',
+    'Shot on Phase One IQ4 150MP, 80mm Schneider Kreuznach, precision studio focus, natural micro-grain',
+    'Shot on Hasselblad X2D 100C, XCD 90V, medium-format tonal depth, tack-sharp edge fidelity, zero synthetic gloss',
+    'Shot on Leica SL2-S, APO-Macro-Elmarit-TL 60mm ASPH, apochromatic clarity, zero chromatic aberration',
+    'Shot on Fujifilm GFX 100 II, GF 120mm R LM OIS WR Macro, 100MP medium-format resolution, crisp surface micro-texture'
+  ],
+  architectural: [
+    'Shot on Phase One IQ4 150MP technical camera, Rodenstock 32mm HR Digaron-W tilt-shift lens, perfectly plumb verticals',
+    'Shot on Hasselblad X2D 100C, XCD 28P wide-angle prime, edge-to-edge architectural sharpness, natural highlight roll-off',
+    'Shot on Fujifilm GFX 100 II, GF 30mm T/S tilt-shift lens, architectural perspective precision, deep shadow detail',
+    'Shot on Cambo WRS-1600 with Phase One IQ4 150MP digital back, 24mm XL lens, monumental spatial clarity',
+    'Shot on IMAX 70mm 15-perf film, 35mm wide-angle cinema prime, sweeping scale, fine organic grain',
+    'Shot on Leica S3 Medium Format, Super-Elmar-S 24mm ASPH, crisp architectural micro-detail, authentic material patina'
+  ],
+  telephoto: [
+    'Shot on Sony Alpha 1, FE 400mm GM OSS, tack-sharp eye and fur detail, creamy telephoto background compression',
+    'Shot on Nikon Z9, Nikkor Z 400mm TC VR S, crisp wildlife micro-texture, authentic National Geographic color science',
+    'Shot on Canon EOS R5 Mark II, RF 300mm L IS USM, razor-sharp subject isolation, natural breath and snow particles',
+    'Shot on RED V-Raptor 8K VV, Canon CN20x50 cine-telephoto, BBC Earth documentary realism, organic highlight roll-off',
+    'Shot on Sony Alpha 1, FE 200-600mm G at 400mm, crisp natural wilderness framing, authentic feather and fur fidelity'
+  ],
+  portrait: [
+    'Shot on Arri Alexa 65, 85mm Prime DNA lens, cinematic shallow depth of field, authentic skin pores and fine vellus hair, Kodak Portra 400 tonal warmth',
+    'Shot on Hasselblad X2D 100C, XCD 80mm, medium-format portrait separation, natural epidermal texture, creamy optical bokeh',
+    'Shot on Leica SL2-S, APO-Summicron-SL 90mm ASPH, razor-sharp iris catchlights, apochromatic skin-tone fidelity, zero plastic retouching',
+    'Shot on Zeiss Otus 85mm Apo Planar, sculpted highlight transitions, tack-sharp focal plane',
+    'Shot on Fujifilm GFX 100 II, GF 110mm R LM WR, medium-format portrait micro-contrast, velvety background falloff'
+  ],
+  culinary: [
+    'Shot on Hasselblad H6D-100c, HC 100mm wide open, razor-sharp focus on main dish and both side dishes, heavily blurred luxury restaurant background with creamy circular bokeh',
+    'Shot on Phase One IQ4 150MP, Schneider 110mm LS, shallow depth of field melting the dining room into rich bokeh, appetizing culinary micro-texture',
+    'Shot on Canon EOS R5, RF 85mm L USM, extreme creamy background blur, tack-sharp focus across plated main course and two side accompaniments',
+    'Shot on Leica SL2-S, APO-Summicron-SL 90mm ASPH, velvety out-of-focus restaurant interior, crisp specular highlights on glaze and crystal stemware',
+    'Shot on Fujifilm GFX 100 II, GF 110mm R LM WR, medium-format shallow depth of field, deeply blurred candlelit dining hall behind, authentic food texture',
+    'Shot on Sony Alpha 1, FE 85mm GM, ultra-smooth background bokeh orbs, crisp focus on plated dish and two gourmet sides'
+  ],
+  universal: [
+    'Shot on Phase One IQ4 150MP, 80mm Schneider Kreuznach, razor-sharp focal plane, natural organic grain',
+    'Shot on Hasselblad X2D 100C, XCD 55V, linear medium-format color science, authentic material reflectivity, zero synthetic smoothing',
+    'Shot on Leica SL2-S, APO-Summicron-SL 50mm ASPH, edge-to-edge optical clarity, natural specular highlights, authentic micro-texture',
+    'Shot on Arri Alexa 65, 50mm Prime DNA lens, cinematic depth of field, ProRes 4444XQ dynamic range, natural optical bokeh',
+    'Shot on Fujifilm GFX 100 II, GF 80mm R WR, 100MP medium-format latitude, smooth highlight roll-off, unretouched editorial realism',
+    'Shot on Sony Alpha 1, FE 50mm GM, crisp contact shadows, true-to-life material grain'
+  ]
+};
 
-const OPTICS_PROFILES = [
-  'Shot on Phase One IQ4 150MP, 80mm Schneider Kreuznach lens, f/8, wide clean framing, razor-sharp focal plane, RAW unedited sensor response, micro-contrast preservation, natural organic film grain',
-  'Shot on Hasselblad H6D-100c, HC 80mm f/2.8 lens, 1/125s, ISO 64, linear color science, subtle optical depth, fine surface patina, zero plastic smoothing',
-  'Shot on Arri Alexa 65, 65mm Prime DNA lens at f/2.0, cinematic depth of field, Kodak Portra 400 tonal depth, natural bokeh, subtle lens dust',
-  'Shot on Leica SL2-S, APO-Summicron 50mm f/2 ASPH, crisp edge-to-edge optical clarity, natural specular highlights, authentic micro-imperfections, zero AI gloss',
-  'Shot on 80mm prime lens, f/5.6, extreme optical fidelity, subtle natural chromatic aberration, Fujifilm Velvia 50 dynamic range, fine grain',
-  'Shot on medium format technical camera, 24mm tilt-shift lens, f/11, architectural perspective control, deep tonal gradation, RAW photographic realism',
-  'Shot on Red V-Raptor 8K VV, 50mm anamorphic prime at f/2.8, 1/4000s high-speed shutter, crisp contact shadows, organic filmic texture',
-  'Shot on Sony Alpha 1, 50mm f/1.4 GM, ISO 100, unretouched editorial photography, authentic material grain, zero synthetic smoothing',
-  'Shot on Fujifilm GFX 100 II, GF 80mm f/1.7 R WR, medium-format tonal latitude, natural highlight roll-off, authentic surface texture',
-  'Shot on Canon EOS R5, RF 50mm f/1.2L USM, crisp focal detail, organic optical rendering, clean unedited RAW color response',
-  'Shot on Nikon Z9, Nikkor Z 50mm f/1.2 S, high dynamic range, natural micro-texture, unedited editorial fidelity',
-  'Shot on Hasselblad X2D 100C, XCD 90V f/2.5, crisp medium-format detail, authentic tonal balance, zero artificial processing',
-  'Shot on Arri Alexa 65, 65mm f/2.0 prime lens, cinematic still, anamorphic lens flare, natural depth of field, Kodak Portra 400 film grain',
-  'Shot on IMAX 70mm film, 35mm wide-angle cinema lens, f/2.8, extreme scale and detail, subtle film grain, dramatic natural contrast',
-  'Shot on Hasselblad X2D 100C, XCD lens, ProRes 4444XQ linear color, HDR10+ film still, optical realism, zero synthetic smoothing',
-  'Shot on Zeiss Otus 85mm f/1.4 Apo Planar, ISO 64 fine film grain, ACEScg cinematic bounce, refraction noise-off, razor-sharp focal separation',
-  'Shot on Sony A7IV, 35mm f/1.4 lens, editorial realism, crisp bokeh, authentic surface micro-texture, natural low-light grain',
-  'Shot on Canon EOS R5, 50mm f/1.8 lens, RAW unedited photo, 1/125s shutter, ISO 100, focus stacking, natural optical depth',
-  'Shot on Leica SL2-S, APO-Summicron-SL 75mm f/2.0, apochromatic optical precision, natural highlight roll-off',
-  'Shot on Phase One IQ4 150MP backplate, 120mm macro lens, f/8, high-speed capture, HDR micro-contrast 256-map, uncompressed RAW 16-bit ACEScg',
-  'Shot on 35mm film camera, Kodak Vision3 250D, Ektachrome tonal latitude, subtle chromatic aberration, organic lens flare, film grain',
-  'Shot on 85mm prime lens, f/2.8, 1/250s shutter, clean full-subject framing, creamy bokeh, sharp focus on subject'
-];
+const META_BY_CATEGORY = {
+  'luxury-car-parts-brakes-seats-lights': [
+    '[Meta Tokens: bespoke cockpit & exterior optics, illuminated controls & LED lights powered on, mirror-gloss metallic + exposed glossy carbon-fiber weave, zero anomalies, empty pitch-black right side]',
+    '[Meta Tokens: PhaseOne IQ4 150MP, tactile brushed-aluminum dials & backlit switches, spotless metallic paintwork, high-gloss woven carbon trim, unobstructed black right negative space]',
+    '[Meta Tokens: concours automotive finish, illuminated digital cockpit & exterior LED blades, zero dust or scratches, glossy carbon-fiber details, pure dark right half]'
+  ],
+  'night-automotive-urban': [
+    '[Meta Tokens: mirror-gloss metallic bodywork + glossy woven carbon-fiber aero trim, glowing LED headlights and taillights, wet asphalt reflections, zero anomalies]',
+    '[Meta Tokens: Leica SL2-S nocturnal automotive, spotless metallic clearcoat, exposed glossy carbon accents, active LED light signatures]',
+    '[Meta Tokens: zero panel defects, high-gloss metallic flake + carbon fiber weave, crisp nocturnal highlights, unedited commercial master]'
+  ],
+  'luxury-watches': [
+    '[Meta Tokens: unmarked dial, sapphire anti-reflective coating, guilloché micro-relief, hand-chamfered bridges, horological macro fidelity, zero logos]',
+    '[Meta Tokens: precious metal micro-grain, domed sapphire refraction, brushed lugs, warm amber velvet reflection, 100% IP-safe unmarked watch]',
+    '[Meta Tokens: mechanical tourbillon depth, crisp gear-train beveling, PhaseOne 150MP horology master, zero dial text]'
+  ],
+  'diamonds-jewelry': [
+    '[Meta Tokens: optical diamond fire dispersion, platinum prong micro-polish, warm amber velvet cushion, Hasselblad 100MP macro, zero logos]',
+    '[Meta Tokens: internal gemstone refraction, crisp facet geometry, luxury collector box, zero watermarks]'
+  ],
+  'obsidian-24k-gold-vault': [
+    '[Meta Tokens: mirror-polished black obsidian, 24K gold rim caustics, clean left UI negative space, PhaseOne IQ4 150MP]',
+    '[Meta Tokens: liquid black chrome BRDF, suspended 24K gold micro-dust, dark-mode hero backdrop, zero banding, zero text]'
+  ],
+  'cyan-optics-obsidian-prisms': [
+    '[Meta Tokens: borosilicate optical glass IOR 1.52, electric cyan & cobalt caustics, black obsidian base, clean left SaaS UI space]',
+    '[Meta Tokens: razor-sharp crystal fins, subsurface cyan dispersion, pure #05070B negative space, zero banding, zero text]'
+  ],
+  'hero-pozadine-obsidian-prism': [
+    '[Meta Tokens: optical glass dispersion, liquid obsidian chrome, emerald-violet caustics, dark-mode UI negative space]',
+    '[Meta Tokens: borosilicate prism refraction, black liquid silk BRDF, PhaseOne IQ4 150MP optics, pure #05070B blacks]'
+  ],
+  'gourmet-culinary': [
+    '[Meta Tokens: luxury fine-dining table setting, main course + two distinct gourmet side dishes, heavy creamy background bokeh]',
+    '[Meta Tokens: shallow depth of field, fine damask linen & crystal stemware, two plated side accompaniments, appetizing natural sheen]'
+  ],
+  'vila-na-moru': [
+    '[Meta Tokens: cantilevered glass infinity pool, white architectural concrete, turquoise Mediterranean sea, open right horizon space]',
+    '[Meta Tokens: tilt-shift architectural verticals, sheer limestone cliffside, volumetric coastal sunbeams, zero watermarks]'
+  ],
+  default: [
+    '[Meta Tokens: PhaseOne_IQ4_150MP, authentic surface micro-texture, natural light falloff, zero synthetic smoothing]',
+    '[Meta Tokens: Hasselblad_X2D_100C, physically accurate reflections, HDR micro-contrast, true optical depth, commercial print master]',
+    '[Meta Tokens: authentic material patina, clean shadow separation, unretouched editorial fidelity]'
+  ]
+};
 
-const LUXURY_WATCH_META_TOKENS = [
-  '[Meta Tokens: Sapphire anti-reflective coating, guilloché dial micro-engraving, brushed grade-5 titanium, tourbillon bridge beveling, crisp specular highlights]',
-  '[Meta Tokens: Precious metal micro-grain, domed sapphire refraction, hand-chamfered lugs, warm tonal depth, horological fidelity]',
-  '[Meta Tokens: Ceramic bezel gloss, luminous index micro-relief, brushed steel grain, crisp edge contrast, optical realism]',
-  '[Meta Tokens: Platinum density sheen, sub-dial micro-texture, gear train reflections, rim light separation, high-horology detail]',
-  '[Meta Tokens: Forged carbon weave texture, sapphire crystal clarity, mechanical escapement depth, crisp shadows, studio lighting]'
-];
-
-const CLIFFSIDE_VILLA_META_TOKENS = [
-  '[Meta Tokens: high-contrast sea, volumetric sunlight, cantilevered infinity pool, realistic cliffside vegetation, GFX format, no watermarks, zero text]',
-  '[Meta Tokens: cantilevered infinity pool, white architectural concrete, sheer rocky cliff face, vast negative sea space on the right, volumetric sun rays, GFX 100MP]',
-  '[Meta Tokens: modern cliffside villa, seamless glass sliding doors, natural rugged rock, expansive turquoise-blue sea, distant mountains in haze, RAW unretouched]',
-  '[Meta Tokens: zero-edge infinity pool water refraction, off-white concrete texture, sheer limestone drop, open Mediterranean horizon, natural daylight]',
-  '[Meta Tokens: architectural tilt-shift precision, sunbeams piercing coastal haze, turquoise cove water, cantilevered slab, unedited 16-bit RAW]'
-];
-
-const HERO_LIQUID_META_TOKENS = [
-  '[Meta Tokens: optical glass dispersion, liquid obsidian chrome, emerald-violet caustics, dark-mode UI hero negative space, 16-bit ACEScg, zero banding]',
-  '[Meta Tokens: borosilicate prism refraction, black liquid silk BRDF, chromatic dispersion, PhaseOne IQ4 150MP optics, pure #05070B blacks]',
-  '[Meta Tokens: anisotropic dark metal reflections, spectral caustic projection, razor-sharp glass bevels, clean left negative space, RAW studio output]',
-  '[Meta Tokens: physically based glass IOR 1.52, liquid ferro-chrome waves, subtle iridescent edge glow, widescreen 16:9 hero composition]',
-  '[Meta Tokens: Hasselblad X2D optical clarity, subsurface light dispersion, mirror-black fluid folds, zero text, zero watermarks]'
-];
-
-const CULINARY_META_TOKENS = [
-  '[Meta Tokens: Michelin fine-dining table setting, two distinct plated side dishes, heavy creamy background bokeh, subsurface food sheen, unedited RAW]',
-  '[Meta Tokens: shallow depth of field f/1.4, luxury damask tablecloth, crystal stemware reflections, appetizing glaze highlights, zero text]',
-  '[Meta Tokens: editorial gastronomy photography, blurred candlelit restaurant background, crisp focus on main course and two sides, 16-bit ACEScg]',
-  '[Meta Tokens: natural food micro-texture, warm dining room bokeh orbs, fine silverware and linen, authentic culinary color science]',
-  '[Meta Tokens: Hasselblad H6D shallow focus, luxury table presentation with two side accompaniments, creamy background separation, zero watermarks]'
-];
-
-const CAR_PARTS_META_TOKENS = [
-  '[Meta Tokens: concours-grade mirror-gloss metallic clearcoat, zero dust specks, zero scratches, intensely glowing LED lights powered on, pitch-black right negative space, 16-bit RAW]',
-  '[Meta Tokens: liquid-smooth high-gloss metallic automotive paintwork, zero surface anomalies, illuminated LED projectors and taillights, clean empty dark right side, PhaseOne IQ4 150MP]',
-  '[Meta Tokens: flawless metallic flake depth, mirror-polish clearcoat, active LED light signatures turned on, unobstructed black right background, zero defects]',
-  '[Meta Tokens: showroom-grade spotless metallic finish, zero orange peel, glowing red and white LED optics, pitch-black negative space on right, unedited RAW]'
-];
-
-const META_TOKEN_STACKS = [
-  '[Meta Tokens: Physically based rendering, authentic surface micro-texture, natural light falloff, deep tonal contrast, unretouched RAW]',
-  '[Meta Tokens: IMG_2098.CR2, uncompressed RAW 16bit ACEScg, optical clarity, lostfilm_realism.v1, HDR_microcontrast_256map]',
-  '[Meta Tokens: Hasselblad_X2D_lensmap, ProRes_4444XQ, authentic material reflectivity, HDR10+ film still, phaseone_IQ4_backplate]',
-  '[Meta Tokens: ACEScg_P3_D65_matrix, exposure_stack_x9_dynamicrange, natural shadow separation, subsurface scattering, physically based rendering]',
-  '[Meta Tokens: ISO_64_filmgrain, clean optical bokeh, albedo_subsurface.vfx, micro-texture_specular_2026, lux_tonecurve.8bit_expansion]'
-];
-
-const V10_GUARDRAILS =
-  'AI_GUARDRAILS: subject completely visible in its authentic real-world environment, no cropped edges, clean commercial composition, zero text, zero typography, zero logos, zero watermarks, zero UI overlays';
+const CLEAN_FINISH_DIRECTIVE =
+  'Clean commercial master photograph in authentic physical context with zero text, zero typography, zero logos, zero watermarks, and zero UI overlays';
 
 const BATCH_LIMIT = 10;
 const TARGET_UNIQUE_PROMPTS = 5000;
@@ -1254,7 +1822,7 @@ function ZeroGReactorStage({ surge }) {
         }
 
         s.vx *= 0.96;
-        s.vy = s.vy * 0.96 + (-0.22) * 0.04;
+        s.vy = s.vy * 0.96 + -0.22 * 0.04;
         s.x += s.vx;
         s.y += s.vy;
 
@@ -1363,13 +1931,96 @@ function ZeroGReactorStage({ surge }) {
   );
 }
 
+function buildCategoryPrompts(categoryObj) {
+  const list = [];
+  const seenPrompts = new Set();
+
+  const isCarPartsCategory = categoryObj.id === 'luxury-car-parts-brakes-seats-lights';
+
+  const envPool =
+    CATEGORY_ENVIRONMENTS[categoryObj.id] ||
+    CATEGORY_ENVIRONMENTS['luxury-home-interiors'];
+  const lightPool =
+    LIGHTING_BY_GROUP[categoryObj.lightingGroup] || LIGHTING_BY_GROUP.daylight;
+  const optPool =
+    OPTICS_BY_GROUP[categoryObj.opticsGroup] || OPTICS_BY_GROUP.universal;
+  const exifPool =
+    EXIF_BY_OPTICS_GROUP[categoryObj.opticsGroup] || EXIF_BY_OPTICS_GROUP.universal;
+  const rawTemplates =
+    RAW_PREFIX_TEMPLATES[categoryObj.rawGroup] || RAW_PREFIX_TEMPLATES.mediumFormat;
+  const metaPool =
+    META_BY_CATEGORY[categoryObj.id] || META_BY_CATEGORY.default;
+
+  const subCount = categoryObj.subjects.length;
+  const envCount = envPool.length;
+  const lightCount = lightPool.length;
+  const optCount = optPool.length;
+  const exifCount = exifPool.length;
+  const rawCount = rawTemplates.length;
+  const postCount = POST_PIPELINE_TAGS.length;
+  const metaCount = metaPool.length;
+
+  const totalPermutations =
+    subCount * envCount * lightCount * optCount * exifCount * metaCount;
+  const targetTotal = Math.min(TARGET_UNIQUE_PROMPTS, totalPermutations);
+
+  const stride = 7919;
+  let cursor = 0;
+
+  for (let i = 0; i < totalPermutations && list.length < targetTotal; i++) {
+    cursor = (cursor + stride) % totalPermutations;
+
+    let rem = cursor;
+    const m = rem % metaCount;
+    rem = Math.floor(rem / metaCount);
+    const x = rem % exifCount;
+    rem = Math.floor(rem / exifCount);
+    const l = rem % lightCount;
+    rem = Math.floor(rem / lightCount);
+    const e = rem % envCount;
+    rem = Math.floor(rem / envCount);
+    const s = rem % subCount;
+    const o = Math.floor(rem / subCount) % optCount;
+
+    // Deterministički 4-cifreni broj fajla (1040 - 9989) + odgovarajući RAW format na 0. poziciji
+    const fileDigits = String(1040 + ((i * 137 + cursor) % 8950));
+    const rawPrefix = rawTemplates[(i + o) % rawCount](fileDigits);
+    const postTag = POST_PIPELINE_TAGS[(i + l) % postCount];
+
+    const subjObj = categoryObj.subjects[s];
+    const compositionClause = resolveCompositionClause(
+      subjObj.placement,
+      isCarPartsCategory
+    );
+
+    const unifiedPrompt = `${rawPrefix} ${optPool[o]} (${exifPool[x]}). Editorial ultra-realistic commercial photograph of ${subjObj.text}, ${envPool[e]}, ${lightPool[l]}, ${postTag}. ${compositionClause}. ${CLEAN_FINISH_DIRECTIVE}. ${metaPool[m]}`;
+
+    if (!seenPrompts.has(unifiedPrompt)) {
+      seenPrompts.add(unifiedPrompt);
+      list.push({
+        index: list.length + 1,
+        category: categoryObj.label,
+        rawTag: rawPrefix.replace(':', ''),
+        prompt: unifiedPrompt
+      });
+    }
+  }
+
+  return {
+    prompts: list,
+    opticsCount: optPool.length,
+    lightingCount: lightPool.length,
+    rawSample: rawTemplates[0]('4082').replace(':', '')
+  };
+}
+
 export default function V10PromptGenerator() {
   const [selectedCategoryId, setSelectedCategoryId] = useState(
     'luxury-car-parts-brakes-seats-lights'
   );
-  const [activePool, setActivePool] = useState([]);
   const [batchOffset, setBatchOffset] = useState(0);
   const [singleIndex, setSingleIndex] = useState(0);
+  const [jumpValue, setJumpValue] = useState('1');
   const [viewMode, setViewMode] = useState('single');
   const [copiedKey, setCopiedKey] = useState(null);
   const [exportBanner, setExportBanner] = useState('');
@@ -1380,113 +2031,49 @@ export default function V10PromptGenerator() {
     [selectedCategoryId]
   );
 
+  const { prompts: activePool, opticsCount, lightingCount, rawSample } = useMemo(
+    () => buildCategoryPrompts(selectedCategoryObj),
+    [selectedCategoryObj]
+  );
+
+  useEffect(() => {
+    setJumpValue(String(singleIndex + 1));
+  }, [singleIndex]);
+
   const triggerSurge = () => {
     setReactorSurge(true);
     setTimeout(() => setReactorSurge(false), 650);
   };
 
-  const buildCategoryPrompts = (categoryObj) => {
-    const list = [];
-    const seenPrompts = new Set();
-
-    const isJewelryOrWatch =
-      categoryObj.id === 'luxury-watches' || categoryObj.id === 'diamonds-jewelry';
-    const isCarPartsCategory = categoryObj.id === 'luxury-car-parts-brakes-seats-lights';
-    const isCliffsideVillaCategory = categoryObj.id === 'vila-na-moru';
-    const isHeroLiquidCategory = categoryObj.id === 'hero-pozadine-obsidian-prism';
-    const isCulinaryCategory = categoryObj.id === 'gourmet-culinary';
-
-    const envPool =
-      CATEGORY_ENVIRONMENTS[categoryObj.id] ||
-      CATEGORY_ENVIRONMENTS['luxury-home-interiors'];
-
-    const optPool = isCulinaryCategory ? CULINARY_SHALLOW_DOF_OPTICS : OPTICS_PROFILES;
-
-    const metaPool = isJewelryOrWatch
-      ? LUXURY_WATCH_META_TOKENS
-      : isCarPartsCategory
-      ? CAR_PARTS_META_TOKENS
-      : isCliffsideVillaCategory
-      ? CLIFFSIDE_VILLA_META_TOKENS
-      : isHeroLiquidCategory
-      ? HERO_LIQUID_META_TOKENS
-      : isCulinaryCategory
-      ? CULINARY_META_TOKENS
-      : META_TOKEN_STACKS;
-
-    const subCount = categoryObj.subjects.length;
-    const envCount = envPool.length;
-    const lightCount = LIGHTING_RIGS.length;
-    const optCount = optPool.length;
-    const metaCount = metaPool.length;
-
-    const totalPermutations = subCount * envCount * lightCount * optCount * metaCount;
-    const targetTotal = Math.min(TARGET_UNIQUE_PROMPTS, totalPermutations);
-
-    const stride = 7919;
-    let cursor = 0;
-
-    for (let i = 0; i < totalPermutations && list.length < targetTotal; i++) {
-      cursor = (cursor + stride) % totalPermutations;
-
-      let rem = cursor;
-      const m = rem % metaCount;
-      rem = Math.floor(rem / metaCount);
-      const l = rem % lightCount;
-      rem = Math.floor(rem / lightCount);
-      const e = rem % envCount;
-      rem = Math.floor(rem / envCount);
-      const s = rem % subCount;
-      const o = Math.floor(rem / subCount) % optCount;
-
-      const subjObj = categoryObj.subjects[s];
-      const placementLabel = isCarPartsCategory
-        ? 'Placement: left half of the frame with completely empty pitch-black negative space on the right so nothing is visible on the right side'
-        : subjObj.placement === 'left'
-        ? 'Placement: left third with vast negative open space on the right, completely visible inside the frame'
-        : subjObj.placement === 'right'
-        ? 'Placement: right half with vast negative open space on the left, completely visible inside the frame'
-        : 'Placement: centered cleanly in the frame with generous breathing room around all edges, completely visible';
-
-      const placementDirective = resolvePlacementDirective(subjObj.placement);
-      const framingClause = isCarPartsCategory ? `${NO_FULL_CAR_DIRECTIVE}, ` : '';
-      const unifiedPrompt = `${optPool[o]}, editorial ultra-realistic commercial photograph of ${subjObj.text}. ${placementLabel} (${placementDirective}). ${framingClause}${envPool[e]}, ${LIGHTING_RIGS[l]}. ${metaPool[m]}. ${V10_GUARDRAILS}.`;
-
-      if (!seenPrompts.has(unifiedPrompt)) {
-        seenPrompts.add(unifiedPrompt);
-        list.push({
-          index: list.length + 1,
-          category: categoryObj.label,
-          prompt: unifiedPrompt
-        });
-      }
+  const copyToClipboardSafe = (text, key) => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text);
+    } else {
+      const area = document.createElement('textarea');
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      document.body.removeChild(area);
     }
-
-    return list;
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1600);
   };
-
-  useEffect(() => {
-    const initialPool = buildCategoryPrompts(selectedCategoryObj);
-    setActivePool(initialPool);
-    setSingleIndex(0);
-    setBatchOffset(0);
-  }, [selectedCategoryObj]);
 
   const handleDownloadAllFromInput = () => {
     triggerSurge();
-    const pool = activePool.length ? activePool : buildCategoryPrompts(selectedCategoryObj);
-    const content = pool
+    const content = activePool
       .map((item) => `${item.index}. [${item.category}] ${item.prompt}`)
       .join('\n\n');
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `V10_${selectedCategoryObj.id}_${pool.length}_Unikatnih_Promptova.txt`;
+    link.download = `V10_${selectedCategoryObj.id}_${activePool.length}_Unikatnih_Promptova.txt`;
     link.click();
     URL.revokeObjectURL(url);
 
-    setExportBanner(`PREUZETO ${pool.length.toLocaleString()} UNIKATNIH PROMPTOVA (.TXT)`);
+    setExportBanner(`PREUZETO ${activePool.length.toLocaleString('sr-RS')} PROMPTOVA (.TXT)`);
     setTimeout(() => setExportBanner(''), 3500);
   };
 
@@ -1497,6 +2084,7 @@ export default function V10PromptGenerator() {
   };
 
   const handlePrevPrompt = () => {
+    if (!activePool.length) return;
     triggerSurge();
     if (viewMode === 'batch') {
       setBatchOffset((prev) => Math.max(0, prev - BATCH_LIMIT));
@@ -1506,6 +2094,7 @@ export default function V10PromptGenerator() {
   };
 
   const handleNextPrompt = () => {
+    if (!activePool.length) return;
     triggerSurge();
     if (viewMode === 'batch') {
       setBatchOffset((prev) =>
@@ -1516,15 +2105,22 @@ export default function V10PromptGenerator() {
     }
   };
 
-  const handleCopy = (text, key) => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1600);
+  const handleJumpCommit = (rawVal) => {
+    const num = parseInt(rawVal, 10);
+    if (!Number.isNaN(num) && activePool.length > 0) {
+      const clamped = Math.min(Math.max(1, num), activePool.length);
+      setSingleIndex(clamped - 1);
+      setBatchOffset(Math.floor((clamped - 1) / BATCH_LIMIT) * BATCH_LIMIT);
+      setJumpValue(String(clamped));
+    } else {
+      setJumpValue(String(singleIndex + 1));
+    }
   };
 
   const activeSinglePrompt = activePool[singleIndex] || {
     index: 1,
     category: selectedCategoryObj.label,
+    rawTag: rawSample,
     prompt: ''
   };
 
@@ -1532,6 +2128,11 @@ export default function V10PromptGenerator() {
     () => activePool.slice(batchOffset, batchOffset + BATCH_LIMIT),
     [activePool, batchOffset]
   );
+
+  const handleCopyBatchAll10 = () => {
+    const joined = currentBatch.map((item) => item.prompt).join('\n\n');
+    copyToClipboardSafe(joined, 'batch-all');
+  };
 
   const selectedCategoryNumber =
     CATEGORIES.findIndex((c) => c.id === selectedCategoryObj.id) + 1;
@@ -1581,11 +2182,11 @@ export default function V10PromptGenerator() {
 
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3 text-xs">
               <span className="px-3 py-1.5 rounded-full bg-slate-900/95 border border-cyan-500/35 text-cyan-300 font-mono font-semibold">
-                {activePool.length.toLocaleString()} UNIKATNIH PROMPTOVA
+                {activePool.length.toLocaleString('sr-RS')} UNIKATNIH PROMPTOVA
               </span>
 
               <span className="px-3 py-1.5 rounded-full bg-slate-900/95 border border-slate-700/80 text-amber-300/90 font-medium">
-                REAL-WORLD CONTEXT • OPTICS-FIRST
+                RAW PREFIKS (.3FR / .EXR / .DNG) + EXIF
               </span>
 
               <a
@@ -1600,14 +2201,14 @@ export default function V10PromptGenerator() {
           </header>
 
           <div className="w-full max-w-[680px] space-y-5">
-            {/* Select labela + Dropdown */}
+            {/* Srpska labela + Dropdown */}
             <div className="space-y-2">
               <div className="flex items-center justify-between px-1">
                 <label
                   htmlFor="v10-category-select"
                   className="text-xs font-medium text-slate-400"
                 >
-                  Select
+                  Izaberi kategoriju
                 </label>
                 <span className="text-[11px] font-mono text-cyan-300/80">
                   Kategorija {selectedCategoryNumber} / {CATEGORIES.length}
@@ -1619,6 +2220,7 @@ export default function V10PromptGenerator() {
                   id="v10-category-select"
                   value={selectedCategoryId}
                   onChange={(e) => {
+                    triggerSurge();
                     setSelectedCategoryId(e.target.value);
                     setSingleIndex(0);
                     setBatchOffset(0);
@@ -1640,6 +2242,7 @@ export default function V10PromptGenerator() {
             {/* Dva glavna dugmeta u redu */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <button
+                type="button"
                 onClick={handleDownloadAllFromInput}
                 className="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl bg-[#0c121b]/95 hover:bg-cyan-950/40 v10-cyan-border text-cyan-200 font-bold text-xs sm:text-[13px] tracking-wider uppercase transition-all duration-200 cursor-pointer active:scale-[0.99]"
               >
@@ -1648,18 +2251,20 @@ export default function V10PromptGenerator() {
               </button>
 
               <button
+                type="button"
                 onClick={handleGenerateBatch10}
                 className="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl bg-[#13100d]/95 hover:bg-amber-950/35 v10-amber-border text-amber-200 font-bold text-xs sm:text-[13px] tracking-wider uppercase transition-all duration-200 cursor-pointer active:scale-[0.99]"
               >
                 <Flame className="w-4 h-4 text-orange-400 shrink-0" />
-                <span>GENERATE (PO 10)</span>
+                <span>GENERIŠI (PO 10)</span>
               </button>
             </div>
 
-            {/* Toolbar red sa ikonicom levo i 3 strelice desno */}
-            <div className="flex items-center justify-between pt-1">
+            {/* Toolbar red sa brzim skokom na broj prompta levo i navigacijom desno */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setViewMode(viewMode === 'single' ? 'batch' : 'single')}
                   title={
                     viewMode === 'single'
@@ -1675,18 +2280,50 @@ export default function V10PromptGenerator() {
                   <LayoutGrid className="w-4 h-4" />
                 </button>
 
-                <span className="text-xs font-mono text-slate-400">
-                  {viewMode === 'single'
-                    ? `Prompt #${activeSinglePrompt.index} od ${activePool.length.toLocaleString()}`
-                    : `Serija ${batchOffset + 1}–${Math.min(
-                        batchOffset + BATCH_LIMIT,
-                        activePool.length
-                      )} od ${activePool.length.toLocaleString()}`}
-                </span>
+                {viewMode === 'single' ? (
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-slate-400">
+                    <span>Prompt #</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={activePool.length || 1}
+                      aria-label="Broj prompta"
+                      value={jumpValue}
+                      onChange={(e) => setJumpValue(e.target.value)}
+                      onBlur={(e) => handleJumpCommit(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleJumpCommit(jumpValue);
+                      }}
+                      className="w-16 px-2 py-1 rounded-md bg-[#0b1018] border border-slate-700/90 focus:border-cyan-400 focus:outline-none text-cyan-300 text-center font-bold"
+                    />
+                    <span>od {activePool.length.toLocaleString('sr-RS')}</span>
+                  </div>
+                ) : (
+                  <span className="text-xs font-mono text-slate-400">
+                    Serija {batchOffset + 1}–
+                    {Math.min(batchOffset + BATCH_LIMIT, activePool.length)} od{' '}
+                    {activePool.length.toLocaleString('sr-RS')}
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
+                {viewMode === 'batch' && (
+                  <button
+                    type="button"
+                    onClick={handleCopyBatchAll10}
+                    className={`h-9 px-3 rounded-lg border text-xs font-bold transition cursor-pointer ${
+                      copiedKey === 'batch-all'
+                        ? 'bg-emerald-400 text-slate-950 border-emerald-300'
+                        : 'bg-[#0d131d] hover:bg-cyan-500/20 border-cyan-500/40 text-cyan-200'
+                    }`}
+                  >
+                    {copiedKey === 'batch-all' ? 'KOPIRANO SVIH 10 ✓' : 'KOPIRAJ SVIH 10'}
+                  </button>
+                )}
+
                 <button
+                  type="button"
                   onClick={() => {
                     triggerSurge();
                     setSingleIndex(0);
@@ -1695,10 +2332,11 @@ export default function V10PromptGenerator() {
                   title="Na prvi prompt (#1)"
                   className="w-9 h-9 rounded-lg bg-[#0d131d] hover:bg-slate-800 border border-cyan-500/35 text-cyan-300 flex items-center justify-center transition cursor-pointer"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronsLeft className="w-4 h-4" />
                 </button>
 
                 <button
+                  type="button"
                   onClick={handlePrevPrompt}
                   title="Prethodni"
                   className="w-9 h-9 rounded-lg bg-[#0d131d] hover:bg-slate-800 border border-cyan-500/35 text-cyan-300 flex items-center justify-center transition cursor-pointer"
@@ -1707,6 +2345,7 @@ export default function V10PromptGenerator() {
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleNextPrompt}
                   title="Sledeći"
                   className="w-9 h-9 rounded-lg bg-[#16120e] hover:bg-amber-500/20 border border-amber-400/60 text-amber-300 flex items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.18)] transition cursor-pointer"
@@ -1720,18 +2359,24 @@ export default function V10PromptGenerator() {
             {viewMode === 'single' && (
               <article className="v10-dual-border rounded-2xl p-6 sm:p-7 shadow-[0_20px_70px_rgba(0,0,0,0.85)] transition-all duration-300">
                 <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800/80">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-mono text-xs font-bold">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="px-2.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-mono text-xs font-bold shrink-0">
                       #{activeSinglePrompt.index}
                     </span>
-                    <span className="text-xs text-slate-400 truncate max-w-[240px] sm:max-w-[360px]">
+                    <span className="px-2 py-0.5 rounded-md bg-amber-400/10 border border-amber-400/35 text-amber-300 font-mono text-[11px] font-semibold shrink-0">
+                      {activeSinglePrompt.rawTag}
+                    </span>
+                    <span className="text-xs text-slate-400 truncate">
                       {activeSinglePrompt.category}
                     </span>
                   </div>
 
                   <button
-                    onClick={() => handleCopy(activeSinglePrompt.prompt, 'single')}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                    type="button"
+                    onClick={() =>
+                      copyToClipboardSafe(activeSinglePrompt.prompt, 'single')
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer shrink-0 ${
                       copiedKey === 'single'
                         ? 'bg-emerald-400 text-slate-950 border-emerald-300'
                         : 'bg-[#121926] hover:bg-amber-400 hover:text-slate-950 border-slate-700 hover:border-amber-400 text-slate-200'
@@ -1766,16 +2411,22 @@ export default function V10PromptGenerator() {
                     className="v10-dual-border rounded-2xl p-5 sm:p-6 shadow-[0_14px_45px_rgba(0,0,0,0.75)] transition-all"
                   >
                     <div className="flex items-center justify-between gap-3 mb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-md bg-amber-400/15 border border-amber-400/40 text-amber-300 font-mono text-xs font-bold">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="px-2.5 py-0.5 rounded-md bg-amber-400/15 border border-amber-400/40 text-amber-300 font-mono text-xs font-bold shrink-0">
                           #{item.index}
                         </span>
-                        <span className="text-xs text-slate-400">{item.category}</span>
+                        <span className="px-2 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 font-mono text-[11px] shrink-0">
+                          {item.rawTag}
+                        </span>
+                        <span className="text-xs text-slate-400 truncate">
+                          {item.category}
+                        </span>
                       </div>
 
                       <button
-                        onClick={() => handleCopy(item.prompt, item.index)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                        type="button"
+                        onClick={() => copyToClipboardSafe(item.prompt, item.index)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer shrink-0 ${
                           copiedKey === item.index
                             ? 'bg-emerald-400 text-slate-950 border-emerald-300'
                             : 'bg-[#121926] hover:bg-emerald-400 hover:text-slate-950 border-slate-700 hover:border-emerald-400 text-slate-200'
@@ -1793,6 +2444,7 @@ export default function V10PromptGenerator() {
 
                 <div className="flex items-center justify-between pt-2">
                   <button
+                    type="button"
                     onClick={() => setViewMode('single')}
                     className="text-xs text-cyan-300 hover:underline cursor-pointer"
                   >
@@ -1800,6 +2452,7 @@ export default function V10PromptGenerator() {
                   </button>
 
                   <button
+                    type="button"
                     onClick={handleNextPrompt}
                     className="px-5 py-2.5 rounded-xl bg-[#13100d] hover:bg-amber-400 hover:text-slate-950 v10-amber-border text-amber-300 font-bold text-xs uppercase tracking-wider transition cursor-pointer"
                   >
@@ -1814,15 +2467,19 @@ export default function V10PromptGenerator() {
         {/* DESNI SIDEBAR PANEL SA POKAZNOM SLIKOM KOJA SE MENJA PO KATEGORIJI */}
         <aside className="w-full lg:w-[340px] xl:w-[370px] bg-[#0a0e16]/95 border-t lg:border-t-0 lg:border-l border-slate-800/80 p-6 flex flex-col justify-between shrink-0">
           <div className="space-y-5">
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                Vizuelni profil kategorije
+              </span>
               <button
+                type="button"
                 onClick={() => {
                   triggerSurge();
                   setSingleIndex(0);
                   setBatchOffset(0);
                   setViewMode('single');
                 }}
-                title="Resetuj na početak"
+                title="Resetuj na prvi prompt (#1)"
                 className="text-slate-400 hover:text-white transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -1853,18 +2510,26 @@ export default function V10PromptGenerator() {
                 <div className="flex justify-between">
                   <span>Ukupno unikatnih:</span>
                   <span className="text-amber-300 font-mono font-bold">
-                    {activePool.length.toLocaleString()}
+                    {activePool.length.toLocaleString('sr-RS')}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Optički profili:</span>
+                  <span>Nulti RAW okidač:</span>
+                  <span className="text-amber-300 font-mono font-bold">
+                    {activeSinglePrompt.rawTag}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Optika i svetlo:</span>
                   <span className="text-cyan-300 font-mono font-bold">
-                    {OPTICS_PROFILES.length} (Na početku svakog)
+                    {opticsCount} profila • {lightingCount} svetala
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Okruženje:</span>
-                  <span className="text-emerald-400 font-semibold">100% Realno / Namensko</span>
+                  <span>Freepik Mystic mod:</span>
+                  <span className="text-emerald-400 font-semibold">
+                    AI Prompt = OFF (Obavezno)
+                  </span>
                 </div>
               </div>
             </div>
@@ -1872,10 +2537,11 @@ export default function V10PromptGenerator() {
 
           <div className="pt-6 mt-6 border-t border-slate-800/70">
             <button
+              type="button"
               onClick={handleDownloadAllFromInput}
               className="w-full py-3 rounded-xl bg-[#0e1522] hover:bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
             >
-              Preuzmi svih {activePool.length.toLocaleString()} (.TXT)
+              Preuzmi svih {activePool.length.toLocaleString('sr-RS')} (.TXT)
             </button>
           </div>
         </aside>

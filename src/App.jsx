@@ -110,9 +110,15 @@ import SolYObsidianaNikkei from './pages/kits/restaurants/SolYObsidianaNikkei';
 
 
 
-//moja ruta goran
-import V10PromptGenerator from './hide/V10PromptGenerator';
-import GoranExif, { HIDDEN_EXIF_VAULT_ROUTE } from './hide/GoranExif';
+// FAJL: C:/goranov-sajt/frontend/src/App.jsx (hide)
+import V10PromptGenerator from "./hide/V10PromptGenerator";
+import GoranExif, { HIDDEN_EXIF_VAULT_ROUTE } from "./hide/GoranExif";
+import V10RealismEngine, { HIDDEN_META_ROUTE } from "./hide/V10RealismEngine";
+
+
+
+
+
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
@@ -625,11 +631,15 @@ function AppContent({ appsData, refreshData }) {
         {!isPublicMenuRoute && <V8AdminLiveNotifier />}
         {!isPublicMenuRoute && <V8UnlockModal />}
         <div className={`flex-1 text-left ${isPublicMenuRoute ? '' : 'pt-20'}`}>
-          <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
+          // ============================================================================
+// FAJL: src/App.jsx (izvod  bloka sa dodatom rutom /goran-meta)
+// ============================================================================
+<AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
   <Routes location={location} key={location.pathname}>
     <Route path="/" element={<V8PageWrapper><HomePage apps={appsData} openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
     <Route path="/goran" element={<V10PromptGenerator />} />
-    <Route path={HIDDEN_EXIF_VAULT_ROUTE} element={<GoranExif />} />
+<Route path={HIDDEN_EXIF_VAULT_ROUTE} element={<GoranExif />} />
+<Route path={HIDDEN_META_ROUTE} element={<V10RealismEngine />} />
     <Route path="/v8-standard-16mp" element={<V8PageWrapper><V8Standard16MPWorkspace openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
     <Route path="/master-33mp" element={<V8PageWrapper><V8MasterEngine33MP openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
     <Route path="/master-45mp" element={<V8PageWrapper><V8MasterEngine45MP openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
