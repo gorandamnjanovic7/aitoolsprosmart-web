@@ -1,5 +1,6 @@
 // ============================================================================
-// POČETAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (STRICT FIREBASE PAID GATE + PRIVATE VAULT + DUAL LICENSE)
+// POČETAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (AGENCY PASS + LIVE BRAND TESTER + BESPOKE 30-SCENE)
+// ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Helmet } from 'react-helmet-async';
@@ -13,7 +14,7 @@ import {
 import { db, auth } from '../firebase';
 import {
   collection, addDoc, deleteDoc, deleteField, doc, updateDoc, serverTimestamp,
-  query, getDoc, setDoc, where, onSnapshot
+  query, getDoc, getDocs, setDoc, where, onSnapshot
 } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { v8Toast } from '../v8Utils';
@@ -22,6 +23,12 @@ import { useNavigate } from 'react-router-dom';
 
 import V8SecureCheckout from '../V8SecureCheckout';
 import LoginRequiredModal from '../LoginRequiredModal';
+import V10LiveBrandTesterModal, { V10BespokeCommissionBanner } from '../dodatno/V10LiveBrandTesterModal';
+import V10AgencyPassSection, {
+  detectAgencyPassFromPaidRecord,
+  consumeAgencyPassCredit,
+  getCurrentYearMonthKey
+} from '../dodatno/V10AgencyPassSection';
 import { trackV8Action } from '../utils/analytics';
 
 const toFastWebp = (url, width = 800) => {
@@ -87,7 +94,6 @@ const FullScreenLightbox = ({ images = [], currentIndex = 0, title = '', onClose
     return () => { document.body.style.overflow = ''; };
   }, [currentUrl, safeIndex]);
 
-  // Preload susednih slika u pozadini radi trenutnog listanja bez cekanja
   useEffect(() => {
     if (total <= 1) return;
     const nextUrl = images[(safeIndex + 1) % total];
@@ -100,7 +106,6 @@ const FullScreenLightbox = ({ images = [], currentIndex = 0, title = '', onClose
     });
   }, [images, safeIndex, total]);
 
-  // Podrska za tastaturu: Strelica Levo, Strelica Desno i ESC
   useEffect(() => {
     if (!currentUrl) return;
     const handleKeyDown = (e) => {
@@ -136,7 +141,6 @@ const FullScreenLightbox = ({ images = [], currentIndex = 0, title = '', onClose
       className="fixed inset-0 z-[999999] bg-[#06080C]/95 backdrop-blur-xl flex flex-col items-center justify-center p-3 sm:p-6 select-none"
       onClick={onClose}
     >
-      {/* Gornja traka: Naziv paketa + Brojac slika + Zatvori (X) */}
       <div
         className="w-full max-w-6xl flex items-center justify-between gap-4 mb-3 z-[1000000] px-2"
         onClick={(e) => e.stopPropagation()}
@@ -165,7 +169,6 @@ const FullScreenLightbox = ({ images = [], currentIndex = 0, title = '', onClose
         </button>
       </div>
 
-      {/* Glavni prostor sa velikom slikom i strelicama Levo / Desno */}
       <div className="relative w-full max-w-6xl flex-1 flex items-center justify-center min-h-0">
         {total > 1 && (
           <button
@@ -182,7 +185,6 @@ const FullScreenLightbox = ({ images = [], currentIndex = 0, title = '', onClose
           className="relative flex items-center justify-center max-w-full max-h-[76vh]"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Trenutni brzi prikaz iz kesa (320px/800px) dok se 2400px ucitava bez crnog blica */}
           {!highResLoaded && (
             <img
               src={toFastWebp(currentUrl, 320)}
@@ -213,7 +215,6 @@ const FullScreenLightbox = ({ images = [], currentIndex = 0, title = '', onClose
         )}
       </div>
 
-      {/* Donja filmska traka (Thumbnail Strip) za direktan skok na bilo koju sliku */}
       {total > 1 && (
         <div
           className="w-full max-w-5xl mt-3 pt-2 z-[1000000] overflow-x-auto"
@@ -378,17 +379,19 @@ const INDUSTRY_TABS = [
     icon: Utensils,
     headline: 'MICHELIN FOOD, DECORATED PLATING & FINE DINING',
     subheadline: 'DECORATED FINE-DINING PLATING, COMPLEMENTARY SIDES, LINEN-NAPKIN CUTLERY & LABEL-FREE BEVERAGE PAIRINGS IN 150MP MASTER PRINT, 4K UHD & WEBP FORMATS.'
-  },
-  {
-    id: 'cinematic',
-    label: 'CINEMATIC & LEGACY',
-    shortLabel: 'CINEMATIC & LEGACY',
-    formatCode: 'V10 CINEMATIC & WORLD (20x 150MP + 4K + WEBP)',
-    icon: Crown,
-    headline: 'CINEMATIC & LEGACY REALMS, ARCHITECTURE & KEY ART',
-    subheadline: 'HIGH-IMPACT KEY ART, HISTORICAL MONUMENTS & MULTI-RATIO PRODUCTION BUNDLES FOR FILM STUDIOS, PUBLISHERS & GAME DEVELOPERS.'
   }
 ];
+
+const isMovedToVault2 = (paket) => {
+  const fmt = (paket?.format || '').toUpperCase();
+  return (
+    fmt.includes('V10 CINEMATIC & WORLD') ||
+    fmt.includes('CINEMATIC & LEGACY') ||
+    fmt.includes('150MP ULTRA MYSTIC') ||
+    fmt.includes('150MP ULTRA 2') ||
+    fmt.includes('150MP ANCIENT')
+  );
+};
 
 const buildUnifiedDescription = (formatCode, isAgency45 = false) => {
   const count = isAgency45 ? 45 : 20;
@@ -453,8 +456,7 @@ const buildUnifiedDescription = (formatCode, isAgency45 = false) => {
     'V10 LUXURY GOODS (20x 150MP + 4K + WEBP)': 'LUXURY GOODS, JEWELRY & PERFUMES',
     'V10 BEAUTY & SKINCARE (20x 150MP + 4K + WEBP)': 'BEAUTY & SKINCARE',
     'V10 JETS & YACHTS (20x 150MP + 4K + WEBP)': 'PRIVATE JETS & SUPERYACHTS',
-    'V10 MICHELIN GASTRONOMY (20x 150MP + 4K + WEBP)': 'MICHELIN FOOD & FINE DINING',
-    'V10 CINEMATIC & WORLD (20x 150MP + 4K + WEBP)': 'CINEMATIC & LEGACY'
+    'V10 MICHELIN GASTRONOMY (20x 150MP + 4K + WEBP)': 'MICHELIN FOOD & FINE DINING'
   };
 
   const nicheTitle = labelMap[formatCode] || 'COMMERCIAL CAMPAIGN';
@@ -482,7 +484,7 @@ const detectIndustry = (paket) => {
   if (text.includes('BEAUTY') || text.includes('SKINCARE') || text.includes('MAKEUP') || text.includes('SERUM') || text.includes('COSMETIC') || text.includes('SPA') || text.includes('SKIN') || text.includes('LIP')) return 'beauty';
   if (text.includes('JET') || text.includes('YACHT') || text.includes('AVIATION') || text.includes('CABIN') || text.includes('SUPERCAR')) return 'aviation_yachts';
   if (text.includes('MICHELIN') || text.includes('GASTRONOM') || text.includes('FOOD') || text.includes('CULINARY') || text.includes('RESTAURANT') || text.includes('CHEF') || text.includes('DISH')) return 'gastronomy';
-  return 'cinematic';
+  return 'luxury_interiors';
 };
 
 const getPaketPreviewSlotCount = (paket) => {
@@ -526,6 +528,14 @@ const V8StockBerzaBase = () => {
   const [isMigratingLinks, setIsMigratingLinks] = useState(false);
 
   const [selectedLicenses, setSelectedLicenses] = useState({});
+  const [liveTesterPaket, setLiveTesterPaket] = useState(null);
+  const [activeAgencyPass, setActiveAgencyPass] = useState({
+    active: false,
+    tier: null,
+    limit: 0,
+    label: '',
+    downloadedIds: []
+  });
 
   const [checkoutData, setCheckoutData] = useState({
     isOpen: false,
@@ -624,7 +634,9 @@ const V8StockBerzaBase = () => {
 
     const q = query(collection(db, "v8_stock_paketi"));
     const unsubPaketi = onSnapshot(q, (snap) => {
-      let ucitani = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      let ucitani = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(p => !isMovedToVault2(p));
       ucitani.sort((a, b) => {
         const getMs = (dateObj) => {
           if (!dateObj) return 0;
@@ -708,6 +720,62 @@ const V8StockBerzaBase = () => {
     setKupljeniPaketiIds(ids);
     setKupljeneLicencePoPaketu(licMap);
   }, [paidPayoneer, paidCrypto, paidPaypal]);
+
+  // Provera da li ulogovani klijent ima aktivan Agency Vault Pass ($299 ili $1,290)
+  useEffect(() => {
+    if (!currentUser) {
+      setActiveAgencyPass({ active: false, tier: null, limit: 0, label: '', downloadedIds: [] });
+      return;
+    }
+
+    const syncAgencyPass = async () => {
+      try {
+        let foundPass = null;
+        const checkSnap = (snap) => {
+          snap.forEach((d) => {
+            const detected = detectAgencyPassFromPaidRecord(d.data());
+            if (detected && (!foundPass || detected.limit > foundPass.limit)) {
+              foundPass = detected;
+            }
+          });
+        };
+
+        const qP = query(collection(db, 'v8_paypal_requests'), where('uid', '==', currentUser.uid), where('isPaid', '==', true));
+        const qC = query(collection(db, 'v8_crypto_requests'), where('uid', '==', currentUser.uid), where('isPaid', '==', true));
+        const qB = query(collection(db, 'v8_payoneer_requests'), where('uid', '==', currentUser.uid), where('isPaid', '==', true));
+        const ym = getCurrentYearMonthKey();
+        const usageRef = doc(db, 'v8_agency_pass_usage', `${currentUser.uid}_${ym}`);
+
+        const [s1, s2, s3, usageSnap] = await Promise.all([
+          getDocs(qP),
+          getDocs(qC),
+          getDocs(qB),
+          getDoc(usageRef)
+        ]);
+
+        checkSnap(s1);
+        checkSnap(s2);
+        checkSnap(s3);
+
+        if (foundPass) {
+          const usedArr = usageSnap.exists() ? usageSnap.data().downloadedIds || [] : [];
+          setActiveAgencyPass({
+            active: true,
+            tier: foundPass.tier,
+            limit: foundPass.limit,
+            label: foundPass.label,
+            downloadedIds: usedArr
+          });
+        } else {
+          setActiveAgencyPass({ active: false, tier: null, limit: 0, label: '', downloadedIds: [] });
+        }
+      } catch (err) {
+        console.error('Agency Pass sync error:', err);
+      }
+    };
+
+    syncAgencyPass();
+  }, [currentUser, kupljeniPaketiIds]);
 
   useEffect(() => {
     if (editingPaketId) return;
@@ -887,15 +955,18 @@ const V8StockBerzaBase = () => {
     const { isEnt, licenseTitle } = resolveStockLicenseMeta(licenseTier);
     const displayTitle = formatPaketDisplayTitle(paket);
     const baseFull = paket.volume ? `${displayTitle} (${paket.volume})` : displayTitle;
-    const isUpgradeOrder = customPriceOverride !== null;
-    const fullName = isUpgradeOrder
+    const isPassOrder = String(paket.id || '').startsWith('v10_agency_');
+    const isUpgradeOrder = customPriceOverride !== null && !isPassOrder;
+    const fullName = isPassOrder
+      ? `${displayTitle} — [GLOBAL ENTERPRISE RETAINER]`
+      : isUpgradeOrder
       ? `${baseFull} — [UPGRADE TO ${licenseTitle}]`
       : `${baseFull} — [${licenseTitle}]`;
     const finalPrice = customPriceOverride !== null
       ? customPriceOverride
       : (isEnt ? getEnterpriseCena(paket) : getStandardCena(paket));
 
-    if (!isUpgradeOrder && paket.paddleLink && paket.paddleLink.trim() !== "") {
+    if (!isUpgradeOrder && !isPassOrder && paket.paddleLink && paket.paddleLink.trim() !== "") {
       window.location.href = paket.paddleLink;
       return;
     }
@@ -922,8 +993,11 @@ const V8StockBerzaBase = () => {
 
     const { isEnt, licenseTitle } = resolveStockLicenseMeta(licenseTier);
     const baseFull = paket.volume ? `${displayTitle} (${paket.volume})` : displayTitle;
-    const isUpgradeOrder = customPriceOverride !== null;
-    const fullName = isUpgradeOrder
+    const isPassOrder = String(paket.id || '').startsWith('v10_agency_');
+    const isUpgradeOrder = customPriceOverride !== null && !isPassOrder;
+    const fullName = isPassOrder
+      ? `${displayTitle} — [GLOBAL ENTERPRISE RETAINER]`
+      : isUpgradeOrder
       ? `${baseFull} — [UPGRADE TO ${licenseTitle}]`
       : `${baseFull} — [${licenseTitle}]`;
     const finalPrice = customPriceOverride !== null
@@ -1114,7 +1188,6 @@ const V8StockBerzaBase = () => {
     .flatMap(p => (p.primeri && p.primeri.length > 0 ? p.primeri : p.previewUrl ? [p.previewUrl] : []))
     .slice(0, topStripSlotCount);
 
-  // === SEO & STRUCTURED DATA PRIPREMA ZA HELMET ===
   const seoBaseOrigin = 'https://aitoolsprosmart.com';
   const seoCanonicalUrl =
     typeof window !== 'undefined'
@@ -1134,7 +1207,6 @@ const V8StockBerzaBase = () => {
     ? 'License 100% IP-safe, unbranded 150MP Master Print JPG, 4K UHD & WebP commercial photography bundles for luxury brands, agencies, hotels, automotive & SaaS.'
     : `Download IP-safe, unbranded ${cleanTabName} commercial photography bundles. Triple delivery in every ZIP: 150MP print JPG, 4K UHD & WebP with Standard or Global Enterprise licensing.`;
 
-  // Konverzija u 1200x630 JPG radi 100% kompatibilnosti na LinkedIn, WhatsApp, Slack i X mrezama
   const rawHeroImg = filtriraniPaketi[0]?.previewUrl || paketi[0]?.previewUrl || '';
   const seoOgImage =
     rawHeroImg && rawHeroImg.includes('res.cloudinary.com') && rawHeroImg.includes('/upload/')
@@ -1155,91 +1227,27 @@ const V8StockBerzaBase = () => {
           '@type': 'WebSite',
           name: 'Visionary Factory V10 — AI Tools Pro Smart',
           url: seoBaseOrigin
-        },
-        mainEntity: {
-          '@type': 'Product',
-          name: 'V10 150MP + 4K + WebP Commercial Visual Vaults',
-          description: seoDescription,
-          image: seoOgImage,
-          brand: {
-            '@type': 'Brand',
-            name: 'Visionary Factory V10'
-          },
-          offers: {
-            '@type': 'AggregateOffer',
-            priceCurrency: 'USD',
-            lowPrice: '149.00',
-            highPrice: '890.00',
-            offerCount: Math.max(filtriraniPaketi.length, paketi.length, 1),
-            availability: 'https://schema.org/InStock',
-            url: seoCanonicalUrl
-          }
         }
-      },
-      ...filtriraniPaketi.slice(0, 12).filter((p) => p.previewUrl).map((p) => ({
-        '@type': 'ImageObject',
-        name: formatPaketDisplayTitle(p),
-        description: p.opisEn || seoDescription,
-        contentUrl: toFastWebp(p.previewUrl, 1600),
-        thumbnailUrl: toFastWebp(p.previewUrl, 400),
-        license: `${seoBaseOrigin}/V8_COMMERCIAL_LICENSE.pdf`,
-        acquireLicensePage: seoCanonicalUrl,
-        creditText: 'Visionary Factory V10 — AI Tools Pro Smart',
-        creator: {
-          '@type': 'Organization',
-          name: 'Visionary Factory V10'
-        },
-        copyrightNotice: '© Visionary Factory V10 / AI Tools Pro Smart. All Rights Reserved.'
-      }))
+      }
     ]
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#090C12] via-[#0E131D] to-[#090C12] text-[#EAE6DF] font-sans relative pb-28">
       <Helmet>
-        {/* Osnovni Google Search tagovi */}
         <html lang="en" />
         <title>{seoTitle}</title>
         <meta name="description" content={seoDescription} />
-        <meta
-          name="keywords"
-          content="150MP commercial stock photography, IP-safe unbranded luxury assets, 4K UHD hero backgrounds, luxury interior stock photos, Michelin food photography pack, exotic automotive carbon details, dark mode SaaS hero backgrounds, B2B agency visual bundles, Visionary Factory V10"
-        />
-        <meta name="author" content="Visionary Factory V10 — AI Tools Pro Smart" />
-        <meta
-          name="robots"
-          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-        />
-        <meta
-          name="googlebot"
-          content="index, follow, max-image-preview:large, max-snippet:-1"
-        />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <link rel="canonical" href={seoCanonicalUrl} />
-
-        {/* Open Graph (LinkedIn, WhatsApp, Facebook, Discord, Slack) */}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Visionary Factory V10 | AI Tools Pro Smart" />
         <meta property="og:title" content={seoTitle} />
         <meta property="og:description" content={seoDescription} />
         <meta property="og:url" content={seoCanonicalUrl} />
         <meta property="og:image" content={seoOgImage} />
-        <meta property="og:image:secure_url" content={seoOgImage} />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={seoTitle} />
-        <meta property="og:locale" content="en_US" />
-
-        {/* X / Twitter Large Card */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={seoTitle} />
-        <meta name="twitter:description" content={seoDescription} />
-        <meta name="twitter:image" content={seoOgImage} />
-
-        {/* Google Rich Snippets + Google Images "Licensable" Badge */}
-        <script type="application/ld+json">
-          {JSON.stringify(seoJsonLd)}
-        </script>
+        <script type="application/ld+json">{JSON.stringify(seoJsonLd)}</script>
       </Helmet>
 
       <div className="relative z-10 pt-28 px-4 sm:px-6 max-w-[1600px] mx-auto">
@@ -1327,8 +1335,26 @@ const V8StockBerzaBase = () => {
           )}
         </div>
 
+        {/* 1B. AGENCY ALL-ACCESS VAULT PASS (2 PAKETA ČLANARINE NA VRHU BERZE) */}
+        <V10AgencyPassSection
+          activePassState={activeAgencyPass}
+          onSelectPass={(plan) =>
+            prijavaIKupovina(
+              {
+                id: plan.id,
+                nazivEn: plan.name,
+                cena: plan.price,
+                cenaEnterprise: plan.price,
+                previewUrl: '/v8-secure-blue.webp'
+              },
+              'enterprise',
+              plan.price
+            )
+          }
+        />
+
         {/* 2. B2B LEAD MAGNET BAR */}
-        <div className="mb-14 rounded-3xl bg-gradient-to-r from-[#111927] via-[#162235] to-[#111927] border border-[#C5A059]/40 p-6 sm:p-9 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+        <div className="mb-10 rounded-3xl bg-gradient-to-r from-[#111927] via-[#162235] to-[#111927] border border-[#C5A059]/40 p-6 sm:p-9 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
             <div className="max-w-2xl text-center lg:text-left">
               <div className="inline-flex items-center gap-1.5 text-[#0B0E14] bg-gradient-to-r from-[#F3E5AB] to-[#C5A059] px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mb-3">
@@ -1405,6 +1431,23 @@ const V8StockBerzaBase = () => {
             </div>
           )}
         </div>
+
+        {/* 2B. $950 BESPOKE CUSTOM 30-SCENE 150MP COMMISSION BANNER */}
+        <V10BespokeCommissionBanner
+          onCommissionClick={() =>
+            prijavaIKupovina(
+              {
+                id: 'bespoke_vault1_950',
+                nazivEn: 'BESPOKE 30-SCENE 150MP EXCLUSIVE VAULT (48H TURNKEY)',
+                cena: '950.00',
+                cenaEnterprise: '950.00',
+                previewUrl: '/v8-secure-blue.webp'
+              },
+              'enterprise',
+              null
+            )
+          }
+        />
 
         {/* 3. ADMIN FORMA + 1-KLIK ZAŠTITA LINKOVA */}
         {isAdmin && (
@@ -1792,7 +1835,7 @@ const V8StockBerzaBase = () => {
           </form>
         )}
 
-        {/* 4. PRODUCT CARDS SA PAMETNOM DOPLATOM ZA ENTERPRISE */}
+        {/* 4. PRODUCT CARDS SA AGENCY PASS KREDITIMA + LIVE BRAND TESTEROM */}
         {filtriraniPaketi.length === 0 ? (
           <div className="text-center py-20 bg-[#121722] border border-white/10 rounded-3xl mb-16 shadow-xl">
             <Aperture className="w-11 h-11 text-[#C5A059] mx-auto mb-3" />
@@ -1800,7 +1843,7 @@ const V8StockBerzaBase = () => {
               New 150MP + 4K + WebP Vaults Arriving in {currentTabInfo.shortLabel}
             </h3>
             <p className="text-xs text-slate-400 mt-2 mb-6">
-              Switch to "ALL VAULTS" to browse all currently published commercial packages, or publish a new ZIP in {currentTabInfo.shortLabel} above.
+              Switch to &quot;ALL VAULTS&quot; to browse all currently published commercial packages, or publish a new ZIP in {currentTabInfo.shortLabel} above.
             </p>
             {activeTab !== 'all' && (
               <button
@@ -1819,9 +1862,10 @@ const V8StockBerzaBase = () => {
               const ownedTiers = kupljeneLicencePoPaketu[paket.id] || { standard: false, enterprise: false };
               const hasStandardPaid = Boolean(ownedTiers.standard);
               const hasEnterprisePaid = Boolean(ownedTiers.enterprise);
+              const isPassUnlockedThisMonth = activeAgencyPass.active && activeAgencyPass.downloadedIds.includes(paket.id);
 
               const detectedId = detectIndustry(paket);
-              const matchedTab = INDUSTRY_TABS.find(t => t.id === detectedId) || INDUSTRY_TABS[10];
+              const matchedTab = INDUSTRY_TABS.find(t => t.id === detectedId) || INDUSTRY_TABS[1];
               const cardSlotCount = getPaketPreviewSlotCount(paket);
               const isObsidianHero = detectedId.startsWith('obsidian_');
 
@@ -1830,8 +1874,11 @@ const V8StockBerzaBase = () => {
               const stdPrice = getStandardCena(paket);
               const entPrice = getEnterpriseCena(paket);
 
-              const isCurrentTierOwned = isFreePkg || (isCardEnt ? hasEnterprisePaid : (hasStandardPaid || hasEnterprisePaid));
-              const isUpgradeEligible = !isFreePkg && isCardEnt && hasStandardPaid && !hasEnterprisePaid;
+              const isCurrentTierOwned =
+                isFreePkg ||
+                isPassUnlockedThisMonth ||
+                (isCardEnt ? hasEnterprisePaid : (hasStandardPaid || hasEnterprisePaid));
+              const isUpgradeEligible = !isFreePkg && !isPassUnlockedThisMonth && isCardEnt && hasStandardPaid && !hasEnterprisePaid;
               const upgradeDiff = Math.max(0, parseFloat(entPrice) - parseFloat(stdPrice)).toFixed(2);
 
               const displayedPrice = isFreePkg
@@ -1840,7 +1887,7 @@ const V8StockBerzaBase = () => {
                 ? upgradeDiff
                 : (isCardEnt ? entPrice : stdPrice);
 
-              const canSeeSelectedPdf = !isFreePkg && (isAdmin || (isCardEnt ? hasEnterprisePaid : (hasStandardPaid || hasEnterprisePaid)));
+              const canSeeSelectedPdf = !isFreePkg && (isAdmin || isPassUnlockedThisMonth || (isCardEnt ? hasEnterprisePaid : (hasStandardPaid || hasEnterprisePaid)));
 
               return (
                 <div
@@ -1889,6 +1936,21 @@ const V8StockBerzaBase = () => {
                           Click to Inspect Full-Screen 150MP Detail
                         </span>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          trackV8Action('live_brand_tester_opened', {
+                            event_category: 'Engagement_Vault1',
+                            asset_name: formatPaketDisplayTitle(paket)
+                          });
+                          setLiveTesterPaket(paket);
+                        }}
+                        className="absolute bottom-3 right-3 z-30 px-3.5 py-2 rounded-xl bg-[#0B0E14]/90 hover:bg-[#C5A059] text-[#F3E5AB] hover:text-[#0B0E14] border border-[#C5A059]/70 text-[10px] font-black uppercase tracking-widest shadow-xl flex items-center gap-1.5 transition-all cursor-pointer"
+                      >
+                        <Sparkles size={13} /> Test Your Logo / Text
+                      </button>
                     </div>
 
                     <div className={`grid ${cardSlotCount === 20 ? 'grid-cols-5 sm:grid-cols-10' : 'grid-cols-5'} gap-2 mt-3`}>
@@ -2029,6 +2091,8 @@ const V8StockBerzaBase = () => {
                         <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-0.5">
                           {isFreePkg
                             ? 'Free Complimentary Sample'
+                            : isPassUnlockedThisMonth
+                            ? 'Unlocked via Agency Vault Pass (Global Enterprise)'
                             : isUpgradeEligible
                             ? `Enterprise Upgrade Credit Applied (-$${stdPrice})`
                             : isCardEnt
@@ -2041,6 +2105,45 @@ const V8StockBerzaBase = () => {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-center">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            trackV8Action('live_brand_tester_opened', {
+                              event_category: 'Engagement_Vault1',
+                              asset_name: formatPaketDisplayTitle(paket)
+                            });
+                            setLiveTesterPaket(paket);
+                          }}
+                          className="px-4 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest bg-[#182030] hover:bg-[#C5A059] text-[#F3E5AB] hover:text-[#0B0E14] border border-[#C5A059]/50 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Sparkles size={14} /> Test Logo Live
+                        </button>
+
+                        {activeAgencyPass.active && !isCurrentTierOwned && !isAdmin && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const res = await consumeAgencyPassCredit(currentUser.uid, paket.id, activeAgencyPass);
+                              if (!res.ok) {
+                                v8Toast.error(res.reason);
+                                return;
+                              }
+                              setActiveAgencyPass((prev) => ({
+                                ...prev,
+                                downloadedIds: prev.downloadedIds.includes(paket.id)
+                                  ? prev.downloadedIds
+                                  : [...prev.downloadedIds, paket.id]
+                              }));
+                              v8Toast.success('🔓 Unlocked with Agency Vault Pass!');
+                              otvoriSiguranDownload(paket);
+                            }}
+                            className="px-5 py-4 rounded-xl font-black text-xs uppercase tracking-widest bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg flex items-center gap-2 cursor-pointer"
+                          >
+                            <DownloadCloud size={16} />
+                            Unlock via Pass ({Math.max(0, activeAgencyPass.limit - activeAgencyPass.downloadedIds.length)} left)
+                          </button>
+                        )}
+
                         <button
                           type="button"
                           onClick={() => {
@@ -2072,7 +2175,7 @@ const V8StockBerzaBase = () => {
 
                         {canSeeSelectedPdf && (
                           <a
-                            href={activeLicensePdf}
+                            href={isPassUnlockedThisMonth ? '/PREMIUM ENTERPRISE LICENSE.pdf' : activeLicensePdf}
                             download
                             target="_blank"
                             rel="noopener noreferrer"
@@ -2143,12 +2246,12 @@ const V8StockBerzaBase = () => {
               </div>
               <div className="p-4 bg-[#0B0E14] rounded-xl border border-white/10 flex flex-col justify-between">
                 <div>
-                  <strong className="text-[#F3E5AB] uppercase block mb-1">4. Verified Ledger Delivery</strong>
-                  Official PDF License Certificates (Standard Commercial or Global Enterprise) and Master ZIP archives unlock automatically once payment is recorded and verified in our Firebase ledger.
+                  <strong className="text-[#F3E5AB] uppercase block mb-1">4. Stock Vault II (Cinematic &amp; Legacy)</strong>
+                  Explore Cinematic &amp; Legacy Realms, Imperial Relics, Landscapes, Action &amp; Cinema divisions in Stock Vault II.
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" onClick={() => navigate('/stock-2')} className="text-[10px] font-extrabold uppercase px-3 py-2 bg-[#182030] border border-white/15 text-slate-300 hover:border-[#C5A059] rounded-lg transition cursor-pointer">
-                    Legacy Vault →
+                    Stock Vault II (Cinematic &amp; Legacy) →
                   </button>
                 </div>
               </div>
@@ -2157,6 +2260,20 @@ const V8StockBerzaBase = () => {
         </div>
 
       </div>
+
+      <V10LiveBrandTesterModal
+        isOpen={Boolean(liveTesterPaket)}
+        onClose={() => setLiveTesterPaket(null)}
+        paket={liveTesterPaket}
+        priceDisplay={
+          liveTesterPaket
+            ? (getActiveCardLicense(liveTesterPaket.id) === 'enterprise'
+                ? getEnterpriseCena(liveTesterPaket)
+                : getStandardCena(liveTesterPaket))
+            : '149.00'
+        }
+        onBuyClick={(pkt) => prijavaIKupovina(pkt, getActiveCardLicense(pkt.id), null)}
+      />
 
       <LoginRequiredModal
         isOpen={loginRequiredData.isOpen}
