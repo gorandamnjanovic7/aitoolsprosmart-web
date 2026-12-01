@@ -1244,19 +1244,26 @@ export default function V10RealismEngine() {
               className="px-3.5 py-2 rounded-xl bg-[#121822] hover:bg-slate-800 border border-cyan-500/35 text-cyan-300 text-xs font-bold uppercase tracking-wider transition inline-flex items-center gap-1.5"
             >
               <Layers className="w-3.5 h-3.5" />
-              /goran (5.000)
+              /goran (10.000)
             </a>
             <a
               href="/goran-exif"
               className="px-3.5 py-2 rounded-xl bg-[#121822] hover:bg-slate-800 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider transition inline-flex items-center gap-1.5"
             >
               <Zap className="w-3.5 h-3.5" />
-              /goran-exif (5.000)
+              /goran-exif (10.000)
             </a>
             <span className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider shadow-[0_0_20px_rgba(249,115,22,0.35)] inline-flex items-center gap-1.5">
               <Flame className="w-3.5 h-3.5 fill-slate-950" />
               /goran-meta (5.000)
             </span>
+            <a
+              href="/goran-unique"
+              className="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-400 hover:text-slate-950 border border-emerald-400/60 text-emerald-300 text-xs font-black uppercase tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.22)] transition inline-flex items-center gap-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              /goran-unique (3×1) →
+            </a>
           </div>
         </header>
 

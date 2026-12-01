@@ -1,5 +1,6 @@
 // ============================================================================
-// POČETAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (AGENCY PASS + LIVE BRAND TESTER + BESPOKE 30-SCENE)
+// POČETAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (DEO 1 OD 2)
+// (REAL ESTATE TAB + ALIGNED CARDS + HIGH-CONTRAST FORMATTED SPECS)
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -9,7 +10,9 @@ import {
   Zap, X, UploadCloud, DownloadCloud, Crown, AlertCircle,
   Type, Hash, Layers, FolderArchive, FileText, Wallet, MonitorPlay, Link as LinkIcon,
   Diamond, RefreshCcw, Aperture, ShieldCheck, Edit, Trash2, Sparkles,
-  Compass, Utensils, Wine, Car, Mail, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Cpu, Watch, Home, Sun, Snowflake, Gem, Flame, Lock
+  Compass, Utensils, Wine, Car, Mail, CheckCircle2, ChevronDown, ChevronUp,
+  ChevronLeft, ChevronRight, Cpu, Watch, Home, Building2, ArrowUpRight,
+  Sun, Snowflake, Gem, Flame, Lock
 } from 'lucide-react';
 import { db, auth } from '../firebase';
 import {
@@ -73,6 +76,121 @@ class V8ErrorGuard extends React.Component {
     return this.props.children;
   }
 }
+
+// ============================================================================
+// KOMPONENTA ZA PORAVNAT, ČITLJIV I STRUKTURIRAN OPIS PAKETA NA KARTICAMA
+// ============================================================================
+const FormattedVaultDescription = ({ rawText = '' }) => {
+  const [expanded, setExpanded] = useState(false);
+
+  const lines = String(rawText || '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const isLongText = rawText.length > 430 || lines.length > 5;
+
+  return (
+    <div className="mb-5 rounded-2xl bg-[#0B0E14] border border-white/12 p-4 sm:p-5 flex flex-col justify-between">
+      <div
+        className={`space-y-2.5 pr-1 transition-all ${
+          !expanded ? 'lg:h-[235px] overflow-y-auto' : 'h-auto'
+        }`}
+        style={{ scrollbarWidth: 'thin', scrollbarColor: '#C5A059 #0B0E14' }}
+      >
+        {lines.map((line, idx) => {
+          const cleanLine = line.replace(/^[-•▸]\s*/, '');
+          const isHeaderLine =
+            /:$/.test(cleanLine) ||
+            cleanLine.toUpperCase().startsWith("WHAT'S INCLUDED") ||
+            cleanLine.toUpperCase().startsWith('UNIFIED ') ||
+            (cleanLine.toUpperCase().includes('DELIVERY:') && idx === 0);
+
+          const isSpecItem =
+            /^[-•▸]/.test(line) ||
+            /^\d+x\s/i.test(cleanLine) ||
+            /^100%\s/i.test(cleanLine);
+
+          if (isHeaderLine) {
+            return (
+              <div
+                key={idx}
+                className="text-[11px] sm:text-xs font-black uppercase tracking-[0.12em] text-[#F3E5AB] border-b border-[#C5A059]/25 pb-1.5 pt-1"
+              >
+                {cleanLine}
+              </div>
+            );
+          }
+
+          if (isSpecItem) {
+            const dashSplit = cleanLine.includes(' — ')
+              ? cleanLine.split(' — ')
+              : cleanLine.includes(': ')
+              ? cleanLine.split(': ')
+              : null;
+
+            return (
+              <div
+                key={idx}
+                className="flex items-start gap-2.5 text-[13px] sm:text-[13.5px] leading-[1.6] text-[#ECE8DF]"
+              >
+                <span className="text-[#C5A059] font-black mt-0.5 shrink-0">▸</span>
+                <p className="text-left">
+                  {dashSplit ? (
+                    <>
+                      <strong className="text-[#F3E5AB] font-extrabold">
+                        {dashSplit[0]}:
+                      </strong>{' '}
+                      <span>{dashSplit.slice(1).join(' — ')}</span>
+                    </>
+                  ) : (
+                    cleanLine
+                  )}
+                </p>
+              </div>
+            );
+          }
+
+          return (
+            <p
+              key={idx}
+              className="text-[13px] sm:text-[13.5px] leading-[1.68] text-[#EDEAE2] font-normal text-left sm:text-justify"
+            >
+              {cleanLine}
+            </p>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          sRGB ICC • Cleaned EXIF • Commercial Ready
+        </span>
+        {isLongText ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-[#F3E5AB] hover:text-white transition cursor-pointer"
+          >
+            {expanded ? (
+              <>
+                <ChevronUp size={13} className="text-[#C5A059]" /> Collapse Specs
+              </>
+            ) : (
+              <>
+                <ChevronDown size={13} className="text-[#C5A059]" /> Expand Full Specs
+              </>
+            )}
+          </button>
+        ) : (
+          <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#C5A059]">
+            Verified Archive
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const FullScreenLightbox = ({ images = [], currentIndex = 0, title = '', onClose, onSelectIndex }) => {
   const [highResLoaded, setHighResLoaded] = useState(false);
@@ -264,6 +382,15 @@ const INDUSTRY_TABS = [
     subheadline: '100% IP-SAFE, UNBRANDED COMMERCIAL VISUAL PACKAGES FOR LUXURY BRANDS, SAAS FOUNDERS & AGENCIES. TRIPLE DELIVERY IN EVERY ZIP: 150MP MASTER PRINT JPG + 4K UHD JPG + WEB-READY WEBP.'
   },
   {
+    id: 'real_estate',
+    label: 'REAL ESTATE, VILLAS & PENTHOUSES',
+    shortLabel: 'REAL ESTATE',
+    formatCode: 'V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)',
+    icon: Building2,
+    headline: 'LUXURY REAL ESTATE, SKY PENTHOUSES & ARCHITECTURAL VILLAS',
+    subheadline: '100% IP-SAFE UNBRANDED CLIFFSIDE VILLAS, SKY PENTHOUSES, ZERO-EDGE INFINITY POOLS, MODERNIST FACADES & TROPHY ESTATES IN 150MP TILT-SHIFT PRINT + 4K UHD + WEBP.'
+  },
+  {
     id: 'luxury_interiors',
     label: 'LUXURY INTERIORS',
     shortLabel: 'LUXURY INTERIORS',
@@ -398,58 +525,74 @@ const buildUnifiedDescription = (formatCode, isAgency45 = false) => {
   const totalFiles = count * 3;
   const code = (formatCode || '').toUpperCase();
 
+  if (code.includes('REAL ESTATE')) {
+    return `V10 LUXURY REAL ESTATE & ARCHITECTURAL VILLAS DELIVERY:
+- ${count}x 150MP Ultra-Print Master Files — Rectilinear 2-point tilt-shift exteriors, cliffside infinity villas, sky penthouses & modern estates (${totalFiles} total files).
+- ${count}x 4K UHD (3840x2160) & ${count}x Web-Ready WebP — Optimized for luxury brokerage portals, off-plan developer pitch decks & OOH construction hoardings.
+- 100% IP-Safe & Unbranded — Zero logos, zero signage, embedded sRGB ICC profile, and cleaned EXIF metadata.`;
+  }
+
   if (code.includes('OBSIDIAN AURUM')) {
-    return `OBSIDIAN AURUM (24K GOLD & AMBER) WEB HERO DELIVERY: ${count} UNIQUE DARK-MODE SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER JPG + ${count}x 21:9/16:9 4K UHD JPG + ${count}x OPTIMIZED WEBP).
+    return `OBSIDIAN AURUM (24K GOLD & AMBER) WEB HERO DELIVERY:
+- ${count}x 150MP Master + ${count}x 21:9/16:9 4K UHD + ${count}x WebP (${totalFiles} production files).
 - Calm, low-contrast dark Left Third engineered specifically for Wealth Management, Real Estate, Private Aviation & Haute Gastronomie website headlines and CTA buttons.
-- Glossy liquid-obsidian waves intersected by 24k gold-coated optical glass fins (ARRI Alexa 65 x Panavision Primo 70 50mm physics, Snell's law caustics, cleaned EXIF, zero text, zero watermarks).`;
+- Glossy liquid-obsidian waves intersected by 24k gold-coated optical glass fins (ARRI Alexa 65 x Primo 70 50mm physics, cleaned EXIF, zero watermarks).`;
   }
 
   if (code.includes('OBSIDIAN CRYO')) {
-    return `OBSIDIAN CRYO (CRYO-CYAN & PLATINUM) SAAS HERO DELIVERY: ${count} UNIQUE DARK-MODE SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER JPG + ${count}x 21:9/16:9 4K UHD JPG + ${count}x OPTIMIZED WEBP).
-- Calm, low-contrast dark Left Third engineered specifically for AI Platforms, Modern SaaS, Cloud Infrastructure & Cybersecurity website headlines and CTA buttons.
-- Glossy liquid-obsidian waves intersected by dielectric optical glass fins with cryo-cyan, glacial cobalt & platinum-silver reflections (ARRI Alexa 65 x Primo 70 50mm, cleaned EXIF, zero watermarks).`;
+    return `OBSIDIAN CRYO (CRYO-CYAN & PLATINUM) SAAS HERO DELIVERY:
+- ${count}x 150MP Master + ${count}x 21:9/16:9 4K UHD + ${count}x WebP (${totalFiles} production files).
+- Calm, low-contrast dark Left Third engineered specifically for AI Platforms, Modern SaaS, Cloud Infrastructure & Cybersecurity website headlines.
+- Glossy liquid-obsidian waves intersected by dielectric optical glass fins with cryo-cyan, glacial cobalt & platinum-silver reflections (cleaned EXIF, zero watermarks).`;
   }
 
   if (code.includes('OBSIDIAN EMERALD')) {
-    return `OBSIDIAN OPTICS (EMERALD, TEAL & DEEP VIOLET) WEB HERO DELIVERY: ${count} UNIQUE DARK-MODE SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER JPG + ${count}x 21:9/16:9 4K UHD JPG + ${count}x OPTIMIZED WEBP).
+    return `OBSIDIAN OPTICS (EMERALD, TEAL & DEEP VIOLET) WEB HERO DELIVERY:
+- ${count}x 150MP Master + ${count}x 21:9/16:9 4K UHD + ${count}x WebP (${totalFiles} production files).
 - Calm, low-contrast dark Left Third engineered specifically for Fintech, Web3, AI Systems & Luxury Tech flagship hero sections.
-- Glossy liquid-obsidian waves intersected by dichroic optical glass fins with muted emerald, teal & deep violet spectral traces (ARRI Alexa 65 x Primo 70 50mm, cleaned EXIF, zero text).`;
+- Glossy liquid-obsidian waves intersected by dichroic optical glass fins with muted emerald, teal & deep violet spectral traces (cleaned EXIF, zero text).`;
   }
 
   if (code.includes('OBSIDIAN RUBY')) {
-    return `OBSIDIAN RUBY (CRIMSON RUBY & ROSE-COPPER) WEB HERO DELIVERY: ${count} UNIQUE DARK-MODE SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER JPG + ${count}x 21:9/16:9 4K UHD JPG + ${count}x OPTIMIZED WEBP).
+    return `OBSIDIAN RUBY (CRIMSON RUBY & ROSE-COPPER) WEB HERO DELIVERY:
+- ${count}x 150MP Master + ${count}x 21:9/16:9 4K UHD + ${count}x WebP (${totalFiles} production files).
 - Calm, low-contrast dark Left Third engineered specifically for Exotic Supercars, Sovereign Horology, Haute Perfumery & Executive Landing Pages.
-- Glossy liquid-obsidian waves intersected by ruby-dichroic optical glass fins with cardinal crimson, deep garnet & warm rose-copper reflections (ARRI Alexa 65 x Primo 70 50mm, cleaned EXIF).`;
+- Glossy liquid-obsidian waves intersected by ruby-dichroic optical glass fins with cardinal crimson & warm rose-copper reflections (cleaned EXIF).`;
   }
 
   if (code.includes('EXOTIC AUTO')) {
-    return `V10 EXOTIC AUTO & CARBON DELIVERY: ${count} UNIQUE AUTOMOTIVE DETAIL SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER PRINT JPG + ${count}x 4K UHD JPG + ${count}x WEB-READY WEBP).
-- 100% IP-Safe, Unbranded Luxury Automotive Photography: Forged Carbon Weaves, Ceramic Brakes, Flush Unembossed Alloy Rims, Smoked Headlight Optics & Stitched Leather Interiors (Zero logos, zero badges, zero license plates, zero watermarks).
-- Phase One XF IQ4 150MP Macro optical physics with polarizer-controlled paint reflections, sRGB ICC color profile, and stripped EXIF metadata.`;
+    return `V10 EXOTIC AUTO & CARBON DELIVERY:
+- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).
+- 100% IP-Safe, Unbranded Luxury Automotive Photography: Forged Carbon Weaves, Ceramic Brakes, Flush Unembossed Alloy Rims, Smoked Headlight Optics & Stitched Leather Interiors.
+- Phase One XF IQ4 150MP Macro optical physics with polarizer-controlled reflections, sRGB ICC profile, and stripped EXIF metadata.`;
   }
 
   if (code.includes('BEVERAGE')) {
-    return `V10 BEVERAGE, ENERGY DRINK & COCKTAIL BAR DELIVERY: ${count} UNIQUE HIGH-SPEED SPLASH & GLASSWARE SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER PRINT JPG + ${count}x 4K UHD JPG + ${count}x WEB-READY WEBP).
-- High-speed frozen liquid splashes, fresh fruit dynamics, crystal glassware & sculpted ice cubes with clean negative space for bottle/can compositing and bar menus.
+    return `V10 BEVERAGE, ENERGY DRINK & COCKTAIL BAR DELIVERY:
+- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).
+- High-speed frozen liquid splashes, fresh fruit dynamics, crystal glassware & sculpted ice cubes with clean negative space for bottle/can compositing.
 - 100% IP-Safe, Unbranded Commercial Assets (Zero logos, zero labels, zero watermarks, stripped EXIF, sRGB ICC color profile).`;
   }
 
   if (code.includes('LUXURY INTERIORS')) {
-    return `V10 LUXURY INTERIOR DESIGN DELIVERY: ${count} UNIQUE ARCHITECTURAL SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER PRINT JPG + ${count}x 4K UHD JPG + ${count}x WEB-READY WEBP).
-- 100% IP-Safe, Unbranded Designer Living Rooms, Marble Kitchens, Dining Suites, Private Libraries, Master Bedrooms, Dressing Rooms & Executive Offices (Zero humans, zero text, zero logos).
-- Phase One XF IQ4 150MP & Hasselblad X2D Tilt-Shift architectural optics with ARRI LogC4 window highlight rolloff, sRGB ICC profile, and stripped EXIF metadata.`;
+    return `V10 LUXURY INTERIOR DESIGN DELIVERY:
+- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).
+- 100% IP-Safe, Unbranded Designer Living Rooms, Marble Kitchens, Dining Suites, Private Libraries, Master Bedrooms & Executive Offices (Zero humans, zero text, zero logos).
+- Phase One XF IQ4 150MP & Hasselblad X2D Tilt-Shift architectural optics with ARRI LogC4 highlight rolloff, sRGB ICC profile, and stripped EXIF metadata.`;
   }
 
   if (code.includes('LUXURY TECH')) {
-    return `V10 LUXURY TECH & AI HARDWARE DELIVERY: ${count} UNIQUE PRODUCT SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER PRINT JPG + ${count}x 4K UHD JPG + ${count}x WEB-READY WEBP).
-- 100% IP-Safe, Unbranded Black-Titanium AI Core Modules, Smart-Home Hubs, Cybersecurity Hardware Vaults, Optical Sensors & Levitating Launch Objects (Zero clones, zero UI text, zero logos).
-- Phase One IQ4 150MP 120mm Macro optics with anisotropic brushed-metal reflections, sapphire caustics, clean SaaS hero negative space, and stripped EXIF metadata.`;
+    return `V10 LUXURY TECH & AI HARDWARE DELIVERY:
+- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).
+- 100% IP-Safe, Unbranded Black-Titanium AI Core Modules, Smart-Home Hubs, Cybersecurity Vaults, Optical Sensors & Levitating Launch Objects.
+- Phase One IQ4 150MP 120mm Macro optics with anisotropic brushed-metal reflections, clean SaaS hero negative space, and stripped EXIF metadata.`;
   }
 
   if (code.includes('WATCHES & HOROLOGY')) {
-    return `V10 LUXURY WATCH & HAUTE HORLOGERIE DELIVERY: ${count} UNIQUE HOROLOGY SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER PRINT JPG + ${count}x 4K UHD JPG + ${count}x WEB-READY WEBP).
-- 100% IP-Safe, Fictional Unbranded Mechanical Timepieces, Exposed Skeleton Calibres, Tourbillon-Inspired Cages, Sapphire Dials & Collector Displays (Zero dial text, zero numbers, zero brand shapes).
-- Shot-matched Phase One IQ4 150MP x Schneider Kreuznach 120mm Macro LS optics with ruby jewel-bearing caustics, sRGB ICC color profile, and stripped EXIF metadata.`;
+    return `V10 LUXURY WATCH & HAUTE HORLOGERIE DELIVERY:
+- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).
+- 100% IP-Safe, Fictional Unbranded Mechanical Timepieces, Exposed Skeleton Calibres, Tourbillon-Inspired Cages, Sapphire Dials & Collector Displays.
+- Shot-matched Phase One IQ4 150MP x Schneider Kreuznach 120mm Macro LS optics with sRGB ICC profile and stripped EXIF metadata.`;
   }
 
   const labelMap = {
@@ -461,29 +604,57 @@ const buildUnifiedDescription = (formatCode, isAgency45 = false) => {
 
   const nicheTitle = labelMap[formatCode] || 'COMMERCIAL CAMPAIGN';
 
-  return `UNIFIED ${nicheTitle} DELIVERY: ${count} UNIQUE SCENES (${totalFiles} PRODUCTION FILES: ${count}x 150MP MASTER PRINT JPG + ${count}x 4K UHD JPG + ${count}x WEB-READY WEBP).
+  return `UNIFIED ${nicheTitle} DELIVERY:
+- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).
 - 100% IP-Safe, Unbranded & Blank-Label Commercial Photography (Zero logos, zero readable text, zero trademarks, zero watermarks).
-- Phase One XF IQ4 150MP & Leica medium-format optical aesthetics with natural highlight rolloff, sRGB ICC color profile, and stripped EXIF metadata.
 - Organized into 3 clean ZIP folders (01_Master_Resolution_JPG, 02_4K_UHD_JPG, 03_Web_Ready_WEBP) + Commercial License included.`;
 };
 
 const detectIndustry = (paket) => {
   const fmt = (paket.format || '').toUpperCase();
-  const text = `${paket.format || ''} ${paket.kategorijaEn || ''} ${paket.nazivEn || ''} ${paket.opisEn || ''}`.toUpperCase();
+  const titleAndCat = `${paket.kategorijaEn || ''} ${paket.nazivEn || ''}`.toUpperCase();
+  const text = `${fmt} ${titleAndCat} ${paket.opisEn || ''}`.toUpperCase();
 
-  if (fmt.includes('OBSIDIAN AURUM') || text.includes('AURUM') || (text.includes('OBSIDIAN') && text.includes('24K GOLD'))) return 'obsidian_aurum';
-  if (fmt.includes('OBSIDIAN CRYO') || text.includes('CRYO') || text.includes('CRYO-CYAN')) return 'obsidian_cryo';
+  if (fmt.includes('OBSIDIAN AURUM') || titleAndCat.includes('AURUM') || (text.includes('OBSIDIAN') && text.includes('24K GOLD'))) return 'obsidian_aurum';
+  if (fmt.includes('OBSIDIAN CRYO') || titleAndCat.includes('CRYO') || text.includes('CRYO-CYAN')) return 'obsidian_cryo';
   if (fmt.includes('OBSIDIAN EMERALD') || (text.includes('OBSIDIAN') && (text.includes('EMERALD') || text.includes('DICHROIC') || text.includes('OPTICS')))) return 'obsidian_emerald';
   if (fmt.includes('OBSIDIAN RUBY') || (text.includes('OBSIDIAN') && (text.includes('RUBY') || text.includes('ROSE-COPPER') || text.includes('CRIMSON')))) return 'obsidian_ruby';
-  if (fmt.includes('EXOTIC AUTO') || text.includes('EXOTIC AUTO') || text.includes('AUTOMOTIVE') || text.includes('CARBON') || text.includes('BRAKE') || text.includes('HEADLIGHT')) return 'exotic_auto';
-  if (fmt.includes('BEVERAGE') || text.includes('BEVERAGE') || text.includes('ENERGY DRINK') || text.includes('COCKTAIL') || text.includes('SPLASH') || text.includes('GLASSWARE') || text.includes('MOCKTAIL') || text.includes('PINEAPPLE')) return 'beverage_cocktail';
-  if (fmt.includes('LUXURY INTERIORS') || text.includes('INTERIOR') || text.includes('LIVING ROOM') || text.includes('PENTHOUSE') || text.includes('KITCHEN') || text.includes('WARDROBE') || text.includes('LIBRARY')) return 'luxury_interiors';
-  if (fmt.includes('LUXURY TECH') || text.includes('TECH PRODUCT') || text.includes('AI HARDWARE') || text.includes('AI CORE') || text.includes('CYBERSECURITY') || text.includes('SMART-HOME')) return 'luxury_tech';
-  if (fmt.includes('WATCHES & HOROLOGY') || text.includes('WATCH') || text.includes('HOROLOG') || text.includes('TOURBILLON') || text.includes('CALIBRE') || text.includes('TIMEPIECE') || text.includes('SAT')) return 'watches_horology';
-  if (text.includes('LUXURY GOODS') || text.includes('JEWEL') || text.includes('DIAMOND') || text.includes('PERFUME') || text.includes('PARFEM') || text.includes('FRAGRANCE') || text.includes('BAG') || text.includes('TORB') || text.includes('EYEWEAR') || text.includes('RING') || text.includes('NECKLACE')) return 'luxury_goods';
-  if (text.includes('BEAUTY') || text.includes('SKINCARE') || text.includes('MAKEUP') || text.includes('SERUM') || text.includes('COSMETIC') || text.includes('SPA') || text.includes('SKIN') || text.includes('LIP')) return 'beauty';
-  if (text.includes('JET') || text.includes('YACHT') || text.includes('AVIATION') || text.includes('CABIN') || text.includes('SUPERCAR')) return 'aviation_yachts';
-  if (text.includes('MICHELIN') || text.includes('GASTRONOM') || text.includes('FOOD') || text.includes('CULINARY') || text.includes('RESTAURANT') || text.includes('CHEF') || text.includes('DISH')) return 'gastronomy';
+
+  // Prioritet po naslovu/podkategoriji ako je admin ostavio podrazumevani format
+  if (
+    fmt.includes('LUXURY GOODS') ||
+    titleAndCat.includes('JOAILLERIE') ||
+    titleAndCat.includes('GEMSTONE') ||
+    titleAndCat.includes('JEWEL') ||
+    titleAndCat.includes('DIAMOND') ||
+    titleAndCat.includes('PERFUME') ||
+    titleAndCat.includes('FRAGRANCE') ||
+    titleAndCat.includes('HANDBAG')
+  ) {
+    return 'luxury_goods';
+  }
+
+  if (
+    fmt.includes('REAL ESTATE') ||
+    titleAndCat.includes('REAL ESTATE') ||
+    titleAndCat.includes('SKY PENTHOUSE') ||
+    titleAndCat.includes('CLIFFSIDE') ||
+    titleAndCat.includes('EXTERIOR VILLA') ||
+    titleAndCat.includes('TROPHY ESTATE') ||
+    titleAndCat.includes('ARCHITECTURAL VILLA')
+  ) {
+    return 'real_estate';
+  }
+
+  if (fmt.includes('EXOTIC AUTO') || titleAndCat.includes('EXOTIC AUTO') || titleAndCat.includes('AUTOMOTIVE') || titleAndCat.includes('FORGED CARBON') || titleAndCat.includes('CERAMIC BRAKE')) return 'exotic_auto';
+  if (fmt.includes('BEVERAGE') || titleAndCat.includes('BEVERAGE') || titleAndCat.includes('ENERGY DRINK') || titleAndCat.includes('COCKTAIL')) return 'beverage_cocktail';
+  if (fmt.includes('LUXURY TECH') || titleAndCat.includes('TECH PRODUCT') || titleAndCat.includes('AI HARDWARE') || titleAndCat.includes('AI CORE') || titleAndCat.includes('CYBERSECURITY')) return 'luxury_tech';
+  if (fmt.includes('WATCHES & HOROLOGY') || titleAndCat.includes('WATCH') || titleAndCat.includes('HOROLOG') || titleAndCat.includes('TOURBILLON') || titleAndCat.includes('TIMEPIECE')) return 'watches_horology';
+  if (fmt.includes('BEAUTY') || titleAndCat.includes('BEAUTY') || titleAndCat.includes('SKINCARE') || titleAndCat.includes('COSMETIC') || titleAndCat.includes('SERUM')) return 'beauty';
+  if (fmt.includes('JETS & YACHTS') || titleAndCat.includes('JET') || titleAndCat.includes('YACHT') || titleAndCat.includes('AVIATION')) return 'aviation_yachts';
+  if (fmt.includes('MICHELIN') || titleAndCat.includes('MICHELIN') || titleAndCat.includes('GASTRONOM') || titleAndCat.includes('FINE DINING')) return 'gastronomy';
+  if (fmt.includes('LUXURY INTERIORS') || text.includes('INTERIOR') || text.includes('LIVING ROOM') || text.includes('KITCHEN') || text.includes('WARDROBE') || text.includes('LIBRARY')) return 'luxury_interiors';
+
   return 'luxury_interiors';
 };
 
@@ -606,19 +777,18 @@ const V8StockBerzaBase = () => {
   const [noviVolNaslov, setNoviVolNaslov] = useState('VOL. 01');
   const [noviNazivEn, setNoviNazivEn] = useState('');
   const [noviVolume, setNoviVolume] = useState('20x 150MP + 20x 4K + 20x WEBP');
-  const [noviFormat, setNoviFormat] = useState('V10 LUXURY INTERIORS (20x 150MP + 4K + WEBP)');
+  const [noviFormat, setNoviFormat] = useState('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)');
   const [novaKategorijaEn, setNovaKategorijaEn] = useState('');
   const [novaCena, setNovaCena] = useState('149.00');
   const [novaEnterpriseCena, setNovaEnterpriseCena] = useState('299.00');
   const [noviTip] = useState('Image');
-  const [noviOpisEn, setNoviOpisEn] = useState(() => buildUnifiedDescription('V10 LUXURY INTERIORS (20x 150MP + 4K + WEBP)', false));
+  const [noviOpisEn, setNoviOpisEn] = useState(() => buildUnifiedDescription('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)', false));
   const [previewUrl, setPreviewUrl] = useState('');
   const [zipLink, setZipLink] = useState('');
   const [isFree, setIsFree] = useState(false);
 
   const mainImageRef = useRef(null);
   const galleryImagesRef = useRef(null);
-
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, (user) => {
       if (user) {
@@ -721,7 +891,6 @@ const V8StockBerzaBase = () => {
     setKupljeneLicencePoPaketu(licMap);
   }, [paidPayoneer, paidCrypto, paidPaypal]);
 
-  // Provera da li ulogovani klijent ima aktivan Agency Vault Pass ($299 ili $1,290)
   useEffect(() => {
     if (!currentUser) {
       setActiveAgencyPass({ active: false, tier: null, limit: 0, label: '', downloadedIds: [] });
@@ -1132,11 +1301,11 @@ const V8StockBerzaBase = () => {
     setNoviVolNaslov(paket.volTitle || 'VOL. 01');
     setNoviNazivEn(paket.nazivEn || '');
     setNoviVolume(paket.volume || '20x 150MP + 20x 4K + 20x WEBP');
-    setNoviFormat(paket.format || 'V10 LUXURY INTERIORS (20x 150MP + 4K + WEBP)');
+    setNoviFormat(paket.format || 'V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)');
     setNovaKategorijaEn(paket.kategorijaEn || '');
     setNovaCena(paket.cena || '149.00');
     setNovaEnterpriseCena(paket.cenaEnterprise || computeDefaultEnterprisePrice(paket.cena || '149.00'));
-    setNoviOpisEn(paket.opisEn || buildUnifiedDescription(paket.format || 'V10 LUXURY INTERIORS (20x 150MP + 4K + WEBP)', detectedSlots === 20));
+    setNoviOpisEn(paket.opisEn || buildUnifiedDescription(paket.format || 'V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)', detectedSlots === 20));
     setPreviewUrl(paket.previewUrl || '');
     setIsFree(paket.isFree || false);
     setPrimeriUrls(paket.primeri || []);
@@ -1154,11 +1323,11 @@ const V8StockBerzaBase = () => {
     setNoviVolNaslov('VOL. 01');
     setNoviNazivEn('');
     setNoviVolume('20x 150MP + 20x 4K + 20x WEBP');
-    setNoviFormat('V10 LUXURY INTERIORS (20x 150MP + 4K + WEBP)');
+    setNoviFormat('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)');
     setNovaKategorijaEn('');
     setNovaCena('149.00');
     setNovaEnterpriseCena('299.00');
-    setNoviOpisEn(buildUnifiedDescription('V10 LUXURY INTERIORS (20x 150MP + 4K + WEBP)', false));
+    setNoviOpisEn(buildUnifiedDescription('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)', false));
     setPreviewUrl('');
     setZipLink('');
     setIsFree(false);
@@ -1204,7 +1373,7 @@ const V8StockBerzaBase = () => {
     : `${cleanTabName} — 150MP & 4K IP-Safe Commercial Stock Vaults | AI Tools Pro Smart`;
 
   const seoDescription = isAllTab
-    ? 'License 100% IP-safe, unbranded 150MP Master Print JPG, 4K UHD & WebP commercial photography bundles for luxury brands, agencies, hotels, automotive & SaaS.'
+    ? 'License 100% IP-safe, unbranded 150MP Master Print JPG, 4K UHD & WebP commercial photography bundles for luxury brands, real estate, agencies, hotels, automotive & SaaS.'
     : `Download IP-safe, unbranded ${cleanTabName} commercial photography bundles. Triple delivery in every ZIP: 150MP print JPG, 4K UHD & WebP with Standard or Global Enterprise licensing.`;
 
   const rawHeroImg = filtriraniPaketi[0]?.previewUrl || paketi[0]?.previewUrl || '';
@@ -1252,21 +1421,33 @@ const V8StockBerzaBase = () => {
 
       <div className="relative z-10 pt-28 px-4 sm:px-6 max-w-[1600px] mx-auto">
 
-        {/* 1. HERO SEKCIJA */}
+        {/* 1. HERO SEKCIJA + NOVO REAL ESTATE DUGME + LINK NA 5 TURNKEY REAL ESTATE KITA */}
         <div className="rounded-[2.25rem] bg-[#121722] border border-[#C5A059]/30 shadow-[0_25px_70px_rgba(0,0,0,0.65)] p-8 md:p-14 mb-8 text-center relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#C5A059] to-transparent" />
 
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-[#1A2130] border border-[#C5A059]/40 text-[#F3E5AB] text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.22em] mb-6">
-            <span>100% IP-Safe Unbranded Commercial Archive</span>
-            <span className="text-[#C5A059]">•</span>
-            <span>Standard Commercial &amp; Global Enterprise Licensing</span>
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-[#1A2130] border border-[#C5A059]/40 text-[#F3E5AB] text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.22em]">
+              <span>100% IP-Safe Unbranded Commercial Archive</span>
+              <span className="text-[#C5A059]">•</span>
+              <span>Standard Commercial &amp; Global Enterprise Licensing</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('/solis-sky-penthouses')}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-cyan-400/15 hover:bg-cyan-400 text-cyan-300 hover:text-[#0B0E14] border border-cyan-400/40 text-[10px] md:text-[11px] font-black uppercase tracking-[0.18em] transition cursor-pointer"
+            >
+              <Building2 size={13} />
+              <span>5 Real Estate Turnkey React Kits</span>
+              <ArrowUpRight size={13} />
+            </button>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-[50px] font-black uppercase tracking-tight text-[#F7F4EE] max-w-5xl mx-auto leading-[1.08] mb-5">
             {currentTabInfo.headline}
           </h1>
 
-          <p className="text-slate-400 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.14em] max-w-4xl mx-auto leading-relaxed mb-9">
+          <p className="text-slate-300 text-xs sm:text-[13.5px] font-semibold uppercase tracking-[0.12em] max-w-4xl mx-auto leading-relaxed mb-9">
             {currentTabInfo.subheadline}
           </p>
 
@@ -1287,7 +1468,7 @@ const V8StockBerzaBase = () => {
                       ? 'bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] border-[#F3E5AB] shadow-[0_10px_28px_rgba(197,160,89,0.28)] scale-[1.02]'
                       : isObsidianBtn
                       ? 'bg-[#0F1522] text-[#F3E5AB] border-[#C5A059]/35 hover:bg-[#182235] hover:border-[#F3E5AB]'
-                      : 'bg-[#171E2C] text-slate-300 border-white/10 hover:bg-[#1E2738] hover:border-[#C5A059]/50 hover:text-white'
+                      : 'bg-[#171E2C] text-slate-200 border-white/10 hover:bg-[#1E2738] hover:border-[#C5A059]/50 hover:text-white'
                   }`}
                 >
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#0B0E14]' : 'text-[#C5A059]'}`} />
@@ -1335,7 +1516,7 @@ const V8StockBerzaBase = () => {
           )}
         </div>
 
-        {/* 1B. AGENCY ALL-ACCESS VAULT PASS (2 PAKETA ČLANARINE NA VRHU BERZE) */}
+        {/* 1B. AGENCY ALL-ACCESS VAULT PASS */}
         <V10AgencyPassSection
           activePassState={activeAgencyPass}
           onSelectPass={(plan) =>
@@ -1363,7 +1544,7 @@ const V8StockBerzaBase = () => {
               <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-[#F7F4EE]">
                 Inspect True 150MP + 4K + WebP Files Before Licensing
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-200 mt-1.5 leading-relaxed">
                 Creative directors &amp; designers: enter your work email to instantly unlock a complimentary <strong className="text-[#F3E5AB]">150MP Master Print + 4K UHD + WebP Sample</strong> with embedded sRGB ICC profile and zero watermarks.
               </p>
             </div>
@@ -1403,7 +1584,7 @@ const V8StockBerzaBase = () => {
                   }}
                   className="mt-1.5 text-[11px] underline text-[#F3E5AB] font-bold cursor-pointer"
                 >
-                  Click here if download didn't start automatically
+                  Click here if download didn&apos;t start automatically
                 </button>
               </div>
             )}
@@ -1449,7 +1630,7 @@ const V8StockBerzaBase = () => {
           }
         />
 
-        {/* 3. ADMIN FORMA + 1-KLIK ZAŠTITA LINKOVA */}
+        {/* 3. ADMIN FORMA */}
         {isAdmin && (
           <form onSubmit={dodajPaket} className="bg-[#121722] border-2 border-[#C5A059]/40 rounded-[2rem] p-6 md:p-8 mb-16 shadow-[0_20px_60px_rgba(0,0,0,0.65)] max-w-5xl mx-auto">
 
@@ -1540,7 +1721,7 @@ const V8StockBerzaBase = () => {
                   type="text"
                   value={noviNazivEn}
                   onChange={(e) => setNoviNazivEn(e.target.value)}
-                  placeholder="E.g. Forged Carbon & Ceramic Brakes"
+                  placeholder="E.g. Cliffside Villas & Sky Penthouses"
                   className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-sm font-bold text-[#F7F4EE] placeholder:text-slate-500 outline-none focus:border-[#C5A059]"
                   required
                 />
@@ -1554,7 +1735,7 @@ const V8StockBerzaBase = () => {
                   type="text"
                   value={novaKategorijaEn}
                   onChange={(e) => setNovaKategorijaEn(e.target.value)}
-                  placeholder="E.g. Exotic Auto / Beverage Splash"
+                  placeholder="E.g. Real Estate / Luxury Villas"
                   className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-sm font-bold text-[#F7F4EE] placeholder:text-slate-500 outline-none focus:border-[#C5A059]"
                   required
                 />
@@ -1835,28 +2016,39 @@ const V8StockBerzaBase = () => {
           </form>
         )}
 
-        {/* 4. PRODUCT CARDS SA AGENCY PASS KREDITIMA + LIVE BRAND TESTEROM */}
+        {/* 4. PORAVNATE KARTICE PROIZVODA SA JASNO VIDLJIVIM I STRUKTURIRANIM TEKSTOM */}
         {filtriraniPaketi.length === 0 ? (
           <div className="text-center py-20 bg-[#121722] border border-white/10 rounded-3xl mb-16 shadow-xl">
             <Aperture className="w-11 h-11 text-[#C5A059] mx-auto mb-3" />
             <h3 className="text-lg font-black uppercase tracking-widest text-[#F7F4EE]">
               New 150MP + 4K + WebP Vaults Arriving in {currentTabInfo.shortLabel}
             </h3>
-            <p className="text-xs text-slate-400 mt-2 mb-6">
-              Switch to &quot;ALL VAULTS&quot; to browse all currently published commercial packages, or publish a new ZIP in {currentTabInfo.shortLabel} above.
+            <p className="text-xs text-slate-300 mt-2 mb-6">
+              Switch to &quot;ALL VAULTS&quot; to browse all currently published commercial packages, or explore our 5 Turnkey Real Estate React Kits.
             </p>
-            {activeTab !== 'all' && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('all')}
-                className="px-6 py-3.5 bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] font-black text-xs uppercase tracking-widest rounded-xl cursor-pointer"
-              >
-                Show All Published Packages ({paketi.length})
-              </button>
-            )}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {activeTab !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('all')}
+                  className="px-6 py-3.5 bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] font-black text-xs uppercase tracking-widest rounded-xl cursor-pointer"
+                >
+                  Show All Published Packages ({paketi.length})
+                </button>
+              )}
+              {activeTab === 'real_estate' && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/solis-sky-penthouses')}
+                  className="px-6 py-3.5 bg-[#182235] hover:bg-cyan-400 text-cyan-300 hover:text-[#0B0E14] border border-cyan-400/50 font-black text-xs uppercase tracking-widest rounded-xl cursor-pointer flex items-center gap-2"
+                >
+                  <Building2 size={15} /> Open 5 Real Estate UI/UX Kits
+                </button>
+              )}
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-20">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-20 items-stretch">
             {filtriraniPaketi.map((paket) => {
               const isFreePkg = paket.isFree || parseFloat(paket.cena) === 0;
               const ownedTiers = kupljeneLicencePoPaketu[paket.id] || { standard: false, enterprise: false };
@@ -1893,9 +2085,10 @@ const V8StockBerzaBase = () => {
                 <div
                   key={paket.id}
                   className={`bg-[#121722] border ${
-                    isCardEnt || cardSlotCount === 20 ? 'border-[#C5A059]/60' : 'border-white/10'
-                  } hover:border-[#C5A059]/90 rounded-[2rem] overflow-hidden shadow-[0_18px_50px_rgba(0,0,0,0.55)] transition-all duration-300 flex flex-col`}
+                    isCardEnt || cardSlotCount === 20 ? 'border-[#C5A059]/60' : 'border-white/12'
+                  } hover:border-[#C5A059]/90 rounded-[2rem] overflow-hidden shadow-[0_18px_50px_rgba(0,0,0,0.55)] transition-all duration-300 flex flex-col h-full`}
                 >
+                  {/* GORNJA SLIKA + SLOTS */}
                   <div className="p-4 sm:p-5 relative bg-[#0D111A] border-b border-white/10">
                     <div className="absolute top-7 left-7 z-20 flex flex-wrap gap-2">
                       {paket.volTitle && (
@@ -1993,197 +2186,208 @@ const V8StockBerzaBase = () => {
                     </div>
                   </div>
 
+                  {/* TELO KARTICE — 100% PORAVNATO PO REDOVIMA LEVO I DESNO */}
                   <div className="p-6 sm:p-8 flex flex-col flex-grow bg-[#121722]">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C5A059]">
-                        {paket.volTitle ? `${paket.volTitle} • ` : ''}{matchedTab.shortLabel} VAULT
-                      </span>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                        ● Verified ZIP + License Delivery
+                    {/* RED 1: FIKSNA TRAKA SA BEDŽOM EDICIJE + VERIFIED STATUSOM */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3 min-h-[28px]">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-md bg-[#1C2436] border border-[#C5A059]/50 text-[#F3E5AB] text-[10px] font-black uppercase tracking-widest">
+                          {paket.volTitle || 'V10 VAULT'}
+                        </span>
+                        <span className="text-[11px] font-black uppercase tracking-[0.16em] text-[#C5A059]">
+                          {matchedTab.shortLabel}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
+                        ● Verified ZIP + License
                       </span>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-[#F7F4EE] mb-4 flex flex-wrap items-center gap-2.5">
-                      {paket.volTitle && (
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#1C2436] border border-[#C5A059]/50 text-[#F3E5AB] text-sm sm:text-base font-black tracking-widest">
-                          {paket.volTitle}
-                        </span>
-                      )}
-                      <span>{paket.nazivEn}</span>
+                    {/* RED 2: FIKSNA VISINA NASLOVA (UVEK U RAVNI NA OBE KARTICE!) */}
+                    <h3
+                      title={paket.nazivEn}
+                      className="text-xl sm:text-[22px] font-black uppercase tracking-tight text-white leading-[1.24] lg:min-h-[3.5rem] line-clamp-2 mb-4"
+                    >
+                      {paket.nazivEn}
                     </h3>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
-                      <div className="bg-[#0B0E14] border border-white/10 rounded-xl p-3 flex items-center gap-2.5">
+                    {/* RED 3: 2 BEDŽA TEHNIČKIH SPECIFIKACIJA U RAVNI */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+                      <div className="bg-[#0B0E14] border border-white/12 rounded-xl px-3.5 py-3 flex items-center gap-2.5">
                         <Aperture className="w-4 h-4 text-[#C5A059] shrink-0" />
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-200">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-white">
                           {isObsidianHero ? '21:9 + 16:9 + WebP Ready' : '150MP Print + 4K + WebP'}
                         </span>
                       </div>
-                      <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3 flex items-center gap-2.5">
+                      <div className="bg-emerald-950/40 border border-emerald-500/35 rounded-xl px-3.5 py-3 flex items-center gap-2.5">
                         <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
                           Zero Logos • 100% IP-Safe
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line mb-6 flex-grow font-medium">
-                      {paket.opisEn || buildUnifiedDescription(paket.format || '', cardSlotCount === 20)}
-                    </p>
+                    {/* RED 4: VISOKO-ČITLJIV I PORAVNAT BOKS OPISA */}
+                    <FormattedVaultDescription
+                      rawText={paket.opisEn || buildUnifiedDescription(paket.format || '', cardSlotCount === 20)}
+                    />
 
-                    {!isFreePkg && (
-                      <div className="mb-5 p-3 rounded-2xl bg-[#0B0E14] border border-[#C5A059]/30">
-                        <div className="flex items-center justify-between mb-2 px-1">
-                          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#F3E5AB]">
-                            SELECT COMMERCIAL LICENSE TIER:
+                    {/* RED 5: LICENCE + CENA I DUGMIĆI ZAKLJUČANI NA DNU KARTICE */}
+                    <div className="mt-auto">
+                      {!isFreePkg && (
+                        <div className="mb-5 p-3.5 rounded-2xl bg-[#0B0E14] border border-[#C5A059]/35">
+                          <div className="flex items-center justify-between mb-2.5 px-1">
+                            <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#F3E5AB]">
+                              SELECT COMMERCIAL LICENSE TIER:
+                            </span>
+                            <span className="text-[10px] font-bold text-slate-300 flex items-center gap-1">
+                              <Lock size={11} className="text-[#C5A059]" /> PDF Unlocks After Payment
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setCardLicense(paket.id, 'standard')}
+                              className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[82px] ${
+                                !isCardEnt
+                                  ? 'bg-[#182235] border-[#C5A059] shadow-[0_0_20px_rgba(197,160,89,0.18)]'
+                                  : 'bg-[#111622] border-white/10 opacity-80 hover:opacity-100 hover:border-white/25'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-black uppercase tracking-wider text-white">
+                                  Standard Commercial
+                                </span>
+                                <span className="text-sm font-black text-[#F3E5AB]">${stdPrice}</span>
+                              </div>
+                              <div className="text-[11px] text-slate-300 font-medium mt-1.5 leading-snug">
+                                1 Project / 1 Client • Web, Social &amp; Print ≤5K • No TV / OOH
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setCardLicense(paket.id, 'enterprise')}
+                              className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[82px] ${
+                                isCardEnt
+                                  ? 'bg-gradient-to-br from-[#231E15] to-[#171E2E] border-[#F3E5AB] shadow-[0_0_24px_rgba(197,160,89,0.28)]'
+                                  : 'bg-[#111622] border-white/10 opacity-80 hover:opacity-100 hover:border-[#C5A059]/50'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-black uppercase tracking-wider text-[#F3E5AB] flex items-center gap-1">
+                                  <Crown size={12} className="text-[#C5A059]" /> Global Enterprise
+                                </span>
+                                <span className="text-sm font-black text-[#F3E5AB]">${entPrice}</span>
+                              </div>
+                              <div className="text-[11px] text-slate-200 font-medium mt-1.5 leading-snug">
+                                Unlimited Clients • TV Broadcast, OOH Billboards &amp; Packaging
+                              </div>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="text-center sm:text-left">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-300 block mb-0.5">
+                            {isFreePkg
+                              ? 'Free Complimentary Sample'
+                              : isPassUnlockedThisMonth
+                              ? 'Unlocked via Agency Vault Pass (Global Enterprise)'
+                              : isUpgradeEligible
+                              ? `Enterprise Upgrade Credit Applied (-$${stdPrice})`
+                              : isCardEnt
+                              ? 'Global Enterprise • Unlimited Multi-Client, TV & OOH'
+                              : 'Standard Commercial • Single-Project Rights'}
                           </span>
-                          <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
-                            <Lock size={11} className="text-[#C5A059]" /> PDF Unlocks After Payment
+                          <span className="text-3xl sm:text-4xl font-black text-[#F3E5AB]">
+                            ${displayedPrice}
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-center">
                           <button
                             type="button"
-                            onClick={() => setCardLicense(paket.id, 'standard')}
-                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                              !isCardEnt
-                                ? 'bg-[#182235] border-[#C5A059] shadow-[0_0_20px_rgba(197,160,89,0.18)]'
-                                : 'bg-[#111622] border-white/10 opacity-75 hover:opacity-100 hover:border-white/25'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-black uppercase tracking-wider text-[#F7F4EE]">
-                                Standard Commercial
-                              </span>
-                              <span className="text-sm font-black text-[#F3E5AB]">${stdPrice}</span>
-                            </div>
-                            <div className="text-[10px] text-slate-400 font-semibold mt-1 leading-snug">
-                              1 Project / 1 Client • Web, Social &amp; Print ≤5K • No TV / OOH
-                            </div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setCardLicense(paket.id, 'enterprise')}
-                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                              isCardEnt
-                                ? 'bg-gradient-to-br from-[#231E15] to-[#171E2E] border-[#F3E5AB] shadow-[0_0_24px_rgba(197,160,89,0.28)]'
-                                : 'bg-[#111622] border-white/10 opacity-75 hover:opacity-100 hover:border-[#C5A059]/50'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-black uppercase tracking-wider text-[#F3E5AB] flex items-center gap-1">
-                                <Crown size={12} className="text-[#C5A059]" /> Global Enterprise
-                              </span>
-                              <span className="text-sm font-black text-[#F3E5AB]">${entPrice}</span>
-                            </div>
-                            <div className="text-[10px] text-slate-300 font-semibold mt-1 leading-snug">
-                              Unlimited Clients • TV Broadcast, OOH Billboards &amp; Packaging
-                            </div>
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 mt-auto">
-                      <div className="text-center sm:text-left">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-0.5">
-                          {isFreePkg
-                            ? 'Free Complimentary Sample'
-                            : isPassUnlockedThisMonth
-                            ? 'Unlocked via Agency Vault Pass (Global Enterprise)'
-                            : isUpgradeEligible
-                            ? `Enterprise Upgrade Credit Applied (-$${stdPrice})`
-                            : isCardEnt
-                            ? 'Global Enterprise • Unlimited Multi-Client, TV & OOH'
-                            : 'Standard Commercial • Single-Project Rights'}
-                        </span>
-                        <span className="text-3xl sm:text-4xl font-black text-[#F3E5AB]">
-                          ${displayedPrice}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-center">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            trackV8Action('live_brand_tester_opened', {
-                              event_category: 'Engagement_Vault1',
-                              asset_name: formatPaketDisplayTitle(paket)
-                            });
-                            setLiveTesterPaket(paket);
-                          }}
-                          className="px-4 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest bg-[#182030] hover:bg-[#C5A059] text-[#F3E5AB] hover:text-[#0B0E14] border border-[#C5A059]/50 transition flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <Sparkles size={14} /> Test Logo Live
-                        </button>
-
-                        {activeAgencyPass.active && !isCurrentTierOwned && !isAdmin && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const res = await consumeAgencyPassCredit(currentUser.uid, paket.id, activeAgencyPass);
-                              if (!res.ok) {
-                                v8Toast.error(res.reason);
-                                return;
-                              }
-                              setActiveAgencyPass((prev) => ({
-                                ...prev,
-                                downloadedIds: prev.downloadedIds.includes(paket.id)
-                                  ? prev.downloadedIds
-                                  : [...prev.downloadedIds, paket.id]
-                              }));
-                              v8Toast.success('🔓 Unlocked with Agency Vault Pass!');
-                              otvoriSiguranDownload(paket);
+                            onClick={() => {
+                              trackV8Action('live_brand_tester_opened', {
+                                event_category: 'Engagement_Vault1',
+                                asset_name: formatPaketDisplayTitle(paket)
+                              });
+                              setLiveTesterPaket(paket);
                             }}
-                            className="px-5 py-4 rounded-xl font-black text-xs uppercase tracking-widest bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg flex items-center gap-2 cursor-pointer"
+                            className="px-4 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest bg-[#182030] hover:bg-[#C5A059] text-[#F3E5AB] hover:text-[#0B0E14] border border-[#C5A059]/50 transition flex items-center justify-center gap-1.5 cursor-pointer"
                           >
-                            <DownloadCloud size={16} />
-                            Unlock via Pass ({Math.max(0, activeAgencyPass.limit - activeAgencyPass.downloadedIds.length)} left)
+                            <Sparkles size={14} /> Test Logo Live
                           </button>
-                        )}
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (isAdmin || isCurrentTierOwned) {
-                              trackV8Action('owned_asset_download', { asset_name: formatPaketDisplayTitle(paket) });
-                              otvoriSiguranDownload(paket);
-                            } else if (isUpgradeEligible) {
-                              prijavaIKupovina(paket, 'enterprise', upgradeDiff);
-                            } else {
-                              prijavaIKupovina(paket, activeLic, null);
-                            }
-                          }}
-                          className={`flex-1 sm:flex-initial px-7 py-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg ${
-                            !isAdmin && isCurrentTierOwned
-                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                              : 'bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] hover:brightness-110 text-[#0B0E14]'
-                          }`}
-                        >
-                          {(isAdmin || isCurrentTierOwned) ? (
-                            <><DownloadCloud size={16} /> Download ZIP</>
-                          ) : isUpgradeEligible ? (
-                            <><Crown size={15} /> Upgrade to Enterprise (+${upgradeDiff})</>
-                          ) : isCardEnt ? (
-                            <><Crown size={15} /> Buy Enterprise License</>
-                          ) : (
-                            <><Diamond size={15} /> Buy Standard License</>
+                          {activeAgencyPass.active && !isCurrentTierOwned && !isAdmin && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const res = await consumeAgencyPassCredit(currentUser.uid, paket.id, activeAgencyPass);
+                                if (!res.ok) {
+                                  v8Toast.error(res.reason);
+                                  return;
+                                }
+                                setActiveAgencyPass((prev) => ({
+                                  ...prev,
+                                  downloadedIds: prev.downloadedIds.includes(paket.id)
+                                    ? prev.downloadedIds
+                                    : [...prev.downloadedIds, paket.id]
+                                }));
+                                v8Toast.success('🔓 Unlocked with Agency Vault Pass!');
+                                otvoriSiguranDownload(paket);
+                              }}
+                              className="px-5 py-4 rounded-xl font-black text-xs uppercase tracking-widest bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg flex items-center gap-2 cursor-pointer"
+                            >
+                              <DownloadCloud size={16} />
+                              Unlock via Pass ({Math.max(0, activeAgencyPass.limit - activeAgencyPass.downloadedIds.length)} left)
+                            </button>
                           )}
-                        </button>
 
-                        {canSeeSelectedPdf && (
-                          <a
-                            href={isPassUnlockedThisMonth ? '/PREMIUM ENTERPRISE LICENSE.pdf' : activeLicensePdf}
-                            download
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest bg-[#1A2232] hover:bg-[#243047] text-[#F3E5AB] border border-[#C5A059]/50 transition flex items-center justify-center gap-1.5"
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isAdmin || isCurrentTierOwned) {
+                                trackV8Action('owned_asset_download', { asset_name: formatPaketDisplayTitle(paket) });
+                                otvoriSiguranDownload(paket);
+                              } else if (isUpgradeEligible) {
+                                prijavaIKupovina(paket, 'enterprise', upgradeDiff);
+                              } else {
+                                prijavaIKupovina(paket, activeLic, null);
+                              }
+                            }}
+                            className={`flex-1 sm:flex-initial px-7 py-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg ${
+                              !isAdmin && isCurrentTierOwned
+                                ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                                : 'bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] hover:brightness-110 text-[#0B0E14]'
+                            }`}
                           >
-                            <FileText size={14} /> License PDF
-                          </a>
-                        )}
+                            {(isAdmin || isCurrentTierOwned) ? (
+                              <><DownloadCloud size={16} /> Download ZIP</>
+                            ) : isUpgradeEligible ? (
+                              <><Crown size={15} /> Upgrade to Enterprise (+${upgradeDiff})</>
+                            ) : isCardEnt ? (
+                              <><Crown size={15} /> Buy Enterprise License</>
+                            ) : (
+                              <><Diamond size={15} /> Buy Standard License</>
+                            )}
+                          </button>
+
+                          {canSeeSelectedPdf && (
+                            <a
+                              href={isPassUnlockedThisMonth ? '/PREMIUM ENTERPRISE LICENSE.pdf' : activeLicensePdf}
+                              download
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-4 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest bg-[#1A2232] hover:bg-[#243047] text-[#F3E5AB] border border-[#C5A059]/50 transition flex items-center justify-center gap-1.5"
+                            >
+                              <FileText size={14} /> License PDF
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -2246,12 +2450,15 @@ const V8StockBerzaBase = () => {
               </div>
               <div className="p-4 bg-[#0B0E14] rounded-xl border border-white/10 flex flex-col justify-between">
                 <div>
-                  <strong className="text-[#F3E5AB] uppercase block mb-1">4. Stock Vault II (Cinematic &amp; Legacy)</strong>
-                  Explore Cinematic &amp; Legacy Realms, Imperial Relics, Landscapes, Action &amp; Cinema divisions in Stock Vault II.
+                  <strong className="text-[#F3E5AB] uppercase block mb-1">4. Stock Vault II &amp; Real Estate Kits</strong>
+                  Explore Cinematic &amp; Legacy Realms in Stock Vault II or preview our 5 Turnkey Real Estate React Portals.
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" onClick={() => navigate('/stock-2')} className="text-[10px] font-extrabold uppercase px-3 py-2 bg-[#182030] border border-white/15 text-slate-300 hover:border-[#C5A059] rounded-lg transition cursor-pointer">
-                    Stock Vault II (Cinematic &amp; Legacy) →
+                    Stock Vault II →
+                  </button>
+                  <button type="button" onClick={() => navigate('/solis-sky-penthouses')} className="text-[10px] font-extrabold uppercase px-3 py-2 bg-[#182030] border border-cyan-400/40 text-cyan-300 hover:bg-cyan-400 hover:text-[#0B0E14] rounded-lg transition cursor-pointer">
+                    5 Real Estate Kits →
                   </button>
                 </div>
               </div>

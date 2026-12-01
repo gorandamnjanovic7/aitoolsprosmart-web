@@ -19,7 +19,7 @@ import navBg from './navbar-bg.webp';
 import { trackV8Action } from './utils/analytics';
 
 // ============================================================================
-// 9 RAZDVOJENIH HIGH-TICKET TURNKEY BRAND PAKETA (RESTORAN ODMAH POSLE SATOVA)
+// 9 RAZDVOJENIH HIGH-TICKET TURNKEY BRAND PAKETA (5 LIVE + 4 SOON VAULTS)
 // ============================================================================
 const TURNKEY_KITS_MENU = [
   {
@@ -56,7 +56,7 @@ const TURNKEY_KITS_MENU = [
   },
   {
     title: 'Diamonds & High Jewelry',
-    subtitle: 'Atelier Bijoux UI + 20× 150MP + 3 PSD',
+    subtitle: 'Zero-G Antigravity UI + 50× 150MP + 3 PSD',
     price: '$349 / $1,490',
     path: '/diamonds-kit',
     icon: Diamond,
@@ -64,35 +64,35 @@ const TURNKEY_KITS_MENU = [
   },
   {
     title: 'Couture Handbags Kit',
-    subtitle: 'Maison Leather UI + 20× 150MP + 3 PSD',
+    subtitle: 'Maison Leather UI + 50× 150MP + 3 PSD',
     price: '$349 / $1,490',
-    path: '/aviation-charter-kit',
+    path: '#',
     icon: ShoppingBag,
-    status: 'LIVE'
+    status: 'SOON'
   },
   {
     title: 'Designer Eyewear Kit',
-    subtitle: 'Optical Flagship UI + 20× 150MP + 3 PSD',
+    subtitle: 'Optical Flagship UI + 50× 150MP + 3 PSD',
     price: '$349 / $1,490',
-    path: '/aviation-charter-kit',
+    path: '#',
     icon: Glasses,
-    status: 'LIVE'
+    status: 'SOON'
   },
   {
     title: 'Clinical Skincare Kit',
-    subtitle: 'Cellular Lab UI + 20× 150MP + 3 PSD',
+    subtitle: 'Cellular Lab UI + 50× 150MP + 3 PSD',
     price: '$349 / $1,490',
-    path: '/aviation-charter-kit',
+    path: '#',
     icon: Droplets,
-    status: 'LIVE'
+    status: 'SOON'
   },
   {
     title: 'Haute Perfumery & Beauty',
-    subtitle: 'Extrait de Parfum UI + 20× 150MP + 3 PSD',
+    subtitle: 'Extrait de Parfum UI + 50× 150MP + 3 PSD',
     price: '$349 / $1,490',
-    path: '/aviation-charter-kit',
+    path: '#',
     icon: Sparkles,
-    status: 'LIVE'
+    status: 'SOON'
   }
 ];
 
@@ -220,6 +220,12 @@ const V8Navbar = ({ handleHomeClick }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleLockedKitClick = (title) => {
+    if (typeof v8Toast !== 'undefined') {
+      v8Toast.success(`${title}: Vault in final 150MP production — coming soon.`);
+    }
+  };
+
   return (
     <div className="fixed inset-x-0 top-0 z-[1000] w-full max-w-[100vw]">
       <nav 
@@ -274,7 +280,7 @@ const V8Navbar = ({ handleHomeClick }) => {
               </div>
             </div>
 
-            {/* 🔥 POSEBNO DUGME: TURNKEY KITS - SADA 9 NIŠA (RESTORAN ODMAH POSLE SATOVA) 🔥 */}
+            {/* 🔥 POSEBNO DUGME: TURNKEY KITS - 5 LIVE + 4 IN PRODUCTION 🔥 */}
             <div className="relative group">
               <Link
                 to="/aviation-charter-kit"
@@ -284,7 +290,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                 <Crown className="w-3.5 h-3.5 text-black shrink-0" />
                 <span>TURNKEY KITS</span>
                 <span className="bg-black text-amber-300 text-[8px] font-black px-1.5 py-0.5 rounded uppercase leading-none shadow-sm">
-                  9 NICHES
+                  5 LIVE
                 </span>
                 <ChevronDown className="w-3 h-3 text-black group-hover:rotate-180 transition-transform duration-300 shrink-0" />
               </Link>
@@ -295,7 +301,7 @@ const V8Navbar = ({ handleHomeClick }) => {
 
                   <div className="px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between relative z-10">
                     <span className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-300">
-                      ✨ 9 Standalone React + 150MP Luxury Brand Kits ✨
+                      ✨ 5 Live Flagship Kits + 4 Upcoming 150MP Vaults ✨
                     </span>
                     <span className="text-[8px] font-black text-white bg-amber-500 px-2 py-0.5 rounded uppercase shadow">$349 Agency / $1,490 Buyout</span>
                   </div>
@@ -303,6 +309,40 @@ const V8Navbar = ({ handleHomeClick }) => {
                   <div className="grid grid-cols-2 gap-2 relative z-10">
                     {TURNKEY_KITS_MENU.map((kit, idx) => {
                       const Icon = kit.icon;
+                      const isLive = kit.status === 'LIVE';
+
+                      if (!isLive) {
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => handleLockedKitClick(kit.title)}
+                            className="flex items-start gap-3 px-3.5 py-3 rounded-xl bg-white/[0.02] border border-white/5 opacity-65 hover:opacity-85 transition-all text-left cursor-not-allowed"
+                          >
+                            <div className="bg-zinc-800 text-zinc-400 p-2.5 rounded-xl shrink-0 mt-0.5 border border-white/10">
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <div className="flex flex-col text-left min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="text-[10px] font-black uppercase tracking-wider text-zinc-300 truncate">
+                                  {kit.title}
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[7px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                                  <Lock className="w-2.5 h-2.5" />
+                                  {kit.status}
+                                </span>
+                              </div>
+                              <span className="text-[9px] font-medium text-zinc-500 normal-case tracking-normal leading-snug mt-0.5 truncate">
+                                {kit.subtitle}
+                              </span>
+                              <span className="text-[9px] font-black text-zinc-400 mt-1 tracking-wider">
+                                {kit.price}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      }
+
                       return (
                         <Link
                           key={idx}
@@ -619,14 +659,49 @@ const V8Navbar = ({ handleHomeClick }) => {
 
               <div className="flex flex-col gap-6 w-full min-w-0">
 
-                {/* 🔥 SVIH 9 TURNKEY BRAND PAKETA U MOBILNOM MENIJU (SVI LIVE) 🔥 */}
+                {/* 🔥 TURNKEY BRAND PAKETI U MOBILNOM MENIJU (5 LIVE + 4 SOON) 🔥 */}
                 <div className="flex flex-col gap-2.5 w-full">
                   <h4 className="text-[10px] text-amber-400 font-black uppercase tracking-[0.2em] border-b border-amber-500/20 pb-2 truncate w-full flex items-center gap-1.5">
-                    <Crown className="w-3.5 h-3.5 shrink-0" /> 9 Turnkey Brand Kits ($349 / $1,490)
+                    <Crown className="w-3.5 h-3.5 shrink-0" /> Turnkey Brand Kits ($349 / $1,490)
                   </h4>
 
                   {TURNKEY_KITS_MENU.map((kit, idx) => {
                     const Icon = kit.icon;
+                    const isLive = kit.status === 'LIVE';
+
+                    if (!isLive) {
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleLockedKitClick(kit.title)}
+                          className="flex items-center justify-between p-3.5 rounded-2xl w-full min-w-0 border bg-zinc-900/40 border-white/10 opacity-65 text-left"
+                        >
+                          <div className="flex items-center gap-3 min-w-0 w-full">
+                            <div className="bg-zinc-800 p-2.5 rounded-xl shrink-0">
+                              <Icon className="w-5 h-5 text-zinc-400" />
+                            </div>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[12px] sm:text-[13px] font-black uppercase tracking-wider text-zinc-300 truncate">
+                                  {kit.title}
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[8px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                  <Lock className="w-2.5 h-2.5" /> {kit.status}
+                                </span>
+                              </div>
+                              <span className="text-[9px] text-zinc-500 font-bold truncate w-full mt-0.5">
+                                {kit.subtitle}
+                              </span>
+                              <span className="text-[9px] text-zinc-400 font-black uppercase mt-0.5">
+                                {kit.price}
+                              </span>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    }
+
                     return (
                       <Link
                         key={idx}

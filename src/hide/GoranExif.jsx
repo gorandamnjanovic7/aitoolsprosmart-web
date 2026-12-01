@@ -1,6 +1,6 @@
 // ============================================================================
 // FAJL: src/hide/GoranExif.jsx
-// RUTA / NAMENA: /goran-exif | Visionary Factory V10 — EXIF + 300 English Bundle Dropdown (uključujući SL1 Cinematic & Legacy) + CSV Reaktor
+// RUTA / NAMENA: /goran-exif | Visionary Factory V10 — EXIF + 360 English Bundle Dropdown (SL1 Cinematic + RE1 Prime Real Estate Clean Sky Lock) + CSV Reaktor
 // ============================================================================
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 
@@ -30,6 +30,10 @@ const resolvePlacementDirective = (placement) => {
 const V10_EXIF_GUARDRAILS =
   'subject completely visible inside frame, no cropped edges, zero letterbox bars, 100% IP-safe unbranded commercial composition, zero text, zero typography, zero magazine mastheads, zero SPQR, zero lambda symbols, zero logos, zero badges, zero watermarks, zero UI overlays';
 
+// DODATNI ANTI-GOD-RAY LOCK SAMO ZA REAL ESTATE & PENTHOUSES (100% PRIRODNO NEBO BEZ NLO SNOPOVA)
+const V10_REAL_ESTATE_SKY_LOCK =
+  'clean natural atmospheric sky gradient, zero god-rays, zero vertical light pillars from clouds, zero spotlight beams in sky, zero surreal weather phenomena';
+
 // OPTIČKI UGLOVI KADA JE UKLJUČEN "SAMO MOJ OPIS" (SPREČAVA SUDAR OKRUŽENJA I DRŽI 5,000 UNIKATNIH KOMBINACIJA)
 const PURE_OPTICAL_FRAMINGS = [
   'captured from a hero eye-level commercial angle with tack-sharp foreground micro-texture and creamy optical depth falloff',
@@ -45,8 +49,8 @@ const PURE_OPTICAL_FRAMINGS = [
 ];
 
 // ============================================================================
-// DROPDOWN BIBLIOTEKA: 300 ENGLESKIH KOMERCIJALNIH MOTIVA ZA V10 PAKETE (15 × 20)
-// Grupe 11–15 su specijalno napravljene za SL1: CINEMATIC & LEGACY (/stock)
+// DROPDOWN BIBLIOTEKA: 360 ENGLESKIH KOMERCIJALNIH MOTIVA ZA V10 PAKETE (18 × 20)
+// Grupe 11–15: SL1 CINEMATIC & LEGACY | Grupe 16–18: RE1 PRIME REAL ESTATE & PENTHOUSES
 // ============================================================================
 export const BUNDLE_KEYWORDS_200 = [
   {
@@ -311,7 +315,7 @@ export const BUNDLE_KEYWORDS_200 = [
   },
 
   // ==========================================================================
-  // 5 NOVIH GRUPA ZA SL1: CINEMATIC & LEGACY NA /STOCK STRANICI (100 MOTIVA)
+  // 5 GRUPA ZA SL1: CINEMATIC & LEGACY NA /STOCK STRANICI (100 MOTIVA)
   // ==========================================================================
   {
     group: '11. [SL1 • CINEMATIC & LEGACY] Drevne Civilizacije, Potopljene Palate & Akvadukti (20)',
@@ -442,6 +446,88 @@ export const BUNDLE_KEYWORDS_200 = [
       'cinematic wide master shot of a torch-lit stone causeway leading to an island sanctuary under brooding blue-hour storm clouds',
       'masterwork 150MP legacy key-art panorama of a sunlit brass-and-limestone astronomical citadel perched above cascading highland waterfalls'
     ]
+  },
+
+  // ==========================================================================
+  // 3 GRUPE ZA RE1: PRIME REAL ESTATE & PENTHOUSES (60 BALANSIRANIH MOTIVA)
+  // ==========================================================================
+  {
+    group: '16. [RE1 • PRIME REAL ESTATE] Iconic Towers, Coastal Villas & Architectural Exteriors (20)',
+    placement: 'right',
+    items: [
+      'slender ultra-luxury glass residential skyscraper in Dubai Marina style with cantilevered sky-pool terraces glowing warmly at blue hour',
+      'cantilevered white Roman-travertine cliffside villa with zero-edge infinity pool jutting over calm sapphire Mediterranean sea at sunset',
+      'monolithic contemporary limestone mansion with reflection pond courtyard, manicured olive trees, and rain-slicked basalt driveway at dusk',
+      'architectural off-plan luxury residential tower facade with warm bronze mullions, lush vertical sky-gardens, and clean street plaza',
+      'waterfront modern glass-and-teak peninsula villa with private deep-water yacht berth and underwater hull lights at twilight',
+      'minimalist desert courtyard estate built from rammed earth and honed sandstone with sunken firepit oasis pool under clear twilight sky',
+      'alpine architectural glass-and-charcoal-cedar residence cantilevering over snow-dusted pine valley with warm 2700K interior glow',
+      'twin sculpted curved-glass oceanfront residential towers linked by a suspended sky-bridge lap pool overlooking turquoise surf',
+      'Mediterranean modern coral-stone beachfront residence with double-height open loggia, linen cabanas, and palm silhouettes at golden hour',
+      'private gated architectural villa porte-cochere crafted from board-formed concrete and brushed brass with subtle architectural uplighting on wet stone',
+      'stepped hillside Malibu-style glass pavilion estate cascading down coastal bluffs with panoramic Pacific horizon views',
+      'historic Haussmann limestone townhouse crowned with a contemporary frameless low-iron glass rooftop penthouse extension at dusk',
+      'Nordic blackened-timber and low-iron glass fjord villa anchored to smooth coastal granite with mirror-still water reflections',
+      'brutalist-luxury raw concrete and warm walnut jungle sanctuary villa with cantilevered lap pool above emerald canopy',
+      'ultra-prime urban corner penthouse crown atop a Manhattan-style slender limestone skyscraper glowing against clear twilight skyline',
+      'private island architectural compound with three travertine pavilions connected by floating timber walkways over turquoise lagoon',
+      'monolithic dark-basalt vineyard residence nestled among terraced hillside vines with warm glowing cellar glazing at sunset',
+      'curved aerodynamic white-concrete marina residence inspired by superyacht decks overlooking calm harbor waters at blue hour',
+      'zen minimalist Kyoto-inspired cedar-and-concrete courtyard residence with raked gravel garden and black mirror water basin',
+      'commanding hillside Beverly-style horizontal glass residence with cantilevered infinity edge merging seamlessly into twilight city lights'
+    ]
+  },
+  {
+    group: '17. [RE1 • PRIME REAL ESTATE] Sky-Penthouses, Rooftop Terraces & Signature Interiors (20)',
+    placement: 'center',
+    items: [
+      'double-height sky-penthouse main living salon with 24-foot frameless low-iron glass walls overlooking illuminated twilight skyline',
+      'rooftop penthouse zero-edge infinity pool terrace with sunken travertine firepit lounge and unobstructed 360-degree ocean-and-city horizon',
+      'monolithic Calacatta Viola veined marble chef kitchen island with brushed champagne-bronze fixtures and concealed warm walnut cabinetry',
+      'corner penthouse master bedroom suite with wrap-around floor-to-ceiling glass overlooking a calm morning coastal horizon',
+      'sculptural floating helical staircase crafted from monolithic carved limestone and curved low-iron glass balustrades in sunlit atrium',
+      'cantilevered penthouse sky-terrace featuring an outdoor marble summer kitchen, mature bonsai olive trees, and twilight pergola lighting',
+      'formal twelve-seat penthouse dining gallery with raw travertine slab table, linear suspended brass chandelier, and panoramic harbor view',
+      'sunken ivory bouclé conversation pit in a minimalist concrete-and-oak coastal villa opening seamlessly onto an infinity pool deck',
+      'double-height penthouse library and private family-office study clad in smoked American walnut with rolling brass ladder and fireplace',
+      'sun-drenched Mediterranean villa atrium where tall arched steel-frame doors cast crisp geometric shadows across honed limestone floors',
+      'penthouse primary bathroom sanctuary featuring a freestanding hand-carved black basalt soaking tub positioned beside panoramic skyline glass',
+      'minimalist architectural art-collector hallway with unmarked museum-grade Venetian plaster walls and pale European oak herringbone parquet',
+      'twilight penthouse sky-lounge bar crafted from backlit translucent honey onyx, brushed gunmetal shelving, and dark nubuck barstools',
+      'indoor-outdoor tropical modernist villa living pavilion with retractable frameless glass walls sliding completely into travertine pockets',
+      'penthouse mezzanine gallery walkway with glass floor panels overlooking a double-height travertine fireplace and grand piano salon',
+      'bespoke walk-in couture dressing room with bronze-tinted illuminated glass wardrobes, suede island drawers, and soft skylight diffusion',
+      'winter-garden glass conservatory lounge on the 60th floor with lush indoor palms and clear twilight city views',
+      'minimalist triplex penthouse entrance foyer with monolithic Nero Marquina marble water wall and warm 2700K architectural cove lighting',
+      'covered cliffside loggia dining terrace with travertine columns, billowing raw ivory linen curtains, and calm afternoon sea horizon',
+      'architectural loft living space with exposed board-formed concrete coffered ceiling, cognac leather modular sofa, and tall industrial glazing'
+    ]
+  },
+  {
+    group: '18. [RE1 • PRIME REAL ESTATE] Ultra-Prime Amenities, Wine Vaults, Spa & Sky-Garages (20)',
+    placement: 'left',
+    items: [
+      'glass-walled penthouse sky-garage hydraulic automobile elevator displaying an unbranded silver grand tourer coupe beside the living lounge',
+      'subterranean temperature-controlled private wine vault carved into natural bedrock with backlit bronze-and-glass racks for 2,000 vintages',
+      'private subterranean residential wellness spa with heated dark-basalt indoor lap pool, gentle surface steam, and recessed warm cove lighting',
+      'tiered private penthouse screening cinema room with acoustic charcoal-velvet loungers, smoked-oak slat walls, and warm step lighting',
+      'rooftop private helipad lounge deck atop an ultra-prime residential glass tower overlooking coastal marina skyline at golden hour',
+      'panoramic cedar-and-frameless-glass dry sauna cabin cantilevered high on a penthouse terrace overlooking twilight city lights',
+      'private subterranean collector gallery and 4-car architectural showroom with illuminated geometric ceiling grid and dark terrazzo floor',
+      'residential hammam and cold-plunge sanctuary crafted from book-matched Calacatta marble slabs with recessed indirect warm LEDs',
+      'five-star residential tower double-height lobby lounge with unmarked fluted travertine reception monolith and indoor reflection pool',
+      'private penthouse cigar and cognac tasting vault with Spanish-cedar humidor walls, tufted espresso leather armchairs, and brass sconces',
+      'glass-enclosed rooftop padel and fitness pavilion overlooking azure coastline with brushed-steel architecture and morning sun',
+      'private deep-water residential marina slip directly beneath a cantilevered concrete villa terrace with custom mahogany day-boat moored',
+      'soundproofed penthouse acoustic listening room and vinyl lounge with walnut diffuser ribs and warm vacuum-tube amplifier glow',
+      'private residential elevator cab interior crafted from backlit fluted alabaster stone, brushed bronze inlays, and dark mirror glass',
+      'outdoor sunken travertine hydrotherapy jacuzzi court surrounded by lush bamboo privacy screens and warm underwater lighting at dusk',
+      'architectural developer sales-gallery lounge featuring an illuminated glass-and-brass scale architectural tower model on marble plinth',
+      'private equestrian estate modern timber-and-stone courtyard pavilion overlooking manicured morning paddocks',
+      'indoor minimalist zen meditation tearoom suspended over a shallow black basalt indoor pond inside a luxury sky-penthouse',
+      'rooftop stargazing firepit lounge deck atop a desert limestone modern residence under a clear deep-blue dusk sky',
+      'grand double-door pivot entrance of a $50M residence crafted from weathered bronze and monolithic travertine with unmarked nameplate wall'
+    ]
   }
 ];
 
@@ -480,6 +566,7 @@ export const QUICK_META_KEYWORDS = {
   realismLocks: [
     'CAPTURED ON 35MM FILM',
     'NATIONAL GEOGRAPHIC STYLE',
+    'ARCHITECTURAL DIGEST AD100 COVER PLATE, TILT-SHIFT RECTILINEAR VERTICALS, CLEAN NATURAL TWILIGHT SKY, ZERO GOD-RAYS, ZERO V-RAY CGI PLASTIC',
     'Shot on IMAX 70mm film, ARRI Alexa 65, natural anamorphic lens flare, Kodak Portra 400 grain',
     'clean textless frame, no logos, no typography, zero magazine mastheads',
     'unbranded bespoke chassis, zero emblems, clean front hood without badges, zero drones in sky',
@@ -488,6 +575,8 @@ export const QUICK_META_KEYWORDS = {
   ],
   secretMetaTokensBank: [
     'ACEScg_P3_D65_matrix, phaseone_IQ4_backplate, HDR_microcontrast_256map',
+    'rectilinear_2point_perspective_lock, Rodenstock_23mm_HR_TiltShift_shift+8mm, exposure_fusion_twilight_x7, clean_sky_no_beams, zero_vray_cgi_gloss',
+    'low_iron_starphire_glass_refraction, travertine_pore_normalpass, warm_2700K_tungsten_vs_bluehour_sky, AD100_raw_plate',
     'glass_diffusion.normalpass, exposure_stack_x9_dynamicrange, uncompressed_RAW_16bit',
     'albedo_subsurface.vfx, micro-fabric_specular_2024, lux_tonecurve.8bit_expansion',
     'Hasselblad_X2D_lensmap, ProRes_4444XQ, diffusion_reflectivity_0.98, HDR10+_film_still',
@@ -507,7 +596,98 @@ const POWER_HOOKS_FOR_GENERATOR = [
   'THE MOST LUXURIOUS ARCHITECTURAL DIGEST MEETS NATIONAL GEOGRAPHIC PHOTOGRAPH EVER CAPTURED'
 ];
 
+// ČISTI AD100 POWER HOOKOVI SAMO ZA REAL ESTATE (BEZ REČI MYSTICAL / SURREAL KOJE PRAVE SVEMIRSKE ZRAKE)
+const REAL_ESTATE_POWER_HOOKS = [
+  'ARCHITECTURAL DIGEST AD100 COVER MASTERPIECE, SOTHEBY’S INTERNATIONAL REALTY ULTRA-PRIME COMMISSION, ZERO CGI GLOSS',
+  'UNRETOUCHED LARGE-FORMAT ARCHITECTURAL PHOTOGRAPH BY JULIUS SHULMAN & IWAN BAAN, 100% REAL-WORLD OPTICS',
+  'FLAGSHIP $100M PENTHOUSE & VILLA PORTFOLIO PLATE, TILT-SHIFT MEDIUM FORMAT RAW, NATURAL ATMOSPHERIC SKY',
+  'MUSEUM-GRADE CONTEMPORARY ARCHITECTURAL MONOGRAPH PHOTOGRAPH, TRUE PHYSICAL GLASS & STONE MATERIALITY',
+  'ULTRA-PRIME GLOBAL REAL ESTATE CAMPAIGN MASTER PLATE, PERFECTLY PLUMB RECTILINEAR VERTICALS, ZERO AI ARTIFACTS',
+  'KNIGHT FRANK & CHRISTIE’S INTERNATIONAL REAL ESTATE HERO PHOTOGRAPH, EXPOSURE-BRACKETED TWILIGHT RAW'
+];
+
+// 12 STROGO PRIRODNIH ARHITEKTONSKIH OSVETLJENJA SAMO ZA REAL ESTATE (NULA BOŽJIH REFLEKTORA IZ OBLAKA!)
+const REAL_ESTATE_LIGHTING_RIGS = [
+  'bathed in even clear blue-hour twilight ambient sky light perfectly balanced against warm 2700K recessed interior architectural lighting, clean natural sky without light beams',
+  'illuminated by soft low-angle golden-hour afternoon sun casting crisp natural architectural shadows across stone and glass under a clear gradient sky',
+  'lit by bright clean Mediterranean mid-morning daylight with natural sky reflection on low-iron glass and zero artificial HDR halos',
+  'captured during calm civil dusk with a smooth cloudless cobalt-to-amber sunset horizon and warm interior chandelier and cove illumination',
+  'lit by diffused coastal daylight through high thin natural clouds creating gentle shadow roll-off across raw travertine and teak surfaces',
+  'bathed in crisp early-morning sunrise side light grazing architectural concrete, bronze mullions, and calm infinity-pool water under a clean open sky',
+  'balanced via 7-stop tripod exposure fusion matching bright natural window views with warm interior walnut and marble ambient fill',
+  'illuminated by warm architectural landscape uplighting, underwater pool glow, and calm evening twilight sky without any dramatic cloud rays',
+  'lit by soft north-facing open sky daylight revealing authentic stone pores, linen weave, and clear glass depth without harsh glare',
+  'captured ten minutes after sunset with tranquil mirror-still water reflections and warm 2700K interior glow across every floor',
+  'bathed in clean high-altitude afternoon sun with crisp rectilinear shadow geometry and pure natural blue sky gradient',
+  'lit by subtle indirect LED architectural cove lighting and natural twilight horizon glow with smooth highlight roll-off'
+];
+
 const BASE_EXIF_CATEGORIES = [
+  // ==========================================================================
+  // SPECIJALIZOVANA EXIF KATEGORIJA #1: PRIME REAL ESTATE & PENTHOUSES (CLEAN SKY LOCK)
+  // ==========================================================================
+  {
+    id: 'exif-alpa-phaseone-150mp-prime-real-estate-penthouses',
+    label: '🏙️ RE1 • PRIME REAL ESTATE & PENTHOUSES — ALPA 12 MAX + PhaseOne XT 150MP + Rodenstock 23mm/32mm Tilt-Shift (Clean Sky)',
+    shortTrigger:
+      'samo IIQ_008901.IIQ, Camera=ALPA 12 MAX + PhaseOne IQ4 150MP, Lens=Rodenstock HR Digaron-S 23mm f/5.6 Tilt-Shift (+8mm rise), rectilinear_2point_perspective_lock, clean_sky_zero_godrays, zero_vray_cgi_gloss',
+    exifOptics: [
+      'IIQ_008901.IIQ, Camera=ALPA 12 MAX Technical + PhaseOne IQ4 150MP, Lens=Rodenstock HR Digaron-S 23mm f/5.6 Shifted +8mm, EXIF:FNumber=f/9.0, EXIF:ISOSpeedRatings=50, 16-bit uncompressed IIQ RAW, rectilinear 2-point vertical lock',
+      'IIQ_008914.IIQ, Camera=PhaseOne XT Field + IQ4 150MP Back, Lens=Rodenstock HR Digaron-W 32mm f/4.0 X-Shutter, EXIF:FNumber=f/11.0, EXIF:ISOSpeedRatings=50, EXIF:ExposureTime=1/4s tripod twilight exposure-bracketed RAW',
+      'DSCF9941.RAF, FUJIFILM:CameraModel=GFX100 II, FUJIFILM:LensModel=GF 30mm f/5.6 T/S Tilt-Shift R WR, FUJIFILM:FilmMode=PROVIA, EXIF:FNumber=f/8.0, EXIF:ISOSpeedRatings=80, zero-keystone 102MP architectural plate',
+      'IMG_8810.CR3, Canon:Model=Canon EOS R5 Mark II, Canon:LensModel=TS-E 17mm f/4L Tilt-Shift, EXIF:FNumber=f/9.0, EXIF:ISOSpeedRatings=64, perfectly plumb architectural verticals without edge stretching',
+      'IMG_8829.CR3, Canon:Model=Canon EOS R5 Mark II, Canon:LensModel=TS-E 24mm f/3.5L II Tilt-Shift, EXIF:FNumber=f/10.0, EXIF:ISOSpeedRatings=100, unretouched Architectural Digest AD100 master RAW',
+      'IIQ_008938.IIQ, Camera=Cambo WRS-1600 + PhaseOne IQ4 150MP, Lens=Schneider Apo-Digitar 28mm f/5.6 XL, EXIF:FNumber=f/11.0, EXIF:ISOSpeedRatings=50, LCC flat-field calibrated architectural backplate',
+      'B0004112.3FR, Hasselblad:CameraModel=X2D 100C, Hasselblad:LensModel=XCD 2,5/25V, Hasselblad:ColorProfile=HNCS, EXIF:FNumber=f/8.0, EXIF:ISOSpeedRatings=64, 16-bit 3FR twilight interior-exterior dynamic range',
+      'LEICA_SL3_7704.DNG, Leica:CameraModel=SL3, Lens=Super-Vario-Elmarit-SL 14-24mm f/2.8 ASPH, EXIF:FNumber=f/8.0, EXIF:ISOSpeedRatings=64, apochromatic glass-and-stone micro-contrast DNG',
+      'DSCF9968.RAF, FUJIFILM:CameraModel=GFX100 II, FUJIFILM:LensModel=GF 20-35mm f/4 R WR, EXIF:FNumber=f/9.0, EXIF:ISOSpeedRatings=80, natural ambient window-to-sky exposure fusion RAW',
+      'IIQ_008977.IIQ, Camera=ALPA 12 STC + PhaseOne IQ4 150MP, Lens=Rodenstock HR Digaron-W 40mm f/4.0 Tilt-Shift, EXIF:FNumber=f/8.0, EXIF:ISOSpeedRatings=50, sub-millimeter travertine and bronze materiality'
+    ],
+    environments: [
+      'overlooking a glittering ultra-prime coastal marina skyline at deep blue hour with calm mirror-like water reflections below and a clean natural sky',
+      'perched high on sunlit Mediterranean limestone sea cliffs above crystal-clear sapphire water with crisp afternoon shadow geometry',
+      'framed against a panoramic Manhattan-or-Dubai-inspired twilight horizon where warm 2700K interior lighting balances a smooth clear dusk sky',
+      'surrounded by manicured Mediterranean olive trees, shallow black-basalt reflection ponds, and rain-slicked courtyard stone at dusk',
+      'set amidst porous raw Roman travertine walls, brushed champagne-bronze mullions, and clear low-iron glass overlooking calm coastal water',
+      'set above a serene snow-dusted alpine pine valley at sunrise with calm air above a heated cantilevered infinity pool',
+      'anchored along a private turquoise beachfront lagoon with billowing raw-linen cabanas and warm recessed architectural step lighting',
+      'positioned within an ultra-quiet billionaire boulevard enclave with wet dark stone paving reflecting warm architectural facade uplights',
+      'elevated 70 floors above a sparkling metropolitan harbor with unobstructed views through frameless low-iron corner terrace glass',
+      'nestled into terraced coastal greenery where natural daylight illuminates honed marble, smoked oak, and zero-edge pool water'
+    ],
+    metaPool: [
+      '[Meta Tokens: rectilinear_2point_perspective_lock, zero_keystone_convergence, Rodenstock_HR_TiltShift_lensmap, exposure_fusion_twilight_x7, clean_sky_no_beams, zero_vray_corona_cgi_plastic]',
+      '[Meta Tokens: low_iron_starphire_glass_refraction, travertine_pore_normalpass, warm_2700K_tungsten_vs_bluehour_sky, AD100_architectural_digest_raw_plate]',
+      '[Meta Tokens: ACEScg_P3_D65_matrix, phaseone_IQ4_backplate, real acoustic fabric weave, veined Calacatta Viola specular depth, unretouched photographic grain]',
+      '[Meta Tokens: infinity_waterline_caustics_pass, brushed_champagne_bronze_anisotropy, wet basalt reflection physics, 150MP OOH billboard sharpness, zero signage]',
+      '[Meta Tokens: Julius_Shulman_meets_Iwan_Baan_framing, natural window highlight roll-off, authentic stone tool-marks, 100% real-world architectural photography, IP-safe]'
+    ],
+    subjects: wrapSubjects([
+      { text: 'a slender ultra-prime glass-and-bronze residential penthouse tower with cantilevered sky-pool terraces glowing warmly at twilight', placement: 'right' },
+      { text: 'a cantilevered white Roman-travertine cliffside modern villa with a zero-edge infinity pool jutting out above calm sapphire sea', placement: 'left' },
+      { text: 'a monolithic contemporary limestone mansion exterior with a black mirror reflection pond, olive trees, and warm glowing porte-cochere', placement: 'center' },
+      { text: 'a curved superyacht-inspired white-concrete waterfront residence with a private yacht berth and glowing underwater hull lights', placement: 'right' },
+      { text: 'an architectural desert courtyard estate built from honed sandstone and blackened steel with a sunken oasis lap pool at dusk', placement: 'center' },
+      { text: 'a Nordic blackened-timber and frameless low-iron glass cliff residence anchored onto coastal granite above mirror-still fjord water', placement: 'left' },
+      { text: 'an off-plan flagship residential high-rise facade with vertical hanging sky-gardens, warm bronze louvers, and a clean unmarked street plaza', placement: 'right' },
+      { text: 'a 70th-floor penthouse rooftop zero-edge infinity lap pool merging directly into a panoramic twilight metropolis skyline', placement: 'center' },
+      { text: 'a sunken travertine rooftop firepit lounge with low ivory outdoor sofas, olive trees in stone planters, and glass windbreaks at sunset', placement: 'left' },
+      { text: 'a cantilevered sky-penthouse outdoor terrace featuring a honed marble summer kitchen, brushed-brass pergola, and coastal horizon view', placement: 'right' },
+      { text: 'a private rooftop architectural helipad and glass VIP sky-lounge deck crowning a luxury residential tower above a marina at golden hour', placement: 'center' },
+      { text: 'a Mediterranean limestone colonnade pool deck with billowing raw-linen drapes and turquoise caustic ripples dancing across wet stone', placement: 'center' },
+      { text: 'a double-height sky-penthouse main living salon with 24-foot frameless corner glass walls, fluted travertine fireplace, and ivory bouclé seating', placement: 'center' },
+      { text: 'a monolithic Calacatta Viola veined marble chef kitchen island with brushed champagne-bronze fixtures and concealed smoked-walnut cabinetry', placement: 'left' },
+      { text: 'a sculptural floating helical staircase crafted from solid carved limestone and curved low-iron glass inside a sunlit double-height villa atrium', placement: 'right' },
+      { text: 'a corner penthouse master bedroom suite with wrap-around floor-to-ceiling glass, raw Belgian linen platform bed, and warm cove glow', placement: 'center' },
+      { text: 'a penthouse primary spa bathroom featuring a freestanding hand-carved black basalt soaking tub positioned directly beside panoramic city glass', placement: 'right' },
+      { text: 'a formal twelve-seat penthouse dining room with a monolithic raw travertine table, linear brass suspension light, and twilight harbor backdrop', placement: 'center' },
+      { text: 'a glass-enclosed penthouse sky-garage hydraulic car lift showcasing an unbranded silver grand tourer coupe directly beside the walnut living lounge', placement: 'left' },
+      { text: 'a subterranean temperature-controlled private wine cellar carved into natural rock with warm backlit bronze-and-glass racks for 2,000 bottles', placement: 'center' },
+      { text: 'a private subterranean residential wellness sanctuary with a heated dark-basalt indoor lap pool, gentle surface mist, and warm indirect stone lighting', placement: 'center' },
+      { text: 'a tiered acoustic penthouse private screening cinema room clad in smoked-oak ribs and charcoal-velvet loungers with subtle brass step lights', placement: 'right' }
+    ])
+  },
+
   {
     id: 'exif-phaseone-150mp-macro-jewelry-horology',
     label: 'PhaseOne IQ4 150MP + 120mm LS Macro — Visoki nakit, satovi i luksuzni makro',
@@ -575,7 +755,7 @@ const BASE_EXIF_CATEGORIES = [
       'DSC08451.ARW, Sony:CameraModelName=ILCE-7RM5, Sony:LensModel=FE 85mm F1.4 GM II, EXIF:FNumber=f/4.0, EXIF:ISOSpeedRatings=100, EXIF:ExposureTime=1/800s, crisp edge-to-edge aerodynamic bodywork fidelity',
       'DSC08468.ARW, Sony:CameraModelName=ILCE-7RM5, Sony:LensModel=FE 85mm F1.4 GM II, EXIF:FNumber=f/2.2, EXIF:ISOSpeedRatings=125, EXIF:ExposureTime=1/1250s, high-dynamic-range highlight roll-off on wet clearcoat',
       'DSC08477.ARW, Sony:CameraModelName=ILCE-7RM5, Sony:LensModel=FE 85mm F1.4 GM II, EXIF:FNumber=f/1.4, EXIF:ISOSpeedRatings=100, EXIF:ExposureTime=1/4000s, shallow focal plane macro detail lock',
-      'DSC08493.ARW, Sony:CameraModelName=ILCE-7RM5, Sony:LensModel=FE 85mm F1.4 GM II, EXIF:FNumber=f/3.2, EXIF:ISOSpeedRatings=80, EXIF:ExposureTime=1/640s, blue-hour low-noise 61MP BSI sensor clarity',
+      'DSC08493.ARW, Sony:CameraModelName=ILCE-7RM5, Sony:LensModel=FE 85mm F1.4 GM II, EXIF:FNumber=f/3.2, EXIF:ISOSpeedRatings=80, blue-hour low-noise 61MP BSI sensor clarity',
       'DSC08504.ARW, Sony:CameraModelName=ILCE-7RM5, Sony:LensModel=FE 85mm F1.4 GM II, EXIF:FNumber=f/2.5, EXIF:ISOSpeedRatings=160, EXIF:ExposureTime=1/500s, panning-grade shutter crispness and natural reflections',
       'DSC08518.ARW, Sony:CameraModelName=ILCE-7RM5, Sony:LensModel=FE 85mm F1.4 GM II, EXIF:FNumber=f/5.6, EXIF:ISOSpeedRatings=100, EXIF:ExposureTime=1/400s, commercial marine and aviation brochure sharpness',
       'DSC08530.ARW, Sony:CameraModelName=ILCE-7RM5, Sony:LensModel=FE 85mm F1.4 GM II, EXIF:FNumber=f/2.0, EXIF:ISOSpeedRatings=200, EXIF:ExposureTime=1/320s, twilight reflection capture without synthetic HDR halo'
@@ -1120,7 +1300,7 @@ const BASE_EXIF_CATEGORIES = [
 // OMNI-EXIF KATEGORIJA — SPAJA SVE SENZORE I ACEScg PROFILE U JEDAN GENERATOR
 const OMNI_EXIF_CATEGORY = {
   id: 'exif-omni-all-sensors-master-mix',
-  label: '🌐 OMNI-EXIF MASTER MIX — Sve kamere + IMAX 70mm + ACEScg zajedno (Idealno za svih 300 Bundle Motiva)',
+  label: '🌐 OMNI-EXIF MASTER MIX — Sve kamere + Tilt-Shift + IMAX 70mm + ACEScg zajedno (Idealno za svih 360 Bundle Motiva)',
   shortTrigger:
     'samo IIQ_004781.IIQ, PhaseOne:CameraModel=IQ4 150MP + ACEScg_P3_D65_matrix + HDR_microcontrast_256map, zero text, zero logos',
   exifOptics: BASE_EXIF_CATEGORIES.map((c) => c.exifOptics[0]),
@@ -1288,6 +1468,13 @@ export function buildExifCategoryPrompts(
   const trimmedCustom = customSubjectConfig?.text?.trim() || '';
   const hasCustom = trimmedCustom.length > 0;
 
+  // Automatska detekcija da li je aktivna Prime Real Estate & Penthouses arhitektura
+  const isRealEstateMode =
+    categoryObj.id === 'exif-alpa-phaseone-150mp-prime-real-estate-penthouses' ||
+    /\b(penthouse|skyscraper|sky-garage|villa|mansion|helipad|wine vault|calacatta|travertine cliffside)\b/i.test(
+      trimmedCustom
+    );
+
   const subPool = hasCustom
     ? [{ text: trimmedCustom, placement: customSubjectConfig.placement || 'center' }]
     : categoryObj.subjects;
@@ -1297,8 +1484,16 @@ export function buildExifCategoryPrompts(
     hasCustom && !customSubjectConfig?.useCategoryEnv
       ? PURE_OPTICAL_FRAMINGS
       : categoryObj.environments;
-  const lightPool = LIGHTING_RIGS;
+
+  // Za Real Estate koristi isključivo čista AD100 osvetljenja bez svemirskih zraka iz oblaka
+  const lightPool = isRealEstateMode ? REAL_ESTATE_LIGHTING_RIGS : LIGHTING_RIGS;
   const metaPool = categoryObj.metaPool;
+  const activeHooksPool = isRealEstateMode
+    ? REAL_ESTATE_POWER_HOOKS
+    : POWER_HOOKS_FOR_GENERATOR;
+  const activeGuardrails = isRealEstateMode
+    ? `${V10_REAL_ESTATE_SKY_LOCK}, ${V10_EXIF_GUARDRAILS}`
+    : V10_EXIF_GUARDRAILS;
 
   const subCount = subPool.length;
   const envCount = envPool.length;
@@ -1331,13 +1526,13 @@ export function buildExifCategoryPrompts(
     const placementDirective = resolvePlacementDirective(subjObj.placement);
     const powerPrefix =
       injectPowerKeywords && !isAlreadyMysticCat
-        ? `${POWER_HOOKS_FOR_GENERATOR[step % POWER_HOOKS_FOR_GENERATOR.length]} — `
+        ? `${activeHooksPool[step % activeHooksPool.length]} — `
         : '';
 
     const unifiedPrompt =
       tokenOrder === 'subject-first'
-        ? `${powerPrefix}Editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementDirective}, ${envPool[e]}, ${lightPool[l]} — ${optPool[o]}, ${metaPool[m]}, ${V10_EXIF_GUARDRAILS}.`
-        : `${powerPrefix}${optPool[o]}: editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementDirective}, ${envPool[e]}, ${lightPool[l]}, ${metaPool[m]}, ${V10_EXIF_GUARDRAILS}.`;
+        ? `${powerPrefix}Editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementDirective}, ${envPool[e]}, ${lightPool[l]} — ${optPool[o]}, ${metaPool[m]}, ${activeGuardrails}.`
+        : `${powerPrefix}${optPool[o]}: editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementDirective}, ${envPool[e]}, ${lightPool[l]}, ${metaPool[m]}, ${activeGuardrails}.`;
 
     list.push({
       index: step + 1,
@@ -1353,12 +1548,12 @@ export function buildExifCategoryPrompts(
 
 export default function GoranExif() {
   const [selectedCategoryId, setSelectedCategoryId] = useState(
-    'exif-sl1-cinematic-legacy-stock-vault'
+    'exif-alpa-phaseone-150mp-prime-real-estate-penthouses'
   );
   const [injectPowerKeywords, setInjectPowerKeywords] = useState(true);
   const [tokenOrder, setTokenOrder] = useState('exif-first');
 
-  // 300 ENGLISH BUNDLE DROPDOWN + SL1 CINEMATIC & LEGACY FILTER + CUSTOM SUBJECT STATES
+  // 360 ENGLISH BUNDLE DROPDOWN + SL1 & RE1 FILTERS + CUSTOM SUBJECT STATES
   const [customSubject, setCustomSubject] = useState('');
   const [selectedDropdownItem, setSelectedDropdownItem] = useState('');
   const [dropdownFilter, setDropdownFilter] = useState('');
@@ -1391,7 +1586,6 @@ export default function GoranExif() {
     []
   );
 
-  // Numerisana i filtrirana lista svih 300 engleskih motiva (uključujući 5 SL1 grupa)
   const filteredBundleGroups = useMemo(() => {
     const q = dropdownFilter.trim().toLowerCase();
     let globalCounter = 0;
@@ -1473,6 +1667,8 @@ export default function GoranExif() {
       setCustomPlacement(foundGroup.placement);
       if (foundGroup.group.includes('SL1')) {
         setSelectedCategoryId('exif-sl1-cinematic-legacy-stock-vault');
+      } else if (foundGroup.group.includes('RE1')) {
+        setSelectedCategoryId('exif-alpa-phaseone-150mp-prime-real-estate-penthouses');
       }
     }
   };
@@ -1483,6 +1679,15 @@ export default function GoranExif() {
     } else {
       setDropdownFilter('SL1');
       setSelectedCategoryId('exif-sl1-cinematic-legacy-stock-vault');
+    }
+  };
+
+  const toggleRe1Filter = () => {
+    if (dropdownFilter.trim().toUpperCase() === 'RE1') {
+      setDropdownFilter('');
+    } else {
+      setDropdownFilter('RE1');
+      setSelectedCategoryId('exif-alpa-phaseone-150mp-prime-real-estate-penthouses');
     }
   };
 
@@ -1631,6 +1836,7 @@ export default function GoranExif() {
   const totalVaultPrompts = (EXIF_CATEGORIES.length * MAX_PROMPTS).toLocaleString('en-US');
   const isCustomActive = customSubject.trim().length > 0;
   const isSl1Filtered = dropdownFilter.trim().toUpperCase() === 'SL1';
+  const isRe1Filtered = dropdownFilter.trim().toUpperCase() === 'RE1';
 
   return (
     <div className="min-h-screen bg-[#0b0e14] text-slate-100 relative overflow-hidden selection:bg-amber-400/30 selection:text-amber-200">
@@ -1701,7 +1907,7 @@ export default function GoranExif() {
                   HIDDEN VAULT • {HIDDEN_EXIF_VAULT_ROUTE}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold tracking-wider uppercase">
-                  {totalCatalogItemsCount} BUNDLE KEYWORDS (SL1 CINEMATIC INCLUDED) • {EXIF_CATEGORIES.length} × 5,000
+                  {totalCatalogItemsCount} BUNDLE KEYWORDS (CLEAN-SKY RE1 + SL1) • {EXIF_CATEGORIES.length} × 5,000
                 </span>
                 <a
                   href="/goran"
@@ -1715,6 +1921,12 @@ export default function GoranExif() {
                 >
                   ⚡ REALISM META (/GORAN-META) →
                 </a>
+                <a
+                  href="/goran-unique"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-400 hover:text-slate-950 border border-emerald-400/60 text-emerald-300 text-[11px] font-black tracking-wider uppercase transition-all duration-200 cursor-pointer"
+                >
+                  🖼️ UNIQUE 3×1 (/GORAN-UNIQUE) →
+                </a>
               </div>
 
               <h1 className="text-3xl sm:text-4xl md:text-[42px] font-black tracking-tight text-white uppercase leading-tight">
@@ -1727,7 +1939,7 @@ export default function GoranExif() {
               <p className="text-xs sm:text-sm text-slate-300/90 max-w-2xl leading-relaxed">
                 Privatni EXIF + ACEScg reaktor sa{' '}
                 <strong className="text-emerald-300">
-                  Dropdown menijem od {totalCatalogItemsCount} engleskih B2B motiva (uključujući 5 SL1 Cinematic &amp; Legacy grupa)
+                  Dropdown menijem od {totalCatalogItemsCount} engleskih B2B motiva (RE1 Real Estate sada sa 100% čistim nebom bez NLO zraka!)
                 </strong>
                 , <strong className="text-amber-300">28 Mystic okidača</strong> i direktnim CSV
                 eksportom za Airtable / Google Sheets.
@@ -1756,10 +1968,10 @@ export default function GoranExif() {
                   </span>
                 </div>
                 <div className="text-slate-200 font-semibold">
-                  15 B2B Grupa × 20 Motiva = {totalCatalogItemsCount}
+                  {BUNDLE_KEYWORDS_200.length} B2B Grupa × 20 Motiva = {totalCatalogItemsCount}
                 </div>
                 <div className="text-[11px] font-mono text-amber-300/90">
-                  SL1 CINEMATIC • CSV + TXT
+                  ZERO GOD-RAYS LOCK • AD100
                 </div>
               </div>
             </div>
@@ -1784,7 +1996,6 @@ export default function GoranExif() {
 
             {showKeywordDrawer && (
               <div className="space-y-6 pt-3 border-t border-slate-800/80">
-                {/* 1. BRZI SAMO EXIF OKIDAČI */}
                 <div className="space-y-2.5">
                   <div className="text-xs font-bold uppercase tracking-wider text-cyan-300">
                     1. Brzi &quot;SAMO...&quot; EXIF okidači za promenu kamere u istom čatu:
@@ -1809,7 +2020,6 @@ export default function GoranExif() {
                   </div>
                 </div>
 
-                {/* 2. MAKSIMALNO VIDLJIV ZLATNI BLOK ZA 28 MYSTIC & UNIQUE FOTOREALISTIČNIH REČENICA */}
                 <div className="rounded-2xl border-2 border-amber-400/80 bg-gradient-to-br from-amber-500/15 via-[#151c2c] to-[#0d121d] p-4 sm:p-6 shadow-[0_0_45px_rgba(251,191,36,0.2)] space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/30 pb-3">
                     <div className="flex items-center gap-2.5">
@@ -1864,10 +2074,9 @@ export default function GoranExif() {
                   </div>
                 </div>
 
-                {/* 3. ANTI-AI / IP-SAFE DODACI */}
                 <div className="space-y-2">
                   <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                    3. Anti-AI / IP-Safe dodaci (35mm, IMAX 70mm, NatGeo, brisanje Vogue i auto-znakova):
+                    3. Anti-AI / IP-Safe dodaci (Tilt-Shift AD100 Clean Sky, 35mm, IMAX 70mm, NatGeo):
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {QUICK_META_KEYWORDS.realismLocks.map((lockText, i) => {
@@ -1889,10 +2098,9 @@ export default function GoranExif() {
                   </div>
                 </div>
 
-                {/* 4. SECRET REALISM META-TOKENS BANK */}
                 <div className="space-y-2">
                   <div className="text-xs font-bold uppercase tracking-wider text-purple-300">
-                    4. Secret Realism Meta-Tokens Bank (ACEScg / Backplate / Normalpass za ekstremnu fiziku):
+                    4. Secret Realism Meta-Tokens Bank (Tilt-Shift / ACEScg / Starphire Glass / Normalpass):
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {QUICK_META_KEYWORDS.secretMetaTokensBank.map((metaBankText, i) => {
@@ -1917,7 +2125,7 @@ export default function GoranExif() {
             )}
           </section>
 
-          {/* GLAVNI REAKTOR + DROPDOWN SA 300 ENGLESKIH MOTIVA (UKLJUČUJUĆI SL1 CINEMATIC & LEGACY) */}
+          {/* GLAVNI REAKTOR + DROPDOWN SA 360 ENGLESKIH MOTIVA */}
           <section className="relative bg-[#0e131d]/95 border border-slate-800/90 rounded-2xl p-5 sm:p-6 space-y-6">
             <div
               className={`rounded-2xl p-4 sm:p-5 border transition-all duration-300 space-y-4 ${
@@ -1941,7 +2149,20 @@ export default function GoranExif() {
                 </label>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {/* 1-KLIK FILTER ZA SL1 CINEMATIC & LEGACY (5 GRUPA = 100 MOTIVA) */}
+                  <button
+                    type="button"
+                    onClick={toggleRe1Filter}
+                    className={`px-3 py-1 rounded-lg border text-[10px] font-black uppercase tracking-wider transition cursor-pointer ${
+                      isRe1Filtered
+                        ? 'bg-cyan-400 text-slate-950 border-cyan-200 shadow-[0_0_18px_rgba(34,211,238,0.5)]'
+                        : 'bg-cyan-500/15 hover:bg-cyan-400/25 border-cyan-400/50 text-cyan-300'
+                    }`}
+                  >
+                    {isRe1Filtered
+                      ? '🏙️ PRIKAZANO SAMO REAL ESTATE (60) ✕'
+                      : '🏙️ SAMO REAL ESTATE & PENTHOUSES (60)'}
+                  </button>
+
                   <button
                     type="button"
                     onClick={toggleSl1Filter}
@@ -1951,10 +2172,11 @@ export default function GoranExif() {
                         : 'bg-amber-500/15 hover:bg-amber-400/25 border-amber-400/50 text-amber-300'
                     }`}
                   >
-                    {isSl1Filtered ? '🎬 PRIKAZANO SAMO SL1 (100) ✕' : '🎬 SAMO SL1: CINEMATIC & LEGACY (100)'}
+                    {isSl1Filtered
+                      ? '🎬 PRIKAZANO SAMO SL1 (100) ✕'
+                      : '🎬 SAMO SL1: CINEMATIC & LEGACY (100)'}
                   </button>
 
-                  {/* Pozicija subjekta za UI Negative Space */}
                   <div className="inline-flex rounded-lg bg-[#0b0e14] border border-slate-700/90 p-0.5">
                     {[
                       { id: 'left', label: '◧ LEVO (UI Desno)' },
@@ -1992,14 +2214,13 @@ export default function GoranExif() {
                 </div>
               </div>
 
-              {/* RED 1: PRETRAGA + GLAVNI DROPDOWN SA SVIH 300 STAVKI NA ENGLESKOM */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div className="md:col-span-4 relative">
                   <input
                     type="text"
                     value={dropdownFilter}
                     onChange={(e) => setDropdownFilter(e.target.value)}
-                    placeholder="🔍 Filtriraj (upiši sl1, helmet, aerogel, steampunk)..."
+                    placeholder="🔍 Filtriraj (upiši re1, penthouse, villa, sky-garage, sl1)..."
                     className="w-full rounded-xl bg-[#0b0e14] border border-slate-700/90 focus:border-amber-400 focus:outline-none px-3.5 py-3.5 text-xs sm:text-sm text-white placeholder:text-slate-500"
                   />
                   {dropdownFilter && (
@@ -2021,7 +2242,7 @@ export default function GoranExif() {
                     className="w-full rounded-xl bg-[#0b0e14] border-2 border-emerald-400/55 hover:border-amber-400 focus:border-amber-400 focus:outline-none px-4 py-3.5 text-xs sm:text-sm font-bold text-emerald-100 shadow-inner transition cursor-pointer"
                   >
                     <option value="" className="bg-[#0b0e14] text-slate-400">
-                      — Izaberi bilo koji od {totalVisibleDropdownItems} motiva (Grupe 11–15 su SL1 Cinematic &amp; Legacy) —
+                      — Izaberi bilo koji od {totalVisibleDropdownItems} motiva (Grupe 16–18: Prime Real Estate • 11–15: SL1) —
                     </option>
                     {filteredBundleGroups.map((grp) => (
                       <optgroup
@@ -2044,7 +2265,6 @@ export default function GoranExif() {
                 </div>
               </div>
 
-              {/* RED 2: AKTIVNI ENGLESKI SUBJEKAT */}
               <div className="relative flex items-center">
                 <input
                   id="v10-custom-subject"
@@ -2054,7 +2274,7 @@ export default function GoranExif() {
                     setCustomSubject(e.target.value);
                     setSelectedDropdownItem('');
                   }}
-                  placeholder="Izaberi stavku iz padajućeg menija iznad (npr. SL1 grupe 11–15) ili dopiši svoj engleski opis ovde..."
+                  placeholder="Izaberi stavku iz padajućeg menija iznad (npr. RE1 Penthouses grupe 16–18) ili dopiši svoj engleski opis ovde..."
                   className="w-full rounded-xl bg-[#0b0e14]/90 border border-slate-700/80 focus:border-emerald-400 focus:outline-none pl-4 pr-28 py-3 text-xs sm:text-sm text-amber-100 placeholder:text-slate-500 font-mono transition"
                 />
                 {isCustomActive && (
@@ -2110,8 +2330,8 @@ export default function GoranExif() {
                     }`}
                   >
                     {injectPowerKeywords
-                      ? '✨ POWER KLJUČNE REČI: UKLJUČENO'
-                      : 'POWER KLJUČNE REČI: ISKLJUČENO'}
+                      ? '✨ AD100 / POWER HOOKS: UKLJUČENO'
+                      : 'POWER HOOKS: ISKLJUČENO'}
                   </button>
 
                   <button

@@ -1,6 +1,6 @@
 // ============================================================================
-// FAJL: src/V10PromptGenerator.jsx
-// RUTA / NAMENA: /goran (V10 Prompt Generator — Srpski UI + RAW fajl prefiksi na 0. poziciji + kontekstualni EXIF)
+// FAJL: src/V10PromptGenerator.jsx (DEO 1 OD 2)
+// RUTA / NAMENA: /goran (V10 Prompt Generator — Srpski UI + 50 kombinacija luksuznih vila i kuća + 10.000 promptova)
 // ============================================================================
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
@@ -140,39 +140,15 @@ const POST_PIPELINE_TAGS = [
 const CATEGORIES = [
   {
     id: 'luxury-car-parts-brakes-seats-lights',
-    label: 'Luksuzni auto-delovi, volan, kokpit i detalji enterijera (Na vozilu)',
+    label: 'Luksuzni auto-delovi, kokpit, spoljašnjost i detalji enterijera (35 objekata)',
     lightingGroup: 'studioDark',
     opticsGroup: 'macro',
     rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'RAW_4082.3FR • Phase One IQ4 150MP • Volan, instrument tabla, dugmići za podešavanje, kokpit, farovi i kočnice uz praznu desnu stranu.',
+      'RAW_4082.3FR • Phase One IQ4 150MP • 35 balansiranih objekata: spoljašnji aero-delovi, farovi, stop-svetla, kočnice, auspusi + svi detalji unutrašnjosti kabine.',
     subjects: wrapSubjects([
-      {
-        text: 'a macro close-up of a bespoke flat-bottom luxury performance steering wheel wrapped in perforated Nappa leather and exposed high-gloss woven carbon fiber, featuring illuminated LED shift indicators, brushed-aluminum paddle shifters, and backlit rotary drive-mode dials powered on inside a dark cockpit with zero logos or text',
-        placement: 'left'
-      },
-      {
-        text: 'a tight interior macro of a sculpted luxury center console crafted from high-gloss woven carbon fiber, hand-stitched aniline leather, and precision-knurled brushed aluminum toggle switches, rotary climate dials, and illuminated backlit adjustment buttons glowing softly inside a dark cabin with zero branding',
-        placement: 'left'
-      },
-      {
-        text: 'an interior architectural close-up of an entire curved panoramic digital instrument cluster, illuminated ambient light strips, and sculpted multi-layered leather-and-carbon dashboard inside a luxury flagship cockpit with all displays and buttons glowing, zero logos or text',
-        placement: 'left'
-      },
-      {
-        text: 'a close-up interior detail of an ergonomic luxury door panel upholstered in quilted cognac leather and glossy carbon-fiber trim, featuring precision metallic seat-adjustment switches, backlit memory buttons, speaker grille micro-perforations, and glowing ambient contour lighting',
-        placement: 'left'
-      },
-      {
-        text: 'an interior close-up of a bolstered sport bucket seat upholstered in supple cognac aniline leather with precision diamond stitching, illuminated headrest accent, and exposed high-gloss carbon-fiber seat-back shell bolted inside a luxury coupe cabin',
-        placement: 'left'
-      },
-      {
-        text: 'a tight interior detail of a luxury driver footwell and lower cockpit featuring CNC-machined brushed-aluminum sport pedals with rubber grip studs, illuminated carbon-fiber door sill plate, and tailored hand-stitched leather floor trim in warm ambient light',
-        placement: 'left'
-      },
       {
         text: 'a macro close-up of a sculpted rear taillight cluster flush-mounted into the rear quarter-panel of a luxury sports coupe, featuring intensely glowing crimson-red 3D LED light blades powered on, flawless mirror-gloss metallic dark titanium bodywork paired with a visible glossy woven carbon-fiber rear diffuser trim, zero dust, and zero surface anomalies',
         placement: 'left'
@@ -186,7 +162,131 @@ const CATEGORIES = [
         placement: 'left'
       },
       {
+        text: 'a tight exterior detail of a grooved performance brake disc and electric cobalt-blue caliper installed inside a twin-spoke forged wheel on a grand tourer, bordered by spotless high-gloss metallic silver bodywork and a glossy carbon-fiber fender vent',
+        placement: 'left'
+      },
+      {
         text: 'an exterior close-up of the rear taillight bar and aerodynamic quarter-panel of a hypercar with glowing red LED light strips turned on, combining mirror-finish metallic obsidian paintwork with visible high-gloss woven carbon-fiber aero winglets and zero panel imperfections',
+        placement: 'left'
+      },
+      {
+        text: 'a close-up exterior framing of an illuminated matrix-LED headlamp and sculpted front air intake on a luxury grand tourer, pairing flawless high-gloss metallic emerald-black clearcoat with glossy exposed carbon-fiber intake surrounds',
+        placement: 'left'
+      },
+      {
+        text: 'a tight interior macro of an illuminated curved digital cockpit cluster and ambient-lit steering wheel hub inside a luxury sports car cabin crafted from hand-stitched black leather, brushed aluminum, and high-gloss woven carbon-fiber dashboard trim',
+        placement: 'left'
+      },
+      {
+        text: 'an interior close-up of a bolstered sport bucket seat upholstered in supple cognac aniline leather with precision diamond stitching, mounted inside a luxury coupe with a glossy carbon-fiber seat-back shell and spotless metallic door-sill paintwork',
+        placement: 'left'
+      },
+      {
+        text: 'a macro close-up of a bespoke flat-bottom luxury performance steering wheel wrapped in perforated Nappa leather and exposed high-gloss woven carbon fiber, featuring illuminated LED shift indicators, brushed-aluminum paddle shifters, and backlit rotary drive-mode dials powered on inside a dark cockpit with zero logos or text',
+        placement: 'left'
+      },
+      {
+        text: 'a tight interior macro of a sculpted luxury center console crafted from high-gloss woven carbon fiber, hand-stitched aniline leather, and precision-knurled brushed aluminum toggle switches, rotary climate dials, and illuminated backlit adjustment buttons glowing softly inside a dark cabin with zero branding',
+        placement: 'left'
+      },
+      {
+        text: 'an interior architectural close-up of an entire panoramic multi-layered leather-and-carbon dashboard with illuminated ambient light strips, precision air vents, and glowing digital instrument display inside a luxury flagship cockpit with zero logos or text',
+        placement: 'left'
+      },
+      {
+        text: 'a close-up interior detail of an ergonomic luxury door panel upholstered in quilted cognac leather and glossy carbon-fiber trim, featuring precision metallic seat-adjustment switches, backlit memory buttons, speaker grille micro-perforations, and glowing ambient contour lighting',
+        placement: 'left'
+      },
+      {
+        text: 'a tight interior detail of a luxury driver footwell featuring CNC-machined brushed-aluminum sport pedals with rubber grip studs, illuminated carbon-fiber door sill plate, and tailored hand-stitched leather floor trim in warm ambient light',
+        placement: 'left'
+      },
+      {
+        text: 'an exterior macro close-up of a sculpted exposed high-gloss woven carbon-fiber aerodynamic side mirror housing with an illuminated LED turn-signal strip mounted on a flawless mirror-gloss metallic charcoal coupe door',
+        placement: 'left'
+      },
+      {
+        text: 'a close-up exterior view of a swan-neck exposed high-gloss carbon-fiber rear GT wing and endplate mounted above a mirror-gloss metallic obsidian rear decklid with glowing red LED light accents',
+        placement: 'left'
+      },
+      {
+        text: 'a dramatic exterior detail of quad brushed-titanium and carbon-fiber exhaust tailpipes integrated into an exposed high-gloss woven carbon-fiber rear diffuser beneath mirror-gloss metallic gunmetal bodywork and glowing red taillight reflection',
+        placement: 'left'
+      },
+      {
+        text: 'an exterior close-up of an exposed high-gloss woven carbon-fiber front hood extractor vent and sculpted fender crease finished in spotless liquid-gloss metallic sapphire-blue clearcoat with illuminated LED headlamp edge glow',
+        placement: 'left'
+      },
+      {
+        text: 'a macro detail of a forged center-lock lightweight alloy wheel spoke barrel and anodized titanium lug nut mounted over a ventilated carbon-ceramic disc, framed by flawless mirror-gloss metallic silver fender paintwork',
+        placement: 'left'
+      },
+      {
+        text: 'an exterior close-up of a sculpted side intake scoop crafted from exposed high-gloss woven carbon fiber and mirror-gloss metallic emerald-green bodywork with subtle illuminated LED side-marker strip',
+        placement: 'left'
+      },
+      {
+        text: 'a precision exterior macro of a flush-mounted brushed-aluminum and glossy carbon-fiber fuel filler cap set into a flawless mirror-gloss metallic titanium rear quarter-panel with zero dust or blemishes',
+        placement: 'left'
+      },
+      {
+        text: 'an exterior close-up of an aerodynamic front corner splitter and dive-plane canard in exposed high-gloss woven carbon fiber bolted beneath spotless mirror-gloss metallic midnight-black bumper paintwork with glowing LED daytime running light bar',
+        placement: 'left'
+      },
+      {
+        text: 'a close-up exterior detail of a sculpted rear fender haunch and active aero louver combining liquid-smooth mirror-gloss metallic bronze-grey paintwork with exposed high-gloss carbon-fiber trim and glowing crimson LED taillight edge',
+        placement: 'left'
+      },
+      {
+        text: 'an exterior macro of a sleek darkened parametric front grille mesh with glossy woven carbon-fiber surround and bright illuminated white LED headlight DRL blades on a flawless mirror-gloss metallic dark-silver nose cone',
+        placement: 'left'
+      },
+      {
+        text: 'an exterior detail of a sculpted rocker panel side skirt made of exposed high-gloss woven carbon fiber running along the lower edge of a spotless mirror-gloss metallic slate-grey supercar door',
+        placement: 'left'
+      },
+      {
+        text: 'an interior macro close-up of a CNC-machined brushed-titanium and exposed glossy carbon-fiber gear selector shifter with illuminated gear-position indicator and surrounding backlit drive-terrain buttons on a leather center tunnel',
+        placement: 'left'
+      },
+      {
+        text: 'a tight interior macro of a backlit red-and-aluminum engine Start-Stop ignition button set into a high-gloss woven carbon-fiber console bezel surrounded by knurled metallic suspension and exhaust control switches',
+        placement: 'left'
+      },
+      {
+        text: 'a close-up interior detail of a precision mechanical chronograph timepiece flush-mounted into the top of a hand-stitched Nappa leather and high-gloss carbon-fiber luxury dashboard with soft warm ambient illumination and zero text',
+        placement: 'left'
+      },
+      {
+        text: 'an interior close-up of a bespoke perforated-aluminum high-end audio tweeter and midrange speaker grille integrated into a quilted leather and exposed glossy carbon-fiber A-pillar with glowing cyan ambient light line',
+        placement: 'left'
+      },
+      {
+        text: 'a tight interior detail of turbine-style brushed-aluminum air conditioning vents with knurled metal airflow adjusters set into a high-gloss woven carbon-fiber and stitched black leather dashboard trim',
+        placement: 'left'
+      },
+      {
+        text: 'an interior close-up of a sculpted rear executive lounge cabin showing two quilted ivory aniline leather seats divided by a glossy carbon-fiber center console with backlit climate touch controls and ambient lighting',
+        placement: 'left'
+      },
+      {
+        text: 'a macro interior detail of a hand-stitched leather center armrest console lid opening beside a brushed-aluminum rotary infotainment controller and illuminated capacitive adjustment switches in a dark luxury cabin',
+        placement: 'left'
+      },
+      {
+        text: 'an interior close-up of an illuminated exposed high-gloss carbon-fiber door sill kickplate glowing with a thin white LED light bar beside supple quilted leather seat bolsters and spotless metallic door-jamb paintwork',
+        placement: 'left'
+      },
+      {
+        text: 'a tight interior macro of an overhead Alcantara and glossy carbon-fiber roof console featuring backlit reading light buttons, knurled metal sunroof switches, and a frameless auto-dimming rearview mirror',
+        placement: 'left'
+      },
+      {
+        text: 'an interior close-up of an exposed high-gloss woven carbon-fiber seat harness pass-through bezel and brushed-metal seatbelt buckle set into a bolstered cognac leather sport headrest',
+        placement: 'left'
+      },
+      {
+        text: 'a wide interior cockpit detail showing the driver-side leather-and-carbon door card meeting the glowing digital instrument hood, illuminated air vent, and brushed-aluminum paddle shifter in a dark luxury cabin',
         placement: 'left'
       }
     ])
@@ -1328,40 +1428,77 @@ const CATEGORIES = [
       }
     ])
   },
+
+  // ==========================================================================
+  // PROŠIRENA KATEGORIJA: 50 RAZNOVRSNIH KOMBINACIJA LUKSUZNIH VILA I KUĆA (10.000 PROMPTOVA)
+  // ==========================================================================
   {
     id: 'vila-na-moru',
-    label: 'Vila na moru (Luksuzni eksterijeri na liticama)',
-    lightingGroup: 'daylight',
+    label: 'Luksuzne vile i kuće — 50 svetskih kombinacija (50 objekata)',
+    lightingGroup: 'architecturalCleanSky',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
       'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'IQ4_7721.IIQ • Phase One IQ4 150MP • Moderne bele vile uklesane u morske litice sa konzolnim bazenom.',
+      'IQ4_7721.IIQ • Phase One IQ4 150MP Tilt-Shift • 50 raznovrsnih kombinacija luksuznih vila i kuća (Mediteran, Kalifornija, Alpi, fjordovi, pustinja, jezera i obale) sa 10.000 promptova i čistim nebom.',
     subjects: wrapSubjects([
-      {
-        text: 'a modern white architectural-concrete villa cantilevered over a sheer limestone sea cliff with floor-to-ceiling sliding glass and a dramatic glass-front infinity pool projecting above a vast turquoise-blue sea',
-        placement: 'left'
-      },
-      {
-        text: 'a multi-tiered contemporary coastal sanctuary built into a steep rocky precipice with sunlit lounge decks and a cantilevered lap pool hovering high above open azure Mediterranean water',
-        placement: 'left'
-      },
-      {
-        text: 'a minimalist white-concrete seaside residence anchored to rugged coastal rock with frameless glass balconies and a zero-edge infinity pool overlooking an uninterrupted sapphire ocean horizon',
-        placement: 'left'
-      },
-      {
-        text: 'a sculptural curved white-concrete cliffside villa with recessed shaded terraces and a dramatic suspended swimming pool jutting out above crystal-clear coastal coves',
-        placement: 'left'
-      },
-      {
-        text: 'an elite off-white concrete and structural-glass coastal retreat perched on a dramatic sea cliff with an infinity pool reflecting golden sunbeams above deep blue water',
-        placement: 'left'
-      }
+      { text: 'a modern white architectural-concrete villa cantilevered over a sheer limestone sea cliff with floor-to-ceiling sliding glass and a dramatic glass-front infinity pool above a calm turquoise-blue sea', placement: 'left' },
+      { text: 'a multi-tiered contemporary Roman-travertine coastal villa built into a rocky Amalfi precipice with sunlit lounge decks and a cantilevered lap pool overlooking azure water', placement: 'right' },
+      { text: 'a minimalist white-concrete seaside residence anchored to rugged coastal rock with frameless glass balconies and a zero-edge infinity pool facing an open sapphire horizon', placement: 'left' },
+      { text: 'a sculptural curved white-concrete cliffside house with recessed shaded loggias and a suspended swimming pool jutting above crystal-clear Mediterranean coves', placement: 'center' },
+      { text: 'an Ibiza minimalist whitewashed lime-plaster finca house with dry-stone olive terraces, raw sabina-wood pergolas, and a turquoise courtyard lap pool', placement: 'right' },
+      { text: 'a contemporary Mallorcan golden-sandstone courtyard villa with tall arched loggias, a black basalt reflection basin, and mature cypress trees', placement: 'center' },
+      { text: 'a Greek Cycladic subterranean cliff cave-house carved into volcanic caldera rock with frameless arched sea glazing and a private whitewashed plunge terrace', placement: 'left' },
+      { text: 'a Croatian Dalmatian coast contemporary white Brac-limestone seafront villa with a private stone bathing jetty and crystal-clear Adriatic water', placement: 'right' },
+      { text: 'a Sardinian Porto Cervo sculptural granite-integrated Mediterranean house blending organically into wind-carved coastal rocks above emerald water', placement: 'center' },
+      { text: 'a French Riviera Cap Ferrat contemporary glass-pavilion and limestone cliffside estate with tiered botanical gardens and panoramic sea terraces', placement: 'left' },
+      { text: 'a horizontal mid-century modern glass-and-teak Beverly Hills Trousdale house with a cantilevered flat roofline, sunken firepit, and twilight city views', placement: 'right' },
+      { text: 'a Malibu Carbon Beach architectural board-formed concrete and bleached-oak oceanfront house with wide frameless glass decks above calm Pacific surf', placement: 'left' },
+      { text: 'a Palm Springs desert modernist pavilion house with a crisp butterfly roof, architectural breeze-block walls, zero-edge pool, and arid mountain backdrop', placement: 'center' },
+      { text: 'a Miami Biscayne Bay tropical modernist white-stucco and coral-stone waterfront mansion with a private superyacht seawall berth and royal palms', placement: 'right' },
+      { text: 'a Hamptons contemporary cedar-shingled coastal house with wrap-around bleached teak verandas, dune grass boardwalks, and a serene lap pool', placement: 'center' },
+      { text: 'a Montecito Spanish-Colonial revival white-stucco estate house with handmade terracotta barrel tiles, arched courtyard fountain, and oak foothills', placement: 'left' },
+      { text: 'a Big Sur cantilevered redwood-and-blackened-steel cliff house perched high above rugged coastal headlands with warm 2700K interior glow', placement: 'right' },
+      { text: 'a Miami Coconut Grove lush brutalist limestone-and-teak atrium villa veiled in manicured tropical monstera gardens with a cantilevered guest wing', placement: 'center' },
+      { text: 'a Dubai Palm Jumeirah signature contemporary beachfront villa with double-height travertine louvers, sunken majlis firepit, and calm lagoon dock', placement: 'left' },
+      { text: 'a Turks and Caicos white-coral limestone beachfront compound with a shallow turquoise reflection moat and billowing raw-linen pavilions', placement: 'right' },
+      { text: 'a Nordic charred-shou-sugi-ban timber and frameless low-iron glass fjord house anchored to smooth coastal granite above mirror-still water', placement: 'left' },
+      { text: 'a Swiss Engadin contemporary alpine chalet house crafted from split grey Vals quartzite stone and aged larch wood overlooking snow-dusted peaks', placement: 'right' },
+      { text: 'a Lake Como classical-meets-modern limestone waterfront villa with manicured Italian parterre gardens and a private mahogany boat dock', placement: 'center' },
+      { text: 'an Aspen mountain-modern residence in blackened steel, stacked river rock, and floor-to-ceiling glass glowing warmly amidst golden aspens', placement: 'left' },
+      { text: 'a Lake Tahoe boulder-and-red-cedar contemporary waterfront house with a frameless glass boathouse pier over crystal-clear emerald alpine water', placement: 'right' },
+      { text: 'an Austrian Tyrol minimalist exposed-concrete and warm-spruce hillside house with a heated glass-front outdoor lap pool overlooking a green valley', placement: 'center' },
+      { text: 'a Jackson Hole modern architectural ranch house in reclaimed timber, Montana ledgerock, and expansive low-iron glass facing granite peaks', placement: 'left' },
+      { text: 'a Norwegian Arctic archipelago angular glass-and-brushed-aluminum coastal house glowing warmly above tranquil twilight fjord swells', placement: 'right' },
+      { text: 'a Canadian Whistler West-Coast modernist Douglas-fir post-and-beam and glass mountain house nestled among quiet snow-covered firs', placement: 'center' },
+      { text: 'an Icelandic geothermal modernist black-basalt and turf-roofed luxury house with a steaming mineral infinity pool overlooking volcanic moss plains', placement: 'left' },
+      { text: 'a Kyoto modernist zen courtyard house with exposed cedar joinery, raked white gravel garden, sculpted maple tree, and black basalt reflection pond', placement: 'center' },
+      { text: 'a Scottsdale rammed-earth and weathered corten-steel desert house nestled among giant granite boulders with a zero-edge sunset reflection pool', placement: 'right' },
+      { text: 'a Mexican Pacific brutalist board-formed concrete coastal casa with a soaring open-air timber pavilion and emerald ocean horizon', placement: 'left' },
+      { text: 'a Bali Uluwatu cliff-edge tropical luxury villa with cantilevered ironwood sun decks, sunken lagoon lounge, and uninterrupted Indian Ocean horizon', placement: 'right' },
+      { text: 'a Costa Rica jungle canopy architectural stilt villa in raw concrete and Burmese teak with a suspended infinity pool overlooking the Pacific coast', placement: 'center' },
+      { text: 'a Brazilian São Paulo tropical brutalist concrete house with lush hanging philodendron gardens beneath a monumental cantilevered waffle-slab roof', placement: 'left' },
+      { text: 'a Moroccan Marrakech modernist terracotta-pisé courtyard villa with an emerald zellige lap pool, date palms, and crisp geometric shadow lines', placement: 'center' },
+      { text: 'a Sedona red-rock integrated horizontal glass-and-sandstone modern residence cantilevered cleanly over desert canyon terrain at civil dusk', placement: 'right' },
+      { text: 'a Singapore Good Class tropical glass-and-travertine bungalow house surrounded by mirror-still koi moats and lush rain-tree foliage', placement: 'center' },
+      { text: 'an Omani Muscat contemporary desert-cliff white-marble and bronze mashrabiya coastal villa overlooking calm sapphire Gulf waters', placement: 'left' },
+      { text: 'a Provençal restored honey-limestone bastide country house with manicured lavender courtyard, centuries-old plane trees, and stone lap pool', placement: 'center' },
+      { text: 'a Bordeaux contemporary blackened-basalt and starphire-glass vineyard house cantilevered cleanly over terraced estate vines at golden hour', placement: 'right' },
+      { text: 'a Cotswolds modern-heritage honey-stone and bronze-framed glass barn conversion house with a sunken water garden and sculpted yew hedges', placement: 'left' },
+      { text: 'a Tuscan hillside contemporary limestone-and-terracotta estate house framed by a cypress avenue, infinity pool, and rolling golden hills', placement: 'center' },
+      { text: 'a Portuguese Comporta contemporary cabanas house crafted from weathered pine, whitewashed masonry, and sandy dune boardwalks with a plunge pool', placement: 'right' },
+      { text: 'a Belgian Flemish minimalist handmade-brick and dark-oak country manor house with a serene reed-lined natural swimming pond at twilight', placement: 'left' },
+      { text: 'a South African Cape Town Clifton multi-level glass-and-granite cliffside villa cascading between giant coastal boulders above a calm bay', placement: 'right' },
+      { text: 'an Australian Sydney Harbour sandstone-and-concrete waterfront house with a cantilevered glass living box and natural rock tidal pool', placement: 'left' },
+      { text: 'a Geneva lakeside ultra-minimalist white-concrete and low-iron glass residence with a symmetrical black reflection pool and manicured lawn', placement: 'center' },
+      { text: 'a flagship $75M billionaire peninsula estate combining monolithic fluted Roman travertine, floating glass pavilions, a 30-meter infinity pool, and a private yacht pier', placement: 'right' }
     ])
   }
 ];
+// ============================================================================
+// FAJL: src/V10PromptGenerator.jsx (DEO 2 OD 2 — ZALEPI ODMAH ISPOD DELA 1)
+// ============================================================================
 
 const CATEGORY_ENVIRONMENTS = {
   'luxury-car-parts-brakes-seats-lights': [
@@ -1610,11 +1747,12 @@ const CATEGORY_ENVIRONMENTS = {
     'presented on a honed obsidian block in a dark-toned gallery interior'
   ],
   'vila-na-moru': [
-    'high above a shimmering turquoise and deep cobalt sea with expansive open ocean negative space across the right half of the frame',
-    'perched along sun-drenched limestone cliffs overlooking crystal-clear coves and an uninterrupted horizon on the right',
-    'anchored into rugged coastal rock formations with calm Mediterranean waters stretching cleanly across the right side',
-    'suspended above sheer rocky seaside cliffs with glowing turquoise water at the base and soft coastal haze',
-    'framed against a sunlit coastal panorama with glassy infinity-pool reflections and wide open sky and sea'
+    'set within its authentic private landscape grounds with manicured architectural gardens, mirror-still water reflections, and unobstructed natural horizon depth',
+    'framed with Architectural Digest AD100 landscape symmetry, tactile natural stone paving, and clean open sky gradient',
+    'surrounded by bespoke outdoor living terraces, calm infinity-edge water, and native specimen trees with crisp natural contact shadows',
+    'positioned inside an ultra-prime private estate enclave with wet honed stone walkways reflecting warm architectural lighting',
+    'captured from an elevated architectural tripod vantage point showcasing indoor-outdoor glass transparency and clean negative space',
+    'anchored naturally into its surrounding terrain with authentic geological stone, wood, and water micro-textures'
   ]
 };
 
@@ -1638,6 +1776,17 @@ const LIGHTING_BY_GROUP = {
     'illuminated by clean high-altitude natural sunlight with deep dynamic range and authentic contact shadows',
     'bathed in serene blue-hour twilight balanced with warm inviting interior architectural glow',
     'backlit by radiant horizon sunbeams creating subtle natural rim glow and atmospheric perspective'
+  ],
+  // ČISTO ARHITEKTONSKO SVETLO ZA 50 VILA I KUĆA (NULA "BOŽJIH SNOPOVA" IZ OBLAKA!)
+  architecturalCleanSky: [
+    'bathed in even clear blue-hour twilight ambient sky light balanced against warm 2700K recessed interior architectural lighting, clean natural sky gradient with zero god-rays or cloud beams',
+    'illuminated by soft low-angle golden-hour afternoon sun casting crisp rectilinear architectural shadows across stone and glass under a cloudless natural sky',
+    'lit by bright clean mid-morning daylight with natural sky reflections on low-iron glass and zero synthetic HDR halos',
+    'captured ten minutes after sunset during calm civil dusk with a smooth cobalt-to-amber horizon and warm interior cove illumination',
+    'lit by diffused coastal daylight through high thin natural clouds creating gentle tonal roll-off across travertine, concrete, and timber surfaces',
+    'bathed in crisp early-morning sunrise side light grazing architectural stone, bronze mullions, and calm pool water under a clean open sky',
+    'balanced via 7-stop tripod exposure fusion matching crisp exterior horizon views with warm interior walnut and limestone ambient glow',
+    'illuminated by subtle warm landscape uplighting, underwater pool glow, and a tranquil cloudless twilight sky without any vertical light pillars'
   ],
   night: [
     'illuminated by crisp active LED vehicle light signatures, warm streetlamp reflections, and cool midnight sky fill',
@@ -1682,12 +1831,12 @@ const OPTICS_BY_GROUP = {
     'Shot on Fujifilm GFX 100 II, GF 120mm R LM OIS WR Macro, 100MP medium-format resolution, crisp surface micro-texture'
   ],
   architectural: [
-    'Shot on Phase One IQ4 150MP technical camera, Rodenstock 32mm HR Digaron-W tilt-shift lens, perfectly plumb verticals',
-    'Shot on Hasselblad X2D 100C, XCD 28P wide-angle prime, edge-to-edge architectural sharpness, natural highlight roll-off',
-    'Shot on Fujifilm GFX 100 II, GF 30mm T/S tilt-shift lens, architectural perspective precision, deep shadow detail',
-    'Shot on Cambo WRS-1600 with Phase One IQ4 150MP digital back, 24mm XL lens, monumental spatial clarity',
-    'Shot on IMAX 70mm 15-perf film, 35mm wide-angle cinema prime, sweeping scale, fine organic grain',
-    'Shot on Leica S3 Medium Format, Super-Elmar-S 24mm ASPH, crisp architectural micro-detail, authentic material patina'
+    'Shot on Phase One IQ4 150MP technical camera, Rodenstock 32mm HR Digaron-W tilt-shift lens (+8mm vertical rise), perfectly plumb verticals',
+    'Shot on ALPA 12 MAX with Phase One IQ4 150MP back, Rodenstock 23mm HR Digaron-S tilt-shift, rectilinear 2-point architectural lock',
+    'Shot on Fujifilm GFX 100 II, GF 30mm f/5.6 T/S tilt-shift lens, zero-keystone architectural perspective precision, deep shadow detail',
+    'Shot on Cambo WRS-1600 with Phase One IQ4 150MP digital back, Schneider 28mm XL lens, monumental spatial clarity',
+    'Shot on Hasselblad X2D 100C, XCD 25V wide-angle prime, edge-to-edge architectural sharpness, natural highlight roll-off',
+    'Shot on Leica S3 Medium Format, Super-Elmar-S 24mm ASPH, crisp architectural micro-detail, authentic stone and timber patina'
   ],
   telephoto: [
     'Shot on Sony Alpha 1, FE 400mm GM OSS, tack-sharp eye and fur detail, creamy telephoto background compression',
@@ -1723,9 +1872,9 @@ const OPTICS_BY_GROUP = {
 
 const META_BY_CATEGORY = {
   'luxury-car-parts-brakes-seats-lights': [
-    '[Meta Tokens: bespoke cockpit & exterior optics, illuminated controls & LED lights powered on, mirror-gloss metallic + exposed glossy carbon-fiber weave, zero anomalies, empty pitch-black right side]',
-    '[Meta Tokens: PhaseOne IQ4 150MP, tactile brushed-aluminum dials & backlit switches, spotless metallic paintwork, high-gloss woven carbon trim, unobstructed black right negative space]',
-    '[Meta Tokens: concours automotive finish, illuminated digital cockpit & exterior LED blades, zero dust or scratches, glossy carbon-fiber details, pure dark right half]'
+    '[Meta Tokens: mirror-gloss metallic clearcoat + exposed glossy carbon-fiber weave, active glowing LED optics & cockpit controls powered on, zero surface anomalies, empty pitch-black right side]',
+    '[Meta Tokens: PhaseOne IQ4 150MP, spotless metallic paintwork, high-gloss woven carbon trim, illuminated LED blades & backlit switches, unobstructed black right negative space]',
+    '[Meta Tokens: concours automotive finish, zero dust or scratches, glowing headlights/taillights & cockpit instruments, glossy carbon aero details, pure dark right half]'
   ],
   'night-automotive-urban': [
     '[Meta Tokens: mirror-gloss metallic bodywork + glossy woven carbon-fiber aero trim, glowing LED headlights and taillights, wet asphalt reflections, zero anomalies]',
@@ -1758,8 +1907,9 @@ const META_BY_CATEGORY = {
     '[Meta Tokens: shallow depth of field, fine damask linen & crystal stemware, two plated side accompaniments, appetizing natural sheen]'
   ],
   'vila-na-moru': [
-    '[Meta Tokens: cantilevered glass infinity pool, white architectural concrete, turquoise Mediterranean sea, open right horizon space]',
-    '[Meta Tokens: tilt-shift architectural verticals, sheer limestone cliffside, volumetric coastal sunbeams, zero watermarks]'
+    '[Meta Tokens: rectilinear_2point_perspective_lock, Rodenstock_TiltShift_150MP, low_iron_starphire_glass, clean_sky_zero_godrays, zero_vray_cgi_plastic]',
+    '[Meta Tokens: AD100_architectural_digest_plate, exposure_fusion_twilight_x7, travertine_pore_normalpass, warm_2700K_interior_glow, zero watermarks]',
+    '[Meta Tokens: infinity_waterline_caustics, authentic_timber_and_limestone_grain, plumb_architectural_verticals, 150MP_billboard_master, IP-safe]'
   ],
   default: [
     '[Meta Tokens: PhaseOne_IQ4_150MP, authentic surface micro-texture, natural light falloff, zero synthetic smoothing]',
@@ -1772,7 +1922,10 @@ const CLEAN_FINISH_DIRECTIVE =
   'Clean commercial master photograph in authentic physical context with zero text, zero typography, zero logos, zero watermarks, and zero UI overlays';
 
 const BATCH_LIMIT = 10;
-const TARGET_UNIQUE_PROMPTS = 5000;
+// POVEĆANO SA 5.000 NA 10.000 UNIKATNIH PROMPTOVA ZA SVIH 50 KOMBINACIJA LUKSUZNIH VILA I KUĆA!
+const TARGET_UNIQUE_PROMPTS = 10000;
+
+const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
 
 function ZeroGReactorStage({ surge }) {
   const canvasRef = useRef(null);
@@ -1964,7 +2117,11 @@ function buildCategoryPrompts(categoryObj) {
     subCount * envCount * lightCount * optCount * exifCount * metaCount;
   const targetTotal = Math.min(TARGET_UNIQUE_PROMPTS, totalPermutations);
 
-  const stride = 7919;
+  // Automatski nalazi uzajamno prost korak za 50 vila i sve druge dimenzije
+  let stride = 7927;
+  while (gcd(stride, totalPermutations) !== 1) {
+    stride += 2;
+  }
   let cursor = 0;
 
   for (let i = 0; i < totalPermutations && list.length < targetTotal; i++) {
@@ -1982,7 +2139,6 @@ function buildCategoryPrompts(categoryObj) {
     const s = rem % subCount;
     const o = Math.floor(rem / subCount) % optCount;
 
-    // Deterministički 4-cifreni broj fajla (1040 - 9989) + odgovarajući RAW format na 0. poziciji
     const fileDigits = String(1040 + ((i * 137 + cursor) % 8950));
     const rawPrefix = rawTemplates[(i + o) % rawCount](fileDigits);
     const postTag = POST_PIPELINE_TAGS[(i + l) % postCount];
@@ -2015,9 +2171,7 @@ function buildCategoryPrompts(categoryObj) {
 }
 
 export default function V10PromptGenerator() {
-  const [selectedCategoryId, setSelectedCategoryId] = useState(
-    'luxury-car-parts-brakes-seats-lights'
-  );
+  const [selectedCategoryId, setSelectedCategoryId] = useState('vila-na-moru');
   const [batchOffset, setBatchOffset] = useState(0);
   const [singleIndex, setSingleIndex] = useState(0);
   const [jumpValue, setJumpValue] = useState('1');
@@ -2197,6 +2351,18 @@ export default function V10PromptGenerator() {
                 <span>EXIF VAULT</span>
                 <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
               </a>
+              <a
+                href="/goran-meta"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-500/20 hover:bg-orange-400 hover:text-slate-950 border border-orange-400/60 text-orange-300 font-black tracking-wider uppercase transition"
+              >
+                <span>META VAULT</span>
+              </a>
+              <a
+                href="/goran-unique"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-400 hover:text-slate-950 border border-emerald-400/60 text-emerald-300 font-black tracking-wider uppercase transition"
+              >
+                <span>UNIQUE 3×1 →</span>
+              </a>
             </div>
           </header>
 
@@ -2294,7 +2460,7 @@ export default function V10PromptGenerator() {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') handleJumpCommit(jumpValue);
                       }}
-                      className="w-16 px-2 py-1 rounded-md bg-[#0b1018] border border-slate-700/90 focus:border-cyan-400 focus:outline-none text-cyan-300 text-center font-bold"
+                      className="w-20 px-2 py-1 rounded-md bg-[#0b1018] border border-slate-700/90 focus:border-cyan-400 focus:outline-none text-cyan-300 text-center font-bold"
                     />
                     <span>od {activePool.length.toLocaleString('sr-RS')}</span>
                   </div>
