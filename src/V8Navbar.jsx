@@ -5,7 +5,7 @@ import {
   Globe, ChevronDown, Layers, Image as ImageIcon, Zap, Settings,
   ShieldAlert, Lock, LogOut, User, MonitorPlay, FileText, ShieldCheck,
   LayoutGrid, Cpu, Gift, Menu, X, Briefcase, Sparkles, Bot,
-  Crown, Compass, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils
+  Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -19,7 +19,7 @@ import navBg from './navbar-bg.webp';
 import { trackV8Action } from './utils/analytics';
 
 // ============================================================================
-// 9 RAZDVOJENIH HIGH-TICKET TURNKEY BRAND PAKETA (5 LIVE + 4 SOON VAULTS)
+// 10 RAZDVOJENIH HIGH-TICKET TURNKEY BRAND PAKETA (6 LIVE + 4 SOON VAULTS)
 // ============================================================================
 const TURNKEY_KITS_MENU = [
   {
@@ -63,6 +63,14 @@ const TURNKEY_KITS_MENU = [
     status: 'LIVE'
   },
   {
+    title: 'Real Estate & Penthouses',
+    subtitle: '5 Connected Villa & Penthouse React Portals + 150MP',
+    price: '$349 / $1,490',
+    path: '/solis-sky-penthouses',
+    icon: Building2,
+    status: 'LIVE'
+  },
+  {
     title: 'Couture Handbags Kit',
     subtitle: 'Maison Leather UI + 50× 150MP + 3 PSD',
     price: '$349 / $1,490',
@@ -96,6 +104,9 @@ const TURNKEY_KITS_MENU = [
   }
 ];
 
+const LIVE_KITS_COUNT = TURNKEY_KITS_MENU.filter((k) => k.status === 'LIVE').length;
+const SOON_KITS_COUNT = TURNKEY_KITS_MENU.filter((k) => k.status !== 'LIVE').length;
+
 const V8Navbar = ({ handleHomeClick }) => {
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
@@ -107,7 +118,10 @@ const V8Navbar = ({ handleHomeClick }) => {
   const [userCredits, setUserCredits] = useState({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
 
   const currentUserEmail = user?.email?.toLowerCase() || "";
-  const isAdmin = currentUserEmail === "damnjanovicgoran7@gmail.com" || currentUserEmail === "aitoolsprosmart@gmail.com";
+  const isAdmin =
+    currentUserEmail === "damnjanovicgoran7@gmail.com" ||
+    currentUserEmail === "aitoolsprosmart@gmail.com" ||
+    currentUserEmail === "info@aitoolsprosmart.com";
   const isVIP = isAdmin || isVIPInDB;
 
   useEffect(() => {
@@ -280,7 +294,7 @@ const V8Navbar = ({ handleHomeClick }) => {
               </div>
             </div>
 
-            {/* 🔥 POSEBNO DUGME: TURNKEY KITS - 5 LIVE + 4 IN PRODUCTION 🔥 */}
+            {/* 🔥 POSEBNO DUGME: TURNKEY KITS - 6 LIVE + 4 IN PRODUCTION 🔥 */}
             <div className="relative group">
               <Link
                 to="/aviation-charter-kit"
@@ -290,7 +304,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                 <Crown className="w-3.5 h-3.5 text-black shrink-0" />
                 <span>TURNKEY KITS</span>
                 <span className="bg-black text-amber-300 text-[8px] font-black px-1.5 py-0.5 rounded uppercase leading-none shadow-sm">
-                  5 LIVE
+                  {LIVE_KITS_COUNT} LIVE
                 </span>
                 <ChevronDown className="w-3 h-3 text-black group-hover:rotate-180 transition-transform duration-300 shrink-0" />
               </Link>
@@ -301,7 +315,7 @@ const V8Navbar = ({ handleHomeClick }) => {
 
                   <div className="px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between relative z-10">
                     <span className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-300">
-                      ✨ 5 Live Flagship Kits + 4 Upcoming 150MP Vaults ✨
+                      ✨ {LIVE_KITS_COUNT} Live Flagship Kits + {SOON_KITS_COUNT} Upcoming 150MP Vaults ✨
                     </span>
                     <span className="text-[8px] font-black text-white bg-amber-500 px-2 py-0.5 rounded uppercase shadow">$349 Agency / $1,490 Buyout</span>
                   </div>
@@ -659,10 +673,10 @@ const V8Navbar = ({ handleHomeClick }) => {
 
               <div className="flex flex-col gap-6 w-full min-w-0">
 
-                {/* 🔥 TURNKEY BRAND PAKETI U MOBILNOM MENIJU (5 LIVE + 4 SOON) 🔥 */}
+                {/* 🔥 TURNKEY BRAND PAKETI U MOBILNOM MENIJU (6 LIVE + 4 SOON) 🔥 */}
                 <div className="flex flex-col gap-2.5 w-full">
                   <h4 className="text-[10px] text-amber-400 font-black uppercase tracking-[0.2em] border-b border-amber-500/20 pb-2 truncate w-full flex items-center gap-1.5">
-                    <Crown className="w-3.5 h-3.5 shrink-0" /> Turnkey Brand Kits ($349 / $1,490)
+                    <Crown className="w-3.5 h-3.5 shrink-0" /> Turnkey Brand Kits ({LIVE_KITS_COUNT} Live • $349 / $1,490)
                   </h4>
 
                   {TURNKEY_KITS_MENU.map((kit, idx) => {

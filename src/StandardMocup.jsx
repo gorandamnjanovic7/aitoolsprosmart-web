@@ -1,40 +1,224 @@
 // ============================================================================
-// POČETAK FAJLA: src/StandardMocup.jsx (LIVE BRAND TESTER + BESPOKE $950 COMMISSION)
+// POČETAK FAJLA: src/StandardMocup.jsx (DEO 1 OD 2)
+// (PLAVI INFO-MODAL TABOVI + 4-TOOLKIT VODIČ + LIGHTBOX "+ MIX" & 3X/5X LUPA)
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async'; 
+import { Helmet } from 'react-helmet-async';
 import { CLOUDINARY_UPLOAD_PRESET, CLOUDINARY_CLOUD_NAME } from './data';
-import { Zap, X, Image as ImageIcon, Images, DownloadCloud, Type, Layers, FolderArchive, FileText, Wallet, MonitorPlay, Link as LinkIcon, Diamond, Aperture, Trash2, Monitor, LayoutGrid, ShieldCheck, Edit, Award, CheckCircle2, ArrowLeft, Sparkles } from 'lucide-react';
+import {
+  Zap, X, Image as ImageIcon, Images, DownloadCloud, Type, Layers,
+  FolderArchive, FileText, Wallet, MonitorPlay, Diamond, Aperture,
+  Trash2, Monitor, LayoutGrid, ShieldCheck, Edit, Award, CheckCircle2,
+  ArrowLeft, ArrowRight, Sparkles, Lock, Search, Info
+} from 'lucide-react';
 import { db, auth } from './firebase';
-import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc, serverTimestamp, query, orderBy, where, onSnapshot } from 'firebase/firestore';
+import {
+  collection, addDoc, getDoc, getDocs, setDoc, deleteDoc, deleteField,
+  doc, updateDoc, serverTimestamp, query, orderBy, where, onSnapshot
+} from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { v8Toast } from './v8Utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom'; 
+import { useNavigate } from 'react-router-dom';
 
 import V8SecureCheckout from './V8SecureCheckout';
 import LoginRequiredModal from './LoginRequiredModal';
-import V10LiveBrandTesterModal, { V10BespokeCommissionBanner } from "./dodatno/V10LiveBrandTesterModal";
+import V10LiveBrandTesterModal, { V10BespokeCommissionBanner } from './dodatno/V10LiveBrandTesterModal';
+import V10CustomMixVaultDrawer, {
+  useV10CustomMixVault,
+  V10ScenePickButton,
+  V10CustomMixPromoStrip,
+  MAX_MIX_SCENES,
+  MIX_PRICE_STANDARD
+} from './dodatno/V10CustomMixVaultDrawer';
+import {
+  toFastWebp,
+  FullScreenLightbox,
+  V10BuyerToolkitSection
+} from './dodatno/V10StockSharedUI';
 import { trackV8Action } from './utils/analytics';
+import V10BeforeAfter150MP from './dodatno/V10BeforeAfter150MP';
 
-const FullScreenLightbox = ({ imageUrl, onClose }) => {
+// ============================================================================
+// GORNJA NAVIGACIONA TRAKA ZA MOCKUPOVE + SAFIRNO-PLAVI INFORMATIVNI MODAL
+// ============================================================================
+const MOCKUP_TOP_MODAL_DATA = {
+  mockups: {
+    badge: 'COMMERCIAL MOCKUP ARCHIVE • 150MP + 4K UHD',
+    title: 'V10 Commercial Mockups — Billboards, Architectural Walls, Plaques & UI',
+    subtitle: 'Ultra-high-resolution 150MP & 4K 16:9 presentation environments engineered for mega-scale outdoor campaigns, retail walls, corporate awards, and SaaS showcases.',
+    howItWorks: [
+      'Switch between 4 specialized engines below: Billboard Mockups, Architectural Wall Mockups, Executive Glass Plaques Extreme, and Digital UI/Images.',
+      'Click any main cover or small thumbnail to open Full-Screen Inspection with the 3x/5x 150MP Optical Loupe, or click "Test Your Logo / Text Live" to preview 24K Gold & Etched Glass engraving.',
+      'Buy full category bundles or click "+ Mix" on individual scenes (on cards or inside Full-Screen view) to combine mockups with Stock Vault I & II.'
+    ],
+    whyUseful: 'Lets agencies pitch clients with photorealistic 150MP city billboards, architectural walls, and crystal awards in seconds — 100% unbranded, zero watermarks, and full commercial rights.'
+  },
+  vault1: {
+    badge: 'DIVISION ARCHIVE 01 • 14 LUXURY & SAAS NICHES',
+    title: 'Stock Vault I — Real Estate, Interiors, Obsidian Web Heroes, Tech & Food',
+    subtitle: 'Our flagship commercial photography archive built for luxury real estate portals, hospitality, horology, automotive, and dark-mode SaaS hero sections.',
+    howItWorks: [
+      'Browse 14 specialized B2B divisions with Triple Delivery in every ZIP (150MP Master Print JPG + 4K UHD + WebP).',
+      'Your active Custom 20-Scene Mix Cart carries over automatically — mix Billboards & Plaques from this page with Villas or Interiors from Stock Vault I!',
+      'Choose Standard Commercial ($149) or Global Enterprise ($299) licensing on every package.'
+    ],
+    whyUseful: 'Gives your design team a complete visual ecosystem: pair your outdoor & plaque mockups with matching 150MP luxury campaign photography in one unified workflow.'
+  },
+  vault2: {
+    badge: 'DIVISION ARCHIVE 02 • 10 OPTICAL, CINEMA & RELIC DIVISIONS',
+    title: 'Stock Vault II — Cinema Key-Art, 1:1 Macro, Landscapes & Imperial Relics',
+    subtitle: 'Specialized optical camera divisions engineered with Tilt-Shift, 100mm 1:1 Macro, Anamorphic Cinema, and Torch-Lit Obsidian Relic physics.',
+    howItWorks: [
+      'Explore Studio Products, Landscapes & Travel, 1:1 Macro Surface Textures, High-Speed Action/Auto, Night Long-Exposures, Cinema Frames & Imperial Relics.',
+      'Every thumbnail supports the 3x/5x 150MP Optical Loupe and "+ Mix" selection synced directly with your cart on this page.',
+      'Instant Google Drive Vault ZIP delivery with embedded sRGB ICC profile and cleaned EXIF metadata.'
+    ],
+    whyUseful: 'Ideal when your client brief demands dramatic anamorphic storytelling, tactile 1:1 material macros, or museum-grade imperial bronze & obsidian aesthetics.'
+  },
+  mixcart: {
+    badge: 'CROSS-VAULT BUILDER • FLAT $349 FOR 20 SCENES',
+    title: 'Custom 20-Scene Mix Cart — Combine Mockups + Stock Vault I & II',
+    subtitle: 'Build a tailor-made 20-scene master archive across Billboards, Wall Mockups, Executive Plaques, Luxury Real Estate, and Cinema!',
+    howItWorks: [
+      'Click "+ Mix" on any cover image, small slot thumbnail (#1–#10), or directly inside the Full-Screen 150MP Lightbox.',
+      'Select up to 20 scenes across Standard Mockups, Stock Vault I (/stock), and Stock Vault II (/stock-2) — your picks stay saved as you browse.',
+      'Open your Mix Cart drawer to review all 20 scenes and checkout under Standard Commercial ($349) or Global Enterprise ($590).'
+    ],
+    whyUseful: 'Saves agencies over 55% when a campaign needs 5 billboards, 5 executive plaques, 5 luxury interiors, and 5 dark-mode web heroes in one purchase.'
+  }
+};
+
+const MockupTopNavigatorBar = ({ mixCount = 0, onNavigate, onOpenMixDrawer }) => {
+  const [modalKey, setModalKey] = useState(null);
+
   useEffect(() => {
-    if (imageUrl) {
-      document.body.style.overflow = 'hidden';
-      trackV8Action('image_zoom', { event_category: 'Engagement' });
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [imageUrl]);
+    if (!modalKey) return;
+    const onKey = (e) => { if (e.key === 'Escape') setModalKey(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalKey]);
 
-  if (!imageUrl) return null;
-  return createPortal(
-    <div className="fixed inset-0 z-[999999] bg-[#0d121b]/95 backdrop-blur-xl flex items-center justify-center p-4" onClick={onClose}>
-      <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }} className="absolute top-6 right-6 md:top-10 md:right-10 bg-[#ff6a00] hover:bg-orange-500 text-[#121722] drop-shadow-[0_2px_4px_rgba(255,255,255,0.4)] p-4 rounded-full font-black z-[1000000] shadow-[0_0_30px_rgba(255,106,0,0.8)] transition-all hover:scale-110 cursor-pointer"><X size={32} strokeWidth={4} /></button>
-      <img src={imageUrl} alt="Full Screen Preview" className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-[0_0_80px_rgba(255,106,0,0.35)] border border-[#ff6a00]/40 relative z-[999999]" onClick={(e) => e.stopPropagation()} />
-    </div>, document.body
+  const info = modalKey ? MOCKUP_TOP_MODAL_DATA[modalKey] : null;
+
+  const handleAction = () => {
+    const k = modalKey;
+    setModalKey(null);
+    if (k === 'vault1') { window.scrollTo({ top: 0, behavior: 'smooth' }); onNavigate('/stock'); }
+    else if (k === 'vault2') { window.scrollTo({ top: 0, behavior: 'smooth' }); onNavigate('/stock-2'); }
+    else if (k === 'mixcart') { onOpenMixDrawer(); }
+  };
+
+  return (
+    <>
+      <div className="mb-6 rounded-3xl bg-gradient-to-r from-[#121928]/95 via-[#192438]/95 to-[#121928]/95 backdrop-blur-md border-2 border-[#C5A059]/65 p-3.5 sm:p-5 shadow-[0_18px_45px_rgba(0,0,0,0.65)] flex flex-col xl:flex-row items-center justify-between gap-3.5">
+        <div className="flex flex-wrap items-center justify-center xl:justify-start gap-2.5">
+          <button
+            type="button"
+            onClick={() => { trackV8Action('top_tab_info_modal_opened', { tab: 'mockups' }); setModalKey('mockups'); }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#ff6a00] to-amber-500 text-slate-950 font-black text-xs uppercase tracking-widest shadow-md border border-amber-200 cursor-pointer hover:brightness-110 transition"
+          >
+            <Monitor size={15} />
+            <span>150MP Mockups (Active • 4 Divisions)</span>
+            <Info size={14} className="opacity-85 shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { trackV8Action('top_tab_info_modal_opened', { tab: 'vault1' }); setModalKey('vault1'); }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] hover:brightness-110 text-[#0B0E14] font-black text-xs uppercase tracking-widest border border-[#F3E5AB] shadow-md cursor-pointer transition"
+          >
+            <Layers size={15} />
+            <span>Stock Vault I (14 Luxury &amp; SaaS Divisions)</span>
+            <ArrowRight size={14} strokeWidth={2.8} />
+            <Info size={14} className="opacity-80 shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { trackV8Action('top_tab_info_modal_opened', { tab: 'vault2' }); setModalKey('vault2'); }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase tracking-widest border border-emerald-200 shadow-[0_0_22px_rgba(16,185,129,0.4)] cursor-pointer transition"
+          >
+            <Sparkles size={15} />
+            <span>Stock Vault II (Cinema, Macro &amp; Relics)</span>
+            <ArrowRight size={14} strokeWidth={2.8} />
+            <Info size={14} className="opacity-80 shrink-0" />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => { trackV8Action('top_tab_info_modal_opened', { tab: 'mixcart' }); setModalKey('mixcart'); }}
+          className="px-4 sm:px-5 py-2.5 rounded-xl bg-[#0B162C] hover:bg-sky-500 text-sky-200 hover:text-slate-950 border border-sky-400/60 text-[11px] font-black uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-[0_0_20px_rgba(56,189,248,0.2)] shrink-0"
+        >
+          <Layers size={14} />
+          <span>Custom Mix Cart ({mixCount}/{MAX_MIX_SCENES})</span>
+          <Info size={14} className="opacity-85 shrink-0" />
+        </button>
+      </div>
+
+      {info && createPortal(
+        <div className="fixed inset-0 z-[999999] bg-[#040914]/85 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6 font-sans" onClick={() => setModalKey(null)}>
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl rounded-[2rem] bg-gradient-to-b from-[#0D1E3A] via-[#0A172E] to-[#071022] border-2 border-sky-400/60 shadow-[0_25px_90px_rgba(0,0,0,0.9),0_0_50px_rgba(56,189,248,0.28)] overflow-hidden text-white relative">
+            <div className="h-1.5 w-full bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-500" />
+            <div className="px-6 sm:px-8 pt-6 pb-5 border-b border-sky-400/20 flex items-start justify-between gap-4">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-300/40 text-cyan-200 text-[10px] font-black uppercase tracking-[0.2em] mb-2.5">
+                  <Sparkles size={12} className="text-cyan-300" /> {info.badge}
+                </span>
+                <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white leading-snug">{info.title}</h3>
+                <p className="text-xs sm:text-sm text-sky-100/85 mt-1.5 leading-relaxed">{info.subtitle}</p>
+              </div>
+              <button type="button" onClick={() => setModalKey(null)} className="p-2.5 rounded-full bg-[#13294B] hover:bg-sky-400 text-sky-200 hover:text-slate-950 border border-sky-400/40 transition cursor-pointer shrink-0">
+                <X size={20} strokeWidth={2.6} />
+              </button>
+            </div>
+
+            <div className="px-6 sm:px-8 py-6 space-y-5 max-h-[70vh] overflow-y-auto">
+              <div className="rounded-2xl bg-[#071224]/90 border border-sky-400/25 p-5">
+                <div className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-300 mb-3 flex items-center gap-2">
+                  <CheckCircle2 size={15} className="text-sky-400" /> How This Feature Works
+                </div>
+                <ul className="space-y-2.5">
+                  {info.howItWorks.map((step, i) => (
+                    <li key={i} className="flex items-start gap-2.5 text-xs sm:text-[13.5px] text-slate-100 leading-relaxed">
+                      <span className="w-5 h-5 rounded-full bg-sky-500/25 border border-sky-400/50 text-cyan-200 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-600/15 to-cyan-500/15 border border-cyan-300/35 p-5">
+                <div className="text-[11px] font-black uppercase tracking-[0.18em] text-cyan-200 mb-1.5 flex items-center gap-2">
+                  <ShieldCheck size={16} className="text-cyan-300" /> Why This Is Valuable For Your Agency &amp; Brand
+                </div>
+                <p className="text-xs sm:text-[13.5px] text-sky-50 leading-relaxed font-medium">{info.whyUseful}</p>
+              </div>
+            </div>
+
+            <div className="px-6 sm:px-8 py-4 bg-[#060E1D] border-t border-sky-400/20 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <button type="button" onClick={() => setModalKey(null)} className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#102342] hover:bg-[#17315B] text-sky-200 border border-sky-400/30 text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
+                Got It • Close Guide
+              </button>
+              <button type="button" onClick={handleAction} className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-400 hover:brightness-110 text-slate-950 font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(56,189,248,0.45)] cursor-pointer">
+                {modalKey === 'mixcart' ? (
+                  <><Layers size={15} /><span>Open My Custom Mix Cart ({mixCount}/{MAX_MIX_SCENES})</span><ArrowRight size={15} strokeWidth={2.8} /></>
+                ) : modalKey === 'vault1' ? (
+                  <><Layers size={15} /><span>Proceed to Stock Vault I</span><ArrowRight size={15} strokeWidth={2.8} /></>
+                ) : modalKey === 'vault2' ? (
+                  <><Sparkles size={15} /><span>Proceed to Stock Vault II</span><ArrowRight size={15} strokeWidth={2.8} /></>
+                ) : (
+                  <><CheckCircle2 size={15} /><span>Browse Mockup Divisions Below</span></>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+    </>
   );
 };
 
@@ -43,22 +227,50 @@ export default function StandardMocup() {
 
   const [paketi, setPaketi] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null); 
-  
-  const [checkoutData, setCheckoutData] = useState({ isOpen: false, id: '', name: '', price: 0, link: '', desc: '', previewUrl: '' });
-  const [loginRequiredData, setLoginRequiredData] = useState({ isOpen: false, paket: null, name: '', price: 0 });
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isMigratingLinks, setIsMigratingLinks] = useState(false);
+
+  const [checkoutData, setCheckoutData] = useState({ isOpen: false, id: '', name: '', price: 0, desc: '', previewUrl: '' });
+  const [loginRequiredData, setLoginRequiredData] = useState({ isOpen: false, paket: null, name: '', price: 0, customPriceOverride: null });
   const [liveTesterPaket, setLiveTesterPaket] = useState(null);
-  
+
+  const {
+    mixItems,
+    isDrawerOpen,
+    setIsDrawerOpen,
+    isSceneInMix,
+    toggleSceneInMix,
+    removeSceneFromMix,
+    clearCustomMix
+  } = useV10CustomMixVault();
+
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadingPrimer, setIsUploadingPrimer] = useState(false);
-  const [primeriUrls, setPrimeriUrls] = useState([]); 
-  const [editingPaketId, setEditingPaketId] = useState(null); 
-  const [fullScreenImageUrl, setFullScreenImageUrl] = useState(null);
-  
-  const [activeTab, setActiveTab] = useState(() => {
-    return localStorage.getItem('v8_active_mocup_tab') || 'ultra5';
-  }); 
+  const [primeriUrls, setPrimeriUrls] = useState([]);
+  const [editingPaketId, setEditingPaketId] = useState(null);
 
+  // Višeslikovni Lightbox state (sa 3x/5x lupom + "+ Mix" na svakoj maloj sličici!)
+  const [lightboxState, setLightboxState] = useState({
+    isOpen: false,
+    images: [],
+    currentIndex: 0,
+    title: '',
+    mixItemsMeta: []
+  });
+
+  const openGalleryLightbox = (imagesArray, startIndex = 0, title = '', mixMetaArray = []) => {
+    const validImages = (imagesArray || []).filter(Boolean);
+    if (validImages.length === 0) return;
+    setLightboxState({
+      isOpen: true,
+      images: validImages,
+      currentIndex: Math.max(0, Math.min(startIndex, validImages.length - 1)),
+      title,
+      mixItemsMeta: mixMetaArray
+    });
+  };
+
+  const [activeTab, setActiveTab] = useState(() => localStorage.getItem('v8_active_mocup_tab') || 'ultra5');
   const [otvoreniOpisi, setOtvoreniOpisi] = useState([]);
   const [kupljeniPaketiIds, setKupljeniPaketiIds] = useState([]);
   const [paidPayoneer, setPaidPayoneer] = useState([]);
@@ -69,9 +281,9 @@ export default function StandardMocup() {
   const [noviVolume, setNoviVolume] = useState('');
   const [noviFormat, setNoviFormat] = useState('150MP EXECUTIVE PLAQUES EXTREME');
   const [novaKategorijaEn, setNovaKategorijaEn] = useState('');
-  const [novaCena, setNovaCena] = useState('49.99'); 
-  const [noviTip] = useState('Image'); 
-  const [noviOpisEn, setNoviOpisEn] = useState(''); 
+  const [novaCena, setNovaCena] = useState('49.99');
+  const [noviTip] = useState('Image');
+  const [noviOpisEn, setNoviOpisEn] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
   const [zipLink, setZipLink] = useState('');
   const [isFree, setIsFree] = useState(false);
@@ -80,11 +292,8 @@ export default function StandardMocup() {
   const galleryImagesRef = useRef(null);
 
   useEffect(() => {
-    if (activeTab === 'ultra1' || activeTab === 'ultra2') {
-      setActiveTab('ultra5');
-    } else {
-      localStorage.setItem('v8_active_mocup_tab', activeTab);
-    }
+    if (activeTab === 'ultra1' || activeTab === 'ultra2') setActiveTab('ultra5');
+    else localStorage.setItem('v8_active_mocup_tab', activeTab);
   }, [activeTab]);
 
   useEffect(() => {
@@ -92,9 +301,9 @@ export default function StandardMocup() {
       if (user) {
         setCurrentUser(user);
         setIsAdmin(
-          user.email === "damnjanovicgoran7@gmail.com" ||
-          user.email === "aitoolsprosmart@gmail.com" ||
-          user.email === "info@aitoolsprosmart.com"
+          user.email === 'damnjanovicgoran7@gmail.com' ||
+          user.email === 'aitoolsprosmart@gmail.com' ||
+          user.email === 'info@aitoolsprosmart.com'
         );
       } else {
         setCurrentUser(null);
@@ -107,24 +316,21 @@ export default function StandardMocup() {
   }, []);
 
   useEffect(() => {
-    if (!currentUser) {
-      setPaidPayoneer([]); setPaidCrypto([]); setPaidPaypal([]); return;
-    }
-    const qPayoneer = query(collection(db, "v8_payoneer_requests"), where("uid", "==", currentUser.uid), where("isPaid", "==", true));
+    if (!currentUser) { setPaidPayoneer([]); setPaidCrypto([]); setPaidPaypal([]); return; }
+    const qPayoneer = query(collection(db, 'v8_payoneer_requests'), where('uid', '==', currentUser.uid), where('isPaid', '==', true));
     const unsubPayoneer = onSnapshot(qPayoneer, (snap) => { const items = []; snap.forEach(d => { if (d.data().paketId) items.push(d.data().paketId); }); setPaidPayoneer(items); });
-    
-    const qCrypto = query(collection(db, "v8_crypto_requests"), where("uid", "==", currentUser.uid), where("isPaid", "==", true));
+
+    const qCrypto = query(collection(db, 'v8_crypto_requests'), where('uid', '==', currentUser.uid), where('isPaid', '==', true));
     const unsubCrypto = onSnapshot(qCrypto, (snap) => { const items = []; snap.forEach(d => { if (d.data().paketId) items.push(d.data().paketId); }); setPaidCrypto(items); });
-    
-    const qPaypal = query(collection(db, "v8_paypal_requests"), where("uid", "==", currentUser.uid), where("isPaid", "==", true));
+
+    const qPaypal = query(collection(db, 'v8_paypal_requests'), where('uid', '==', currentUser.uid), where('isPaid', '==', true));
     const unsubPaypal = onSnapshot(qPaypal, (snap) => { const items = []; snap.forEach(d => { if (d.data().paketId) items.push(d.data().paketId); }); setPaidPaypal(items); });
-    
+
     return () => { unsubPayoneer(); unsubCrypto(); unsubPaypal(); };
   }, [currentUser]);
 
   useEffect(() => {
-    const allPaid = Array.from(new Set([...paidPayoneer, ...paidCrypto, ...paidPaypal]));
-    setKupljeniPaketiIds(allPaid);
+    setKupljeniPaketiIds(Array.from(new Set([...paidPayoneer, ...paidCrypto, ...paidPaypal])));
   }, [paidPayoneer, paidCrypto, paidPaypal]);
 
   useEffect(() => {
@@ -141,102 +347,148 @@ export default function StandardMocup() {
 
   useEffect(() => {
     if (editingPaketId) return;
-
-    if (noviFormat === '150MP BILLBOARD MOCKUPS') { 
-      setNoviOpisEn("V10 BILLBOARD MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 20 renders featuring mega-scale outdoor displays and urban billboards in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing for flawless environmental integration, and detailed shadow profiling. An sRGB ICC profile is embedded in every image. Tech Insight: Extra protection around high-contrast bright edges to reduce ugly glow/outline artifacts. Tech Insight: Fine dithering in dark gradients, smoke, mist, and sky areas to reduce banding.\nIdeal for high-visibility luxury ad campaigns, epic city-scale showcases, and extreme macro cropping. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 20 premium visuals, each available in 150 MP and 4K UHD versions.\n- Epic City & Urban Environments engineered for mega-scale brands.\n- Ready for websites, portfolios, investor decks, and advertising campaigns."); 
+    if (noviFormat === '150MP BILLBOARD MOCKUPS') {
+      setNoviOpisEn('V10 BILLBOARD MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 20 renders featuring mega-scale outdoor displays and urban billboards in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing for flawless environmental integration, and detailed shadow profiling. An sRGB ICC profile is embedded in every image.\nIdeal for high-visibility luxury ad campaigns, epic city-scale showcases, and extreme macro cropping. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 20 premium visuals, each available in 150 MP and 4K UHD versions.\n- Epic City & Urban Environments engineered for mega-scale brands.\n- Ready for websites, portfolios, investor decks, and advertising campaigns.');
+    } else if (noviFormat === '150MP WALL MOCKUPS') {
+      setNoviOpisEn('V10 WALL MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 20 renders featuring high-end exterior & interior architectural wall displays in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing for flawless indoor/outdoor lighting reflection, and detailed shadow profiling. An sRGB ICC profile is embedded in every image.\nIdeal for luxury retail exhibitions, boutique showcases, and premium waterfront branding. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 20 premium visuals, each available in 150 MP and 4K UHD versions.\n- Luxury Retail & Boutique Environments engineered for prestige.\n- Ready for websites, portfolios, investor decks, and corporate displays.');
+    } else if (noviFormat.includes('EXECUTIVE PLAQUES')) {
+      setNoviOpisEn('V10 EXECUTIVE PLAQUES BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 10 renders featuring prestigious corporate awards and executive plaques in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing of glass and metal reflections, and detailed shadow profiling. An sRGB ICC profile is embedded in every image.\nIdeal for showcasing business achievements, prestigious certifications, and executive portfolios. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 10 premium visuals, each available in 150 MP and 4K UHD versions.\n- Prestigious corporate and executive environments.\n- Ready for websites, portfolios, investor decks, and corporate displays.');
+    } else if (noviFormat === '150MP UI/UX DESIGN') {
+      setNoviOpisEn('V10 IMAGES BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 20 high-end IMAGES and digital product environments in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing of glassmorphism elements, and detailed shadow profiling. An sRGB ICC profile is embedded in every image.\nIdeal for showcasing SaaS products, mobile apps, and digital portfolios. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 20 premium visuals, each available in 150 MP and 4K UHD versions.\n- High-end digital environments engineered for tech brands.\n- Ready for websites, portfolios, investor decks, and agencies.');
     }
-    else if (noviFormat === '150MP WALL MOCKUPS') { 
-      setNoviOpisEn("V10 WALL MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 20 renders featuring high-end exterior & interior architectural wall displays in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing for flawless indoor/outdoor lighting reflection, and detailed shadow profiling. An sRGB ICC profile is embedded in every image. Tech Insight: Extra protection around high-contrast bright edges to reduce ugly glow/outline artifacts. Tech Insight: Fine dithering in dark gradients, smoke, mist, and sky areas to reduce banding.\nIdeal for luxury retail exhibitions, boutique showcases, and premium waterfront branding. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 20 premium visuals, each available in 150 MP and 4K UHD versions.\n- Luxury Retail & Boutique Environments engineered for prestige.\n- Ready for websites, portfolios, investor decks, and corporate displays."); 
-    }
-    else if (noviFormat.includes('EXECUTIVE PLAQUES')) { 
-      setNoviOpisEn("V10 EXECUTIVE PLAQUES BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 10 renders featuring prestigious corporate awards and executive plaques in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing of glass and metal reflections, and detailed shadow profiling. An sRGB ICC profile is embedded in every image.\nIdeal for showcasing business achievements, prestigious certifications, and executive portfolios. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 10 premium visuals, each available in 150 MP and 4K UHD versions.\n- Prestigious corporate and executive environments.\n- Ready for websites, portfolios, investor decks, and corporate displays."); 
-    }
-    else if (noviFormat === '150MP UI/UX DESIGN') { 
-      setNoviOpisEn("V10 IMAGES BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 20 high-end IMAGES and digital product environments in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing of glassmorphism elements, and detailed shadow profiling. An sRGB ICC profile is embedded in every image. Tech Insight: Extra protection around high-contrast bright edges to reduce ugly glow/outline artifacts. Tech Insight: Fine dithering in dark gradients to reduce banding.\nIdeal for showcasing SaaS products, mobile apps, and digital portfolios. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 20 premium visuals, each available in 150 MP and 4K UHD versions.\n- High-end digital environments engineered for tech brands.\n- Ready for websites, portfolios, investor decks, and agencies."); 
-    }
-  }, [noviFormat, editingPaketId]); 
+  }, [noviFormat, editingPaketId]);
 
   const fetchPaketi = async () => {
-    const q = query(collection(db, "v8_standard_mockups"), orderBy("createdAt", "desc"));
+    const q = query(collection(db, 'v8_standard_mockups'), orderBy('createdAt', 'desc'));
     const snap = await getDocs(q);
     setPaketi(snap.docs.map(d => ({ id: d.id, ...d.data() })));
   };
 
-  const otvoriCheckoutIliPaddle = async (user, paket) => {
+  const dohvatiSiguranZipLink = async (paket) => {
+    if (!paket) return null;
+    try {
+      const vaultSnap = await getDoc(doc(db, 'v8_mockup_vault_links', paket.id));
+      if (vaultSnap.exists() && vaultSnap.data().zipLink) return vaultSnap.data().zipLink;
+    } catch (err) {
+      console.error('Greška pri čitanju iz mockup sefa:', err);
+    }
+    return paket.zipLink || null;
+  };
+
+  const otvoriSiguranDownload = async (paket) => {
+    const url = await dohvatiSiguranZipLink(paket);
+    if (url) window.open(url, '_blank');
+    else v8Toast.error('Download link nije pronađen u sefu! Prijavite se ili kontaktirajte podršku.');
+  };
+
+  const nezasticeniPaketi = paketi.filter(p => p.zipLink && String(p.zipLink).trim() !== '');
+
+  const migrirajJavneLinkoveUSef = async () => {
+    if (nezasticeniPaketi.length === 0) return;
+    setIsMigratingLinks(true);
+    try {
+      for (const p of nezasticeniPaketi) {
+        await setDoc(doc(db, 'v8_mockup_vault_links', p.id), { zipLink: p.zipLink.trim(), paketId: p.id, nazivEn: p.nazivEn || '', migratedAt: serverTimestamp() }, { merge: true });
+        await updateDoc(doc(db, 'v8_standard_mockups', p.id), { zipLink: deleteField() });
+      }
+      v8Toast.success(`🔒 Zaštićeno ${nezasticeniPaketi.length} Standard Mockup paketa u tajni sef!`);
+      await fetchPaketi();
+    } catch (err) {
+      alert('Greška pri migraciji u sef: ' + err.message);
+    } finally {
+      setIsMigratingLinks(false);
+    }
+  };
+
+  const getGlobalCena = (cena) => {
+    const numCena = parseFloat(cena);
+    return isNaN(numCena) ? '0.00' : numCena.toFixed(2);
+  };
+
+  const snimiKupcaUPayoneerBazu = async (user, paket, finalPrice) => {
+    try {
+      await addDoc(collection(db, 'v8_payoneer_requests'), {
+        ime: user.displayName || 'Client',
+        email: user.email,
+        uid: user.uid,
+        zeliPaket: paket.nazivEn || 'Premium Mockup',
+        paketId: paket.id,
+        cenaPaketa: finalPrice || paket.cena,
+        vreme: serverTimestamp(),
+        isPaid: false
+      });
+    } catch (error) { console.error(error); }
+  };
+
+  const otvoriCheckoutIliPaddle = async (user, paket, customPriceOverride = null) => {
     if (!user || !paket) return;
     const fullName = paket.volume ? `${paket.nazivEn} - ${paket.volume}` : paket.nazivEn;
-    const finalPrice = getGlobalCena(paket.cena);
-    
-    await snimiKupcaUPayoneerBazu(user, paket);
-    
-    if (paket.paddleLink && paket.paddleLink.trim() !== "") { window.location.href = paket.paddleLink; return; }
-    
-    setCheckoutData({ 
-      isOpen: true, 
+    const finalPrice = customPriceOverride !== null ? getGlobalCena(customPriceOverride) : getGlobalCena(paket.cena);
+
+    await snimiKupcaUPayoneerBazu(user, paket, finalPrice);
+    if (!customPriceOverride && paket.paddleLink && paket.paddleLink.trim() !== '') {
+      window.location.href = paket.paddleLink;
+      return;
+    }
+
+    setCheckoutData({
+      isOpen: true,
       id: paket.id,
-      name: fullName, 
+      name: fullName,
       price: finalPrice,
-      link: paket.zipLink || "",
-      desc: "Full Commercial License & IP-Safe Cleanup",
-      previewUrl: paket.previewUrl || "/v8-secure-blue.webp"
+      desc: 'Full Commercial License & IP-Safe Cleanup',
+      previewUrl: paket.previewUrl || '/v8-secure-blue.webp'
     });
   };
 
-  const prijavaIKupovina = async (paket) => {
-    if (paket.isFree || paket.cena === "0.00" || parseFloat(paket.cena) === 0) {
+  const prijavaIKupovina = async (paket, _licTier = 'standard', customPriceOverride = null) => {
+    if (paket.isFree || paket.cena === '0.00' || parseFloat(paket.cena) === 0) {
       trackV8Action('free_asset_download', { asset_name: paket.nazivEn });
-      if (typeof v8Toast !== 'undefined') v8Toast.success("🚀 ACCESS GRANTED: Downloading Free V8 Asset...");
-      window.open(paket.zipLink, '_blank');
+      v8Toast.success('🚀 ACCESS GRANTED: Downloading Free V8 Asset...');
+      await otvoriSiguranDownload(paket);
       return;
     }
     if (kupljeniPaketiIds.includes(paket.id)) {
       trackV8Action('owned_asset_download', { asset_name: paket.nazivEn });
-      if (typeof v8Toast !== 'undefined') v8Toast.success("🚀 DOWNLOADING PURCHASED ASSET...");
-      window.open(paket.zipLink, '_blank');
+      v8Toast.success('🚀 DOWNLOADING PURCHASED ASSET...');
+      await otvoriSiguranDownload(paket);
       return;
     }
     const fullName = paket.volume ? `${paket.nazivEn} - ${paket.volume}` : paket.nazivEn;
-    const finalPrice = getGlobalCena(paket.cena);
+    const finalPrice = customPriceOverride !== null ? getGlobalCena(customPriceOverride) : getGlobalCena(paket.cena);
     const userNow = currentUser || auth.currentUser;
     trackV8Action('checkout_initiated', { event_category: 'B2B_Sales', item_name: fullName, value: Number(finalPrice), currency: 'USD' });
-    if (userNow) { await otvoriCheckoutIliPaddle(userNow, paket); return; }
-    setLoginRequiredData({ isOpen: true, paket, name: fullName, price: finalPrice });
+    if (userNow) { await otvoriCheckoutIliPaddle(userNow, paket, customPriceOverride); return; }
+    setLoginRequiredData({ isOpen: true, paket, name: fullName, price: finalPrice, customPriceOverride });
   };
 
   const pokreniBespoke950Narudzbinu = async () => {
-    const bespokePaket = {
+    await prijavaIKupovina({
       id: 'bespoke_150mp_custom_vault',
       nazivEn: 'BESPOKE 20-SCENE 150MP + 4K EXCLUSIVE VAULT (48H TURNKEY)',
       cena: '950.00',
-      zipLink: '',
       previewUrl: '/og-cover-v10.jpg'
-    };
-    await prijavaIKupovina(bespokePaket);
+    });
   };
-
-  const snimiKupcaUPayoneerBazu = async (user, paket) => {
-    try {
-      await addDoc(collection(db, "v8_payoneer_requests"), { ime: user.displayName || "Client", email: user.email, uid: user.uid, zeliPaket: paket.nazivEn || "Premium Mockup", paketId: paket.id, cenaPaketa: paket.cena, vreme: serverTimestamp(), isPaid: false });
-    } catch (error) { console.error(error); }
-  };
-
+// === KRAJ 1. DELA ZA src/StandardMocup.jsx — ODMAH ISPOD ZALEPI DEO 2 ===
+// ============================================================================
+// NASTAVAK FAJLA: src/StandardMocup.jsx (DEO 2 OD 2)
+// ============================================================================
   const handleUploadPreview = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files[0]; if (!file) return;
     setIsUploading(true);
     const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
     try {
       const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`, { method: 'POST', body: fd });
       const resData = await res.json();
       setPreviewUrl(resData.secure_url);
-    } catch { v8Toast.error("Upload error!"); } finally { setIsUploading(false); e.target.value = null; }
+    } catch { v8Toast.error('Upload error!'); } finally { setIsUploading(false); e.target.value = null; }
   };
 
   const handleUploadPrimeri = async (e) => {
-    const files = Array.from(e.target.files); 
-    if (files.length === 0) return;
+    const files = Array.from(e.target.files);
     const slobodnaMesta = 10 - primeriUrls.length;
-    if (slobodnaMesta <= 0) return;
+    if (files.length === 0 || slobodnaMesta <= 0) return;
     setIsUploadingPrimer(true);
     const noveSlike = [];
     try {
@@ -247,288 +499,157 @@ export default function StandardMocup() {
         noveSlike.push(resData.secure_url);
       }
       setPrimeriUrls(prev => [...prev, ...noveSlike]);
-    } catch {} finally { setIsUploadingPrimer(false); e.target.value = null; }
+    } finally { setIsUploadingPrimer(false); e.target.value = null; }
   };
 
   const removeMainImage = () => setPreviewUrl('');
   const removeThumbnail = (indexToRemove) => setPrimeriUrls(prev => prev.filter((_, idx) => idx !== indexToRemove));
 
+  const stoziEdit = () => {
+    setEditingPaketId(null); setNoviNazivEn(''); setNoviVolume('');
+    setNoviFormat('150MP EXECUTIVE PLAQUES EXTREME'); setNovaKategorijaEn('');
+    setNovaCena('49.99'); setPreviewUrl(''); setZipLink(''); setIsFree(false); setPrimeriUrls([]);
+  };
+
   const dodajPaket = async (e) => {
     e.preventDefault();
-    if (!previewUrl || !zipLink) { v8Toast.error("Image & ZIP needed!"); return; }
-
-    const paketData = { 
-      nazivEn: noviNazivEn.trim(), 
-      volume: noviVolume, 
-      format: noviFormat, 
-      kategorijaEn: novaKategorijaEn.trim(), 
-      cena: isFree ? "0.00" : novaCena, 
-      tip: noviTip, 
-      opisEn: noviOpisEn, 
-      previewUrl, 
-      zipLink, 
-      isFree: isFree, 
-      primeri: primeriUrls, 
-      updatedAt: serverTimestamp() 
+    if (!previewUrl || !zipLink) { v8Toast.error('Image & ZIP needed!'); return; }
+    const paketData = {
+      nazivEn: noviNazivEn.trim(), volume: noviVolume, format: noviFormat,
+      kategorijaEn: novaKategorijaEn.trim(), cena: isFree ? '0.00' : novaCena,
+      tip: noviTip, opisEn: noviOpisEn, previewUrl, isFree, primeri: primeriUrls,
+      updatedAt: serverTimestamp()
     };
-
     try {
-      if (editingPaketId) { await updateDoc(doc(db, "v8_standard_mockups", editingPaketId), paketData); v8Toast.success("Updated!"); } 
-      else { await addDoc(collection(db, "v8_standard_mockups"), { ...paketData, createdAt: serverTimestamp() }); v8Toast.success("Added!"); }
-      stoziEdit(); fetchPaketi();
+      let targetId = editingPaketId;
+      if (editingPaketId) await updateDoc(doc(db, 'v8_standard_mockups', editingPaketId), { ...paketData, zipLink: deleteField() });
+      else { const createdRef = await addDoc(collection(db, 'v8_standard_mockups'), { ...paketData, createdAt: serverTimestamp() }); targetId = createdRef.id; }
+
+      await setDoc(doc(db, 'v8_mockup_vault_links', targetId), { zipLink: zipLink.trim(), paketId: targetId, nazivEn: paketData.nazivEn, updatedAt: serverTimestamp() }, { merge: true });
+      v8Toast.success(editingPaketId ? 'Updated & Vault Locked!' : 'Added & Vault Locked!');
+      stoziEdit();
+      fetchPaketi();
     } catch (error) { v8Toast.error(error.message); }
   };
 
-  const startEditPaket = (paket) => {
-    setEditingPaketId(paket.id);
-    setNoviNazivEn(paket.nazivEn || '');
-    setNoviVolume(paket.volume || '');
+  const startEditPaket = async (paket) => {
+    setEditingPaketId(paket.id); setNoviNazivEn(paket.nazivEn || ''); setNoviVolume(paket.volume || '');
     const fmt = (paket.format || '').includes('EXECUTIVE PLAQUES') ? '150MP EXECUTIVE PLAQUES EXTREME' : (paket.format || '150MP EXECUTIVE PLAQUES EXTREME');
-    setNoviFormat(fmt);
-    setNovaKategorijaEn(paket.kategorijaEn || '');
-    setNovaCena(paket.cena || '49.99');
-    setNoviOpisEn(paket.opisEn || '');
-    setPreviewUrl(paket.previewUrl || '');
-    setZipLink(paket.zipLink || '');
-    setIsFree(paket.isFree || false);
-    setPrimeriUrls(paket.primeri || []);
+    setNoviFormat(fmt); setNovaKategorijaEn(paket.kategorijaEn || ''); setNovaCena(paket.cena || '49.99');
+    setNoviOpisEn(paket.opisEn || ''); setPreviewUrl(paket.previewUrl || ''); setZipLink(paket.zipLink || '');
+    setIsFree(paket.isFree || false); setPrimeriUrls(paket.primeri || []);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    const vaultUrl = await dohvatiSiguranZipLink(paket);
+    if (vaultUrl) setZipLink(vaultUrl);
   };
 
-  const stoziEdit = () => {
-    setEditingPaketId(null);
-    setNoviNazivEn('');
-    setNoviVolume('');
-    setNoviFormat('150MP EXECUTIVE PLAQUES EXTREME');
-    setNovaKategorijaEn('');
-    setNovaCena('49.99');
-    setPreviewUrl('');
-    setZipLink('');
-    setIsFree(false);
-    setPrimeriUrls([]);
+  const obrisiPaket = async (id) => {
+    if (window.confirm('Are you sure?')) {
+      await deleteDoc(doc(db, 'v8_standard_mockups', id));
+      await deleteDoc(doc(db, 'v8_mockup_vault_links', id)).catch(() => {});
+      fetchPaketi();
+    }
   };
 
-  const obrisiPaket = async (id) => { if (window.confirm("Are you sure?")) { await deleteDoc(doc(db, "v8_standard_mockups", id)); fetchPaketi(); } };
-  const getGlobalCena = (cena) => { const numCena = parseFloat(cena); return isNaN(numCena) ? "0.00" : numCena.toFixed(2); };
-
-  const ultra150_3Paketi = paketi.filter(p => (p.format || "").toUpperCase().includes('150MP BILLBOARD MOCKUPS'));
-  const ultra150_4Paketi = paketi.filter(p => (p.format || "").toUpperCase().includes('150MP WALL MOCKUPS'));
-  const ultra150_5Paketi = paketi.filter(p => (p.format || "").toUpperCase().includes('EXECUTIVE PLAQUES'));
-  const uiuxPaketi = paketi.filter(p => (p.format || "").toUpperCase().includes('UI/UX'));
+  const ultra150_3Paketi = paketi.filter(p => (p.format || '').toUpperCase().includes('150MP BILLBOARD MOCKUPS'));
+  const ultra150_4Paketi = paketi.filter(p => (p.format || '').toUpperCase().includes('150MP WALL MOCKUPS'));
+  const ultra150_5Paketi = paketi.filter(p => (p.format || '').toUpperCase().includes('EXECUTIVE PLAQUES'));
+  const uiuxPaketi = paketi.filter(p => (p.format || '').toUpperCase().includes('UI/UX'));
 
   const renderV8Manifest = () => {
-    let title = "V10 MOCKUP ENGINE";
-    let subtitleClass = "text-amber-400";
-    let borderClass = "border-amber-500/30";
-    let glowClass = "shadow-[0_0_20px_rgba(245,158,11,0.15)] border-amber-400/60";
-    let primaryText = "text-amber-400";
-    let secondaryText = "text-amber-500";
-    let dropShadow = "drop-shadow-[0_0_8px_rgba(245,158,11,0.8)]";
+    let title = 'V10 MOCKUP ENGINE'; let subtitleClass = 'text-amber-400'; let borderClass = 'border-amber-500/30';
+    let glowClass = 'shadow-[0_0_20px_rgba(245,158,11,0.15)] border-amber-400/60'; let primaryText = 'text-amber-400';
+    let secondaryText = 'text-amber-500'; let dropShadow = 'drop-shadow-[0_0_8px_rgba(245,158,11,0.8)]';
 
     if (activeTab === 'ultra3') {
-      title = "V10 BILLBOARD ENGINE"; subtitleClass = "text-emerald-400"; borderClass = "border-emerald-500/30";
-      glowClass = "shadow-[0_0_20px_rgba(16,185,129,0.15)] border-emerald-500/50"; primaryText = "text-emerald-400";
-      secondaryText = "text-emerald-500"; dropShadow = "drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]";
+      title = 'V10 BILLBOARD ENGINE'; subtitleClass = 'text-emerald-400'; borderClass = 'border-emerald-500/30';
+      glowClass = 'shadow-[0_0_20px_rgba(16,185,129,0.15)] border-emerald-500/50'; primaryText = 'text-emerald-400';
+      secondaryText = 'text-emerald-500'; dropShadow = 'drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]';
     } else if (activeTab === 'ultra4') {
-      title = "V10 ARCHITECTURAL ENGINE"; subtitleClass = "text-blue-400"; borderClass = "border-blue-500/30";
-      glowClass = "shadow-[0_0_20px_rgba(59,130,246,0.15)] border-blue-500/50"; primaryText = "text-cyan-400";
-      secondaryText = "text-blue-400"; dropShadow = "drop-shadow-[0_0_8px_rgba(59,130,246,0.8)]";
+      title = 'V10 ARCHITECTURAL ENGINE'; subtitleClass = 'text-blue-400'; borderClass = 'border-blue-500/30';
+      glowClass = 'shadow-[0_0_20px_rgba(59,130,246,0.15)] border-blue-500/50'; primaryText = 'text-cyan-400';
+      secondaryText = 'text-blue-400'; dropShadow = 'drop-shadow-[0_0_8px_rgba(59,130,246,0.8)]';
     } else if (activeTab === 'ultra5') {
-      title = "V10 EXECUTIVE ENGINE"; subtitleClass = "text-violet-400"; borderClass = "border-violet-500/30";
-      glowClass = "shadow-[0_0_20px_rgba(139,92,246,0.15)] border-violet-500/50"; primaryText = "text-fuchsia-400";
-      secondaryText = "text-violet-400"; dropShadow = "drop-shadow-[0_0_8px_rgba(139,92,246,0.8)]";
+      title = 'V10 EXECUTIVE ENGINE'; subtitleClass = 'text-violet-400'; borderClass = 'border-violet-500/30';
+      glowClass = 'shadow-[0_0_20px_rgba(139,92,246,0.15)] border-violet-500/50'; primaryText = 'text-fuchsia-400';
+      secondaryText = 'text-violet-400'; dropShadow = 'drop-shadow-[0_0_8px_rgba(139,92,246,0.8)]';
     } else if (activeTab === 'uiux') {
-      title = "V10 IMAGES ENGINE"; subtitleClass = "text-cyan-400"; borderClass = "border-cyan-500/30";
-      glowClass = "shadow-[0_0_20px_rgba(6,182,212,0.15)] border-cyan-500/50"; primaryText = "text-cyan-400";
-      secondaryText = "text-blue-400"; dropShadow = "drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]";
+      title = 'V10 IMAGES ENGINE'; subtitleClass = 'text-cyan-400'; borderClass = 'border-cyan-500/30';
+      glowClass = 'shadow-[0_0_20px_rgba(6,182,212,0.15)] border-cyan-500/50'; primaryText = 'text-cyan-400';
+      secondaryText = 'text-blue-400'; dropShadow = 'drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]';
     }
 
-    const rezolucija = "150MP";
     const specifikacije = [
-      { t: `1. Lanczos Upscale`, d: "Direct premium interpolation.", insight: `Direct premium LANCZOS interpolation to approx. ${rezolucija} by aspect ratio.` },
-      { t: "2. sRGB Conversion + ICC", d: "Color profile embedding.", insight: "Clean sRGB conversion with embedded sRGB ICC profile when available." },
-      { t: "3. MedianFilter Cleanup", d: "Texture-safe dirt reduction.", insight: "Texture-safe MedianFilter cleanup to reduce compression dirt without destroying detail." },
-      { t: "4. UnsharpMask Sharpness", d: "Micro-contrast sharpening.", insight: `Gentle UnsharpMask micro-contrast sharpening calibrated for ${rezolucija} output.` },
-      { t: "5. Color Grading", d: "Commercial color & contrast tuning.", insight: "Controlled premium color, contrast, and brightness tuning for commercial impact." },
-      { t: "6. Highlight Rolloff", d: "Compression of extreme highlights.", insight: "Smooth compression of extreme highlights to protect lava, fire, neon, metal, glass, and bright edges." },
-      { t: "7. Shadow Depth", d: "Richer blacks and tactile detail.", insight: "Controlled dark-value treatment for richer blacks while retaining tactile shadow detail." },
-      { t: "8. Product Ad Polish", d: "Final commercial refinement.", insight: "Final restrained commercial refinement for premium stock / print presentation." },
-      { t: "9. Anti-Plastic Grain", d: "Organic micro-grain integration.", insight: "Subtle organic micro-grain to break artificial smoothness after heavy upscale." },
-      { t: "10. IP-Safe Metadata", d: "Technical export cleanup.", insight: "Technical export cleanup: no EXIF, no hidden camera data, clean production-ready JPG export." },
-      { t: "11. Anti-Halo Protection", d: "High-contrast edge protection.", insight: "Extra protection around high-contrast bright edges to reduce ugly glow/outline artifacts." },
-      { t: "12. Banding Protection", d: "Fine dithering in dark gradients.", insight: "Fine dithering in dark gradients, smoke, mist, and sky areas to reduce banding." },
-      { t: "13. Texture Engine", d: "Detail-safe surface finish.", insight: "Texture-preserving finish for rocks, fabric, skin, water, leaves, metal, jewelry, and product surfaces." },
-      { t: `14. Quality Gate`, d: "Final validation & reporting.", insight: `Final validation of ${rezolucija} dimensions, JPEG integrity, TXT report, CSV report, and ZIP validation report.` }
+      { t: '1. Lanczos Upscale', d: 'Direct premium interpolation.', insight: 'Direct premium LANCZOS interpolation to approx. 150MP by aspect ratio.' },
+      { t: '2. sRGB Conversion + ICC', d: 'Color profile embedding.', insight: 'Clean sRGB conversion with embedded sRGB ICC profile when available.' },
+      { t: '3. MedianFilter Cleanup', d: 'Texture-safe dirt reduction.', insight: 'Texture-safe MedianFilter cleanup to reduce compression dirt without destroying detail.' },
+      { t: '4. UnsharpMask Sharpness', d: 'Micro-contrast sharpening.', insight: 'Gentle UnsharpMask micro-contrast sharpening calibrated for 150MP output.' },
+      { t: '5. Color Grading', d: 'Commercial color & contrast tuning.', insight: 'Controlled premium color, contrast, and brightness tuning for commercial impact.' },
+      { t: '6. Highlight Rolloff', d: 'Compression of extreme highlights.', insight: 'Smooth compression of extreme highlights to protect lava, fire, neon, metal, glass, and bright edges.' },
+      { t: '7. Shadow Depth', d: 'Richer blacks and tactile detail.', insight: 'Controlled dark-value treatment for richer blacks while retaining tactile shadow detail.' },
+      { t: '8. Product Ad Polish', d: 'Final commercial refinement.', insight: 'Final restrained commercial refinement for premium stock / print presentation.' },
+      { t: '9. Anti-Plastic Grain', d: 'Organic micro-grain integration.', insight: 'Subtle organic micro-grain to break artificial smoothness after heavy upscale.' },
+      { t: '10. IP-Safe Metadata', d: 'Technical export cleanup.', insight: 'Technical export cleanup: no EXIF, no hidden camera data, clean production-ready JPG export.' },
+      { t: '11. Anti-Halo Protection', d: 'High-contrast edge protection.', insight: 'Extra protection around high-contrast bright edges to reduce ugly glow/outline artifacts.' },
+      { t: '12. Banding Protection', d: 'Fine dithering in dark gradients.', insight: 'Fine dithering in dark gradients, smoke, mist, and sky areas to reduce banding.' },
+      { t: '13. Texture Engine', d: 'Detail-safe surface finish.', insight: 'Texture-preserving finish for rocks, fabric, skin, water, leaves, metal, jewelry, and product surfaces.' },
+      { t: '14. Quality Gate', d: 'Final validation & reporting.', insight: 'Final validation of 150MP dimensions, JPEG integrity, TXT report, CSV report, and ZIP validation report.' }
     ];
-    
+
     return (
       <div className={`w-full max-w-[1200px] mx-auto mb-12 bg-gradient-to-b from-[#171e2c]/95 to-[#0d121b]/95 backdrop-blur-xl border rounded-[2rem] p-8 md:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-colors duration-500 ${borderClass}`}>
         <div className="text-center mb-10">
           <h2 className="text-3xl md:text-4xl font-black uppercase tracking-[0.2em] text-white">{title}</h2>
-          <p className={`text-[12px] md:text-[14px] font-bold uppercase tracking-[0.3em] mt-3 italic transition-colors duration-500 ${subtitleClass}`}>Technical Specifications</p>
+          <p className={`text-[12px] md:text-[14px] font-bold uppercase tracking-[0.3em] mt-3 italic ${subtitleClass}`}>Technical Specifications</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
           {specifikacije.map((item, i) => {
             const isOpen = otvoreniOpisi.includes(i);
             return (
-              <div key={i} onClick={() => {
-                setOtvoreniOpisi(prev => {
-                  const isNowOpen = !prev.includes(i);
-                  if (isNowOpen) { trackV8Action('manifest_read', { event_category: 'Engagement', event_label: item.t }); }
-                  return isNowOpen ? [...prev, i] : prev.filter(x => x !== i);
-                });
-              }}
-              className={`bg-[#121722]/90 border p-6 rounded-2xl transition-all duration-500 cursor-pointer relative overflow-hidden group ${isOpen ? glowClass : 'border-white/10 hover:border-white/25'}`}
-              >
+              <div key={i} onClick={() => setOtvoreniOpisi(prev => (prev.includes(i) ? prev.filter(x => x !== i) : [...prev, i]))} className={`bg-[#121722]/90 border p-6 rounded-2xl transition-all duration-500 cursor-pointer relative overflow-hidden ${isOpen ? glowClass : 'border-white/10 hover:border-white/25'}`}>
                 <div className="relative z-10 flex justify-between items-center">
                   <div>
-                    <h4 className={`text-[13px] md:text-[15px] font-black uppercase transition-colors duration-300 flex items-center gap-3 mb-2 ${isOpen ? primaryText : secondaryText}`}>
-                      <span className={`text-lg transition-colors duration-300 ${isOpen ? primaryText : secondaryText}`}>💎</span> {item.t}
-                    </h4>
-                    <p className={`text-[11px] md:text-[13px] font-medium leading-relaxed transition-colors duration-300 ${isOpen ? 'text-white' : 'text-slate-400'}`}>{item.d}</p>
+                    <h4 className={`text-[13px] md:text-[15px] font-black uppercase flex items-center gap-3 mb-2 ${isOpen ? primaryText : secondaryText}`}><span>💎</span> {item.t}</h4>
+                    <p className={`text-[11px] md:text-[13px] font-medium ${isOpen ? 'text-white' : 'text-slate-400'}`}>{item.d}</p>
                   </div>
-                  <div className={`ml-4 text-xs md:text-sm font-black transition-all duration-500 ${isOpen ? `rotate-180 ${primaryText} ${dropShadow}` : `${secondaryText} ${dropShadow}`}`}>▼</div>
+                  <div className={`ml-4 text-xs font-black transition-all ${isOpen ? `rotate-180 ${primaryText} ${dropShadow}` : `${secondaryText} ${dropShadow}`}`}>▼</div>
                 </div>
-                <div className={`grid transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] relative z-10 ${isOpen ? 'grid-rows-[1fr] mt-4 opacity-100 filter-none' : 'grid-rows-[0fr] opacity-0 blur-sm'}`}>
-                  <div className="overflow-hidden">
-                    <div className="pt-4 border-t border-white/10">
-                      <p className={`text-[11px] md:text-[12px] text-slate-300 font-mono leading-relaxed border-l-2 pl-3 transition-colors duration-500 ${secondaryText.replace('text-', 'border-')}`}>
-                        <span className={`font-bold transition-colors duration-500 ${primaryText}`}>Tech Insight:</span> {item.insight}
-                      </p>
-                    </div>
+                {isOpen && (
+                  <div className="pt-4 mt-4 border-t border-white/10">
+                    <p className={`text-[11px] md:text-[12px] text-slate-300 font-mono leading-relaxed border-l-2 pl-3 ${secondaryText.replace('text-', 'border-')}`}>
+                      <span className={`font-bold ${primaryText}`}>Tech Insight:</span> {item.insight}
+                    </p>
                   </div>
-                </div>
+                )}
               </div>
             );
           })}
         </div>
-
         <div className="mt-10 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a 
-            href="/VISIONARY_V10_ZIP_VALIDATION.txt" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            download 
-            className="flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all duration-300 shadow-lg hover:scale-105 bg-[#121722] text-slate-300 hover:text-white border border-white/20 hover:border-[#ff6a00]"
-          >
-            <DownloadCloud className="w-4 h-4 md:w-5 md:h-5 text-[#ff6a00]" />
-            DOWNLOAD ZIP VALIDATION
-          </a>
-          <a 
-            href="/PREMIUM ENTERPRISE LICENSE.pdf" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            download 
-            className="flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all duration-300 shadow-lg hover:scale-105 bg-[#121722] text-slate-300 hover:text-white border border-white/20 hover:border-[#ff6a00]"
-          >
-            <DownloadCloud className="w-4 h-4 md:w-5 md:h-5 text-[#ff6a00]" />
-            DOWNLOAD LICENSE
-          </a>
+          <a href="/VISIONARY_V10_ZIP_VALIDATION.txt" target="_blank" rel="noopener noreferrer" download className="flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all shadow-lg hover:scale-105 bg-[#121722] text-slate-300 hover:text-white border border-white/20 hover:border-[#ff6a00]"><DownloadCloud className="w-4 h-4 text-[#ff6a00]" /> DOWNLOAD ZIP VALIDATION</a>
+          <a href="/PREMIUM ENTERPRISE LICENSE.pdf" target="_blank" rel="noopener noreferrer" download className="flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all shadow-lg hover:scale-105 bg-[#121722] text-slate-300 hover:text-white border border-white/20 hover:border-[#ff6a00]"><DownloadCloud className="w-4 h-4 text-[#ff6a00]" /> DOWNLOAD LICENSE</a>
         </div>
       </div>
     );
   };
 
-  const renderV10BillboardBundle = () => (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="w-full max-w-[1200px] mx-auto mb-12 bg-gradient-to-b from-[#171e2c] to-[#0d121b] border border-blue-500/30 rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.55)] font-sans flex flex-col md:flex-row relative z-10">
-      <div className="w-full md:w-[35%] bg-[#121722]/90 border-b md:border-b-0 md:border-r border-blue-500/25 p-6 md:p-8 flex flex-col relative rounded-t-[2rem] md:rounded-l-[2rem] md:rounded-tr-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent rounded-t-[2rem] md:rounded-l-[2rem] md:rounded-tr-none pointer-events-none"></div>
-        <div className="relative z-10">
-          <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.4)] mb-6 border border-emerald-400/50"><Diamond className="text-white w-7 h-7" strokeWidth={2} /></div>
-          <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-widest leading-tight mb-2">V10 Billboard Mockups Bundle</h2>
-          <p className="text-emerald-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mb-8">The Pinnacle of 150MP Resolution</p>
-          <div className="space-y-3">
-            <p className="text-slate-400 text-[10px] uppercase font-black tracking-widest mb-3">Format Collection</p>
-            <div className="flex items-start gap-4 bg-[#0d121b] border-2 border-emerald-500/50 p-5 md:p-6 rounded-2xl shadow-[0_15px_35px_rgba(0,0,0,0.85),0_0_25px_rgba(16,185,129,0.2)] md:-ml-10 lg:-ml-14 md:w-[calc(100%+2.5rem)] lg:w-[calc(100%+3.5rem)] relative z-30 transition-transform duration-300 hover:scale-[1.02]">
-              <Monitor className="text-emerald-400 w-7 h-7 shrink-0 mt-1 drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-              <div><p className="text-white text-sm md:text-base font-black tracking-wider leading-relaxed uppercase">20 files in 150MP &amp; 20 files in 4K UHD all 40 files in 16:9 Aspect Ratio</p></div>
-            </div>
-          </div>
+  const renderBundleBanner = ({ iconBg, borderCol, accentText, title, formatSpec, badgeLabel, bodyTitle, bodyDesc, IconComp = Diamond }) => (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className={`w-full max-w-[1200px] mx-auto mb-12 bg-gradient-to-b from-[#171e2c] to-[#0d121b] border ${borderCol} rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.55)] font-sans flex flex-col md:flex-row relative z-10`}>
+      <div className="w-full md:w-[35%] bg-[#121722]/90 border-b md:border-b-0 md:border-r border-white/10 p-6 md:p-8 flex flex-col relative rounded-t-[2rem] md:rounded-l-[2rem] md:rounded-tr-none">
+        <div className={`w-14 h-14 ${iconBg} rounded-2xl flex items-center justify-center mb-6 border border-white/30`}><IconComp className="text-white w-7 h-7" strokeWidth={2} /></div>
+        <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-widest leading-tight mb-2">{title}</h2>
+        <p className={`${accentText} text-[10px] md:text-xs font-bold uppercase tracking-widest mb-8`}>The Pinnacle of 150MP Resolution</p>
+        <div className={`flex items-start gap-4 bg-[#0d121b] border-2 ${borderCol} p-5 md:p-6 rounded-2xl md:-ml-10 lg:-ml-14 md:w-[calc(100%+2.5rem)] lg:w-[calc(100%+3.5rem)] relative z-30`}>
+          <Monitor className={`${accentText} w-7 h-7 shrink-0 mt-1`} />
+          <div><p className="text-white text-sm md:text-base font-black tracking-wider leading-relaxed uppercase">{formatSpec}</p></div>
         </div>
       </div>
       <div className="w-full md:w-[65%] p-6 md:p-8 flex flex-col justify-center relative">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 w-fit mb-6"><ShieldCheck className="w-4 h-4 text-emerald-400" /><span className="text-[10px] font-black tracking-widest text-emerald-300 uppercase">High-End Out-Of-Home Showcase</span></div>
-        <div className="text-slate-300 text-[13px] md:text-sm leading-relaxed mb-6 font-medium text-justify space-y-3">
-          <p className="text-white font-black">V10 BILLBOARD MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD</p>
-          <p>A premium collection of 20 renders featuring mega-scale outdoor displays and urban billboards in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.</p>
-          <p>Ideal for high-visibility luxury ad campaigns, epic city-scale showcases, and extreme macro cropping. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.</p>
-        </div>
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-white/15 to-transparent my-6"></div>
-        <ul className="space-y-4">
-          <li className="flex items-start gap-3"><div className="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0"><CheckCircle2 className="w-3 h-3 text-emerald-400" /></div><span className="text-white text-xs md:text-sm font-bold tracking-wide">20 premium visuals, each available in 150 MP and 4K UHD versions.</span></li>
-          <li className="flex items-start gap-3"><div className="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0"><CheckCircle2 className="w-3 h-3 text-emerald-400" /></div><span className="text-white text-xs md:text-sm font-bold tracking-wide">Test your client logo &amp; headline live on every package below before checkout.</span></li>
-        </ul>
-      </div>
-    </motion.div>
-  );
-
-  const renderV10WallBundle = () => (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="w-full max-w-[1200px] mx-auto mb-12 bg-gradient-to-b from-[#171e2c] to-[#0d121b] border border-blue-500/35 rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.55)] font-sans flex flex-col md:flex-row relative z-10">
-      <div className="w-full md:w-[35%] bg-[#121722]/90 border-b md:border-b-0 md:border-r border-blue-500/25 p-6 md:p-8 flex flex-col relative rounded-t-[2rem] md:rounded-l-[2rem] md:rounded-tr-none">
-        <div className="relative z-10">
-          <div className="w-14 h-14 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-2xl flex items-center justify-center shadow-[0_0_30px_rgba(59,130,246,0.4)] mb-6 border border-blue-400/50"><Diamond className="text-white w-7 h-7" strokeWidth={2} /></div>
-          <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-widest leading-tight mb-2">V10 Wall Mockups Bundle</h2>
-          <p className="text-cyan-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mb-8">The Pinnacle of 150MP Resolution</p>
-          <div className="space-y-3">
-            <p className="text-slate-400 text-[10px] uppercase font-black tracking-widest mb-3">Format Collection</p>
-            <div className="flex items-start gap-4 bg-[#0d121b] border-2 border-blue-500/50 p-5 md:p-6 rounded-2xl shadow-[0_15px_35px_rgba(0,0,0,0.85),0_0_25px_rgba(59,130,246,0.25)] md:-ml-10 lg:-ml-14 md:w-[calc(100%+2.5rem)] lg:w-[calc(100%+3.5rem)] relative z-30">
-              <Monitor className="text-blue-400 w-7 h-7 shrink-0 mt-1" />
-              <div><p className="text-white text-sm md:text-base font-black tracking-wider leading-relaxed uppercase">10 files in 150MP &amp; 10 files in 4K all 20 files in 16:9 Aspect Ratio</p></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="w-full md:w-[65%] p-6 md:p-8 flex flex-col justify-center relative">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 w-fit mb-6"><ShieldCheck className="w-4 h-4 text-blue-400" /><span className="text-[10px] font-black tracking-widest text-blue-300 uppercase">High-End Architectural Showcase</span></div>
-        <div className="text-slate-300 text-[13px] md:text-sm leading-relaxed mb-6 font-medium text-justify space-y-3">
-          <p className="text-white font-black">V10 WALL MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD</p>
-          <p>A premium collection of 20 renders featuring high-end exterior &amp; interior architectural wall displays in a 16:9 aspect ratio. No text, watermarks, or logos. Includes full commercial usage rights.</p>
-        </div>
-      </div>
-    </motion.div>
-  );
-
-  const renderV10UiUxBundle = () => (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="w-full max-w-[1200px] mx-auto mb-12 bg-gradient-to-b from-[#171e2c] to-[#0d121b] border border-cyan-500/35 rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.55)] font-sans flex flex-col md:flex-row relative z-10">
-      <div className="w-full md:w-[35%] bg-[#121722]/90 border-b md:border-b-0 md:border-r border-cyan-500/25 p-6 md:p-8 flex flex-col relative rounded-t-[2rem] md:rounded-l-[2rem] md:rounded-tr-none">
-        <div className="relative z-10">
-          <div className="w-14 h-14 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-2xl flex items-center justify-center mb-6 border border-cyan-400/50"><LayoutGrid className="text-white w-7 h-7" strokeWidth={2} /></div>
-          <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-widest leading-tight mb-2">V10 Images Bundle</h2>
-          <p className="text-cyan-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mb-8">The Pinnacle of 150MP Resolution</p>
-          <div className="flex items-start gap-4 bg-[#0d121b] border-2 border-cyan-500/50 p-5 md:p-6 rounded-2xl md:-ml-10 lg:-ml-14 md:w-[calc(100%+2.5rem)] lg:w-[calc(100%+3.5rem)] relative z-30">
-            <Monitor className="text-cyan-400 w-7 h-7 shrink-0 mt-1" />
-            <div><p className="text-white text-sm md:text-base font-black tracking-wider leading-relaxed uppercase">10 files in 150MP &amp; 10 files in 4K all 20 files in 16:9 Aspect Ratio</p></div>
-          </div>
-        </div>
-      </div>
-      <div className="w-full md:w-[65%] p-6 md:p-8 flex flex-col justify-center relative">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 w-fit mb-6"><ShieldCheck className="w-4 h-4 text-cyan-400" /><span className="text-[10px] font-black tracking-widest text-cyan-300 uppercase">High-End Digital Showcase</span></div>
+        <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border ${borderCol} w-fit mb-6`}><ShieldCheck className={`w-4 h-4 ${accentText}`} /><span className={`text-[10px] font-black tracking-widest uppercase ${accentText}`}>{badgeLabel}</span></div>
         <div className="text-slate-300 text-[13px] md:text-sm leading-relaxed font-medium text-justify space-y-3">
-          <p className="text-white font-black">V10 IMAGES BUNDLE — 150 MP MASTER + 4K UHD</p>
-          <p>A premium collection of 20 high-end IMAGES and digital product presentations in 150 MP + 4K UHD. Click &quot;Test Your Logo / Text&quot; on any bundle below to preview your UI headline live.</p>
-        </div>
-      </div>
-    </motion.div>
-  );
-
-  const renderV10ExecutiveBundle = () => (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }} className="w-full max-w-[1200px] mx-auto mb-12 bg-gradient-to-b from-[#171e2c] to-[#0d121b] border border-violet-500/35 rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.55)] font-sans flex flex-col md:flex-row relative z-10">
-      <div className="w-full md:w-[35%] bg-[#121722]/90 border-b md:border-b-0 md:border-r border-violet-500/25 p-6 md:p-8 flex flex-col relative rounded-t-[2rem] md:rounded-l-[2rem] md:rounded-tr-none">
-        <div className="relative z-10">
-          <div className="w-14 h-14 bg-gradient-to-br from-violet-600 to-fuchsia-500 rounded-2xl flex items-center justify-center mb-6 border border-violet-400/50"><Diamond className="text-white w-7 h-7" strokeWidth={2} /></div>
-          <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-widest leading-tight mb-2">V10 Executive Plaques Bundle</h2>
-          <p className="text-fuchsia-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mb-8">The Pinnacle of 150MP Resolution</p>
-          <div className="flex items-start gap-4 bg-[#0d121b] border-2 border-violet-500/50 p-5 md:p-6 rounded-2xl md:-ml-10 lg:-ml-14 md:w-[calc(100%+2.5rem)] lg:w-[calc(100%+3.5rem)] relative z-30">
-            <Monitor className="text-violet-400 w-7 h-7 shrink-0 mt-1" />
-            <div><p className="text-white text-sm md:text-base font-black tracking-wider leading-relaxed uppercase">10 files in 150MP &amp; 10 files in 4K all 20 files in 16:9 Aspect Ratio</p></div>
-          </div>
-        </div>
-      </div>
-      <div className="w-full md:w-[65%] p-6 md:p-8 flex flex-col justify-center relative">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-violet-500/10 border border-violet-500/30 w-fit mb-6"><ShieldCheck className="w-4 h-4 text-violet-400" /><span className="text-[10px] font-black tracking-widest text-violet-300 uppercase">High-End Corporate Showcase</span></div>
-        <div className="text-slate-300 text-[13px] md:text-sm leading-relaxed font-medium text-justify space-y-3">
-          <p className="text-white font-black">V10 EXECUTIVE PLAQUES BUNDLE — 150 MP MASTER + 4K UHD</p>
-          <p>Prestigious unmarked optical glass and metal executive plaques in 150MP + 4K UHD. Click &quot;Test Your Logo / Text&quot; on any card below to preview etched crystal or 24K gold engraving live.</p>
+          <p className="text-white font-black">{bodyTitle}</p>
+          <p>{bodyDesc}</p>
+          <p className="text-xs text-amber-200 font-bold">💡 Click any image or small thumbnail below to open the 3x/5x 150MP Optical Loupe + Full-Screen &quot;+ Mix&quot; picker ($349 for 20 scenes).</p>
         </div>
       </div>
     </motion.div>
@@ -539,101 +660,134 @@ export default function StandardMocup() {
       return <div className="w-full text-center py-20 text-slate-400 font-black uppercase tracking-widest">Awaiting Assets. Radar is clear.</div>;
     }
 
-    let mainColorClass = "text-amber-400";
-    let borderClass = "border-amber-500/25";
-    let hoverShadow = "hover:shadow-[0_20px_50px_rgba(245,158,11,0.18)]";
-    let cardShadow = "shadow-[0_15px_40px_rgba(0,0,0,0.5)]";
-    let gradientBg = "bg-gradient-to-r from-amber-500 to-orange-500";
-    let btnBg = "bg-gradient-to-r from-amber-400 to-orange-500 text-[#121722]";
-    let badgeText = "150MP ULTRA";
-    let hoverBorder = "hover:border-amber-400/60";
-    
+    let mainColorClass = 'text-amber-400'; let borderClass = 'border-amber-500/25'; let hoverShadow = 'hover:shadow-[0_20px_50px_rgba(245,158,11,0.18)]';
+    let gradientBg = 'bg-gradient-to-r from-amber-500 to-orange-500'; let btnBg = 'bg-gradient-to-r from-amber-400 to-orange-500 text-[#121722]';
+    let badgeText = '150MP ULTRA'; let hoverBorder = 'hover:border-amber-400/60'; let sectionName = 'MOCKUPS';
+
     if (tabId === 'ultra3') {
-      mainColorClass = "text-emerald-400"; borderClass = "border-emerald-500/25"; hoverShadow = "hover:shadow-[0_20px_50px_rgba(16,185,129,0.2)]";
-      gradientBg = "bg-gradient-to-r from-emerald-500 to-teal-400"; btnBg = "bg-gradient-to-r from-emerald-500 to-teal-400 text-[#121722]";
-      badgeText = "150MP BILLBOARD"; hoverBorder = "hover:border-emerald-400/60";
+      mainColorClass = 'text-emerald-400'; borderClass = 'border-emerald-500/25'; hoverShadow = 'hover:shadow-[0_20px_50px_rgba(16,185,129,0.2)]';
+      gradientBg = 'bg-gradient-to-r from-emerald-500 to-teal-400'; btnBg = 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#121722]';
+      badgeText = '150MP BILLBOARD'; hoverBorder = 'hover:border-emerald-400/60'; sectionName = 'MOCKUP • BILLBOARD';
     } else if (tabId === 'ultra4') {
-      mainColorClass = "text-blue-400"; borderClass = "border-blue-500/25"; hoverShadow = "hover:shadow-[0_20px_50px_rgba(59,130,246,0.2)]";
-      gradientBg = "bg-gradient-to-r from-blue-600 to-cyan-500"; btnBg = "bg-gradient-to-r from-blue-600 to-cyan-500 text-white";
-      badgeText = "150MP ARCHITECTURE"; hoverBorder = "hover:border-blue-400/60";
+      mainColorClass = 'text-blue-400'; borderClass = 'border-blue-500/25'; hoverShadow = 'hover:shadow-[0_20px_50px_rgba(59,130,246,0.2)]';
+      gradientBg = 'bg-gradient-to-r from-blue-600 to-cyan-500'; btnBg = 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white';
+      badgeText = '150MP ARCHITECTURE'; hoverBorder = 'hover:border-blue-400/60'; sectionName = 'MOCKUP • WALL';
     } else if (tabId === 'ultra5') {
-      mainColorClass = "text-violet-400"; borderClass = "border-violet-500/25"; hoverShadow = "hover:shadow-[0_20px_50px_rgba(139,92,246,0.2)]";
-      gradientBg = "bg-gradient-to-r from-violet-600 to-fuchsia-500"; btnBg = "bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white";
-      badgeText = "150MP EXECUTIVE EXTREME"; hoverBorder = "hover:border-violet-400/60";
+      mainColorClass = 'text-violet-400'; borderClass = 'border-violet-500/25'; hoverShadow = 'hover:shadow-[0_20px_50px_rgba(139,92,246,0.2)]';
+      gradientBg = 'bg-gradient-to-r from-violet-600 to-fuchsia-500'; btnBg = 'bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white';
+      badgeText = '150MP EXECUTIVE EXTREME'; hoverBorder = 'hover:border-violet-400/60'; sectionName = 'MOCKUP • PLAQUE';
     } else if (tabId === 'uiux') {
-      mainColorClass = "text-cyan-400"; borderClass = "border-cyan-500/25"; hoverShadow = "hover:shadow-[0_20px_50px_rgba(6,182,212,0.2)]";
-      gradientBg = "bg-gradient-to-r from-cyan-500 to-blue-500"; btnBg = "bg-gradient-to-r from-cyan-500 to-blue-500 text-white";
-      badgeText = "150MP IMAGES"; hoverBorder = "hover:border-cyan-400/60";
+      mainColorClass = 'text-cyan-400'; borderClass = 'border-cyan-500/25'; hoverShadow = 'hover:shadow-[0_20px_50px_rgba(6,182,212,0.2)]';
+      gradientBg = 'bg-gradient-to-r from-cyan-500 to-blue-500'; btnBg = 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white';
+      badgeText = '150MP IMAGES'; hoverBorder = 'hover:border-cyan-400/60'; sectionName = 'MOCKUP • UI/UX';
     }
 
     return (
       <>
         {paketiZaRender.map((paket) => {
           const isOwned = kupljeniPaketiIds?.includes(paket.id) || paket.isFree || parseFloat(paket.cena) === 0;
+          const coverMixUid = `mockup_${paket.id}_COVER`;
+          const coverMixObj = {
+            uid: coverMixUid,
+            storeSection: sectionName,
+            paketId: paket.id,
+            paketTitle: paket.nazivEn || 'Commercial Mockup',
+            volTitle: paket.volume || '',
+            slotLabel: 'COVER',
+            imageUrl: toFastWebp(paket.previewUrl, 600)
+          };
+
+          const validThumbItems = [];
+          (paket.primeri || []).slice(0, 10).forEach((imgUrl, idx) => {
+            if (imgUrl) {
+              validThumbItems.push({
+                url: imgUrl,
+                meta: {
+                  uid: `mockup_${paket.id}_SLOT_${idx + 1}`,
+                  storeSection: sectionName,
+                  paketId: paket.id,
+                  paketTitle: paket.nazivEn || 'Commercial Mockup',
+                  volTitle: paket.volume || '',
+                  slotLabel: `#${idx + 1}`,
+                  imageUrl: toFastWebp(imgUrl, 500)
+                }
+              });
+            }
+          });
+
+          const openCardFullGallery = () => {
+            const imgs = [];
+            const metas = [];
+            if (paket.previewUrl) { imgs.push(paket.previewUrl); metas.push(coverMixObj); }
+            validThumbItems.forEach((it) => {
+              if (it.url !== paket.previewUrl) { imgs.push(it.url); metas.push(it.meta); }
+            });
+            openGalleryLightbox(imgs, 0, paket.nazivEn || '150MP Mockup', metas);
+          };
 
           return (
-            <div key={paket.id} className={`bg-gradient-to-b from-[#171e2c] to-[#0d121b] rounded-[2.5rem] border ${borderClass} overflow-hidden ${cardShadow} ${hoverShadow} transition-all flex flex-col relative w-full lg:w-[calc(50%-1.5rem)]`}>
-              
+            <div key={paket.id} className={`bg-gradient-to-b from-[#171e2c] to-[#0d121b] rounded-[2.5rem] border ${borderClass} overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.5)] ${hoverShadow} transition-all flex flex-col relative w-full lg:w-[calc(50%-1.5rem)]`}>
               <div className="p-4 md:p-5 relative">
                 {paket.volume && (
-                  <div className={`absolute top-8 left-8 z-10 ${gradientBg} text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full shadow-lg`}>
-                    {paket.volume}
-                  </div>
+                  <div className={`absolute top-8 left-8 z-10 ${gradientBg} text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full shadow-lg`}>{paket.volume}</div>
                 )}
                 <div className="absolute top-8 right-8 z-10 flex flex-col items-end gap-2">
-                  <div className={`${gradientBg} text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full shadow-lg`}>
-                    {badgeText}
-                  </div>
+                  <div className={`${gradientBg} text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full shadow-lg`}>{badgeText}</div>
                   {paket.kategorijaEn && (
-                    <div className={`bg-[#121722]/90 backdrop-blur-md border ${borderClass} ${mainColorClass} text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full`}>
-                      {paket.kategorijaEn}
-                    </div>
+                    <div className={`bg-[#121722]/90 backdrop-blur-md border ${borderClass} ${mainColorClass} text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full`}>{paket.kategorijaEn}</div>
                   )}
                 </div>
 
-                <div className="w-full aspect-[16/9] rounded-2xl overflow-hidden cursor-pointer relative group border border-[#ff6a00]/40 hover:border-[#ff6a00] transition-colors" onClick={() => setFullScreenImageUrl(paket.previewUrl)}>
-                  <motion.img 
-                    src={paket.previewUrl} 
-                    alt={paket.nazivEn} 
-                    className="w-full h-full object-cover transform-gpu will-change-transform" 
-                    style={{ WebkitBackfaceVisibility: 'hidden', WebkitTransform: 'translateZ(0)' }}
+                <div className="w-full aspect-[16/9] rounded-2xl overflow-hidden cursor-zoom-in relative group border border-[#ff6a00]/40 hover:border-[#ff6a00] transition-colors" onClick={openCardFullGallery}>
+                  <motion.img
+                    src={paket.previewUrl}
+                    alt={paket.nazivEn}
+                    className="w-full h-full object-cover transform-gpu will-change-transform"
                     animate={{ scale: [1, 1.05, 1] }}
-                    transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+                    transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
                   />
-                  
-                  <div className="absolute inset-0 bg-[#0d121b]/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-20">
-                    <Zap className="text-[#ff6a00] w-12 h-12 drop-shadow-[0_0_15px_rgba(255,106,0,0.85)]" />
+                  <div className="absolute inset-0 bg-[#0d121b]/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-20 pointer-events-none">
+                    <span className="px-3.5 py-1.5 rounded-full bg-[#0B0E14]/90 border border-amber-400/60 text-[10px] font-black uppercase tracking-widest text-amber-300 flex items-center gap-1.5 shadow-xl">
+                      <Search size={13} /> Inspect Full-Screen + 3x/5x Loupe + Mix
+                    </span>
                   </div>
 
-                  {/* 🔥 DUGME NA SLICI ZA LIVE LOGO / HEADLINE PREVIEW 🔥 */}
+                  <V10ScenePickButton selected={isSceneInMix(coverMixUid)} onToggle={() => toggleSceneInMix(coverMixObj)} className="absolute bottom-3 left-3" />
+
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      trackV8Action('live_brand_tester_opened', { asset_name: paket.nazivEn });
-                      setLiveTesterPaket(paket);
-                    }}
+                    onClick={(e) => { e.stopPropagation(); trackV8Action('live_brand_tester_opened', { asset_name: paket.nazivEn }); setLiveTesterPaket(paket); }}
                     className="absolute bottom-3 right-3 z-30 px-4 py-2 rounded-xl bg-[#0b0f17]/90 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/60 text-[10px] font-black uppercase tracking-widest shadow-lg flex items-center gap-1.5 transition cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" /> Test Your Logo / Text Live
                   </button>
                 </div>
 
-                {paket.primeri && paket.primeri.length > 0 && (
-                  <div className="grid grid-cols-5 gap-4 md:gap-6 mt-6">
-                    {paket.primeri.slice(0, 10).map((imgUrl, idx) => (
-                      <div 
-                        key={idx} 
-                        onClick={(e) => { e.stopPropagation(); setFullScreenImageUrl(imgUrl); }}
+                {validThumbItems.length > 0 && (
+                  <div className="grid grid-cols-5 gap-3 md:gap-4 mt-5">
+                    {validThumbItems.map((item, idx) => (
+                      <div
+                        key={item.meta.uid}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openGalleryLightbox(
+                            validThumbItems.map(it => it.url),
+                            idx,
+                            `${paket.nazivEn || 'Mockup'} — THUMBNAILS`,
+                            validThumbItems.map(it => it.meta)
+                          );
+                        }}
                         className={`relative cursor-zoom-in group rounded-xl overflow-hidden border border-white/15 ${hoverBorder} transition-all duration-300 aspect-square bg-[#0d121b] shadow-lg`}
                       >
-                        <motion.img 
-                          src={imgUrl} 
-                          alt={`Preview ${idx + 1}`} 
+                        <motion.img
+                          src={item.url}
+                          alt={`Preview ${idx + 1}`}
                           className="w-full h-full object-cover transform-gpu will-change-transform"
-                          animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: (idx % 3) * 0.4 }}
+                          animate={{ scale: [1, 1.15, 1] }}
+                          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut', delay: (idx % 3) * 0.4 }}
                         />
+                        <V10ScenePickButton compact selected={isSceneInMix(item.meta.uid)} onToggle={() => toggleSceneInMix(item.meta)} className="absolute top-1 left-1" />
+                        <span className="absolute bottom-0.5 right-1 text-[8px] font-black text-amber-300 bg-black/80 px-1 rounded z-20">{item.meta.slotLabel}</span>
                       </div>
                     ))}
                   </div>
@@ -647,58 +801,30 @@ export default function StandardMocup() {
                 </h3>
 
                 <div className={`bg-[#121722] border ${borderClass} rounded-xl p-3 mb-3 flex items-center justify-between gap-2`}>
-                  <div className="flex items-center gap-2">
-                    <Aperture size={14} className={`${mainColorClass} shrink-0`} />
-                    <span className={`text-[9px] md:text-[10px] ${mainColorClass} font-black uppercase tracking-widest`}>150 MEGAPIXELS (V10 ENGINE)</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setLiveTesterPaket(paket)}
-                    className="text-[10px] font-black uppercase tracking-wider text-amber-300 hover:underline cursor-pointer flex items-center gap-1"
-                  >
-                    <Sparkles size={12} /> Try Logo Live →
-                  </button>
+                  <div className="flex items-center gap-2"><Aperture size={14} className={`${mainColorClass} shrink-0`} /><span className={`text-[9px] md:text-[10px] ${mainColorClass} font-black uppercase tracking-widest`}>150 MEGAPIXELS (V10 ENGINE)</span></div>
+                  <button type="button" onClick={() => setLiveTesterPaket(paket)} className="text-[10px] font-black uppercase tracking-wider text-amber-300 hover:underline cursor-pointer flex items-center gap-1"><Sparkles size={12} /> Try Logo Live →</button>
                 </div>
 
                 <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-3 mb-5 flex items-center gap-2">
                   <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
-                  <span className="text-[9px] md:text-[10px] text-emerald-400 font-black uppercase tracking-widest">INCLUDES FULL COMMERCIAL RIGHTS LICENSE AND 100% IP-SAFE METADATA CLEANUP</span>
+                  <span className="text-[9px] md:text-[10px] text-emerald-400 font-black uppercase tracking-widest">INCLUDES FULL COMMERCIAL RIGHTS LICENSE &amp; 100% IP-SAFE METADATA CLEANUP</span>
                 </div>
 
-                <p className="text-[10px] md:text-[11px] text-slate-300 font-bold uppercase tracking-widest mb-8 leading-relaxed whitespace-pre-line">
-                  {paket.opisEn}
-                </p>
+                <p className="text-[10px] md:text-[11px] text-slate-300 font-bold uppercase tracking-widest mb-8 leading-relaxed whitespace-pre-line">{paket.opisEn}</p>
 
                 <div className="flex flex-wrap items-end justify-between gap-3 mt-auto pt-6 border-t border-white/10">
                   <div>
-                    <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1">
-                      <ShieldCheck size={10} className="text-emerald-400"/> FULL COMMERCIAL RIGHTS
-                    </p>
+                    <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1"><ShieldCheck size={10} className="text-emerald-400" /> FULL COMMERCIAL RIGHTS</p>
                     <p className={`text-3xl md:text-4xl font-black ${mainColorClass} drop-shadow-md`}>${getGlobalCena(paket.cena)}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setLiveTesterPaket(paket)}
-                      className="px-4 py-4 rounded-xl font-black text-[10px] md:text-[11px] uppercase tracking-wider bg-[#121722] hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/50 transition-all flex items-center gap-1.5 cursor-pointer"
-                    >
+                    <button type="button" onClick={() => setLiveTesterPaket(paket)} className="px-4 py-4 rounded-xl font-black text-[10px] md:text-[11px] uppercase tracking-wider bg-[#121722] hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/50 transition-all flex items-center gap-1.5 cursor-pointer">
                       <Sparkles size={14} /> TEST LOGO
                     </button>
-
-                    <button 
-                      onClick={() => {
-                        if (isAdmin || isOwned) {
-                          window.open(paket.zipLink, '_blank');
-                        } else {
-                          prijavaIKupovina(paket);
-                        }
-                      }} 
-                      className={`px-6 py-4 rounded-xl font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all flex items-center gap-2 hover:scale-105 cursor-pointer ${
-                        (!isAdmin && isOwned) 
-                          ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#121722] shadow-[0_0_20px_rgba(16,185,129,0.3)]' 
-                          : btnBg
-                      }`}
+                    <button
+                      onClick={() => { if (isAdmin || isOwned) otvoriSiguranDownload(paket); else prijavaIKupovina(paket); }}
+                      className={`px-6 py-4 rounded-xl font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all flex items-center gap-2 hover:scale-105 cursor-pointer ${(!isAdmin && isOwned) ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#121722]' : btnBg}`}
                     >
                       {(isAdmin || isOwned) ? <><DownloadCloud size={16} /> DOWNLOAD</> : <><Diamond size={16} /> GET ACCESS</>}
                     </button>
@@ -707,12 +833,8 @@ export default function StandardMocup() {
 
                 {isAdmin && (
                   <div className="mt-6 pt-4 border-t border-red-500/20 flex justify-between gap-3">
-                    <button onClick={() => startEditPaket(paket)} className="flex-1 bg-[#121722] hover:bg-white text-slate-300 hover:text-[#121722] py-3 rounded-xl transition-all border border-white/15 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer">
-                      EDIT <Edit size={14} />
-                    </button>
-                    <button onClick={() => obrisiPaket(paket.id)} className="flex-1 bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white py-3 rounded-xl transition-all border border-red-500/30 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer">
-                      REMOVE <Trash2 size={14} />
-                    </button>
+                    <button onClick={() => startEditPaket(paket)} className="flex-1 bg-[#121722] hover:bg-white text-slate-300 hover:text-[#121722] py-3 rounded-xl border border-white/15 text-[10px] font-black uppercase flex items-center justify-center gap-2 cursor-pointer">EDIT <Edit size={14} /></button>
+                    <button onClick={() => obrisiPaket(paket.id)} className="flex-1 bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white py-3 rounded-xl border border-red-500/30 text-[10px] font-black uppercase flex items-center justify-center gap-2 cursor-pointer">REMOVE <Trash2 size={14} /></button>
                   </div>
                 )}
               </div>
@@ -723,47 +845,38 @@ export default function StandardMocup() {
     );
   };
 
-  let seoTitle = "150MP Commercial Mockups | AI Tools Pro Smart";
-  let seoDesc = "150MP Billboard, Architectural Wall, and Executive Glass Plaque Mockups engineered for B2B presentations and enterprise campaigns.";
-
-  if (activeTab === 'ultra3') {
-    seoTitle = "150MP Billboard Mockups | V10 Master Engine";
-    seoDesc = "150MP Billboard Mockups for mega-scale out-of-home advertising campaigns and 4K UHD digital presentations.";
-  } else if (activeTab === 'ultra4') {
-    seoTitle = "150MP Architectural Wall Mockups | V10 Master Engine";
-    seoDesc = "150MP Architectural Wall Mockups for luxury retail displays, museum exhibitions, and indoor branding.";
-  } else if (activeTab === 'ultra5') {
-    seoTitle = "150MP Executive Plaques Extreme | V10 Master Engine";
-    seoDesc = "150MP Executive Glass Plaques for corporate achievements, enterprise certifications, and prestigious B2B showcases.";
-  } else if (activeTab === 'uiux') {
-    seoTitle = "150MP Commercial Images Bundles | V10 Master Engine";
-    seoDesc = "150MP + 4K UHD commercial visual bundles engineered for SaaS portfolios and digital product architecture.";
-  } 
+  let seoTitle = '150MP Commercial Mockups | AI Tools Pro Smart';
+  let seoDesc = '150MP Billboard, Architectural Wall, and Executive Glass Plaque Mockups engineered for B2B presentations and enterprise campaigns.';
+  if (activeTab === 'ultra3') seoTitle = '150MP Billboard Mockups | V10 Master Engine';
+  else if (activeTab === 'ultra4') seoTitle = '150MP Architectural Wall Mockups | V10 Master Engine';
+  else if (activeTab === 'ultra5') seoTitle = '150MP Executive Plaques Extreme | V10 Master Engine';
+  else if (activeTab === 'uiux') seoTitle = '150MP Commercial Images Bundles | V10 Master Engine';
 
   return (
     <div className="min-h-screen bg-[#121722] font-sans text-white relative transition-all duration-1000 ease-in-out">
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDesc} />
-        <meta name="thumbnail" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-        <meta property="og:title" content={seoTitle} />
-        <meta property="og:description" content={seoDesc} />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-        <meta property="og:url" content="https://aitoolsprosmart.com/standard-mockup" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
         <link rel="canonical" href="https://aitoolsprosmart.com/standard-mockup" />
       </Helmet>
 
-      {activeTab === 'ultra3' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 transition-opacity duration-1000 opacity-35" src="/vertical_trece_dugme.mp4" />)}
-      {activeTab === 'ultra4' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 transition-opacity duration-1000 opacity-35" src="/vertical_cetvrto_dugme.mp4" />)}
-      {activeTab === 'ultra5' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 transition-opacity duration-1000 opacity-35" src="/VERTIKAL_GLASS.mp4" />)}
-      {activeTab === 'uiux' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 transition-opacity duration-1000 opacity-35" src="/vertical_drugo_dugme.mp4" />)}
+      {activeTab === 'ultra3' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 opacity-35" src="/vertical_trece_dugme.mp4" />)}
+      {activeTab === 'ultra4' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 opacity-35" src="/vertical_cetvrto_dugme.mp4" />)}
+      {activeTab === 'ultra5' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 opacity-35" src="/VERTIKAL_GLASS.mp4" />)}
+      {activeTab === 'uiux' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 opacity-35" src="/vertical_drugo_dugme.mp4" />)}
+      <div className="fixed inset-0 bg-[#121722]/75 z-0 pointer-events-none" />
 
-      <div className="fixed inset-0 bg-[#121722]/75 z-0 pointer-events-none"></div>
-
-      <div className="relative z-10 pt-32 pb-24 px-6">
-        <FullScreenLightbox imageUrl={fullScreenImageUrl} onClose={() => setFullScreenImageUrl(null)} />
+      <div className="relative z-10 pt-28 pb-28 px-4 sm:px-6">
+        {lightboxState.isOpen && (
+          <FullScreenLightbox
+            images={lightboxState.images}
+            currentIndex={lightboxState.currentIndex}
+            title={lightboxState.title}
+            mixItemsMeta={lightboxState.mixItemsMeta}
+            onSelectIndex={(newIdx) => setLightboxState(prev => ({ ...prev, currentIndex: newIdx }))}
+            onClose={() => setLightboxState({ isOpen: false, images: [], currentIndex: 0, title: '', mixItemsMeta: [] })}
+          />
+        )}
 
         <V10LiveBrandTesterModal
           isOpen={Boolean(liveTesterPaket)}
@@ -773,169 +886,177 @@ export default function StandardMocup() {
           onBuyClick={(pkt) => prijavaIKupovina(pkt)}
         />
 
-        <LoginRequiredModal isOpen={loginRequiredData.isOpen} onClose={() => setLoginRequiredData({ isOpen: false, paket: null, name: '', price: 0 })} packageName={loginRequiredData.name} price={loginRequiredData.price} onLoginSuccess={async (user) => { if (loginRequiredData.paket) await otvoriCheckoutIliPaddle(user, loginRequiredData.paket); setLoginRequiredData({ isOpen: false, paket: null, name: '', price: 0 }); }} />
-        
+        <V10CustomMixVaultDrawer
+          mixItems={mixItems}
+          isOpen={isDrawerOpen}
+          onOpen={() => setIsDrawerOpen(true)}
+          onClose={() => setIsDrawerOpen(false)}
+          onRemoveItem={removeSceneFromMix}
+          onClearAll={clearCustomMix}
+          currentUserEmail={currentUser?.email || ''}
+          onCheckoutCustomMix={(customPkt, licTier, customPrice) => prijavaIKupovina(customPkt, licTier, customPrice)}
+        />
+
+        <LoginRequiredModal
+          isOpen={loginRequiredData.isOpen}
+          onClose={() => setLoginRequiredData({ isOpen: false, paket: null, name: '', price: 0, customPriceOverride: null })}
+          packageName={loginRequiredData.name}
+          price={loginRequiredData.price}
+          onLoginSuccess={async (user) => {
+            if (loginRequiredData.paket) await otvoriCheckoutIliPaddle(user, loginRequiredData.paket, loginRequiredData.customPriceOverride);
+            setLoginRequiredData({ isOpen: false, paket: null, name: '', price: 0, customPriceOverride: null });
+          }}
+        />
+
         <AnimatePresence>
           {checkoutData.isOpen && (
-            <V8SecureCheckout 
-              isOpen={checkoutData.isOpen} 
+            <V8SecureCheckout
+              isOpen={checkoutData.isOpen}
               paketId={checkoutData.id || null}
-              onClose={() => setCheckoutData({ isOpen: false, id: '', name: '', price: 0, link: '', desc: '', previewUrl: '' })} 
-              productName={checkoutData.name} 
+              onClose={() => setCheckoutData({ isOpen: false, id: '', name: '', price: 0, desc: '', previewUrl: '' })}
+              productName={checkoutData.name}
               price={checkoutData.price}
-              zipLink={checkoutData.link}
-              projectImage={checkoutData.previewUrl || "/v8-secure-blue.webp"}
-              availableTiers={[
-                {
-                  id: checkoutData.id || 'single_mockup',
-                  name: checkoutData.name,
-                  desc: checkoutData.desc || 'Full Commercial License & IP-Safe Cleanup',
-                  price: checkoutData.price,
-                  isMonthly: false
-                }
-              ]}
+              projectImage={checkoutData.previewUrl || '/v8-secure-blue.webp'}
+              availableTiers={[{ id: checkoutData.id || 'single_mockup', name: checkoutData.name, desc: checkoutData.desc || 'Full Commercial License & IP-Safe Cleanup', price: checkoutData.price, isMonthly: false }]}
             />
           )}
         </AnimatePresence>
 
-        <div className="max-w-[1800px] mx-auto w-full">
-          
-          <div className="w-full flex justify-start mb-6 px-2">
-            <button 
-              onClick={() => navigate(-1)} 
-              className="flex items-center justify-center bg-[#171e2c]/90 hover:bg-[#ff6a00] text-slate-300 hover:text-[#121722] border border-white/15 hover:border-[#ff6a00] p-3 rounded-full transition-all shadow-lg hover:scale-105 cursor-pointer"
-              title="Go Back"
-            >
+        <div className="max-w-[1650px] mx-auto w-full">
+
+          {/* 0. GORNJA TRAKA SA SAFIRNO-PLAVIM MODALOM ZA MOKAPOVE, VAULT I, VAULT II I MIX CART */}
+          <MockupTopNavigatorBar
+            mixCount={mixItems.length}
+            onNavigate={(path) => navigate(path)}
+            onOpenMixDrawer={() => setIsDrawerOpen(true)}
+          />
+
+          <div className="w-full flex justify-start mb-5 px-1">
+            <button onClick={() => navigate(-1)} className="flex items-center justify-center bg-[#171e2c]/90 hover:bg-[#ff6a00] text-slate-300 hover:text-[#121722] border border-white/15 hover:border-[#ff6a00] p-3 rounded-full transition-all shadow-lg hover:scale-105 cursor-pointer" title="Go Back">
               <ArrowLeft size={20} strokeWidth={3} />
             </button>
           </div>
 
-          <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.2 }} className="relative w-full mb-12 rounded-[3rem] overflow-hidden border border-blue-400/25 shadow-[0_20px_60px_rgba(0,0,0,0.55)] bg-[#171e2c]">
-              
-            {activeTab === 'ultra3' && (<video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-35 transition-opacity duration-1000" src="/horizontal_treci_box.mp4" />)}
-            {activeTab === 'ultra4' && (<video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-35 transition-opacity duration-1000" src="/horizontal_cetvrti_box.mp4" />)}
-            {activeTab === 'ultra5' && (<video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-35 transition-opacity duration-1000" src="/HORIZONTAL_GLASS.mp4" />)}
-            {activeTab === 'uiux' && (<video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-35 transition-opacity duration-1000" src="/horizontal_drugi_box.mp4" />)}
+          {/* 1. GLAVNI VIDEO HERO BOKS */}
+          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="relative w-full mb-10 rounded-[3rem] overflow-hidden border border-blue-400/25 shadow-[0_20px_60px_rgba(0,0,0,0.55)] bg-[#171e2c]">
+            {activeTab === 'ultra3' && (<video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-35" src="/horizontal_treci_box.mp4" />)}
+            {activeTab === 'ultra4' && (<video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-35" src="/horizontal_cetvrti_box.mp4" />)}
+            {activeTab === 'ultra5' && (<video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-35" src="/HORIZONTAL_GLASS.mp4" />)}
+            {activeTab === 'uiux' && (<video autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover z-0 opacity-35" src="/horizontal_drugi_box.mp4" />)}
+            <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#171e2c]/45 via-[#121722]/85 to-[#0d121b]" />
 
-            <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#171e2c]/45 via-[#121722]/85 to-[#0d121b]"></div>
-            
-            <div className="relative z-10 text-center py-20 px-6">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter mb-4 text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.9)] transition-all">
-                {activeTab === 'ultra3' && (<>V10 150MP ULTRA <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-500 drop-shadow-none">COLLECTION OF BILLBOARD MOCKUPS</span></>)}
-                {activeTab === 'ultra4' && (<>V10 150MP ULTRA <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500 drop-shadow-none">COLLECTION OF WALL MOCKUPS</span></>)}
-                {activeTab === 'ultra5' && (<>V10 150MP ULTRA <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-500 drop-shadow-none">COLLECTION OF EXECUTIVE PLAQUES EXTREME</span></>)}
-                {activeTab === 'uiux' && (<>V10 150MP ULTRA <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 drop-shadow-none">COLLECTION OF IMAGES</span></>)}
+            <div className="relative z-10 text-center py-16 md:py-20 px-6">
+              <h1 className="text-3xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter mb-4 text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+                {activeTab === 'ultra3' && (<>V10 150MP ULTRA <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-500">COLLECTION OF BILLBOARD MOCKUPS</span></>)}
+                {activeTab === 'ultra4' && (<>V10 150MP ULTRA <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">COLLECTION OF WALL MOCKUPS</span></>)}
+                {activeTab === 'ultra5' && (<>V10 150MP ULTRA <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-500">COLLECTION OF EXECUTIVE PLAQUES EXTREME</span></>)}
+                {activeTab === 'uiux' && (<>V10 150MP ULTRA <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">COLLECTION OF IMAGES</span></>)}
               </h1>
-              <p className="text-slate-200 font-bold uppercase tracking-[0.2em] text-[10px] md:text-[12px] max-w-4xl mx-auto leading-relaxed mb-10 drop-shadow-lg bg-[#121722]/60 border border-white/10 p-4 rounded-xl backdrop-blur-sm transition-all">
-                {activeTab === 'ultra3' && "THE ULTIMATE OUT-OF-HOME PRESTIGE. 150 MEGAPIXELS OF FLAWLESS OUTDOOR REALITY—ENGINEERED FOR MEGA-SCALE CAMPAIGNS, URBAN BILLBOARDS, AND ELITE ADVERTISING AGENCIES."}
-                {activeTab === 'ultra4' && "THE APEX OF INTERIOR SHOWCASING. 150 MEGAPIXELS OF ARCHITECTURAL PERFECTION—CRAFTED FOR GALLERY DISPLAYS, MUSEUM EXHIBITIONS, AND PREMIUM INDOOR BRANDING."}
-                {activeTab === 'ultra5' && "THE PINNACLE OF CORPORATE PRESTIGE. 150 MEGAPIXELS OF LUXURY AWARD SHOWCASES—CRAFTED STRICTLY FOR EXECUTIVE PORTFOLIOS, ENTERPRISE ACHIEVEMENTS, AND ELITE BRAND RECOGNITION."}
-                {activeTab === 'uiux' && "THE NEW STANDARD IN DIGITAL PRESENTATION. 150 MEGAPIXELS OF PREMIUM IMAGES ENVIRONMENTS—ENGINEERED STRICTLY FOR TOP-TIER SAAS PORTFOLIOS AND DIGITAL PRODUCT ARCHITECTURE."}
+              <p className="text-slate-200 font-bold uppercase tracking-[0.2em] text-[10px] md:text-[12px] max-w-4xl mx-auto leading-relaxed mb-10 bg-[#121722]/60 border border-white/10 p-4 rounded-xl backdrop-blur-sm">
+                {activeTab === 'ultra3' && 'THE ULTIMATE OUT-OF-HOME PRESTIGE. 150 MEGAPIXELS OF FLAWLESS OUTDOOR REALITY—ENGINEERED FOR MEGA-SCALE CAMPAIGNS, URBAN BILLBOARDS, AND ELITE ADVERTISING AGENCIES.'}
+                {activeTab === 'ultra4' && 'THE APEX OF INTERIOR SHOWCASING. 150 MEGAPIXELS OF ARCHITECTURAL PERFECTION—CRAFTED FOR GALLERY DISPLAYS, MUSEUM EXHIBITIONS, AND PREMIUM INDOOR BRANDING.'}
+                {activeTab === 'ultra5' && 'THE PINNACLE OF CORPORATE PRESTIGE. 150 MEGAPIXELS OF LUXURY AWARD SHOWCASES—CRAFTED STRICTLY FOR EXECUTIVE PORTFOLIOS, ENTERPRISE ACHIEVEMENTS, AND ELITE BRAND RECOGNITION.'}
+                {activeTab === 'uiux' && 'THE NEW STANDARD IN DIGITAL PRESENTATION. 150 MEGAPIXELS OF PREMIUM IMAGES ENVIRONMENTS—ENGINEERED STRICTLY FOR TOP-TIER SAAS PORTFOLIOS AND DIGITAL PRODUCT ARCHITECTURE.'}
               </p>
-                
-              <div className="flex justify-center relative z-10 mt-10">
+
+              <div className="flex justify-center relative z-10 mt-8">
                 <div className="bg-[#121722]/90 backdrop-blur-md border border-white/15 p-3 rounded-[2rem] inline-flex flex-wrap items-center justify-center shadow-2xl gap-4 md:gap-6 max-w-6xl mx-auto">
-                  <button onClick={() => setActiveTab('ultra3')} className={`px-5 py-4 md:px-6 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all duration-300 flex items-center gap-2 cursor-pointer ${activeTab === 'ultra3' ? 'bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-[0_0_25px_rgba(16,185,129,0.75)] border-2 border-emerald-400 scale-105' : 'text-slate-300 bg-[#171e2c] hover:bg-emerald-900/30 hover:text-white border border-white/15 hover:border-emerald-500/50'}`}>
-                    <Monitor className="w-4 h-4 md:w-5 md:h-5" /> BILLBOARD MOCKUP
-                  </button>
-                  <button onClick={() => setActiveTab('ultra4')} className={`px-5 py-4 md:px-6 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all duration-300 flex items-center gap-2 cursor-pointer ${activeTab === 'ultra4' ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-[0_0_25px_rgba(59,130,246,0.75)] border-2 border-blue-400 scale-105' : 'text-slate-300 bg-[#171e2c] hover:bg-blue-900/30 hover:text-white border border-white/15 hover:border-blue-500/50'}`}>
-                    <LayoutGrid className="w-4 h-4 md:w-5 md:h-5" /> WALL MOCKUP
-                  </button>
-                  <button onClick={() => setActiveTab('ultra5')} className={`px-5 py-4 md:px-6 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all duration-300 flex items-center gap-2 cursor-pointer ${activeTab === 'ultra5' ? 'bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-[0_0_25px_rgba(139,92,246,0.75)] border-2 border-violet-400 scale-105' : 'text-slate-300 bg-[#171e2c] hover:bg-violet-900/30 hover:text-white border border-white/15 hover:border-violet-500/50'}`}>
-                    <Award className="w-4 h-4 md:w-5 md:h-5" /> EXECUTIVE PLAQUES EXTREME
-                  </button>
-                  <button onClick={() => setActiveTab('uiux')} className={`px-5 py-4 md:px-6 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all duration-300 flex items-center gap-2 cursor-pointer ${activeTab === 'uiux' ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-[0_0_25px_rgba(6,182,212,0.75)] border-2 border-cyan-400 scale-105' : 'text-slate-300 bg-[#171e2c] hover:bg-cyan-900/30 hover:text-white border border-white/15 hover:border-cyan-500/50'}`}>
-                    <LayoutGrid className="w-4 h-4 md:w-5 md:h-5" /> IMAGES
-                  </button>
+                  <button onClick={() => setActiveTab('ultra3')} className={`px-5 py-4 md:px-6 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'ultra3' ? 'bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-[0_0_25px_rgba(16,185,129,0.75)] border-2 border-emerald-400 scale-105' : 'text-slate-300 bg-[#171e2c] border border-white/15 hover:border-emerald-500/50'}`}><Monitor className="w-4 h-4 md:w-5 md:h-5" /> BILLBOARD MOCKUP</button>
+                  <button onClick={() => setActiveTab('ultra4')} className={`px-5 py-4 md:px-6 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'ultra4' ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-[0_0_25px_rgba(59,130,246,0.75)] border-2 border-blue-400 scale-105' : 'text-slate-300 bg-[#171e2c] border border-white/15 hover:border-blue-500/50'}`}><LayoutGrid className="w-4 h-4 md:w-5 md:h-5" /> WALL MOCKUP</button>
+                  <button onClick={() => setActiveTab('ultra5')} className={`px-5 py-4 md:px-6 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'ultra5' ? 'bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-[0_0_25px_rgba(139,92,246,0.75)] border-2 border-violet-400 scale-105' : 'text-slate-300 bg-[#171e2c] border border-white/15 hover:border-violet-500/50'}`}><Award className="w-4 h-4 md:w-5 md:h-5" /> EXECUTIVE PLAQUES EXTREME</button>
+                  <button onClick={() => setActiveTab('uiux')} className={`px-5 py-4 md:px-6 md:py-4 rounded-full font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'uiux' ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-[0_0_25px_rgba(6,182,212,0.75)] border-2 border-cyan-400 scale-105' : 'text-slate-300 bg-[#171e2c] border border-white/15 hover:border-cyan-500/50'}`}><LayoutGrid className="w-4 h-4 md:w-5 md:h-5" /> IMAGES</button>
                 </div>
               </div>
             </div>
           </motion.div>
 
-          {/* 🔥 $950 BESPOKE CUSTOM 150MP SEKCIJA 🔥 */}
+          {/* 1A. VODIČ ZA KUPCE SA 4 INTERAKTIVNA ALATA */}
+          <V10BuyerToolkitSection
+            mixCount={mixItems.length}
+            maxScenes={MAX_MIX_SCENES}
+            mixPrice={MIX_PRICE_STANDARD}
+            onOpenMixCart={() => setIsDrawerOpen(true)}
+            onSwitchVault={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); navigate('/stock'); }}
+            switchVaultLabel="Explore Stock Vault I & II Divisions →"
+          />
+          <V10BeforeAfter150MP
+  paketi={paketi}
+  sectionLabel="150MP COMMERCIAL MOCKUP ENGINE"
+/>
+
+          <V10CustomMixPromoStrip mixCount={mixItems.length} onOpenDrawer={() => setIsDrawerOpen(true)} />
           <V10BespokeCommissionBanner onCommissionClick={pokreniBespoke950Narudzbinu} />
 
-          {activeTab === 'ultra3' && (
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 px-4 lg:px-0">
-              {[
-                { src: "/bil_1.webp", alt: "Billboard 1", badge: "URBAN STREET", colorClass: "border-emerald-500/40 text-emerald-400" },
-                { src: "/bil_2.webp", alt: "Billboard 2", badge: "CORPORATE PLAZA", colorClass: "border-green-500/40 text-green-400" },
-                { src: "/bil_3.webp", alt: "Billboard 3", badge: "PREMIUM LOBBY", colorClass: "border-teal-500/40 text-teal-400" }
-              ].map((img, idx) => (
-                <div key={idx} onClick={() => setFullScreenImageUrl(img.src)} className="relative rounded-3xl overflow-hidden border border-white/15 hover:border-emerald-400/60 transition-all duration-500 cursor-zoom-in group shadow-[0_15px_35px_rgba(0,0,0,0.5)] bg-[#171e2c]">
-                  <div className={`absolute top-4 left-4 z-20 bg-[#121722]/85 backdrop-blur-md border px-3 py-1.5 rounded-lg ${img.colorClass}`}><span className="text-[9px] font-black uppercase tracking-widest">{img.badge}</span></div>
-                  <img src={img.src} alt={img.alt} className="w-full aspect-[16/9] object-cover group-hover:scale-105 transition-transform duration-700" />
-                </div>
-              ))}
-            </motion.div>
-          )}
+          {activeTab === 'ultra3' && (() => {
+            const showcase = [
+              { src: '/bil_1.webp', alt: 'Billboard 1', badge: 'URBAN STREET', colorClass: 'border-emerald-500/40 text-emerald-400', uid: 'mockup_showcase_bil_1' },
+              { src: '/bil_2.webp', alt: 'Billboard 2', badge: 'CORPORATE PLAZA', colorClass: 'border-green-500/40 text-green-400', uid: 'mockup_showcase_bil_2' },
+              { src: '/bil_3.webp', alt: 'Billboard 3', badge: 'PREMIUM LOBBY', colorClass: 'border-teal-500/40 text-teal-400', uid: 'mockup_showcase_bil_3' }
+            ];
+            const metas = showcase.map((s, i) => ({ uid: s.uid, storeSection: 'MOCKUP • BILLBOARD', paketId: 'billboard_showcase', paketTitle: `Billboard Showcase — ${s.badge}`, volTitle: '', slotLabel: `#${i + 1}`, imageUrl: s.src }));
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 px-4 lg:px-0">
+                {showcase.map((img, idx) => (
+                  <div key={img.uid} onClick={() => openGalleryLightbox(showcase.map(x => x.src), idx, '150MP Billboard Showcase', metas)} className="relative rounded-3xl overflow-hidden border border-white/15 hover:border-emerald-400/60 transition-all cursor-zoom-in group shadow-2xl bg-[#171e2c]">
+                    <div className={`absolute top-4 left-4 z-20 bg-[#121722]/85 backdrop-blur-md border px-3 py-1.5 rounded-lg ${img.colorClass}`}><span className="text-[9px] font-black uppercase tracking-widest">{img.badge}</span></div>
+                    <V10ScenePickButton selected={isSceneInMix(img.uid)} onToggle={() => toggleSceneInMix(metas[idx])} className="absolute bottom-3 left-3" />
+                    <img src={img.src} alt={img.alt} className="w-full aspect-[16/9] object-cover group-hover:scale-105 transition-transform duration-700" />
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
 
-          {activeTab === 'ultra4' && (
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 px-4 lg:px-0">
-              {[
-                { src: "/wall_1.webp", alt: "Wall 1", badge: "LUXURY RETAIL", colorClass: "border-blue-500/40 text-blue-400" },
-                { src: "/wall_2.webp", alt: "Wall 2", badge: "BOUTIQUE EXTERIOR", colorClass: "border-cyan-500/40 text-cyan-400" },
-                { src: "/wall_3.webp", alt: "Wall 3", badge: "WATERFRONT PLAZA", colorClass: "border-indigo-500/40 text-indigo-400" }
-              ].map((img, idx) => (
-                <div key={idx} onClick={() => setFullScreenImageUrl(img.src)} className="relative rounded-3xl overflow-hidden border border-white/15 hover:border-blue-400/60 transition-all duration-500 cursor-zoom-in group shadow-[0_15px_35px_rgba(0,0,0,0.5)] bg-[#171e2c]">
-                  <div className={`absolute top-4 left-4 z-20 bg-[#121722]/85 backdrop-blur-md border px-3 py-1.5 rounded-lg ${img.colorClass}`}><span className="text-[9px] font-black uppercase tracking-widest">{img.badge}</span></div>
-                  <img src={img.src} alt={img.alt} className="w-full aspect-[16/9] object-cover group-hover:scale-105 transition-transform duration-700" />
-                </div>
-              ))}
-            </motion.div>
-          )}
+          {activeTab === 'ultra4' && (() => {
+            const showcase = [
+              { src: '/wall_1.webp', alt: 'Wall 1', badge: 'LUXURY RETAIL', colorClass: 'border-blue-500/40 text-blue-400', uid: 'mockup_showcase_wall_1' },
+              { src: '/wall_2.webp', alt: 'Wall 2', badge: 'BOUTIQUE EXTERIOR', colorClass: 'border-cyan-500/40 text-cyan-400', uid: 'mockup_showcase_wall_2' },
+              { src: '/wall_3.webp', alt: 'Wall 3', badge: 'WATERFRONT PLAZA', colorClass: 'border-indigo-500/40 text-indigo-400', uid: 'mockup_showcase_wall_3' }
+            ];
+            const metas = showcase.map((s, i) => ({ uid: s.uid, storeSection: 'MOCKUP • WALL', paketId: 'wall_showcase', paketTitle: `Wall Showcase — ${s.badge}`, volTitle: '', slotLabel: `#${i + 1}`, imageUrl: s.src }));
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 px-4 lg:px-0">
+                {showcase.map((img, idx) => (
+                  <div key={img.uid} onClick={() => openGalleryLightbox(showcase.map(x => x.src), idx, '150MP Wall Mockup Showcase', metas)} className="relative rounded-3xl overflow-hidden border border-white/15 hover:border-blue-400/60 transition-all cursor-zoom-in group shadow-2xl bg-[#171e2c]">
+                    <div className={`absolute top-4 left-4 z-20 bg-[#121722]/85 backdrop-blur-md border px-3 py-1.5 rounded-lg ${img.colorClass}`}><span className="text-[9px] font-black uppercase tracking-widest">{img.badge}</span></div>
+                    <V10ScenePickButton selected={isSceneInMix(img.uid)} onToggle={() => toggleSceneInMix(metas[idx])} className="absolute bottom-3 left-3" />
+                    <img src={img.src} alt={img.alt} className="w-full aspect-[16/9] object-cover group-hover:scale-105 transition-transform duration-700" />
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
 
           {isAdmin && (
-            <form onSubmit={dodajPaket} className="bg-gradient-to-b from-[#171e2c] to-[#0d121b] border-2 border-[#ff6a00]/50 rounded-[2.5rem] p-8 mb-16 shadow-[0_20px_50px_rgba(0,0,0,0.55)] max-w-5xl mx-auto">
-              <h2 className="text-xl font-black text-[#ff6a00] uppercase tracking-widest mb-8 flex items-center gap-2 border-b border-[#ff6a00]/20 pb-4">
-                <Zap className="w-6 h-6" /> {editingPaketId ? 'EDIT PACKAGE' : 'ADD NEW ZIP PACKAGE'}
-              </h2>
-              
+            <form onSubmit={dodajPaket} className="bg-gradient-to-b from-[#171e2c] to-[#0d121b] border-2 border-[#ff6a00]/50 rounded-[2.5rem] p-8 mb-16 shadow-2xl max-w-5xl mx-auto">
+              {nezasticeniPaketi.length > 0 && (
+                <div className="mb-8 p-4 rounded-2xl bg-amber-950/50 border border-amber-400 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="text-xs text-amber-200 font-bold flex items-center gap-2"><Lock className="w-4 h-4 text-amber-400 shrink-0" /><span>Detektovano {nezasticeniPaketi.length} paketa sa javnim linkom. Prebaci u v8_mockup_vault_links!</span></div>
+                  <button type="button" disabled={isMigratingLinks} onClick={migrirajJavneLinkoveUSef} className="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-[#121722] font-black text-[11px] uppercase cursor-pointer shrink-0">{isMigratingLinks ? 'Zaključavam...' : 'Zaključaj u Sef'}</button>
+                </div>
+              )}
+
+              <h2 className="text-xl font-black text-[#ff6a00] uppercase tracking-widest mb-8 flex items-center gap-2 border-b border-[#ff6a00]/20 pb-4"><Zap className="w-6 h-6" /> {editingPaketId ? 'EDIT PACKAGE (VAULT LOCKED)' : 'ADD NEW ZIP PACKAGE (SAVED IN VAULT)'}</h2>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <div className="flex flex-col gap-2">
-                  <label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><Type size={14} /> PACKAGE TITLE</label>
-                  <input type="text" value={noviNazivEn} onChange={(e)=>setNoviNazivEn(e.target.value)} placeholder="E.g. Luxury Interiors Master Bundle" className="bg-[#121722] border border-[#ff6a00]/50 p-4 rounded-xl text-[14px] font-black text-white w-full outline-none focus:border-[#ff6a00]" required />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><Layers size={14} /> CATEGORY</label>
-                  <input type="text" value={novaKategorijaEn} onChange={(e)=>setNovaKategorijaEn(e.target.value)} placeholder="E.g. Architecture & Hospitality" className="bg-[#121722] border border-[#ff6a00]/50 p-4 rounded-xl text-[14px] font-black text-white w-full outline-none focus:border-[#ff6a00]" required />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><FolderArchive size={14} /> COLLECTION (VOLUME)</label>
-                  <input type="text" placeholder="E.g. VOL 1" value={noviVolume} onChange={(e) => setNoviVolume(e.target.value)} className="bg-[#121722] text-white border border-white/15 p-4 rounded-xl text-[13px] font-black outline-none focus:border-[#ff6a00]" />
-                </div>
+                <div className="flex flex-col gap-2"><label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><Type size={14} /> PACKAGE TITLE</label><input type="text" value={noviNazivEn} onChange={(e) => setNoviNazivEn(e.target.value)} placeholder="Package Title" className="bg-[#121722] border border-[#ff6a00]/50 p-4 rounded-xl text-[14px] font-black text-white w-full outline-none" required /></div>
+                <div className="flex flex-col gap-2"><label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><Layers size={14} /> CATEGORY</label><input type="text" value={novaKategorijaEn} onChange={(e) => setNovaKategorijaEn(e.target.value)} placeholder="Category" className="bg-[#121722] border border-[#ff6a00]/50 p-4 rounded-xl text-[14px] font-black text-white w-full outline-none" required /></div>
+                <div className="flex flex-col gap-2"><label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><FolderArchive size={14} /> COLLECTION (VOLUME)</label><input type="text" placeholder="VOL 1" value={noviVolume} onChange={(e) => setNoviVolume(e.target.value)} className="bg-[#121722] text-white border border-white/15 p-4 rounded-xl text-[13px] font-black outline-none" /></div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <div className="flex flex-col gap-2 md:col-span-1">
-                  <label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><FileText size={14} /> DESCRIPTION</label>
-                  <textarea value={noviOpisEn} onChange={(e)=>setNoviOpisEn(e.target.value)} rows={8} className="bg-[#121722] border border-white/15 p-4 rounded-xl text-[12px] font-bold text-white w-full outline-none resize-none focus:border-[#ff6a00] h-full whitespace-pre-wrap" required />
-                </div>
-
+                <div className="flex flex-col gap-2 md:col-span-1"><label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><FileText size={14} /> DESCRIPTION</label><textarea value={noviOpisEn} onChange={(e) => setNoviOpisEn(e.target.value)} rows={8} className="bg-[#121722] border border-white/15 p-4 rounded-xl text-[12px] font-bold text-white w-full outline-none resize-none h-full" required /></div>
                 <div className="flex flex-col gap-6 md:col-span-2">
-                  <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><Wallet size={14} /> PRICE (USD)</label>
-                    <input type="text" value={novaCena} onChange={(e)=>setNovaCena(e.target.value)} disabled={isFree} placeholder="E.g. 399.00" className={`bg-[#121722] border border-white/15 p-4 rounded-xl text-[13px] font-bold outline-none focus:border-[#ff6a00] ${isFree ? 'text-slate-500 border-slate-800' : 'text-white'}`} />
-                  </div>
-
+                  <div className="flex flex-col gap-2"><label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><Wallet size={14} /> PRICE (USD)</label><input type="text" value={novaCena} onChange={(e) => setNovaCena(e.target.value)} disabled={isFree} placeholder="399.00" className="bg-[#121722] border border-white/15 p-4 rounded-xl text-[13px] font-bold text-white outline-none" /></div>
                   <div className="flex flex-col gap-2">
                     <label className="flex items-center gap-2 text-[#ff6a00] font-black text-[11px] tracking-widest uppercase"><MonitorPlay size={14} /> FORMAT</label>
                     <div className="flex flex-wrap gap-2.5">
-                      {['150MP BILLBOARD MOCKUPS', '150MP WALL MOCKUPS', '150MP EXECUTIVE PLAQUES EXTREME', '150MP UI/UX DESIGN'].map((fmt) => {
-                        let styleClass = 'bg-[#121722] border-white/15 text-slate-400 hover:border-[#ff6a00]/60 hover:text-white';
-                        if (noviFormat === fmt) {
-                          if (fmt.includes('BILLBOARD')) styleClass = 'bg-gradient-to-r from-emerald-600 to-green-500 border-emerald-400 text-white';
-                          else if (fmt.includes('WALL')) styleClass = 'bg-gradient-to-r from-blue-600 to-cyan-500 border-blue-400 text-white';
-                          else if (fmt.includes('EXECUTIVE')) styleClass = 'bg-gradient-to-r from-violet-600 to-fuchsia-500 border-violet-400 text-white';
-                          else if (fmt.includes('UI/UX')) styleClass = 'bg-gradient-to-r from-cyan-600 to-blue-500 border-cyan-400 text-white';
-                        }
-                        return (
-                          <label key={fmt} className={`cursor-pointer py-3.5 md:py-4 px-3 rounded-xl border-2 transition-all text-center font-black text-[10px] md:text-[11px] tracking-wider uppercase flex items-center justify-center flex-1 min-w-[130px] min-h-[52px] ${styleClass}`}>
-                            <input type="radio" name="format" value={fmt} checked={noviFormat === fmt} onChange={(e) => setNoviFormat(e.target.value)} className="hidden" />
-                            {fmt === '150MP UI/UX DESIGN' ? 'IMAGES' : fmt.replace('150MP ', '')}
-                          </label>
-                        );
-                      })}
+                      {['150MP BILLBOARD MOCKUPS', '150MP WALL MOCKUPS', '150MP EXECUTIVE PLAQUES EXTREME', '150MP UI/UX DESIGN'].map((fmt) => (
+                        <label key={fmt} className={`cursor-pointer py-3.5 px-3 rounded-xl border-2 text-center font-black text-[10px] uppercase flex items-center justify-center flex-1 min-w-[130px] ${noviFormat === fmt ? 'bg-[#ff6a00] text-[#121722] border-amber-300' : 'bg-[#121722] border-white/15 text-slate-400'}`}>
+                          <input type="radio" name="format" value={fmt} checked={noviFormat === fmt} onChange={(e) => setNoviFormat(e.target.value)} className="hidden" />
+                          {fmt === '150MP UI/UX DESIGN' ? 'IMAGES' : fmt.replace('150MP ', '')}
+                        </label>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -943,64 +1064,68 @@ export default function StandardMocup() {
 
               <div className="border-t border-white/10 pt-6 mt-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                  <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-2 text-blue-400 font-black text-[11px] tracking-widest uppercase"><LinkIcon size={14} /> GOOGLE DRIVE (DELIVERY)</label>
-                    <input type="url" value={zipLink} onChange={(e)=>setZipLink(e.target.value)} placeholder="https://drive.google.com/..." className="bg-[#121722] border border-blue-500/50 p-4 rounded-xl text-[13px] text-white w-full outline-none font-bold" required />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-2 text-emerald-400 font-black text-[11px] tracking-widest uppercase"><Zap size={14} /> SECURITY PROTOCOL TYPE</label>
-                    <button type="button" onClick={() => { const nextFreeStatus = !isFree; setIsFree(nextFreeStatus); if (nextFreeStatus) setNovaCena("0.00"); else setNovaCena("49.99"); }} className={`w-full p-4 md:p-5 rounded-xl font-black text-[13px] md:text-[15px] tracking-widest uppercase border-2 transition-all text-center flex items-center justify-center gap-2 cursor-pointer ${isFree ? 'bg-gradient-to-r from-emerald-600 to-green-500 border-emerald-400 text-white' : 'bg-[#121722] border-white/15 text-slate-400 hover:text-white'}`}>
-                      {isFree ? "⚡ FREE PROTOCOL: ACTIVE DOWNLOAD" : "SET AS FREE PACKAGE"}
-                    </button>
-                  </div>
+                  <div className="flex flex-col gap-2"><label className="flex items-center gap-2 text-blue-400 font-black text-[11px] tracking-widest uppercase"><Lock size={14} /> GOOGLE DRIVE (SAVED IN PRIVATE VAULT)</label><input type="url" value={zipLink} onChange={(e) => setZipLink(e.target.value)} placeholder="https://drive.google.com/..." className="bg-[#121722] border border-blue-500/50 p-4 rounded-xl text-[13px] text-white w-full outline-none font-bold" required /></div>
+                  <div className="flex flex-col gap-2"><label className="flex items-center gap-2 text-emerald-400 font-black text-[11px] tracking-widest uppercase"><Zap size={14} /> SECURITY PROTOCOL TYPE</label><button type="button" onClick={() => { const next = !isFree; setIsFree(next); setNovaCena(next ? '0.00' : '49.99'); }} className={`w-full p-4 rounded-xl font-black text-[13px] uppercase border-2 cursor-pointer ${isFree ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-[#121722] border-white/15 text-slate-400'}`}>{isFree ? '⚡ FREE PROTOCOL: ACTIVE DOWNLOAD' : 'SET AS FREE PACKAGE'}</button></div>
                 </div>
 
-                <div className="flex flex-col gap-4">
-                  {(previewUrl || primeriUrls.length > 0) && (
-                    <div className="flex flex-wrap gap-4 p-4 bg-[#121722] rounded-xl border border-white/15">
-                      {previewUrl && (
-                        <div className="relative w-20 h-20 rounded-lg overflow-hidden border-2 border-[#ff6a00] group">
-                          <span className="absolute top-0 left-0 bg-[#ff6a00] text-[#121722] text-[9px] font-black px-2 py-0.5 z-10">MAIN</span>
-                          <button type="button" onClick={removeMainImage} className="absolute top-1 right-1 bg-red-600/90 text-white rounded-full p-1 z-20 opacity-0 group-hover:opacity-100 cursor-pointer"><X size={12} strokeWidth={4} /></button>
-                          <img src={previewUrl} alt="Main" className="w-full h-full object-cover" />
-                        </div>
-                      )}
-                      {primeriUrls.map((url, idx) => (
-                        <div key={idx} className="w-20 h-20 rounded-lg overflow-hidden border border-white/20 relative group">
-                          <button type="button" onClick={() => removeThumbnail(idx)} className="absolute top-1 right-1 bg-red-600/90 text-white rounded-full p-1 z-20 opacity-0 group-hover:opacity-100 cursor-pointer"><X size={12} strokeWidth={4} /></button>
-                          <img src={url} alt={`Preview ${idx}`} className="w-full h-full object-cover" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap gap-4 items-end">
-                    <div className="flex flex-col gap-2">
-                      <label className="flex items-center gap-2 text-slate-400 font-black text-[10px] tracking-widest uppercase"><ImageIcon size={12} /> MAIN IMAGE</label>
-                      <button type="button" onClick={() => mainImageRef.current.click()} className="bg-[#121722] hover:bg-[#ff6a00] text-white hover:text-[#121722] border-2 border-white/20 px-6 py-4 rounded-xl font-black text-[13px] uppercase transition-all flex items-center justify-center gap-2 cursor-pointer"> <ImageIcon size={16} /> {isUploading ? 'UPLOADING...' : 'ADD PREVIEW'} </button>
-                      <input type="file" ref={mainImageRef} onChange={handleUploadPreview} className="hidden" /> 
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <label className="flex items-center gap-2 text-slate-400 font-black text-[10px] tracking-widest uppercase"><Images size={12} /> GALLERY IMAGES</label>
-                      <button type="button" onClick={() => galleryImagesRef.current.click()} className="bg-[#121722] hover:bg-[#ff6a00] text-white hover:text-[#121722] border-2 border-white/20 px-6 py-4 rounded-xl font-black text-[13px] uppercase transition-all flex items-center justify-center gap-2 cursor-pointer"> <Images size={16} /> {isUploadingPrimer ? 'UPLOADING...' : `ADD THUMBNAILS (${primeriUrls.length}/10)`} </button>
-                      <input type="file" multiple ref={galleryImagesRef} onChange={handleUploadPrimeri} className="hidden" /> 
-                    </div>
-
-                    <button type="submit" className="ml-auto px-10 py-5 rounded-xl font-black text-[15px] md:text-[17px] tracking-widest uppercase bg-[#ff6a00] hover:bg-orange-500 text-[#121722] transition-all shadow-[0_0_30px_rgba(255,106,0,0.65)] flex items-center gap-2 hover:scale-105 cursor-pointer"> 
-                      <Zap size={20} strokeWidth={3} /> {editingPaketId ? 'SAVE CHANGES' : 'SAVE PACKAGE'} 
-                    </button>
+                {(previewUrl || primeriUrls.length > 0) && (
+                  <div className="flex flex-wrap gap-4 p-4 mb-4 bg-[#121722] rounded-xl border border-white/15">
+                    {previewUrl && (
+                      <div className="relative w-20 h-20 rounded-lg overflow-hidden border-2 border-[#ff6a00] group">
+                        <span className="absolute top-0 left-0 bg-[#ff6a00] text-[#121722] text-[9px] font-black px-2 py-0.5 z-10">MAIN</span>
+                        <button type="button" onClick={removeMainImage} className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 z-20 cursor-pointer"><X size={12} /></button>
+                        <img src={previewUrl} alt="Main" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    {primeriUrls.map((url, idx) => (
+                      <div key={idx} className="w-20 h-20 rounded-lg overflow-hidden border border-white/20 relative group">
+                        <button type="button" onClick={() => removeThumbnail(idx)} className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 z-20 cursor-pointer"><X size={12} /></button>
+                        <img src={url} alt={`Preview ${idx}`} className="w-full h-full object-cover" />
+                      </div>
+                    ))}
                   </div>
+                )}
+
+                <div className="flex flex-wrap gap-4 items-end">
+                  <button type="button" onClick={() => mainImageRef.current.click()} className="bg-[#121722] hover:bg-[#ff6a00] text-white hover:text-[#121722] border-2 border-white/20 px-6 py-4 rounded-xl font-black text-[13px] uppercase flex items-center gap-2 cursor-pointer"><ImageIcon size={16} /> {isUploading ? 'UPLOADING...' : 'ADD PREVIEW'}</button>
+                  <input type="file" ref={mainImageRef} onChange={handleUploadPreview} className="hidden" />
+                  <button type="button" onClick={() => galleryImagesRef.current.click()} className="bg-[#121722] hover:bg-[#ff6a00] text-white hover:text-[#121722] border-2 border-white/20 px-6 py-4 rounded-xl font-black text-[13px] uppercase flex items-center gap-2 cursor-pointer"><Images size={16} /> {isUploadingPrimer ? 'UPLOADING...' : `ADD THUMBNAILS (${primeriUrls.length}/10)`}</button>
+                  <input type="file" multiple ref={galleryImagesRef} onChange={handleUploadPrimeri} className="hidden" />
+                  <button type="submit" className="ml-auto px-10 py-5 rounded-xl font-black text-[15px] tracking-widest uppercase bg-[#ff6a00] hover:bg-orange-500 text-[#121722] shadow-[0_0_30px_rgba(255,106,0,0.65)] flex items-center gap-2 cursor-pointer"><Zap size={20} strokeWidth={3} /> {editingPaketId ? 'SAVE CHANGES' : 'SAVE PACKAGE'}</button>
                 </div>
               </div>
             </form>
           )}
 
           <div className="flex flex-wrap justify-center gap-6 lg:gap-12 w-full mx-auto px-4 lg:px-8">
-            {activeTab === 'ultra3' && (<> {renderV8Manifest()} {renderV10BillboardBundle()} {renderV10Cards(ultra150_3Paketi, 'ultra3')} </>)}
-            {activeTab === 'ultra4' && (<> {renderV8Manifest()} {renderV10WallBundle()} {renderV10Cards(ultra150_4Paketi, 'ultra4')} </>)}
-            {activeTab === 'ultra5' && (<> {renderV8Manifest()} {renderV10ExecutiveBundle()} {renderV10Cards(ultra150_5Paketi, 'ultra5')} </>)}
-            {activeTab === 'uiux' && (<> {renderV8Manifest()} {renderV10UiUxBundle()} {renderV10Cards(uiuxPaketi, 'uiux')} </>)}
+            {activeTab === 'ultra3' && (
+              <>
+                {renderV8Manifest()}
+                {renderBundleBanner({ iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-500', borderCol: 'border-emerald-500/40', accentText: 'text-emerald-400', title: 'V10 Billboard Mockups Bundle', formatSpec: '20 files in 150MP & 20 files in 4K UHD all 40 files in 16:9 Aspect Ratio', badgeLabel: 'High-End Out-Of-Home Showcase', bodyTitle: 'V10 BILLBOARD MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD', bodyDesc: 'A premium collection of 20 renders featuring mega-scale outdoor displays and urban billboards in a 16:9 aspect ratio. No text, watermarks, or logos. Includes full commercial usage rights and cleaned metadata.' })}
+                {renderV10Cards(ultra150_3Paketi, 'ultra3')}
+              </>
+            )}
+            {activeTab === 'ultra4' && (
+              <>
+                {renderV8Manifest()}
+                {renderBundleBanner({ iconBg: 'bg-gradient-to-br from-blue-600 to-cyan-500', borderCol: 'border-blue-500/40', accentText: 'text-cyan-400', title: 'V10 Wall Mockups Bundle', formatSpec: '10 files in 150MP & 10 files in 4K all 20 files in 16:9 Aspect Ratio', badgeLabel: 'High-End Architectural Showcase', bodyTitle: 'V10 WALL MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD', bodyDesc: 'A premium collection of high-end exterior & interior architectural wall displays in a 16:9 aspect ratio. No text, watermarks, or logos. Includes full commercial usage rights.' })}
+                {renderV10Cards(ultra150_4Paketi, 'ultra4')}
+              </>
+            )}
+            {activeTab === 'ultra5' && (
+              <>
+                {renderV8Manifest()}
+                {renderBundleBanner({ iconBg: 'bg-gradient-to-br from-violet-600 to-fuchsia-500', borderCol: 'border-violet-500/40', accentText: 'text-fuchsia-400', title: 'V10 Executive Plaques Bundle', formatSpec: '10 files in 150MP & 10 files in 4K all 20 files in 16:9 Aspect Ratio', badgeLabel: 'High-End Corporate Showcase', bodyTitle: 'V10 EXECUTIVE PLAQUES BUNDLE — 150 MP MASTER + 4K UHD', bodyDesc: 'Prestigious unmarked optical glass and metal executive plaques in 150MP + 4K UHD. Click "Test Your Logo / Text Live" on any card below to preview etched crystal or 24K gold engraving live.' })}
+                {renderV10Cards(ultra150_5Paketi, 'ultra5')}
+              </>
+            )}
+            {activeTab === 'uiux' && (
+              <>
+                {renderV8Manifest()}
+                {renderBundleBanner({ iconBg: 'bg-gradient-to-br from-cyan-500 to-blue-500', borderCol: 'border-cyan-500/40', accentText: 'text-cyan-400', title: 'V10 Images Bundle', formatSpec: '10 files in 150MP & 10 files in 4K all 20 files in 16:9 Aspect Ratio', badgeLabel: 'High-End Digital Showcase', bodyTitle: 'V10 IMAGES BUNDLE — 150 MP MASTER + 4K UHD', bodyDesc: 'A premium collection of 20 high-end IMAGES and digital product presentations in 150 MP + 4K UHD. Click "Test Your Logo / Text Live" on any bundle below to preview your UI headline live.', IconComp: LayoutGrid })}
+                {renderV10Cards(uiuxPaketi, 'uiux')}
+              </>
+            )}
           </div>
         </div>
       </div>

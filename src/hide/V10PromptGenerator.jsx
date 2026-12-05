@@ -1,5 +1,5 @@
 // ============================================================================
-// FAJL: src/V10PromptGenerator.jsx (DEO 1 OD 2)
+// FAJL: src/V10PromptGenerator.jsx
 // RUTA / NAMENA: /goran (V10 Prompt Generator — Srpski UI + 50 kombinacija luksuznih vila i kuća + 10.000 promptova)
 // ============================================================================
 import React, { useState, useMemo, useEffect, useRef } from 'react';
@@ -44,14 +44,17 @@ const wrapSubjects = (items) =>
     if (typeof entry === 'string') {
       return { text: entry, placement: 'center' };
     }
-    return {
-      text: entry.text,
-      placement: entry.placement || 'center'
-    };
+    return { ...entry, placement: entry.placement || 'center' };
   });
 
-const resolveCompositionClause = (placement, isCarPart = false) => {
-  if (isCarPart) {
+const resolveCompositionClause = (placement, categoryId) => {
+  if (categoryId === 'vila-na-moru' || categoryId === 'oceanfront-villas') {
+    const alignment = placement === 'center'
+      ? 'Center the residence in a balanced view of its grounds'
+      : `Place the residence toward the ${placement}, leaving open space on the opposite side`;
+    return `${alignment}. Make the full building the dominant subject, from its foundation to its roofline, with level verticals and enough room around its silhouette`;
+  }
+  if (categoryId === 'luxury-car-parts-brakes-seats-lights') {
     return 'Framed tightly on the left half of the composition showing only this installed vehicle section, while the entire right half of the frame remains completely empty pitch-black negative space with nothing visible there';
   }
   if (placement === 'left') {
@@ -134,7 +137,7 @@ const EXIF_BY_OPTICS_GROUP = {
 const POST_PIPELINE_TAGS = [
   'color graded in DaVinci Resolve, uncompressed 16-bit ACEScg linear RAW',
   'developed in Capture One Pro 16-bit TIFF pipeline, natural optical film grain',
-  'calibrated in ACEScct wide-gamut color space, unretouched studio master'
+  'calibrated in ACEScct wide-gamut color space, unretouched photographic master'
 ];
 
 const CATEGORIES = [
@@ -381,19 +384,19 @@ const CATEGORIES = [
         placement: 'right'
       },
       {
-        text: 'flowing diagonal waves of high-gloss black volcanic enamel split by a luminous vein of suspended 24k gold micro-dust and creamy golden bokeh',
+        text: 'flowing diagonal waves of enamel-smooth black obsidian split by a luminous vein of suspended 24k gold micro-dust and creamy golden bokeh',
         placement: 'right'
       },
       {
-        text: 'two razor-thin curved smoked-black optical glass crescents with brushed 24k champagne-gold beveled edges casting warm golden caustics onto dark slate',
+        text: 'two razor-thin curved smoked-black optical glass crescents above a polished obsidian base with brushed 24k champagne-gold beveled edges casting warm golden caustics onto dark slate',
         placement: 'right'
       },
       {
-        text: 'undulating ribbons of poured piano-black liquid chrome interleaved with shimmering strata of crushed 24k gold leaf and subtle amber rim glints',
+        text: 'undulating ribbons of poured piano-black liquid chrome curling over black obsidian interleaved with shimmering strata of crushed 24k gold leaf and subtle amber rim glints',
         placement: 'right'
       },
       {
-        text: 'a recessed concave lens of mirror-black onyx catching a grazing studio beam along its upper curve to form a molten 24k gold eclipse arc',
+        text: 'a recessed concave lens of mirror-black obsidian catching a grazing studio beam along its upper curve to form a molten 24k gold eclipse arc',
         placement: 'right'
       }
     ])
@@ -426,7 +429,7 @@ const CATEGORIES = [
         placement: 'right'
       },
       {
-        text: 'precision edge-lit clear crystal blades anchored into stacked polished black basalt discs with subtle cyan-blue subsurface refraction',
+        text: 'precision edge-lit clear optical glass blades anchored into stacked black basalt discs with a cyan line refracted through each faceted prism',
         placement: 'right'
       }
     ])
@@ -446,19 +449,19 @@ const CATEGORIES = [
         placement: 'right'
       },
       {
-        text: 'ultra-sleek dark liquid chrome ripples flowing smoothly beneath crossing crystal-clear borosilicate glass needles with delicate cyan, emerald, and violet caustics',
+        text: 'ultra-sleek chrome-black liquid obsidian ripples flowing smoothly beneath crossing crystal-clear borosilicate glass needles with delicate cyan, emerald, and violet caustics',
         placement: 'right'
       },
       {
-        text: 'deep pitch-black liquid metal satin waves sculpted in fluid motion with intersecting sharp-tipped optical quartz shards refracting emerald and amethyst light beams',
+        text: 'deep pitch-black satin waves of liquid obsidian sculpted in fluid motion with intersecting sharp-tipped optical quartz shards refracting emerald and amethyst light beams',
         placement: 'right'
       },
       {
-        text: 'flowing dark anodized liquid waves with silver-grey specular ridges and crossed transparent prism cones displaying subtle teal and violet internal dispersion',
+        text: 'flowing dark liquid obsidian waves with silver-grey specular ridges and crossed transparent prism cones displaying subtle emerald and violet internal dispersion',
         placement: 'right'
       },
       {
-        text: 'smooth undulating black ferro-silk folds and sharp intersecting glass lance structures with delicate iridescent optical refraction',
+        text: 'smooth silk-like folds of liquid black obsidian and sharp intersecting glass lance structures with delicate emerald-green and violet optical refraction',
         placement: 'right'
       }
     ])
@@ -550,7 +553,7 @@ const CATEGORIES = [
       },
       {
         text: 'a sculptural studio study of a complete human hand with crisp epidermal creases cradling a glowing liquid-amber optical glass sphere rising from the palm',
-        placement: 'center'
+        placement: 'center', opticalFinish: 'fine separation of skin ridges and a sharply defined focal plane through the palm'
       },
       {
         text: 'a close profile portrait of a human face with razor-sharp iris fibers set beside precision brushed-brass mechanical aperture blades integrated into the temple',
@@ -598,7 +601,7 @@ const CATEGORIES = [
   {
     id: 'infinite-library-of-aerogel',
     label: 'Beskonačna biblioteka od aerogela',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -619,7 +622,7 @@ const CATEGORIES = [
         placement: 'center'
       },
       {
-        text: 'a serene brutalist atrium built entirely from porous glass-like aerogel walls and stepped tiers scattering soft opalescent light through its edges',
+        text: 'a serene library atrium with unlettered book spines on stepped reading tiers and porous glass-like silica-aerogel walls scattering soft opalescent light through their edges',
         placement: 'left'
       },
       {
@@ -697,7 +700,7 @@ const CATEGORIES = [
   {
     id: 'natgeo-bbc-wildlife',
     label: 'National Geographic i BBC živi svet',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'telephoto',
     rawGroup: 'wildlifeAction',
     previewImage:
@@ -727,7 +730,7 @@ const CATEGORIES = [
       },
       {
         text: 'a humpback whale breaching powerfully above deep indigo sub-polar ocean swells with cascading sea spray',
-        placement: 'center'
+        placement: 'center', opticalFinish: 'a crisp action plane across the breaking surface, smooth telephoto separation'
       }
     ])
   },
@@ -740,7 +743,7 @@ const CATEGORIES = [
     previewImage:
       'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'IMG_9104.CR2 • Podvodna optika • Morske vrste u autentičnom podvodnom ekosistemu sa kaustikom.',
+      'IMG_9104.CR2 • Podvodna optika • Morske i rečne vrste u svojim prirodnim staništima.',
     subjects: wrapSubjects([
       {
         text: 'a complete full-body humpback whale gliding effortlessly through deep cobalt pelagic ocean water',
@@ -760,6 +763,14 @@ const CATEGORIES = [
       },
       {
         text: 'a complete giant Pacific octopus moving across textured volcanic reef ledges in clear coastal water',
+        placement: 'right'
+      },
+      {
+        text: 'a full-length European grayling holding position in the current of a clear freshwater river above rounded gravel, its tall patterned dorsal fin spread',
+        placement: 'left'
+      },
+      {
+        text: 'a brown trout turning upstream in a clear spring-fed river, its speckled flank visible above smooth river stones in moving freshwater',
         placement: 'right'
       }
     ])
@@ -800,7 +811,7 @@ const CATEGORIES = [
   {
     id: 'extreme-weather-sky',
     label: 'Ekstremni vremenski i nebeski fenomeni',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -833,7 +844,7 @@ const CATEGORIES = [
   {
     id: 'futuristic-architecture',
     label: 'Futuristička arhitektura i monoliti',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -866,7 +877,7 @@ const CATEGORIES = [
   {
     id: 'luxury-fragrances-spirits',
     label: 'Luksuzna pića, parfemi i bočice',
-    lightingGroup: 'culinary',
+    lightingGroup: 'stillLifeWarm',
     opticsGroup: 'universal',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -899,7 +910,7 @@ const CATEGORIES = [
   {
     id: 'ancient-abandoned-sanctuaries',
     label: 'Napušteni i drevni prostori u prirodi',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -965,7 +976,7 @@ const CATEGORIES = [
   {
     id: 'nature-seasons-rivers',
     label: 'Priroda: Godišnja doba, planine i reke',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -998,7 +1009,7 @@ const CATEGORIES = [
   {
     id: 'surreal-fantasy-worlds',
     label: 'Nadrealni svetovi i fantazija',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'cinemaLeica',
     previewImage:
@@ -1031,7 +1042,7 @@ const CATEGORIES = [
   {
     id: 'unusual-luxury-collisions',
     label: 'Neobični luksuzni sudari',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'universal',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -1064,7 +1075,7 @@ const CATEGORIES = [
   {
     id: 'cinematic-portraits-glamour',
     label: 'Filmski portreti i glamur',
-    lightingGroup: 'culinary',
+    lightingGroup: 'portraitAmbient',
     opticsGroup: 'portrait',
     rawGroup: 'cinemaLeica',
     previewImage:
@@ -1097,7 +1108,7 @@ const CATEGORIES = [
   {
     id: 'unusual-photography',
     label: 'Neobične fotografije',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -1196,7 +1207,7 @@ const CATEGORIES = [
   {
     id: 'luxury-home-interiors',
     label: 'Luksuzan enterijer kuća',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -1229,7 +1240,7 @@ const CATEGORIES = [
   {
     id: 'oceanfront-villas',
     label: 'Luksuzan eksterijer vila na obali okeana',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -1262,7 +1273,7 @@ const CATEGORIES = [
   {
     id: 'forest-cabins',
     label: 'Luksuzan enterijer koliba u šumi',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -1275,7 +1286,7 @@ const CATEGORIES = [
         placement: 'center'
       },
       {
-        text: 'a timber-and-travertine alpine dining sanctuary with hanging indoor botanicals and floor-to-ceiling windows overlooking misty mountain peaks and an infinity pond',
+        text: 'a timber-and-travertine dining room inside a luxury forest chalet with hanging indoor botanicals and floor-to-ceiling windows overlooking misty mountain peaks and an infinity pond',
         placement: 'center'
       },
       {
@@ -1287,7 +1298,7 @@ const CATEGORIES = [
         placement: 'center'
       },
       {
-        text: 'a minimalist Japanese-inspired cedar pavilion interior opening onto a misty bamboo grove and tranquil dark reflecting pond',
+        text: 'the interior of a minimalist Japanese-inspired cedar woodland cabin opening onto a misty bamboo grove and tranquil dark reflecting pond',
         placement: 'center'
       }
     ])
@@ -1295,7 +1306,7 @@ const CATEGORIES = [
   {
     id: 'aviation-yachts',
     label: 'Avijacija i jahte',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'architectural',
     rawGroup: 'mediumFormat',
     previewImage:
@@ -1305,23 +1316,23 @@ const CATEGORIES = [
     subjects: wrapSubjects([
       {
         text: 'a bespoke private jet cabin interior with hand-stitched cream aniline leather club seating, walnut veneer consoles, and oval panoramic windows above sunlit clouds',
-        placement: 'center'
+        placement: 'center', setting: 'the camera is inside the pressurized cabin, looking along the seats with the cloud layer visible only through the oval windows'
       },
       {
         text: 'a sleek unmarked long-range business jet in metallic pearl-grey livery banking smoothly above a golden-hour cloud sea',
-        placement: 'center'
+        placement: 'center', setting: 'an air-to-air exterior view shows both wings and the tail clear of the cloud deck'
       },
       {
         text: 'a superyacht aft deck lounge with Burmese teak planking, custom cream sunbeds, and frameless glass railings overlooking calm Mediterranean water',
-        placement: 'center'
+        placement: 'center', setting: 'the camera stays on the aft deck, looking past the rail toward the waterline'
       },
       {
         text: 'an aerodynamic dark-hull luxury day-yacht cutting cleanly through mirror-still turquoise water along a dramatic limestone coast',
-        placement: 'center'
+        placement: 'center', setting: 'a low off-beam viewpoint shows the hull displacing water and a continuous wake astern'
       },
       {
         text: 'a superyacht beach-club stern terrace with a glass-walled infinity pool anchored in a secluded sapphire cove',
-        placement: 'center'
+        placement: 'center', setting: 'the yacht is stationary at anchor, the beach-club threshold just above the surrounding water'
       }
     ])
   },
@@ -1365,7 +1376,7 @@ const CATEGORIES = [
   {
     id: 'abstract-concepts',
     label: 'Unikatni koncepti',
-    lightingGroup: 'daylight',
+    lightingGroup: 'available',
     opticsGroup: 'universal',
     rawGroup: 'cinemaLeica',
     previewImage:
@@ -1404,7 +1415,7 @@ const CATEGORIES = [
     previewImage:
       'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85',
     previewNote:
-      'render_8090.EXR • CNC crni anodizovani aluminijum i ćilibarno optičko staklo na postolju od Nero Marquina mermera.',
+      'render_8090.EXR • Crni anodizovani aluminijum i ćilibarno optičko staklo na postolju od Nero Marquina mermera.',
     subjects: wrapSubjects([
       {
         text: 'a bespoke matte-black CNC-machined anodized aluminum AI compute core featuring precision cooling fins, a clean dark sapphire optical viewport, and fan-like golden-amber glass blades mounted on a Nero Marquina marble plinth, zero text',
@@ -1444,7 +1455,7 @@ const CATEGORIES = [
       'IQ4_7721.IIQ • Phase One IQ4 150MP Tilt-Shift • 50 raznovrsnih kombinacija luksuznih vila i kuća (Mediteran, Kalifornija, Alpi, fjordovi, pustinja, jezera i obale) sa 10.000 promptova i čistim nebom.',
     subjects: wrapSubjects([
       { text: 'a modern white architectural-concrete villa cantilevered over a sheer limestone sea cliff with floor-to-ceiling sliding glass and a dramatic glass-front infinity pool above a calm turquoise-blue sea', placement: 'left' },
-      { text: 'a multi-tiered contemporary Roman-travertine coastal villa built into a rocky Amalfi precipice with sunlit lounge decks and a cantilevered lap pool overlooking azure water', placement: 'right' },
+      { text: 'a multi-tiered contemporary Roman-travertine coastal villa built into a rocky Amalfi precipice with sunlit lounge decks and a cantilevered lap pool overlooking azure water', placement: 'right', lightingGroup: 'specifiedSky' },
       { text: 'a minimalist white-concrete seaside residence anchored to rugged coastal rock with frameless glass balconies and a zero-edge infinity pool facing an open sapphire horizon', placement: 'left' },
       { text: 'a sculptural curved white-concrete cliffside house with recessed shaded loggias and a suspended swimming pool jutting above crystal-clear Mediterranean coves', placement: 'center' },
       { text: 'an Ibiza minimalist whitewashed lime-plaster finca house with dry-stone olive terraces, raw sabina-wood pergolas, and a turquoise courtyard lap pool', placement: 'right' },
@@ -1453,7 +1464,7 @@ const CATEGORIES = [
       { text: 'a Croatian Dalmatian coast contemporary white Brac-limestone seafront villa with a private stone bathing jetty and crystal-clear Adriatic water', placement: 'right' },
       { text: 'a Sardinian Porto Cervo sculptural granite-integrated Mediterranean house blending organically into wind-carved coastal rocks above emerald water', placement: 'center' },
       { text: 'a French Riviera Cap Ferrat contemporary glass-pavilion and limestone cliffside estate with tiered botanical gardens and panoramic sea terraces', placement: 'left' },
-      { text: 'a horizontal mid-century modern glass-and-teak Beverly Hills Trousdale house with a cantilevered flat roofline, sunken firepit, and twilight city views', placement: 'right' },
+      { text: 'a horizontal mid-century modern glass-and-teak Beverly Hills Trousdale house with a cantilevered flat roofline, sunken firepit, and twilight city views', placement: 'right', lightingGroup: 'specifiedSky' },
       { text: 'a Malibu Carbon Beach architectural board-formed concrete and bleached-oak oceanfront house with wide frameless glass decks above calm Pacific surf', placement: 'left' },
       { text: 'a Palm Springs desert modernist pavilion house with a crisp butterfly roof, architectural breeze-block walls, zero-edge pool, and arid mountain backdrop', placement: 'center' },
       { text: 'a Miami Biscayne Bay tropical modernist white-stucco and coral-stone waterfront mansion with a private superyacht seawall berth and royal palms', placement: 'right' },
@@ -1470,25 +1481,25 @@ const CATEGORIES = [
       { text: 'a Lake Tahoe boulder-and-red-cedar contemporary waterfront house with a frameless glass boathouse pier over crystal-clear emerald alpine water', placement: 'right' },
       { text: 'an Austrian Tyrol minimalist exposed-concrete and warm-spruce hillside house with a heated glass-front outdoor lap pool overlooking a green valley', placement: 'center' },
       { text: 'a Jackson Hole modern architectural ranch house in reclaimed timber, Montana ledgerock, and expansive low-iron glass facing granite peaks', placement: 'left' },
-      { text: 'a Norwegian Arctic archipelago angular glass-and-brushed-aluminum coastal house glowing warmly above tranquil twilight fjord swells', placement: 'right' },
+      { text: 'a Norwegian Arctic archipelago angular glass-and-brushed-aluminum coastal house glowing warmly above tranquil twilight fjord swells', placement: 'right', lightingGroup: 'specifiedSky' },
       { text: 'a Canadian Whistler West-Coast modernist Douglas-fir post-and-beam and glass mountain house nestled among quiet snow-covered firs', placement: 'center' },
       { text: 'an Icelandic geothermal modernist black-basalt and turf-roofed luxury house with a steaming mineral infinity pool overlooking volcanic moss plains', placement: 'left' },
       { text: 'a Kyoto modernist zen courtyard house with exposed cedar joinery, raked white gravel garden, sculpted maple tree, and black basalt reflection pond', placement: 'center' },
-      { text: 'a Scottsdale rammed-earth and weathered corten-steel desert house nestled among giant granite boulders with a zero-edge sunset reflection pool', placement: 'right' },
+      { text: 'a Scottsdale rammed-earth and weathered corten-steel desert house nestled among giant granite boulders with a zero-edge sunset reflection pool', placement: 'right', lightingGroup: 'specifiedSky' },
       { text: 'a Mexican Pacific brutalist board-formed concrete coastal casa with a soaring open-air timber pavilion and emerald ocean horizon', placement: 'left' },
       { text: 'a Bali Uluwatu cliff-edge tropical luxury villa with cantilevered ironwood sun decks, sunken lagoon lounge, and uninterrupted Indian Ocean horizon', placement: 'right' },
       { text: 'a Costa Rica jungle canopy architectural stilt villa in raw concrete and Burmese teak with a suspended infinity pool overlooking the Pacific coast', placement: 'center' },
       { text: 'a Brazilian São Paulo tropical brutalist concrete house with lush hanging philodendron gardens beneath a monumental cantilevered waffle-slab roof', placement: 'left' },
       { text: 'a Moroccan Marrakech modernist terracotta-pisé courtyard villa with an emerald zellige lap pool, date palms, and crisp geometric shadow lines', placement: 'center' },
-      { text: 'a Sedona red-rock integrated horizontal glass-and-sandstone modern residence cantilevered cleanly over desert canyon terrain at civil dusk', placement: 'right' },
+      { text: 'a Sedona red-rock integrated horizontal glass-and-sandstone modern residence cantilevered cleanly over desert canyon terrain at civil dusk', placement: 'right', lightingGroup: 'specifiedSky' },
       { text: 'a Singapore Good Class tropical glass-and-travertine bungalow house surrounded by mirror-still koi moats and lush rain-tree foliage', placement: 'center' },
       { text: 'an Omani Muscat contemporary desert-cliff white-marble and bronze mashrabiya coastal villa overlooking calm sapphire Gulf waters', placement: 'left' },
       { text: 'a Provençal restored honey-limestone bastide country house with manicured lavender courtyard, centuries-old plane trees, and stone lap pool', placement: 'center' },
-      { text: 'a Bordeaux contemporary blackened-basalt and starphire-glass vineyard house cantilevered cleanly over terraced estate vines at golden hour', placement: 'right' },
+      { text: 'a Bordeaux contemporary blackened-basalt and starphire-glass vineyard house cantilevered cleanly over terraced estate vines at golden hour', placement: 'right', lightingGroup: 'specifiedSky' },
       { text: 'a Cotswolds modern-heritage honey-stone and bronze-framed glass barn conversion house with a sunken water garden and sculpted yew hedges', placement: 'left' },
       { text: 'a Tuscan hillside contemporary limestone-and-terracotta estate house framed by a cypress avenue, infinity pool, and rolling golden hills', placement: 'center' },
       { text: 'a Portuguese Comporta contemporary cabanas house crafted from weathered pine, whitewashed masonry, and sandy dune boardwalks with a plunge pool', placement: 'right' },
-      { text: 'a Belgian Flemish minimalist handmade-brick and dark-oak country manor house with a serene reed-lined natural swimming pond at twilight', placement: 'left' },
+      { text: 'a Belgian Flemish minimalist handmade-brick and dark-oak country manor house with a serene reed-lined natural swimming pond at twilight', placement: 'left', lightingGroup: 'specifiedSky' },
       { text: 'a South African Cape Town Clifton multi-level glass-and-granite cliffside villa cascading between giant coastal boulders above a calm bay', placement: 'right' },
       { text: 'an Australian Sydney Harbour sandstone-and-concrete waterfront house with a cantilevered glass living box and natural rock tidal pool', placement: 'left' },
       { text: 'a Geneva lakeside ultra-minimalist white-concrete and low-iron glass residence with a symmetrical black reflection pool and manicured lawn', placement: 'center' },
@@ -1496,9 +1507,47 @@ const CATEGORIES = [
     ])
   }
 ];
-// ============================================================================
-// FAJL: src/V10PromptGenerator.jsx (DEO 2 OD 2 — ZALEPI ODMAH ISPOD DELA 1)
-// ============================================================================
+
+// Prostorni detalji menjaju način snimanja već opisane scene.
+const SCENE_DETAIL = [
+  'with the main silhouette clearly legible against its immediate surroundings',
+  'with subtle tonal separation from foreground to background',
+  'with the most descriptive surface held in critical focus',
+  'with a measured sense of scale and a level frame',
+  'with overlapping forms separated by viewpoint and careful focus'
+];
+
+const LANDSCAPE_DETAIL = [
+  'with the landform closest to the camera giving a clear sense of scale',
+  'with the horizon placed clear of the defining silhouette',
+  'with legible layers of distance in the existing terrain',
+  'with the viewpoint aligned to the natural contours of the site',
+  'with tonal separation between the nearest textures and the distant landscape'
+];
+
+const BUILDING_DETAIL = [
+  'with the complete exterior and roofline readable against its own site',
+  'with the facade depth legible at each change of plane',
+  'with consistent scale at openings and realistic structural support',
+  'with wall-to-ground junctions clearly visible in the foreground',
+  'with the main elevation and its returning side both readable in perspective'
+];
+
+const ROOM_DETAIL = [
+  'photographed from inside the room with the interior filling the frame',
+  'framed from an interior corner so the floor and ceiling planes establish the scale',
+  'seen from within the room at normal standing eye level',
+  'with the joinery and the meeting of adjacent interior planes in clear view',
+  'with the camera inside the threshold and the room itself as the foreground subject'
+];
+
+const WATER_DETAIL = [
+  'with a natural reduction in contrast over the actual submerged viewing distance',
+  'with the outline of the animal clear against the surrounding water',
+  'with realistic underwater scale and fine suspended particles',
+  'with the near flank in focus and the water column receding softly behind',
+  'with subtle refraction at the edge of the animal and a clean line of sight'
+];
 
 const CATEGORY_ENVIRONMENTS = {
   'luxury-car-parts-brakes-seats-lights': [
@@ -1579,11 +1628,11 @@ const CATEGORY_ENVIRONMENTS = {
     'within an expansive architectural hall dissolving into a pale misty vanishing point'
   ],
   'ferrofluid-sculpture': [
-    'on a mirror-polished black obsidian stage inside a pitch-black scientific photography studio',
-    'positioned over a hidden neodymium magnet array on a wet black optical glass plate',
-    'set on a sleek dark anodized metal plinth inside a controlled dark optical lab',
-    'captured on a wet dark basalt slab against a pure non-reflective black studio void',
-    'resting on a glossy black glass mirror plane with zero background distractions'
+    'isolated against a dark studio backdrop with the supporting plane visible at the base',
+    'in a controlled dark optical laboratory with a clean reflection directly beneath the fluid',
+    'framed against deep black with the magnetic peak pattern filling the focal plane',
+    'in a dark scientific photography studio with a low viewpoint along the fluid peaks',
+    'with clean separation between the magnetic sculpture and the dark field behind it'
   ],
   'frozen-strawberry-micro-scan': [
     'inside a sub-zero cryogenic chamber with faint cold vapor and a clean pitch-black laboratory backdrop',
@@ -1596,16 +1645,10 @@ const CATEGORY_ENVIRONMENTS = {
     'in its untouched wild natural habitat with authentic wilderness terrain and creamy telephoto background compression',
     'surrounded by raw unspoiled wilderness scenery under authentic seasonal weather conditions',
     'deep within a remote protected natural reserve with zero human structures visible',
-    'within its native ecosystem showcasing authentic snow, rock, or ocean textures',
+    'within its native ecosystem with undisturbed habitat visible around the animal',
     'on location in the wild with natural atmospheric distance and layered horizon depth'
   ],
-  'marine-underwater-life': [
-    'in its authentic open-ocean habitat with natural water clarity, fine suspended marine particles, and deep blue falloff',
-    'swimming freely through clear coastal ocean water above natural reef and sand formations',
-    'within a thriving marine ecosystem with authentic underwater visibility and depth gradients',
-    'gliding through deep sapphire pelagic water with natural surface ripples overhead',
-    'above natural rocky and coral seabed terrain in crystal-clear sea water'
-  ],
+  'marine-underwater-life': WATER_DETAIL,
   'underwater-cafes-sunken-worlds': [
     'on a sunlit sandy ocean floor with gentle currents, tiny reef fish, and natural underwater depth haze',
     'submerged in clear coastal turquoise water where surface sunbeams reach the sunken terrace',
@@ -1613,76 +1656,22 @@ const CATEGORY_ENVIRONMENTS = {
     'set on a quiet sandy reef floor with natural blue-green underwater color absorption in the distance',
     'nestled on the seabed beneath shimmering water-surface caustics'
   ],
-  'extreme-weather-sky': [
-    'stretching across a vast untamed wilderness horizon with monumental atmospheric scale',
-    'overlooking rugged mountain ridges and wide valleys under raw natural sky drama',
-    'above open ocean swells and remote coastal cliffs with crisp horizon clarity',
-    'across sweeping northern highlands with deep atmospheric perspective',
-    'over a pristine Arctic fjord and snow-covered summits'
-  ],
-  'futuristic-architecture': [
-    'integrated organically into dramatic natural cliff, canyon, or mountain terrain with authentic material contact',
-    'perched above a misty valley surrounded by native rock strata and alpine vegetation',
-    'anchored into a rugged coastal precipice above calm deep-blue sea water',
-    'nestled within an untouched natural landscape with realistic architectural shadows',
-    'set across raw desert or highland stone terrain with sweeping horizon depth'
-  ],
+  'extreme-weather-sky': LANDSCAPE_DETAIL,
+  'futuristic-architecture': BUILDING_DETAIL,
   'luxury-fragrances-spirits': [
-    'placed on a dark walnut and brushed-brass bar counter inside an intimate luxury lounge with deeply blurred warm ambient lights behind',
-    'resting on a honed Nero Marquina marble console beside fine crystalware in a softly lit executive salon',
-    'set on a travertine vanity counter in a quiet boutique suite with warm architectural accent lighting and creamy bokeh',
-    'arranged on a leather-inlaid oak tasting table inside a private club lounge with soft background blur',
-    'displayed on a polished stone plinth in a warm candlelit luxury interior'
+    'on a dark walnut display surface with warm ambient light receding into soft blur',
+    'on a honed black marble console with a quiet background behind the glass',
+    'on a travertine display ledge with a soft architectural highlight along its edge',
+    'on a leather-inlaid oak counter with a smooth out-of-focus background',
+    'on a polished stone shelf with low warm light defining its outline'
   ],
-  'ancient-abandoned-sanctuaries': [
-    'nestled deep within an overgrown woodland valley with wild moss, ferns, and drifting morning mist',
-    'standing in a secluded mountain gorge beside a clear rushing stream and weathered boulders',
-    'surrounded by ancient Mediterranean olive groves and wild stone terraces',
-    'along a quiet forested riverbank carpeted with damp stones and autumn leaves',
-    'by calm shallow coastal waters reflecting soft clouds along an unspoiled shore'
-  ],
-  'night-automotive-urban': [
-    'on a rain-slicked metropolitan boulevard at night with warm city lights reflecting cleanly off wet dark asphalt and open dark negative space on the right',
-    'along wet European cobblestone streets after midnight beneath warm architectural streetlamps',
-    'on a dark winding alpine pass road at night with wet tarmac reflections under a deep twilight sky',
-    'along a dramatic coastal cliff highway at night overlooking dark ocean swells',
-    'on a sleek wet harbor promenade at blue-hour nightfall with crisp architectural reflections'
-  ],
-  'nature-seasons-rivers': [
-    'in an untouched national park wilderness with crystal-clear water, river stones, and old-growth forest',
-    'across a sweeping alpine valley with crisp clean air and rich seasonal foliage',
-    'along a wild winding canyon with authentic geological rock strata and pine banks',
-    'in a serene high-altitude glacial basin framed by snow-dusted granite peaks',
-    'across a pristine river valley with low morning mist drifting over the water'
-  ],
-  'surreal-fantasy-worlds': [
-    'within a breathtaking high-altitude panorama of jagged peaks, waterfalls, and sunlit cloud seas',
-    'inside a monumental vaulted stone hall with tall lancet windows and volumetric light shafts',
-    'amidst a dramatic seascape of towering basalt stacks and rolling ocean surf',
-    'inside a vast subterranean cavern lit by natural mineral and bioluminescent glow',
-    'across a misty highland valley with sweeping epic scale'
-  ],
-  'unusual-luxury-collisions': [
-    'in a sunlit woodland clearing surrounded by lush ferns, moss, and natural forest depth',
-    'on a high scenic alpine pass turnout overlooking snow-dusted mountain ranges',
-    'along a quiet timber pier jutting into a mirror-still mountain lake',
-    'on a natural stone overlook above a winding highland river valley',
-    'beside a calm autumn mountain lake reflecting golden foliage'
-  ],
-  'cinematic-portraits-glamour': [
-    'inside a grand historic European ballroom with crystal chandeliers, gilded moldings, and polished marble floors',
-    'within a classical art gallery framed by tall arched windows and textured stone walls',
-    'inside a candlelit architectural salon with rich velvet drapery and soft background bokeh',
-    'beside a sweeping marble staircase in an opulent luxury hotel foyer',
-    'inside a quiet walnut-paneled private library with warm ambient lamp glow'
-  ],
-  'unusual-photography': [
-    'across a vast mirror-still salt flat reflecting a glowing twilight horizon',
-    'above a dense sea of white alpine clouds framed by distant mountain summits',
-    'inside an ancient misty redwood forest clearing pierced by morning sunbeams',
-    'within an open-dome high-altitude observatory beneath clear twilight skies',
-    'along a narrow black volcanic sand beach between calm turquoise waters'
-  ],
+  'ancient-abandoned-sanctuaries': LANDSCAPE_DETAIL,
+  'night-automotive-urban': SCENE_DETAIL,
+  'nature-seasons-rivers': LANDSCAPE_DETAIL,
+  'surreal-fantasy-worlds': SCENE_DETAIL,
+  'unusual-luxury-collisions': SCENE_DETAIL,
+  'cinematic-portraits-glamour': SCENE_DETAIL,
+  'unusual-photography': SCENE_DETAIL,
   'womens-eyewear': [
     'resting neatly on a honed white Calacatta marble vanity table beside a folded silk scarf in soft daylight',
     'placed on a tan quilted leather console inside a sunlit luxury grand tourer cabin',
@@ -1697,34 +1686,10 @@ const CATEGORY_ENVIRONMENTS = {
     'set on a tailored suede bench inside a bespoke walk-in wardrobe with soft daylight',
     'resting on a stone terrace table overlooking a Mediterranean coastal garden'
   ],
-  'luxury-home-interiors': [
-    'inside an architectural private residence crafted from natural stone, warm timber, and expansive frameless glass',
-    'within a serene penthouse overlooking a sunlit horizon and distant skyline',
-    'inside a tranquil courtyard villa where daylight filters softly across honed limestone and oak',
-    'within a bespoke modernist sanctuary blending indoor living with private garden views',
-    'inside an executive residence with balanced natural light and tactile raw materials'
-  ],
-  'oceanfront-villas': [
-    'perched along dramatic coastal cliffs overlooking an endless turquoise and cobalt ocean horizon',
-    'set directly above a secluded rocky cove with crystal-clear Mediterranean water',
-    'integrated into a sun-drenched limestone hillside overlooking open sea and distant islands',
-    'anchored onto rugged coastal granite cliffs above calm steel-blue water',
-    'surrounded by reflection pools and coastal pines overlooking a tranquil sapphire bay'
-  ],
-  'forest-cabins': [
-    'nestled deep inside an old-growth pine and cedar forest with misty woodland views through panoramic glass',
-    'surrounded by snow-laden spruces in a quiet alpine valley',
-    'beside a mossy Pacific Northwest forest clearing veiled in soft morning fog',
-    'tucked into a secluded mountain forest slope overlooking tall firs',
-    'framed by lush woodland ferns and towering redwoods under filtered canopy light'
-  ],
-  'aviation-yachts': [
-    'cruising smoothly above a sunlit sea of clouds with crisp atmospheric clarity',
-    'anchored in a calm sapphire Mediterranean bay framed by limestone cliffs',
-    'inside a spotless modern architectural aviation hangar with polished concrete floors',
-    'gliding across mirror-still turquoise coastal water near a rocky peninsula',
-    'high above golden-hour cloud tops with warm sunlight entering the cabin'
-  ],
+  'luxury-home-interiors': ROOM_DETAIL,
+  'oceanfront-villas': BUILDING_DETAIL,
+  'forest-cabins': ROOM_DETAIL,
+  'aviation-yachts': SCENE_DETAIL,
   'gourmet-culinary': [
     'served on a luxuriously set fine-dining table dressed in crisp white damask linen, polished silver flatware, and stemmed crystal wine glasses against a heavily blurred candlelit restaurant background with deep creamy bokeh',
     'presented on a solid dark-walnut Michelin-starred restaurant table with gold-rimmed charger plates, crystal goblets, and a folded linen napkin while the warm dining room behind melts into rich optical blur',
@@ -1732,31 +1697,54 @@ const CATEGORY_ENVIRONMENTS = {
     'set at an opulent European gourmet restaurant table with fine silverware, crystal wine glasses, and warm table-lamp glow against a deeply out-of-focus luxury dining hall',
     'placed on a bespoke dark-oak restaurant table with fine linen, sparkling crystal glassware, and heavily blurred warm ambient restaurant bokeh in the background'
   ],
-  'abstract-concepts': [
-    'inside a serene mist-filled forest clearing pierced by natural morning sunbeams',
-    'across a quiet expansive salt plain beneath dramatic twilight sky gradients',
-    'surrounded by wild alpine meadow grasses in warm golden-hour sunlight',
-    'on a rugged misty highland ridge overlooking distant mountain silhouettes',
-    'within a tranquil natural limestone cavern with soft mineral reflections'
-  ],
+  'abstract-concepts': SCENE_DETAIL,
   'ai-generated': [
-    'displayed on a polished Nero Marquina black marble pedestal inside a dark minimalist technology gallery',
-    'set on a dark stone executive console inside a private architectural showroom with controlled spot lighting',
-    'positioned inside a sleek matte-black exhibition space with crisp shadow geometry and zero clutter',
-    'resting on a beveled dark marble plinth inside a quiet industrial-design studio',
-    'presented on a honed obsidian block in a dark-toned gallery interior'
+    'displayed in a dark minimalist technology gallery, with the exhibit isolated against the far wall',
+    'inside an industrial-design exhibition gallery, lit from a recessed ceiling track',
+    'inside a matte-black exhibition gallery with crisp shadow geometry and zero clutter',
+    'in a quiet technology gallery, with the viewing angle aligned to the module face',
+    'in a dark-toned design gallery, with the exhibit separated from the softly defocused interior'
   ],
-  'vila-na-moru': [
-    'set within its authentic private landscape grounds with manicured architectural gardens, mirror-still water reflections, and unobstructed natural horizon depth',
-    'framed with Architectural Digest AD100 landscape symmetry, tactile natural stone paving, and clean open sky gradient',
-    'surrounded by bespoke outdoor living terraces, calm infinity-edge water, and native specimen trees with crisp natural contact shadows',
-    'positioned inside an ultra-prime private estate enclave with wet honed stone walkways reflecting warm architectural lighting',
-    'captured from an elevated architectural tripod vantage point showcasing indoor-outdoor glass transparency and clean negative space',
-    'anchored naturally into its surrounding terrain with authentic geological stone, wood, and water micro-textures'
-  ]
+  'vila-na-moru': [...BUILDING_DETAIL, 'with residential scale readable at the entrance and each occupied level']
 };
 
 const LIGHTING_BY_GROUP = {
+  portraitAmbient: [
+    'with the available room light shaping the figure in three dimensions',
+    'lit with soft fill on the shadow side and a clean subject outline',
+    'with a restrained edge highlight separating the figure from the background',
+    'with gentle shadow transitions retaining the texture of the clothing',
+    'with a directional key and natural falloff into the specified room',
+    'with a quiet pool of light around the subject and natural tonal depth'
+  ],
+  stillLifeWarm: [
+    'lit with a broad warm side source to delineate the glass volume',
+    'with a narrow rim highlight tracing the vessel contour',
+    'with soft transmitted light revealing the color of the liquid',
+    'with controlled dark reflections outlining the glass edges',
+    'with a diffused strip reflection running cleanly along the glass',
+    'with a gentle warm key and restrained fill preserving the shape of the vessel'
+  ],
+  specifiedSky: [
+    'under a clean sky at the stated time of day, with the facade exposure balanced against the horizon',
+    'under a smooth sky gradient matching the stated hour and geographic setting',
+    'with sky brightness and shadow direction consistent with the specified moment',
+    'with natural sky fill at the described hour, retaining detail along the roofline',
+    'with open-sky reflection on the existing surfaces and an unclipped horizon',
+    'with realistic color temperature and ambient contrast for the stated time of day',
+    'with the brightness of interior openings balanced against the actual exterior sky',
+    'with soft tonal separation at the skyline and no visible shafts of light'
+  ],
+  available: [
+    'exposed for the light already present, retaining texture in its brightest area',
+    'with the principal light direction readable in the shape of the shadows',
+    'with soft, continuous transitions between lit and shaded surfaces',
+    'with the darkest visible detail held above the noise floor',
+    'with realistic color separation between lit and shaded areas of the scene',
+    'with local contrast kept strongest on the main subject',
+    'with a natural decrease in brightness across successive planes',
+    'with a gentle highlight shoulder preserving the color of the light source'
+  ],
   studioDark: [
     'sculpted by precision grazing studio rim light and crisp specular strip-box reflections',
     'illuminated by controlled low-key chiaroscuro studio lighting with deep velvet blacks and razor-sharp edge highlights',
@@ -1764,45 +1752,45 @@ const LIGHTING_BY_GROUP = {
     'highlighted by dual asymmetric rim lights and a soft overhead diffused key with smooth tonal roll-off',
     'sculpted by high-contrast Broncolor strobe rim illumination and clean specular catchlights',
     'bathed in dramatic dark-studio directional key light with crisp micro-contrast and zero spill on the black background',
-    'lit by warm-and-cool precision edge lighting separating polished metallic, glass, and carbon surfaces from deep shadow',
-    'illuminated by a focused optical beam grazing across beveled edges with authentic caustic reflections'
+    'lit by warm-and-cool precision edge lighting separating the visible surface contours from deep shadow',
+    'illuminated by a focused optical beam grazing the subject contours with tightly controlled highlights'
   ],
   daylight: [
-    'illuminated by low-angle golden-hour sunlight casting long crisp natural shadows and warm highlights',
-    'pierced by volumetric shafts of natural morning sunlight filtering through fine atmospheric mist',
-    'lit by soft diffused daylight with balanced architectural shadow play and natural sky bounce',
-    'bathed in crisp late-afternoon sun igniting natural stone, water, and foliage micro-textures',
-    'under dramatic clearing storm light where warm sunbeams break across cool misty depth',
-    'illuminated by clean high-altitude natural sunlight with deep dynamic range and authentic contact shadows',
-    'bathed in serene blue-hour twilight balanced with warm inviting interior architectural glow',
-    'backlit by radiant horizon sunbeams creating subtle natural rim glow and atmospheric perspective'
+    'lit by a broad daylight source with gentle edge shadows',
+    'with soft directional daylight revealing the surface finish',
+    'with a measured daylight fill and realistic contact shadows',
+    'with natural side light creating delicate separation at the edges',
+    'with the main exposure balanced for both sunlit and shaded detail',
+    'with diffused daylight preserving local color and fine textures',
+    'with clear neutral sky fill in the shadows and restrained highlights',
+    'with soft reflected daylight shaping the subject without a hard glare'
   ],
   // ČISTO ARHITEKTONSKO SVETLO ZA 50 VILA I KUĆA (NULA "BOŽJIH SNOPOVA" IZ OBLAKA!)
   architecturalCleanSky: [
-    'bathed in even clear blue-hour twilight ambient sky light balanced against warm 2700K recessed interior architectural lighting, clean natural sky gradient with zero god-rays or cloud beams',
-    'illuminated by soft low-angle golden-hour afternoon sun casting crisp rectilinear architectural shadows across stone and glass under a cloudless natural sky',
-    'lit by bright clean mid-morning daylight with natural sky reflections on low-iron glass and zero synthetic HDR halos',
-    'captured ten minutes after sunset during calm civil dusk with a smooth cobalt-to-amber horizon and warm interior cove illumination',
-    'lit by diffused coastal daylight through high thin natural clouds creating gentle tonal roll-off across travertine, concrete, and timber surfaces',
-    'bathed in crisp early-morning sunrise side light grazing architectural stone, bronze mullions, and calm pool water under a clean open sky',
-    'balanced via 7-stop tripod exposure fusion matching crisp exterior horizon views with warm interior walnut and limestone ambient glow',
-    'illuminated by subtle warm landscape uplighting, underwater pool glow, and a tranquil cloudless twilight sky without any vertical light pillars'
+    'under clear blue-hour skylight balanced against warm residential interior lighting, with a smooth sky gradient',
+    'under low golden-hour sunlight casting crisp structural shadows beneath a clear natural sky',
+    'in clear mid-morning daylight with balanced facade highlights and natural sky fill',
+    'at civil dusk with a smooth cobalt-to-amber horizon and quiet light in the occupied rooms',
+    'in soft daylight beneath high thin clouds, with gentle tonal roll-off across the existing facade',
+    'in early-morning sidelight revealing the actual wall finishes under a clean open sky',
+    'under clear late-afternoon sky with exterior detail and shaded openings held in a balanced exposure',
+    'at twilight beneath a cloudless sky with restrained residential lighting and soft shadows at the ground'
   ],
   night: [
-    'illuminated by crisp active LED vehicle light signatures, warm streetlamp reflections, and cool midnight sky fill',
+    'illuminated by crisp active LED vehicle light signatures, reflected light from the specified road, and cool nocturnal sky fill',
     'lit by dramatic nocturnal urban rim reflections gliding across wet asphalt and mirror-gloss bodywork',
     'bathed in deep blue-hour nightfall ambient light balanced with glowing white headlights and crimson-red LED taillights',
-    'sculpted by moody overhead sodium-and-LED roadway lighting reflecting cleanly along high-gloss metallic curves',
+    'sculpted by subtle nocturnal reflections following the existing bodywork curves',
     'highlighted by nocturnal architectural grazing light and vivid wet-pavement specular reflections',
-    'lit by crisp moonlight and clean tunnel-style linear reflections across spotless metallic paint and carbon weave'
+    'lit by cool nocturnal fill with restrained highlights across metallic paint and carbon weave'
   ],
   underwater: [
     'lit by shimmering downward sunbeams piercing crystal-clear water and projecting dancing caustic light networks',
     'illuminated by natural sub-surface solar rays filtering through turquoise water with authentic depth attenuation',
     'bathed in crisp underwater god-rays and glowing caustic ripples across stone, sand, and marine textures',
-    'highlighted by angled midday sun shafts cutting deep through clear azure ocean water',
+    'highlighted by angled midday sun shafts cutting deep through clear water',
     'lit by balanced natural surface light refraction and warm underwater ambient glow with fine suspended particles',
-    'sculpted by radiant aquatic caustics and crystal-clear pelagic light gradients'
+    'sculpted by radiant aquatic caustics and natural depth-dependent light gradients'
   ],
   culinary: [
     'illuminated by warm directional side-window light paired with soft candlelit amber bokeh in the background',
@@ -1872,9 +1860,9 @@ const OPTICS_BY_GROUP = {
 
 const META_BY_CATEGORY = {
   'luxury-car-parts-brakes-seats-lights': [
-    '[Meta Tokens: mirror-gloss metallic clearcoat + exposed glossy carbon-fiber weave, active glowing LED optics & cockpit controls powered on, zero surface anomalies, empty pitch-black right side]',
-    '[Meta Tokens: PhaseOne IQ4 150MP, spotless metallic paintwork, high-gloss woven carbon trim, illuminated LED blades & backlit switches, unobstructed black right negative space]',
-    '[Meta Tokens: concours automotive finish, zero dust or scratches, glowing headlights/taillights & cockpit instruments, glossy carbon aero details, pure dark right half]'
+    '[Meta Tokens: installed automotive component, faithful material grain, empty pitch-black right half]',
+    '[Meta Tokens: authentic panel and trim junctions, precise edge definition, clean left-side crop]',
+    '[Meta Tokens: concours finish, controlled specular separation, uncluttered black negative space on the right]'
   ],
   'night-automotive-urban': [
     '[Meta Tokens: mirror-gloss metallic bodywork + glossy woven carbon-fiber aero trim, glowing LED headlights and taillights, wet asphalt reflections, zero anomalies]',
@@ -1882,13 +1870,13 @@ const META_BY_CATEGORY = {
     '[Meta Tokens: zero panel defects, high-gloss metallic flake + carbon fiber weave, crisp nocturnal highlights, unedited commercial master]'
   ],
   'luxury-watches': [
-    '[Meta Tokens: unmarked dial, sapphire anti-reflective coating, guilloché micro-relief, hand-chamfered bridges, horological macro fidelity, zero logos]',
-    '[Meta Tokens: precious metal micro-grain, domed sapphire refraction, brushed lugs, warm amber velvet reflection, 100% IP-safe unmarked watch]',
-    '[Meta Tokens: mechanical tourbillon depth, crisp gear-train beveling, PhaseOne 150MP horology master, zero dial text]'
+    '[Meta Tokens: unmarked dial, crisp hand edges, realistic crystal refraction, horological macro fidelity]',
+    '[Meta Tokens: case micro-grain, measured specular roll-off, warm amber lining, zero logos]',
+    '[Meta Tokens: mechanical watch proportions, clear strap-to-case junctions, true metal reflectivity, zero dial text]'
   ],
   'diamonds-jewelry': [
-    '[Meta Tokens: optical diamond fire dispersion, platinum prong micro-polish, warm amber velvet cushion, Hasselblad 100MP macro, zero logos]',
-    '[Meta Tokens: internal gemstone refraction, crisp facet geometry, luxury collector box, zero watermarks]'
+    '[Meta Tokens: faithful gemstone geometry, controlled facet highlights, jewelry-scale macro contrast, zero logos]',
+    '[Meta Tokens: internal gemstone refraction, tactile presentation lining, natural contact shadows, zero watermarks]'
   ],
   'obsidian-24k-gold-vault': [
     '[Meta Tokens: mirror-polished black obsidian, 24K gold rim caustics, clean left UI negative space, PhaseOne IQ4 150MP]',
@@ -1907,14 +1895,14 @@ const META_BY_CATEGORY = {
     '[Meta Tokens: shallow depth of field, fine damask linen & crystal stemware, two plated side accompaniments, appetizing natural sheen]'
   ],
   'vila-na-moru': [
-    '[Meta Tokens: rectilinear_2point_perspective_lock, Rodenstock_TiltShift_150MP, low_iron_starphire_glass, clean_sky_zero_godrays, zero_vray_cgi_plastic]',
-    '[Meta Tokens: AD100_architectural_digest_plate, exposure_fusion_twilight_x7, travertine_pore_normalpass, warm_2700K_interior_glow, zero watermarks]',
-    '[Meta Tokens: infinity_waterline_caustics, authentic_timber_and_limestone_grain, plumb_architectural_verticals, 150MP_billboard_master, IP-safe]'
+    '[Meta Tokens: rectilinear two-point perspective, clean sky without light shafts, legible building footprint, photographic material detail]',
+    '[Meta Tokens: architectural editorial plate, balanced facade exposure, realistic shadow depth, clean sky gradient]',
+    '[Meta Tokens: plumb verticals, faithful local materials, believable residential scale, clean unbranded exterior]'
   ],
   default: [
-    '[Meta Tokens: PhaseOne_IQ4_150MP, authentic surface micro-texture, natural light falloff, zero synthetic smoothing]',
-    '[Meta Tokens: Hasselblad_X2D_100C, physically accurate reflections, HDR micro-contrast, true optical depth, commercial print master]',
-    '[Meta Tokens: authentic material patina, clean shadow separation, unretouched editorial fidelity]'
+    '[Meta Tokens: authentic surface micro-texture, natural light falloff, zero synthetic smoothing]',
+    '[Meta Tokens: physically consistent reflections, controlled micro-contrast, true optical depth, commercial print master]',
+    '[Meta Tokens: faithful local color, clean shadow separation, unretouched editorial fidelity]'
   ]
 };
 
@@ -1934,6 +1922,7 @@ function ZeroGReactorStage({ surge }) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     let animId;
 
     const resize = () => {
@@ -2084,212 +2073,367 @@ function ZeroGReactorStage({ surge }) {
   );
 }
 
-function buildCategoryPrompts(categoryObj) {
-  const list = [];
-  const seenPrompts = new Set();
+// Jednoznačno ime kategorije otvara njen katalog. Za slobodan naslov
+// prepoznate reči biraju samo optiku i RAW profil, nikada drugi motiv.
+const SERBIAN_LATIN = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'dj', е: 'e', ж: 'z', з: 'z',
+  и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o',
+  п: 'p', р: 'r', с: 's', т: 't', ћ: 'c', у: 'u', ф: 'f', х: 'h', ц: 'c',
+  ч: 'c', џ: 'dz', ш: 's', đ: 'dj'
+};
 
-  const isCarPartsCategory = categoryObj.id === 'luxury-car-parts-brakes-seats-lights';
+function titleKey(title) {
+  return title.toLowerCase()
+    .replace(/[а-яђјљњћџđ]/gu, letter => SERBIAN_LATIN[letter] || letter)
+    .normalize('NFD').replace(/\p{M}/gu, '')
+    .trim().replace(/^\d+[.)]\s+/, '').replace(/\s+/g, ' ');
+}
 
-  const envPool =
-    CATEGORY_ENVIRONMENTS[categoryObj.id] ||
-    CATEGORY_ENVIRONMENTS['luxury-home-interiors'];
-  const lightPool =
-    LIGHTING_BY_GROUP[categoryObj.lightingGroup] || LIGHTING_BY_GROUP.daylight;
-  const optPool =
-    OPTICS_BY_GROUP[categoryObj.opticsGroup] || OPTICS_BY_GROUP.universal;
-  const exifPool =
-    EXIF_BY_OPTICS_GROUP[categoryObj.opticsGroup] || EXIF_BY_OPTICS_GROUP.universal;
-  const rawTemplates =
-    RAW_PREFIX_TEMPLATES[categoryObj.rawGroup] || RAW_PREFIX_TEMPLATES.mediumFormat;
-  const metaPool =
-    META_BY_CATEGORY[categoryObj.id] || META_BY_CATEGORY.default;
-
-  const subCount = categoryObj.subjects.length;
-  const envCount = envPool.length;
-  const lightCount = lightPool.length;
-  const optCount = optPool.length;
-  const exifCount = exifPool.length;
-  const rawCount = rawTemplates.length;
-  const postCount = POST_PIPELINE_TAGS.length;
-  const metaCount = metaPool.length;
-
-  const totalPermutations =
-    subCount * envCount * lightCount * optCount * exifCount * metaCount;
-  const targetTotal = Math.min(TARGET_UNIQUE_PROMPTS, totalPermutations);
-
-  // Automatski nalazi uzajamno prost korak za 50 vila i sve druge dimenzije
-  let stride = 7927;
-  while (gcd(stride, totalPermutations) !== 1) {
-    stride += 2;
+const TITLE_CATEGORIES = new Map();
+for (const category of CATEGORIES) {
+  for (const alias of [category.id, category.label, category.label.split(' (')[0]]) {
+    TITLE_CATEGORIES.set(titleKey(alias), category);
   }
-  let cursor = 0;
+}
 
-  for (let i = 0; i < totalPermutations && list.length < targetTotal; i++) {
-    cursor = (cursor + stride) % totalPermutations;
+const OPTICAL_HINTS = [
+  ['luxury-watches', /\b(?:sat|sata|satovi|satova|casovnik\w*|watches|watch|wristwatch\w*|chronograph|tourbillon)\b/],
+  ['diamonds-jewelry', /\b(?:nakit\w*|prsten\w*|ogrlic\w*|narukvic\w*|mindjus\w*|dijamant\w*|ring|jewell?ery|necklace|diamond\w*|earring\w*|bracelet)\b/],
+  ['luxury-car-parts-brakes-seats-lights', /\b(?:far|fara|farovi|kocnic\w*|kljest\w*|volan\w*|felg\w*|kokpit\w*|headlamp\w*|headlight\w*|taillight\w*|brake\w*|steering wheel|caliper\w*)\b/],
+  ['frozen-strawberry-micro-scan', /\b(?:jagod\w*|strawberr\w*)\b/],
+  ['ferrofluid-sculpture', /\b(?:ferofluid\w*|ferrofluid\w*)\b/],
+  ['obsidian-24k-gold-vault', /\b(?:opsidijan\w*|obsidian|prizm\w*|prism\w*)\b/],
+  ['ai-generated', /\b(?:procesor\w*|cip|chip|processor|compute core|hardver\w*)\b/],
+  ['womens-eyewear', /\b(?:naocar\w*|sunglasses|eyewear)\b/],
+  ['womens-handbags', /\b(?:torb\w*|tasn\w*|handbag\w*|clutch|tote)\b/],
+  ['cinematic-portraits-glamour', /\b(?:portret\w*|portrait\w*|lice|woman|man|zena|devojk\w*|muskar\w*)\b/],
+  ['marine-underwater-life', /\b(?:podvod\w*|underwater|pastrmk\w*|trout|shark|ajkul\w*|hobotnic\w*|octopus)\b/],
+  ['natgeo-bbc-wildlife', /\b(?:medved\w*|leopard\w*|tigar|tigra|lisic\w*|wildlife|bear|tiger|fox|whale|kit|kita)\b/],
+  ['forest-cabins', /\b(?:kolib\w*|brvnar\w*|cabin|chalets?)\b/],
+  ['vila-na-moru', /\b(?:vil[aeu]|vilom|villas?|villu|kuc[aeu]|kucom|chaletu|chalet|rezidencij\w*|residence|houses?|mansions?)\b/],
+  ['aviation-yachts', /\b(?:jaht\w*|yacht\w*|superyacht\w*|avion\w*|mlaznjak\w*|jets?|aircraft)\b/],
+  ['luxury-fragrances-spirits', /\b(?:parfem\w*|perfume|flacon|fragrance|decanter|dekanter\w*)\b/],
+  ['gourmet-culinary', /\b(?:biftek\w*|steak\w*|wagyu|gourmet|risotto|rizoto|jastog\w*|lobster|dezert\w*|dessert\w*|jelo)\b/]
+];
 
-    let rem = cursor;
-    const m = rem % metaCount;
-    rem = Math.floor(rem / metaCount);
-    const x = rem % exifCount;
-    rem = Math.floor(rem / exifCount);
-    const l = rem % lightCount;
-    rem = Math.floor(rem / lightCount);
-    const e = rem % envCount;
-    rem = Math.floor(rem / envCount);
-    const s = rem % subCount;
-    const o = Math.floor(rem / subCount) % optCount;
+const TITLE_OPTICS = {
+  architectural: 'Keep perspective and scale consistent with the vantage point in the description. Preserve straight structural lines where they occur.',
+  macro: 'Place critical focus on the defining surface. Resolve small changes in texture, with physically plausible falloff beyond the focal plane.',
+  telephoto: 'Keep the principal subject sharply resolved. Use the long lens to separate near and distant planes naturally.',
+  portrait: 'Hold the main point of interest in critical focus. Let the transition to softer detail follow the actual subject distance.',
+  culinary: 'Place the focal plane through the principal detail and preserve its natural color, surface finish and volume.',
+  universal: 'Keep the principal subject clearly resolved, with natural perspective and a gradual transition through the focal plane.'
+};
 
-    const fileDigits = String(1040 + ((i * 137 + cursor) % 8950));
-    const rawPrefix = rawTemplates[(i + o) % rawCount](fileDigits);
-    const postTag = POST_PIPELINE_TAGS[(i + l) % postCount];
-
-    const subjObj = categoryObj.subjects[s];
-    const compositionClause = resolveCompositionClause(
-      subjObj.placement,
-      isCarPartsCategory
-    );
-
-    const unifiedPrompt = `${rawPrefix} ${optPool[o]} (${exifPool[x]}). Editorial ultra-realistic commercial photograph of ${subjObj.text}, ${envPool[e]}, ${lightPool[l]}, ${postTag}. ${compositionClause}. ${CLEAN_FINISH_DIRECTIVE}. ${metaPool[m]}`;
-
-    if (!seenPrompts.has(unifiedPrompt)) {
-      seenPrompts.add(unifiedPrompt);
-      list.push({
-        index: list.length + 1,
-        category: categoryObj.label,
-        rawTag: rawPrefix.replace(':', ''),
-        prompt: unifiedPrompt
-      });
+function categoryForTitle(key, fallback) {
+  // The first named subject leads, e.g. a watch on a yacht and a yacht with a clock.
+  const subjectKey = key.replace(/\b(?:u|tokom|pred|za vreme) (?:plav\w*|zlatn\w*) sat(?:a|u)?\b/g, ' ')
+    .replace(/^(?:plavi|zlatni) sat (?=iznad|nad|na obali|u dolini)/, '');
+  let category = fallback;
+  let earliest = Infinity;
+  for (const [id, pattern] of OPTICAL_HINTS) {
+    const position = subjectKey.search(pattern);
+    if (position >= 0 && position < earliest) {
+      category = TITLE_CATEGORIES.get(id);
+      earliest = position;
     }
   }
+  return category;
+}
 
-  return {
-    prompts: list,
-    opticsCount: optPool.length,
-    lightingCount: lightPool.length,
-    rawSample: rawTemplates[0]('4082').replace(':', '')
+function makeProfile(category) {
+  const environments = CATEGORY_ENVIRONMENTS[category.id];
+  const lights = LIGHTING_BY_GROUP[category.lightingGroup];
+  const optics = OPTICS_BY_GROUP[category.opticsGroup];
+  const exif = EXIF_BY_OPTICS_GROUP[category.opticsGroup];
+  const meta = META_BY_CATEGORY[category.id] || META_BY_CATEGORY.default;
+  const templates = RAW_PREFIX_TEMPLATES[category.rawGroup];
+  const total = category.subjects.length * environments.length * lights.length *
+    optics.length * exif.length * meta.length;
+  let stride = 7927;
+  while (gcd(stride, total) !== 1) stride += 2;
+  return { category, environments, lights, optics, exif, meta, templates, total, stride };
+}
+
+const PROFILES = new Map(CATEGORIES.map(category => [category.id, makeProfile(category)]));
+
+function selectShot(category, index) {
+  const profile = PROFILES.get(category.id);
+  const cursor = ((index + 1) * profile.stride) % profile.total;
+  let remaining = cursor;
+  // Isti redosled permutacije, optike i RAW šablona kao u originalnom V10.
+  const takeIndex = count => {
+    const value = remaining % count;
+    remaining = Math.floor(remaining / count);
+    return value;
   };
+  const metaIndex = takeIndex(profile.meta.length);
+  const exifIndex = takeIndex(profile.exif.length);
+  const lightIndex = takeIndex(profile.lights.length);
+  const environmentIndex = takeIndex(profile.environments.length);
+  const subjectIndex = takeIndex(category.subjects.length);
+  const opticsIndex = takeIndex(profile.optics.length);
+  const subject = category.subjects[subjectIndex];
+  const lights = subject.lightingGroup ? LIGHTING_BY_GROUP[subject.lightingGroup] : profile.lights;
+  const template = profile.templates[(index + opticsIndex) % profile.templates.length];
+  const digits = 1040 + ((index * 137 + cursor) % 8950);
+  const optics = profile.optics[opticsIndex];
+  return {
+    profile, subject, template, preferredPrefix: template(String(digits)),
+    optics, cameraLens: optics.split(', ').slice(0, 2).join(', '),
+    exif: profile.exif[exifIndex], environment: profile.environments[environmentIndex],
+    light: lights[lightIndex], meta: profile.meta[metaIndex],
+    post: POST_PIPELINE_TAGS[(index + lightIndex) % POST_PIPELINE_TAGS.length]
+  };
+}
+
+function allocateRawPrefixes(shots) {
+  // Zadrži prvu pojavu svake originalne oznake, uključujući one kasnije u seriji.
+  // Samo ponovljena puna oznaka dobija slobodan broj uz isti šablon i ekstenziju.
+  const reserved = new Set(shots.map(shot => shot.preferredPrefix));
+  const emitted = new Set();
+  const nextNumber = new Map();
+  return shots.map(({ template, preferredPrefix }) => {
+    if (!emitted.has(preferredPrefix)) {
+      emitted.add(preferredPrefix);
+      return preferredPrefix;
+    }
+    let number = nextNumber.get(template) || 1000;
+    let prefix = template(String(number));
+    while (reserved.has(prefix)) {
+      number += 1;
+      prefix = template(String(number));
+    }
+    reserved.add(prefix);
+    nextNumber.set(template, number + 1);
+    return prefix;
+  });
+}
+
+
+// Opisi osvetljenja i materijala uključuju se samo kada su izričito navedeni u naslovu.
+const TITLE_DETAILS = [
+  [/\b(?:u (?:gustoj )?magli|pod velom magle|in (?:the |thick |dense )?(?:fog|mist)|fog-shrouded|mist-shrouded)\b/, 'In the mist, reduce contrast with distance while keeping the nearest contours legible.'],
+  [/\b(?:pod snegom|na snegu|prekriven\w* snegom|zavejan\w*|snow[- ]covered|in the snow|freshly fallen snow)\b/, 'Resolve delicate variations in the snow without clipping its brightest whites.'],
+  [/\b(?:na kisi|posle kise|po kisi|in the rain|after (?:the )?rain|rain[- ]soaked)\b/, 'Let the wet surfaces reflect only the light and forms present in this scene.'],
+  [/\b(?:nocu|u ponoc|nocni kadar|at night|at midnight|after dark|nighttime)\b/, 'Retain dark ambient values in the night exposure and keep bright edges from blooming.'],
+  [/\b(?:plavi sat|plavom satu|plavog sata|blue[- ]hour)\b/, 'Maintain the short tonal range of blue hour, with cool ambient fill in the shadow planes.'],
+  [/\b(?:od stakla|optick\w* stakl\w*|staklen\w* fasad\w*|optical glass|smoked glass|glass (?:panel|facade|sphere|prism|bottle)s?)\b/, 'Separate reflections on the glass surface from light transmitted through its thickness.'],
+  [/\b(?:na (?:\w+ )?somotu|od somota|on (?:\w+ )?velvet|velvet (?:lining|cushion))\b/, 'Resolve the direction of the velvet pile where grazing light changes its tone.'],
+  [/\b(?:od zlata|(?:18k|24k)[ -]gold|(?:rose|white|yellow) gold|gold (?:case|band|bezel)|zlatn\w* (?:kucist\w*|narukvic\w*))\b/, 'Keep the gold color in the reflected midtones while the brightest speculars approach the color of the source.'],
+  [/\b(?:ugljenicn\w* vlak\w*|karbonsk\w* vlak\w*|carbon[- ]fiber|carbon[- ]fibre)\b/, 'Keep the carbon weave continuous where the surface curves away from the camera.']
+];
+
+function detailsForTitle(title) {
+  const key = titleKey(title);
+  if (/\b(?:bez|nema|nije|nisu|izostavi|iskljuci|no|not|without|exclude|excluding)\b/.test(key)) return '';
+  return TITLE_DETAILS.filter(([pattern]) => pattern.test(key))
+    .slice(0, 2).map(([, detail]) => detail + ' ').join('');
+}
+
+const TITLE_META = '[Meta Tokens: faithful scale, natural optical falloff, realistic highlight transitions, continuous surface detail]';
+
+function formatShot(shot, rawPrefix, title, freeTitle) {
+  const { category } = shot.profile;
+  if (freeTitle) {
+    // Never feed a stock subject, setting, time of day or placement into a free title.
+    const exposure = shot.exif.split(', ').slice(0, 3).join(', ');
+    const kelvin = shot.exif.match(/(?:White Balance|WB): (\d+K)/);
+    const exif = kelvin ? `${exposure}, WB: ${kelvin[1]}` : exposure;
+    const detail = detailsForTitle(title) + TITLE_OPTICS[category.opticsGroup];
+    const end = /[.!?…]$/u.test(title) ? '' : '.';
+    return `${rawPrefix} ${shot.cameraLens} (${exif}). Editorial commercial photograph depicting the following scene: ${title}${end} ${detail} Keep the specified subjects, their number, the setting and the lighting as described. Preserve material detail through the highlights and shadows. No added lettering, logos, watermarks or interface graphics. ${shot.post}. ${TITLE_META}`;
+  }
+  const { subject } = shot;
+  const setting = subject.setting ? `, ${subject.setting}` : '';
+  const optics = subject.opticalFinish ? `${shot.cameraLens}, ${subject.opticalFinish}` : shot.optics;
+  const composition = resolveCompositionClause(subject.placement, category.id);
+  return `${rawPrefix} ${optics} (${shot.exif}). Editorial ultra-realistic commercial photograph of ${subject.text}${setting}, ${shot.environment}, ${shot.light}, ${shot.post}. ${composition}. ${CLEAN_FINISH_DIRECTIVE}. ${shot.meta}`;
+}
+
+function buildCategoryPrompts(selectedCategory, titles = []) {
+  const profile = PROFILES.get(selectedCategory.id);
+  const count = titles.length || Math.min(TARGET_UNIQUE_PROMPTS, profile.total);
+  const shots = Array.from({ length: count }, (_, index) => {
+    const title = titles[index];
+    if (!title) return selectShot(selectedCategory, index);
+    const key = titleKey(title);
+    const namedCategory = TITLE_CATEGORIES.get(key);
+    const category = namedCategory || categoryForTitle(key, selectedCategory);
+    return { ...selectShot(category, index), title, freeTitle: !namedCategory };
+  });
+  const prefixes = allocateRawPrefixes(shots);
+  return shots.map((shot, index) => {
+    const prefix = prefixes[index];
+    return {
+      index: index + 1,
+      title: shot.title || '',
+      freeTitle: !!shot.freeTitle,
+      category: shot.profile.category.label,
+      categoryId: shot.profile.category.id,
+      cameraLens: shot.cameraLens,
+      rawTag: prefix.slice(0, -1),
+      prompt: formatShot(shot, prefix, shot.title, shot.freeTitle)
+    };
+  });
 }
 
 export default function V10PromptGenerator() {
   const [selectedCategoryId, setSelectedCategoryId] = useState('vila-na-moru');
-  const [batchOffset, setBatchOffset] = useState(0);
+  const [titleInput, setTitleInput] = useState('');
   const [singleIndex, setSingleIndex] = useState(0);
   const [jumpValue, setJumpValue] = useState('1');
   const [viewMode, setViewMode] = useState('single');
   const [copiedKey, setCopiedKey] = useState(null);
   const [exportBanner, setExportBanner] = useState('');
   const [reactorSurge, setReactorSurge] = useState(false);
+  const timers = useRef({});
+  const copyRequest = useRef(0);
 
-  const selectedCategoryObj = useMemo(
-    () => CATEGORIES.find((c) => c.id === selectedCategoryId) || CATEGORIES[0],
-    [selectedCategoryId]
-  );
+  const selectedCategoryObj = PROFILES.get(selectedCategoryId).category;
+  const titles = useMemo(() => titleInput.split(/\r\n?|\n/u)
+    .map(line => line.trim()).filter(Boolean), [titleInput]);
+  const activePool = useMemo(() => buildCategoryPrompts(selectedCategoryObj, titles),
+    [selectedCategoryObj, titles]);
 
-  const { prompts: activePool, opticsCount, lightingCount, rawSample } = useMemo(
-    () => buildCategoryPrompts(selectedCategoryObj),
-    [selectedCategoryObj]
-  );
+  const batchOffset = Math.floor(singleIndex / BATCH_LIMIT) * BATCH_LIMIT;
+  const currentBatch = activePool.slice(batchOffset, batchOffset + BATCH_LIMIT);
+  const focusedIndex = viewMode === 'batch' ? batchOffset : singleIndex;
+  const activeSinglePrompt = activePool[focusedIndex];
+  const visualProfile = PROFILES.get(activeSinglePrompt.categoryId);
+  const visualCategory = visualProfile.category;
+  const opticsCount = visualProfile.optics.length;
+  const lightingCount = visualProfile.lights.length;
 
   useEffect(() => {
     setJumpValue(String(singleIndex + 1));
   }, [singleIndex]);
 
-  const triggerSurge = () => {
-    setReactorSurge(true);
-    setTimeout(() => setReactorSurge(false), 650);
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      Object.values(pending).forEach(clearTimeout);
+      copyRequest.current += 1;
+    };
+  }, []);
+
+  const resetLater = (name, fn, delay) => {
+    clearTimeout(timers.current[name]);
+    timers.current[name] = setTimeout(fn, delay);
   };
 
-  const copyToClipboardSafe = (text, key) => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text);
-    } else {
+  const triggerSurge = () => {
+    setReactorSurge(true);
+    resetLater('surge', () => setReactorSurge(false), 650);
+  };
+
+  const resetSelection = () => {
+    setSingleIndex(0);
+    setJumpValue('1');
+    setCopiedKey(null);
+    setExportBanner('');
+    copyRequest.current += 1;
+  };
+
+  const copyToClipboardSafe = async (text, key) => {
+    const request = ++copyRequest.current;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      // Some embedded previews allow only the selection-based clipboard path.
+    }
+    if (request !== copyRequest.current) return;
+    if (!copied) {
+      const previous = document.activeElement;
       const area = document.createElement('textarea');
       area.value = text;
+      area.style.cssText = 'position:fixed;left:-9999px;top:0';
       document.body.appendChild(area);
-      area.select();
-      document.execCommand('copy');
-      document.body.removeChild(area);
+      try {
+        area.select();
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      } finally {
+        area.remove();
+        previous?.focus?.({ preventScroll: true });
+      }
     }
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1600);
+    if (copied) {
+      setCopiedKey(key);
+      resetLater('copy', () => setCopiedKey(null), 1600);
+    } else {
+      setCopiedKey(null);
+      setExportBanner('Označi tekst prompta i kopiraj ga ručno.');
+      resetLater('banner', () => setExportBanner(''), 3500);
+    }
   };
 
   const handleDownloadAllFromInput = () => {
     triggerSurge();
-    const content = activePool
-      .map((item) => `${item.index}. [${item.category}] ${item.prompt}`)
-      .join('\n\n');
+    const content = activePool.map(item =>
+      `${item.index}. ${item.title || item.category}\n${item.prompt}`
+    ).join('\n\n');
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `V10_${selectedCategoryObj.id}_${activePool.length}_Unikatnih_Promptova.txt`;
+    link.download = `V10_${titles.length ? 'naslovi' : selectedCategoryId}_${activePool.length}_Unikatnih_Promptova.txt`;
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
-
-    setExportBanner(`PREUZETO ${activePool.length.toLocaleString('sr-RS')} PROMPTOVA (.TXT)`);
-    setTimeout(() => setExportBanner(''), 3500);
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setExportBanner('TXT JE SPREMAN');
+    resetLater('banner', () => setExportBanner(''), 3500);
   };
 
   const handleGenerateBatch10 = () => {
     triggerSurge();
     setViewMode('batch');
-    setBatchOffset(0);
+    setSingleIndex(0);
   };
 
   const handlePrevPrompt = () => {
-    if (!activePool.length) return;
     triggerSurge();
-    if (viewMode === 'batch') {
-      setBatchOffset((prev) => Math.max(0, prev - BATCH_LIMIT));
-    } else {
-      setSingleIndex((prev) => (prev > 0 ? prev - 1 : activePool.length - 1));
-    }
+    setSingleIndex(viewMode === 'batch'
+      ? Math.max(0, batchOffset - BATCH_LIMIT)
+      : (singleIndex - 1 + activePool.length) % activePool.length);
   };
 
   const handleNextPrompt = () => {
-    if (!activePool.length) return;
     triggerSurge();
     if (viewMode === 'batch') {
-      setBatchOffset((prev) =>
-        prev + BATCH_LIMIT < activePool.length ? prev + BATCH_LIMIT : 0
-      );
+      const nextOffset = batchOffset + BATCH_LIMIT;
+      setSingleIndex(nextOffset < activePool.length ? nextOffset : 0);
     } else {
-      setSingleIndex((prev) => (prev + 1 < activePool.length ? prev + 1 : 0));
+      setSingleIndex((singleIndex + 1) % activePool.length);
     }
   };
 
-  const handleJumpCommit = (rawVal) => {
-    const num = parseInt(rawVal, 10);
-    if (!Number.isNaN(num) && activePool.length > 0) {
-      const clamped = Math.min(Math.max(1, num), activePool.length);
+  const handleJumpCommit = value => {
+    const number = Number(value);
+    if (value.trim() && Number.isInteger(number)) {
+      const clamped = Math.min(Math.max(1, number), activePool.length);
       setSingleIndex(clamped - 1);
-      setBatchOffset(Math.floor((clamped - 1) / BATCH_LIMIT) * BATCH_LIMIT);
       setJumpValue(String(clamped));
     } else {
       setJumpValue(String(singleIndex + 1));
     }
   };
 
-  const activeSinglePrompt = activePool[singleIndex] || {
-    index: 1,
-    category: selectedCategoryObj.label,
-    rawTag: rawSample,
-    prompt: ''
-  };
-
-  const currentBatch = useMemo(
-    () => activePool.slice(batchOffset, batchOffset + BATCH_LIMIT),
-    [activePool, batchOffset]
-  );
-
   const handleCopyBatchAll10 = () => {
-    const joined = currentBatch.map((item) => item.prompt).join('\n\n');
-    copyToClipboardSafe(joined, 'batch-all');
+    copyToClipboardSafe(currentBatch.map(item => item.prompt).join('\n\n'), `batch-${batchOffset}`);
   };
+
+  const countForm = new Intl.PluralRules('sr-RS').select(activePool.length);
+  const countLabel = { one: 'PROMPT', few: 'PROMPTA', other: 'PROMPTOVA' }[countForm];
 
   const selectedCategoryNumber =
-    CATEGORIES.findIndex((c) => c.id === selectedCategoryObj.id) + 1;
+    CATEGORIES.findIndex(category => category.id === selectedCategoryId) + 1;
 
   return (
     <div className="min-h-screen bg-[#070a0f] text-slate-100 relative overflow-x-hidden font-sans selection:bg-amber-400/30 selection:text-amber-200">
@@ -2336,7 +2480,7 @@ export default function V10PromptGenerator() {
 
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3 text-xs">
               <span className="px-3 py-1.5 rounded-full bg-slate-900/95 border border-cyan-500/35 text-cyan-300 font-mono font-semibold">
-                {activePool.length.toLocaleString('sr-RS')} UNIKATNIH PROMPTOVA
+                {activePool.length.toLocaleString('sr-RS')} {countLabel}
               </span>
 
               <span className="px-3 py-1.5 rounded-full bg-slate-900/95 border border-slate-700/80 text-amber-300/90 font-medium">
@@ -2388,8 +2532,7 @@ export default function V10PromptGenerator() {
                   onChange={(e) => {
                     triggerSurge();
                     setSelectedCategoryId(e.target.value);
-                    setSingleIndex(0);
-                    setBatchOffset(0);
+                    resetSelection();
                   }}
                   className="w-full appearance-none rounded-xl bg-[#0b1018]/95 v10-cyan-border hover:border-cyan-300 focus:outline-none px-4 py-3.5 pr-11 text-base sm:text-[18px] font-semibold text-white transition cursor-pointer"
                 >
@@ -2405,6 +2548,27 @@ export default function V10PromptGenerator() {
               </div>
             </div>
 
+            <div className="space-y-2">
+              <label htmlFor="v10-scene-titles" className="block px-1 text-xs font-medium text-slate-400">
+                Naslovi kadrova (opciono)
+              </label>
+              <textarea
+                id="v10-scene-titles"
+                rows={2}
+                value={titleInput}
+                onChange={event => {
+                  setTitleInput(event.target.value);
+                  resetSelection();
+                }}
+                aria-describedby="v10-title-help"
+                placeholder="Npr. Šumska vila pod snegom u plavi sat"
+                className="block w-full rounded-xl bg-[#0b1018] border border-slate-700 focus:border-cyan-400 focus:outline-none px-4 py-3 text-sm text-slate-100"
+              />
+              <p id="v10-title-help" className="px-1 text-xs text-slate-400">
+                Jedan naslov po redu, jedan prompt po naslovu. Prazno polje koristi motive iz izabrane kategorije.
+              </p>
+            </div>
+
             {/* Dva glavna dugmeta u redu */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <button
@@ -2413,7 +2577,7 @@ export default function V10PromptGenerator() {
                 className="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl bg-[#0c121b]/95 hover:bg-cyan-950/40 v10-cyan-border text-cyan-200 font-bold text-xs sm:text-[13px] tracking-wider uppercase transition-all duration-200 cursor-pointer active:scale-[0.99]"
               >
                 <Zap className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>{exportBanner || 'SVI PROMPTOVI IZ INPUTA (.TXT)'}</span>
+                <span>{exportBanner || 'PREUZMI PROMPTOVE (.TXT)'}</span>
               </button>
 
               <button
@@ -2479,12 +2643,12 @@ export default function V10PromptGenerator() {
                     type="button"
                     onClick={handleCopyBatchAll10}
                     className={`h-9 px-3 rounded-lg border text-xs font-bold transition cursor-pointer ${
-                      copiedKey === 'batch-all'
+                      copiedKey === `batch-${batchOffset}`
                         ? 'bg-emerald-400 text-slate-950 border-emerald-300'
                         : 'bg-[#0d131d] hover:bg-cyan-500/20 border-cyan-500/40 text-cyan-200'
                     }`}
                   >
-                    {copiedKey === 'batch-all' ? 'KOPIRANO SVIH 10 ✓' : 'KOPIRAJ SVIH 10'}
+                    {copiedKey === `batch-${batchOffset}` ? 'KOPIRANO ✓' : `KOPIRAJ SERIJU (${currentBatch.length})`}
                   </button>
                 )}
 
@@ -2492,8 +2656,7 @@ export default function V10PromptGenerator() {
                   type="button"
                   onClick={() => {
                     triggerSurge();
-                    setSingleIndex(0);
-                    setBatchOffset(0);
+                    resetSelection();
                   }}
                   title="Na prvi prompt (#1)"
                   className="w-9 h-9 rounded-lg bg-[#0d131d] hover:bg-slate-800 border border-cyan-500/35 text-cyan-300 flex items-center justify-center transition cursor-pointer"
@@ -2540,15 +2703,15 @@ export default function V10PromptGenerator() {
                   <button
                     type="button"
                     onClick={() =>
-                      copyToClipboardSafe(activeSinglePrompt.prompt, 'single')
+                      copyToClipboardSafe(activeSinglePrompt.prompt, activeSinglePrompt.index)
                     }
                     className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer shrink-0 ${
-                      copiedKey === 'single'
+                      copiedKey === activeSinglePrompt.index
                         ? 'bg-emerald-400 text-slate-950 border-emerald-300'
                         : 'bg-[#121926] hover:bg-amber-400 hover:text-slate-950 border-slate-700 hover:border-amber-400 text-slate-200'
                     }`}
                   >
-                    {copiedKey === 'single' ? (
+                    {copiedKey === activeSinglePrompt.index ? (
                       <>
                         <Check className="w-3.5 h-3.5" />
                         <span>KOPIRANO</span>
@@ -2562,7 +2725,12 @@ export default function V10PromptGenerator() {
                   </button>
                 </div>
 
-                <p className="text-[15px] sm:text-[16px] leading-[1.68] text-slate-100 select-all">
+                {activeSinglePrompt.title && (
+                  <h2 className="mb-3 text-base font-semibold text-cyan-200 break-words">
+                    {activeSinglePrompt.title}
+                  </h2>
+                )}
+                <p className="text-[15px] sm:text-[16px] leading-[1.68] text-slate-100 select-all break-words">
                   {activeSinglePrompt.prompt}
                 </p>
               </article>
@@ -2602,7 +2770,10 @@ export default function V10PromptGenerator() {
                       </button>
                     </div>
 
-                    <p className="text-sm sm:text-[15px] leading-relaxed text-slate-100 select-all">
+                    {item.title && (
+                      <h2 className="mb-2 text-sm font-semibold text-cyan-200 break-words">{item.title}</h2>
+                    )}
+                    <p className="text-sm sm:text-[15px] leading-relaxed text-slate-100 select-all break-words">
                       {item.prompt}
                     </p>
                   </article>
@@ -2622,7 +2793,7 @@ export default function V10PromptGenerator() {
                     onClick={handleNextPrompt}
                     className="px-5 py-2.5 rounded-xl bg-[#13100d] hover:bg-amber-400 hover:text-slate-950 v10-amber-border text-amber-300 font-bold text-xs uppercase tracking-wider transition cursor-pointer"
                   >
-                    SLEDEĆIH 10 →
+                    {batchOffset + BATCH_LIMIT < activePool.length ? 'SLEDEĆA SERIJA →' : 'NA PRVU SERIJU →'}
                   </button>
                 </div>
               </div>
@@ -2635,14 +2806,13 @@ export default function V10PromptGenerator() {
           <div className="space-y-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500">
-                Vizuelni profil kategorije
+                {activeSinglePrompt.freeTitle ? 'Optika za naslov' : 'Vizuelni profil kategorije'}
               </span>
               <button
                 type="button"
                 onClick={() => {
                   triggerSurge();
-                  setSingleIndex(0);
-                  setBatchOffset(0);
+                  resetSelection();
                   setViewMode('single');
                 }}
                 title="Resetuj na prvi prompt (#1)"
@@ -2652,25 +2822,30 @@ export default function V10PromptGenerator() {
               </button>
             </div>
 
-            <div className="rounded-xl overflow-hidden border border-slate-700/80 bg-[#070a0f] shadow-[0_12px_35px_rgba(0,0,0,0.75)]">
-              <div className="aspect-[16/10] w-full overflow-hidden bg-slate-900">
-                <img
-                  key={selectedCategoryObj.id}
-                  src={selectedCategoryObj.previewImage}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = FALLBACK_PREVIEW_SVG;
-                  }}
-                  alt={selectedCategoryObj.label}
-                  className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                />
+            {!activeSinglePrompt.freeTitle && (
+              <div className="rounded-xl overflow-hidden border border-slate-700/80 bg-[#070a0f] shadow-[0_12px_35px_rgba(0,0,0,0.75)]">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                  <img
+                    key={visualCategory.id}
+                    src={visualCategory.previewImage}
+                    onError={(e) => {
+                      if (e.currentTarget.getAttribute('src') !== FALLBACK_PREVIEW_SVG) {
+                        e.currentTarget.src = FALLBACK_PREVIEW_SVG;
+                      }
+                    }}
+                    alt={visualCategory.label}
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="space-y-2.5">
-              <p className="text-xs sm:text-[13px] leading-relaxed text-slate-300/90">
-                {selectedCategoryObj.previewNote}
-              </p>
+              {!activeSinglePrompt.freeTitle && (
+                <p className="text-xs sm:text-[13px] leading-relaxed text-slate-300/90">
+                  {visualCategory.previewNote.split('•').pop().trim()}
+                </p>
+              )}
 
               <div className="pt-3 border-t border-slate-800/80 space-y-2 text-xs text-slate-400">
                 <div className="flex justify-between">
@@ -2685,10 +2860,16 @@ export default function V10PromptGenerator() {
                     {activeSinglePrompt.rawTag}
                   </span>
                 </div>
+                <div className="space-y-1">
+                  <span>Kamera i objektiv</span>
+                  <p className="text-slate-200 leading-relaxed">
+                    {activeSinglePrompt.cameraLens.replace(/^Shot on /, '')}
+                  </p>
+                </div>
                 <div className="flex justify-between">
-                  <span>Optika i svetlo:</span>
+                  <span>{activeSinglePrompt.freeTitle ? 'Profil optike' : 'Optika i svetlo'}</span>
                   <span className="text-cyan-300 font-mono font-bold">
-                    {opticsCount} profila • {lightingCount} svetala
+                    {opticsCount} profila{!activeSinglePrompt.freeTitle && ` • ${lightingCount} svetala`}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -2707,7 +2888,7 @@ export default function V10PromptGenerator() {
               onClick={handleDownloadAllFromInput}
               className="w-full py-3 rounded-xl bg-[#0e1522] hover:bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
             >
-              Preuzmi svih {activePool.length.toLocaleString('sr-RS')} (.TXT)
+              Preuzmi TXT ({activePool.length.toLocaleString('sr-RS')})
             </button>
           </div>
         </aside>

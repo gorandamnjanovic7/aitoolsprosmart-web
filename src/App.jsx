@@ -122,6 +122,9 @@ import GoranExif, { HIDDEN_EXIF_VAULT_ROUTE } from "./hide/GoranExif";
 import V10RealismEngine, { HIDDEN_META_ROUTE } from "./hide/V10RealismEngine";
 import UniqueKeywords, { HIDDEN_UNIQUE_VAULT_ROUTE } from './hide/UniqueKeywords';
 
+
+import V10ClientPitchPage from './dodatno/V10ClientPitchPage';
+
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
   if (window.location.hash) { window.history.replaceState(null, '', window.location.pathname); }
@@ -749,6 +752,7 @@ function AppContent({ appsData, refreshData }) {
               
               <Route path="/stock" element={<V8PageWrapper><V8StockBerza /></V8PageWrapper>} />
               <Route path="/stock-2" element={<V8PageWrapper><V8Stock2 /></V8PageWrapper>} /> 
+             <Route path="/pitch/:pitchId" element={<V8PageWrapper><V10ClientPitchPage /></V8PageWrapper>} />
               <Route path="/showroom" element={<V8PageWrapper><V8Showroom /></V8PageWrapper>} />
               <Route path="/terms" element={<V8PageWrapper><V8Terms /></V8PageWrapper>} />
               <Route path="/privacy" element={<V8PageWrapper><V8Privacy /></V8PageWrapper>} />
