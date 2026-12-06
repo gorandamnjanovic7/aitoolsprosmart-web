@@ -1,4 +1,4 @@
-// START OF FILE: AIAgentsShowcase.jsx
+// START OF FILE: AIAgentsShowcase.jsx (PART 1 OF 2)
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -189,6 +189,213 @@ const aiAgentsList = [
   { id: 'phone-receptionist', name: 'AI Voice Receptionist', shortDesc: 'Voice Receptionist', longDesc: 'Takes calls, answers FAQs, and routes or schedules appointments using a white-label voice platform.', whiteLabelPrice: '$6,000 – $9,000', icon: PhoneCall, colorTheme: 'emerald' },
   { id: 'lead-followup-voice', name: 'Voice Lead Follow-up Agent', shortDesc: 'Voice Lead Follow-up', longDesc: 'Calls leads who submitted inquiries and attempts to schedule conversations via automated voice platform.', whiteLabelPrice: '$7,000 – $10,000', icon: Headphones, colorTheme: 'indigo' },
   { id: 'real-estate-hospitality', name: 'Real Estate & Hospitality Agent', shortDesc: 'Booking & Availability', longDesc: 'Answers questions about listings, availability, and bookings via text chat or voice channels.', whiteLabelPrice: '$6,500 – $9,500', icon: Building, colorTheme: 'cyan' }
+];
+
+// ============================================================================
+// ✦ 15 MOST IN-DEMAND HERMES B2B AI AGENTS (WHITE-LABEL DEPLOYMENT ONLY) ✦
+// React Frontend + Node.js/Railway Backend + Nous Hermes Function-Calling Engine
+// ============================================================================
+const hermesWhiteLabelAgentsList = [
+  // GROUP I: B2B SALES, E-COMMERCE & CAMPAIGN CONCIERGES (#01 – #05)
+  {
+    id: 'hermes-01-campaign-visual-concierge',
+    hermesCode: 'HERMES #01',
+    groupBadge: 'GROUP I • B2B SALES & CONCIERGE',
+    name: 'Campaign & Visual Concierge Agent',
+    shortDesc: 'Stock, Mockup & Video Studios',
+    longDesc: 'Reads your live database catalog (150MP images, mockups, and 4K videos) in real time, asks creative directors for their target niche and budget, automatically assembles a complete visual campaign with licensing tiers, and generates an instant B2B Pro-Forma invoice inside the chat.',
+    deliverables: 'Custom-Branded React UI Widget + Node.js/Railway Route + Nous Hermes Function-Calling Engine & JSON Schemas (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$1,900',
+    icon: Sparkles,
+    colorTheme: 'amber',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-02-autonomous-b2b-sdr-outreach',
+    hermesCode: 'HERMES #02',
+    groupBadge: 'GROUP I • B2B SALES & CONCIERGE',
+    name: 'Autonomous B2B SDR & Outreach Agent',
+    shortDesc: 'Agencies, SaaS & Wholesale',
+    longDesc: 'Scans prospective client websites, detects what they sell and which visual or software assets they are missing, selects the ideal matching offer, writes a hyper-personalized B2B outreach email, and logs the lead status directly into your CRM.',
+    deliverables: 'Custom-Branded React Dashboard + Node.js/Railway Route + Nous Hermes Function-Calling Engine & CRM Sync (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$2,400',
+    icon: Crosshair,
+    colorTheme: 'cyan',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-03-instant-b2b-quote-proforma',
+    hermesCode: 'HERMES #03',
+    groupBadge: 'GROUP I • B2B SALES & CONCIERGE',
+    name: 'Instant B2B Quote & Pro-Forma Architect',
+    shortDesc: 'Manufacturing, Construction & B2B Services',
+    longDesc: 'Collects technical buyer requirements through 3–4 precise qualifying questions, calculates volume discounts, taxes, and delivery timelines directly from your company price list, and issues a branded PDF pro-forma quote ready for payment on the spot.',
+    deliverables: 'Custom-Branded React Quote UI + Node.js/Railway PDF Route + Nous Hermes Function-Calling Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$1,800',
+    icon: Calculator,
+    colorTheme: 'emerald',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-04-luxury-real-estate-broker',
+    hermesCode: 'HERMES #04',
+    groupBadge: 'GROUP I • B2B SALES & CONCIERGE',
+    name: 'Luxury Real Estate & Villa Broker Agent',
+    shortDesc: 'Real Estate, Penthouses & Resorts',
+    longDesc: 'Qualifies property investors 24/7 across multiple languages, filters villas, penthouses, and estates by budget, location, and square footage, displays live property cards, calculates projected rental ROI, and books VIP viewings directly into the broker\'s calendar.',
+    deliverables: 'Custom-Branded React Property Concierge + Node.js/Railway Route + Nous Hermes Function-Calling Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$2,200',
+    icon: Building,
+    colorTheme: 'amber',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-05-vip-charter-desk',
+    hermesCode: 'HERMES #05',
+    groupBadge: 'GROUP I • B2B SALES & CONCIERGE',
+    name: 'VIP Charter Desk (Superyachts & Private Jets)',
+    shortDesc: 'Charter Agencies & Luxury Tourism',
+    longDesc: 'Captures flight or voyage routes, passenger counts, and travel dates, checks live fleet availability, recommends matching superyachts or private jets without operator wait times, and dispatches a locked VIP charter inquiry straight to your sales desk.',
+    deliverables: 'Custom-Branded React VIP Charter Desk + Node.js/Railway Route + Nous Hermes Function-Calling Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$2,900',
+    icon: Anchor,
+    colorTheme: 'cyan',
+    isHermesWhiteLabelOnly: true
+  },
+
+  // GROUP II: DOCUMENTS, FINANCE, LEGAL & OPERATIONS (#06 – #10)
+  {
+    id: 'hermes-06-pdf-invoice-erp-extractor',
+    hermesCode: 'HERMES #06',
+    groupBadge: 'GROUP II • FINANCE, LEGAL & OPS',
+    name: 'PDF Invoice & ERP Data Extractor',
+    shortDesc: 'Accounting, Logistics & Freight Forwarding',
+    longDesc: 'Reads incoming PDF invoices, waybills, and customs declarations, extracts every line item, tax ID, amount, and currency into 100% validated JSON/CSV format, and posts entries automatically into your ERP or accounting software with zero manual data entry.',
+    deliverables: 'Custom-Branded React Upload Console + Node.js/Railway OCR Route + Nous Hermes Strict JSON Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$2,500',
+    icon: Receipt,
+    colorTheme: 'emerald',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-07-contract-nda-risk-auditor',
+    hermesCode: 'HERMES #07',
+    groupBadge: 'GROUP II • FINANCE, LEGAL & OPS',
+    name: 'Contract & NDA Risk Auditor Agent',
+    shortDesc: 'Law Firms & Corporate Legal Teams',
+    longDesc: 'Reviews draft contracts, NDAs, and commercial licensing agreements, flags high-risk clauses, penalty terms, and IP exposure against your company playbook, and proposes ready-to-use legal redline revisions prior to signature.',
+    deliverables: 'Custom-Branded React Legal Review UI + Node.js/Railway Route + Nous Hermes Function-Calling Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$2,800',
+    icon: ShieldCheck,
+    colorTheme: 'indigo',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-08-rfp-public-tender-writer',
+    hermesCode: 'HERMES #08',
+    groupBadge: 'GROUP II • FINANCE, LEGAL & OPS',
+    name: 'RFP & Public Tender Response Writer',
+    shortDesc: 'IT Firms, Engineering & Consulting',
+    longDesc: 'Analyzes complex 50–200 page RFP and public tender documentation, verifies eligibility criteria, matches mandatory requirements with past company references from your internal database, and compiles a complete technical proposal draft.',
+    deliverables: 'Custom-Branded React Tender Workspace + Node.js/Railway Route + Nous Hermes RAG & Tool Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$3,200',
+    icon: FileText,
+    colorTheme: 'amber',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-09-tier2-tech-support-resolver',
+    hermesCode: 'HERMES #09',
+    groupBadge: 'GROUP II • FINANCE, LEGAL & OPS',
+    name: 'Tier-2 Technical Support & API Resolver',
+    shortDesc: 'SaaS Platforms, Hosting & Fintech',
+    longDesc: 'Goes far beyond static help-center links—verifies live user account, order, and payment statuses in your database via secure API function calls, resolves billing claims, dispatches download links, and escalates only complex engineering cases.',
+    deliverables: 'Custom-Branded React Support Widget + Node.js/Railway API Resolver + Nous Hermes Tool-Calling Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$1,950',
+    icon: Terminal,
+    colorTheme: 'cyan',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-10-executive-sql-analytics-copilot',
+    hermesCode: 'HERMES #10',
+    groupBadge: 'GROUP II • FINANCE, LEGAL & OPS',
+    name: 'Executive SQL & Analytics Copilot',
+    shortDesc: 'Executives, E-Commerce & Investment Funds',
+    longDesc: 'Executives ask plain-language questions such as "Which packages generated the highest net profit this month?" and Hermes translates the question into a safe read-only database query, calculates margins, and delivers an exact financial breakdown in seconds.',
+    deliverables: 'Custom-Branded React Executive Console + Node.js/Railway Query Guard + Nous Hermes SQL/DB Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$2,600',
+    icon: Database,
+    colorTheme: 'indigo',
+    isHermesWhiteLabelOnly: true
+  },
+
+  // GROUP III: MARKETING, MEDIA, HR & SPECIALIZED SYSTEMS (#11 – #15)
+  {
+    id: 'hermes-11-ad-creative-video-script-director',
+    hermesCode: 'HERMES #11',
+    groupBadge: 'GROUP III • MARKETING, HR & SPECIALIZED',
+    name: 'Ad Creative & Video Script Director',
+    shortDesc: 'Performance & Video Ad Agencies',
+    longDesc: 'Analyzes a product photo and target audience to engineer A/B "Scroll-Stopper" hooks for the first 3 seconds, complete 15s/30s scripts for Reels & TikTok, and technical 4K motion prompts for rapid commercial video production.',
+    deliverables: 'Custom-Branded React Creative Studio + Node.js/Railway Route + Nous Hermes Function-Calling Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$1,750',
+    icon: Clapperboard,
+    colorTheme: 'amber',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-12-ecommerce-catalog-multilingual-seo',
+    hermesCode: 'HERMES #12',
+    groupBadge: 'GROUP III • MARKETING, HR & SPECIALIZED',
+    name: 'E-Commerce Catalog & Multilingual SEO Engine',
+    shortDesc: 'Online Stores, Fashion & Distributors',
+    longDesc: 'Transforms raw supplier spreadsheets or product images at scale into persuasive sales descriptions, technical specifications, JSON-LD structured schemas, and SEO meta tags in 10+ languages ready for direct store import.',
+    deliverables: 'Custom-Branded React Catalog Bulk UI + Node.js/Railway Route + Nous Hermes Strict JSON/CSV Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$1,650',
+    icon: ShoppingCart,
+    colorTheme: 'emerald',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-13-hr-talent-screener-interviewer',
+    hermesCode: 'HERMES #13',
+    groupBadge: 'GROUP III • MARKETING, HR & SPECIALIZED',
+    name: 'HR Talent Screener & Technical Interviewer',
+    shortDesc: 'HR Agencies & Technology Companies',
+    longDesc: 'Parses hundreds of CVs, ranks candidates by verified real-world projects and technical skills, conducts an initial structured technical screening interview via chat, and delivers a scored Top-5 candidate shortlist to hiring managers.',
+    deliverables: 'Custom-Branded React Interview Portal + Node.js/Railway CV Parser + Nous Hermes Scoring Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$1,900',
+    icon: Users,
+    colorTheme: 'cyan',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-14-private-clinic-aesthetic-concierge',
+    hermesCode: 'HERMES #14',
+    groupBadge: 'GROUP III • MARKETING, HR & SPECIALIZED',
+    name: 'Private Clinic & Aesthetic Concierge Agent',
+    shortDesc: 'Aesthetic Clinics, Dentistry & Luxury Spas',
+    longDesc: 'Discreetly answers patient inquiries regarding procedures, pricing, and pre-treatment preparation 24/7, collects pre-visit intake questionnaires, and schedules consultations—capturing high-value treatments outside clinic operating hours.',
+    deliverables: 'Custom-Branded React Clinic Concierge + Node.js/Railway Booking Route + Nous Hermes Intake Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$2,100',
+    icon: Calendar,
+    colorTheme: 'emerald',
+    isHermesWhiteLabelOnly: true
+  },
+  {
+    id: 'hermes-15-competitor-price-offer-watchdog',
+    hermesCode: 'HERMES #15',
+    groupBadge: 'GROUP III • MARKETING, HR & SPECIALIZED',
+    name: 'Competitor Price & Offer Watchdog Agent',
+    shortDesc: 'Retail Chains, SaaS & Consumer Brands',
+    longDesc: 'Monitors competitor price lists, new bundle launches, and promotional campaigns daily, detects pricing shifts automatically, and dispatches a structured Monday morning executive briefing with recommended strategic counter-moves.',
+    deliverables: 'Custom-Branded React Watchdog Dashboard + Node.js/Railway Cron Monitor + Nous Hermes Analysis Engine (White-Label for 1 Company Domain)',
+    whiteLabelPrice: '$2,300',
+    icon: LineChart,
+    colorTheme: 'indigo',
+    isHermesWhiteLabelOnly: true
+  }
 ];
 
 const STUDIO_ENVIRONMENTS = [
@@ -410,7 +617,7 @@ export default function AIAgentsShowcase() {
   const [hunterCityIdx, setHunterCityIdx] = useState(0);
   const [hunterIndIdx, setHunterIndIdx] = useState(0);
   const [hunterLangMode, setHunterLangMode] = useState('Auto-Detect (EN / DE)');
-  const [hunterTab, setHunterTab] = useState('pipeline'); // 'pipeline' | 'email' | 'report20h'
+  const [hunterTab, setHunterTab] = useState('pipeline');
   const [isHunterRunning, setIsHunterRunning] = useState(false);
   const [hunterSimulated, setHunterSimulated] = useState(true);
   const [hunterStatus, setHunterStatus] = useState('5-Engine Scraper + 20:00 CET Autonomous Closer Ready');
@@ -898,16 +1105,16 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
   return (
     <div className="min-h-screen bg-[#121722] text-white py-24 pb-36 px-4 sm:px-6 font-sans relative z-10">
       <Helmet>
-        <title>White-Label AI Agents &amp; Turnkey n8n Systems | AI Tools Pro Smart</title>
+        <title>White-Label AI Agents &amp; Hermes B2B Systems | AI Tools Pro Smart</title>
         <meta
           name="description"
-          content="Acquire 29+ turnkey White-Label AI Agents (React/HTML + Python + self-hosted n8n workflows) with 100% source code ownership and zero monthly SaaS fees."
+          content="Acquire 29+ turnkey White-Label AI Agents and 15 Nous Hermes Function-Calling B2B AI Agents with custom branding and zero monthly SaaS fees."
         />
         <meta name="thumbnail" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-        <meta property="og:title" content="V10 White-Label AI Systems | 100% Source Code Buyout" />
+        <meta property="og:title" content="V10 White-Label AI Systems & Hermes B2B AI Agents" />
         <meta
           property="og:description"
-          content="Production-ready B2B AI architectures, Aurelia Pulse 24/7 Booking Bar, and 170-City Autonomous Lead Hunter with zero recurring fees."
+          content="Production-ready B2B AI architectures, 15 White-Label Hermes Function-Calling Agents, Aurelia Pulse 24/7 Booking Bar, and 170-City Autonomous Lead Hunter."
         />
         <meta property="og:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
         <meta property="og:url" content="https://aitoolsprosmart.com/ai-agents" />
@@ -1135,7 +1342,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           </div>
         </div>
       )}
-
+      {/* === NASTAVAK IDE U DELU 2 ODMAH ISPOD OVE LINIJE === */}
       {/* ========================================================= */}
       {/* 7. V10 AUTONOMOUS B2B LEAD HUNTER & 20:00H STUDIO         */}
       {/* ========================================================= */}
@@ -1182,7 +1389,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               <form onSubmit={handleRunLeadHunterDemo} className="lg:col-span-4 space-y-4 bg-black/60 border border-white/10 rounded-2xl p-5">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-1. Target Global City (170-City Database)
+                    1. Target Global City (170-City Database)
                   </label>
                   <select
                     value={hunterCityIdx}
@@ -1200,7 +1407,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-2. Target B2B Industry (14 Verticals)
+                    2. Target B2B Industry (14 Verticals)
                   </label>
                   <select
                     value={hunterIndIdx}
@@ -1216,7 +1423,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-3. AI Outreach Language
+                      3. AI Outreach Language
                     </label>
                     <select
                       value={hunterLangMode}
@@ -1230,7 +1437,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-4. Drip Cadence
+                      4. Drip Cadence
                     </label>
                     <div className="w-full bg-[#05070f] border border-emerald-500/30 rounded-xl p-2.5 text-[11px] font-black text-emerald-400 text-center">
                       Every 12m (55/Day)
@@ -1284,7 +1491,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                             : 'bg-white/5 text-slate-300 hover:bg-white/10'
                         }`}
                       >
-1. Scraper & Sheets CRM
+                        1. Scraper & Sheets CRM
                       </button>
                       <button
                         type="button"
@@ -1295,7 +1502,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                             : 'bg-white/5 text-slate-300 hover:bg-white/10'
                         }`}
                       >
-2. AI Email ({effectiveHunterLang})
+                        2. AI Email ({effectiveHunterLang})
                       </button>
                       <button
                         type="button"
@@ -1306,7 +1513,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                             : 'bg-white/5 text-slate-300 hover:bg-white/10'
                         }`}
                       >
-3. 20:00 CET Report
+                        3. 20:00 CET Report
                       </button>
                     </div>
                   </div>
@@ -1518,7 +1725,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               <form onSubmit={handleB2BWebhookSubmit} className="lg:col-span-5 space-y-4 bg-black/60 border border-white/10 rounded-2xl p-5">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-1. Name / Company
+                    1. Name / Company
                   </label>
                   <input
                     type="text"
@@ -1531,7 +1738,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-2. Corporate Email or WhatsApp Phone
+                    2. Corporate Email or WhatsApp Phone
                   </label>
                   <input
                     type="text"
@@ -1545,7 +1752,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-3. Ecosystem Category
+                      3. Ecosystem Category
                     </label>
                     <select
                       value={b2bLeadCategory}
@@ -1562,7 +1769,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-4. Selected License / Package
+                      4. Selected License / Package
                     </label>
                     <select
                       value={b2bLeadItem}
@@ -1580,7 +1787,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-5. Client Inquiry (Write in ANY Language)
+                      5. Client Inquiry (Write in ANY Language)
                     </label>
                     <span className="text-[10px] text-amber-400 font-bold">Auto-Detects Language</span>
                   </div>
@@ -1683,7 +1890,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                         Both V10 n8n Workflows Are Published & Ready
                       </h3>
                       <p className="text-xs text-slate-400 leading-relaxed">
-                        Click <strong>Send Live POST to V10 B2B Webhook</strong> on the left to test real-time B2B quote generation from your local n8n instance (<code className="text-amber-300">Railway Cloud</code>), or use the floating chat widget in the bottom-right corner of the screen.
+                        Click <strong>Send Live POST to V10 B2B Webhook</strong> on the left to test real-time B2B quote generation from your n8n instance, or use the floating Hermes Concierge in the bottom-right corner of the screen.
                       </p>
                     </div>
                   )}
@@ -1749,7 +1956,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-1. Executive / Client Name
+                      1. Executive / Client Name
                     </label>
                     <input
                       type="text"
@@ -1761,7 +1968,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-2. Corporate Email
+                      2. Corporate Email
                     </label>
                     <input
                       type="email"
@@ -1775,7 +1982,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-3. Consultation Topic / System of Interest
+                    3. Consultation Topic / System of Interest
                   </label>
                   <select
                     value={bookingTopic}
@@ -1793,7 +2000,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-4. Select Date
+                      4. Select Date
                     </label>
                     <input
                       type="date"
@@ -1805,7 +2012,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-5. Allocated Project Budget
+                      5. Allocated Project Budget
                     </label>
                     <select
                       value={bookingBudget}
@@ -1821,7 +2028,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-6. Available Time Slots (Real-Time CET Sync)
+                    6. Available Time Slots (Real-Time CET Sync)
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {AVAILABLE_TIME_SLOTS.map((slot) => (
@@ -1863,7 +2070,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   </span>
                 </div>
 
-                {/* EXECUTIVE CALENDAR INVITE & WHATSAPP DISPATCH PREVIEW */}
                 <div className="my-auto py-6 flex flex-col items-center justify-center">
                   <div className="w-full max-w-lg rounded-3xl border-2 border-cyan-500/30 bg-[#080d1a] p-6 shadow-2xl relative overflow-hidden">
                     <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
@@ -1980,7 +2186,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               <form onSubmit={handleSimulateSaleAlert} className="lg:col-span-5 space-y-4 bg-black/50 border border-white/10 rounded-2xl p-5">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-1. Select Mobile Notification Channel
+                    1. Select Mobile Notification Channel
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {[
@@ -2007,7 +2213,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-2. Simulated Buyer Name
+                      2. Simulated Buyer Name
                     </label>
                     <input
                       type="text"
@@ -2019,7 +2225,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-3. Buyer Corporate Email
+                      3. Buyer Corporate Email
                     </label>
                     <input
                       type="email"
@@ -2033,7 +2239,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-4. Purchased Package / B2B Kit
+                    4. Purchased Package / B2B Kit
                   </label>
                   <select
                     value={alertProduct}
@@ -2051,7 +2257,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-5. Order Value
+                      5. Order Value
                     </label>
                     <input
                       type="text"
@@ -2062,7 +2268,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
-6. Payment Gateway
+                      6. Payment Gateway
                     </label>
                     <select
                       value={alertPaymentMethod}
@@ -2110,7 +2316,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   </span>
                 </div>
 
-                {/* SMARTPHONE PUSH NOTIFICATION PREVIEW */}
                 <div className="my-auto py-6 flex flex-col items-center justify-center">
                   <div className="w-full max-w-md rounded-3xl border-2 border-white/15 bg-[#0b0f19] p-5 shadow-2xl relative overflow-hidden">
                     <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
@@ -2220,12 +2425,11 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              
               <form onSubmit={handleStudioRender} className="lg:col-span-5 space-y-5 bg-black/50 border border-white/10 rounded-2xl p-5">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-1. Subject / Product / Brand Description
+                      1. Subject / Product / Brand Description
                     </label>
                     <span className="text-[10px] text-cyan-400 font-semibold">Required</span>
                   </div>
@@ -2252,7 +2456,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-2. Commercial Scene Preset
+                    2. Commercial Scene Preset
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {STUDIO_ENVIRONMENTS.map((env, i) => (
@@ -2276,7 +2480,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-3. Lighting Mood
+                      3. Lighting Mood
                     </label>
                     <select 
                       value={mockupLighting}
@@ -2292,7 +2496,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-4. Aspect Ratio
+                      4. Aspect Ratio
                     </label>
                     <div className="grid grid-cols-3 gap-1.5">
                       {['16:9', '9:16', '21:9'].map((ratio) => (
@@ -2476,11 +2680,10 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              
               <form onSubmit={handleSeoAudit} className="lg:col-span-4 space-y-5 bg-black/50 border border-white/10 rounded-2xl p-5">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-1. Target Website URL
+                    1. Target Website URL
                   </label>
                   <input 
                     type="url"
@@ -2502,7 +2705,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-2. Primary Conversion Goal / Niche
+                    2. Primary Conversion Goal / Niche
                   </label>
                   <select 
                     value={auditGoal}
@@ -2702,11 +2905,10 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              
               <form onSubmit={handleCampaignSynthesis} className="lg:col-span-4 space-y-4 bg-black/50 border border-white/10 rounded-2xl p-5">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-1. Product / Brand Name
+                    1. Product / Brand Name
                   </label>
                   <input 
                     type="text"
@@ -2720,7 +2922,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-2. Target B2B Audience
+                    2. Target B2B Audience
                   </label>
                   <input 
                     type="text"
@@ -2734,7 +2936,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-3. Core Offer & Value Proposition
+                    3. Core Offer & Value Proposition
                   </label>
                   <textarea 
                     rows="3"
@@ -2772,7 +2974,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-4. Brand Tone & Style
+                    4. Brand Tone & Style
                   </label>
                   <select 
                     value={campTone}
@@ -2938,7 +3140,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
       )}
 
       {/* ========================================================= */}
-      {/* GLOBAL MODAL FOR ALL AGENTS (WHITE-LABEL & KITS)          */}
+      {/* GLOBAL MODAL FOR ALL AGENTS (SUPPORTING HERMES WL ONLY)   */}
       {/* ========================================================= */}
       {activeModalAgent && (
         <div 
@@ -2965,6 +3167,11 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <activeModalAgent.icon size={32} />
               </div>
               <div>
+                {activeModalAgent.hermesCode && (
+                  <span className="inline-block text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-1">
+                    {activeModalAgent.hermesCode} • WHITE-LABEL LICENSE ONLY
+                  </span>
+                )}
                 <h2 className="text-xl md:text-2xl font-black uppercase tracking-wider text-white drop-shadow-md">{activeModalAgent.name}</h2>
                 <p className={`${getColorClasses(activeModalAgent.colorTheme).text} text-[10px] md:text-xs font-bold uppercase tracking-widest mt-1`}>{activeModalAgent.shortDesc}</p>
               </div>
@@ -2975,37 +3182,57 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-sm md:text-base font-black text-white uppercase tracking-wider flex items-center gap-2">
                     <Award className={`w-5 h-5 ${getColorClasses(activeModalAgent.colorTheme).text}`} />
-                    Full Turnkey & White-Label Acquisition
+                    {activeModalAgent.isHermesWhiteLabelOnly
+                      ? 'White-Label Deployment License (1 Company Domain)'
+                      : 'Full Turnkey & White-Label Acquisition'}
                   </h4>
                   <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 bg-white/10 text-white rounded-full">
-                    Zero Monthly Fees
+                    {activeModalAgent.isHermesWhiteLabelOnly ? 'White-Label Only' : 'Zero Monthly Fees'}
                   </span>
                 </div>
 
                 <p className="text-slate-200 text-xs md:text-sm font-medium mb-4 leading-relaxed">
-                  {activeModalAgent.longDesc} Complete transfer of intellectual property and source code to run independently on your own infrastructure and API keys.
+                  {activeModalAgent.longDesc}{' '}
+                  {activeModalAgent.isHermesWhiteLabelOnly
+                    ? 'Delivered fully branded with your company name, logo, and color palette, ready for deployment on your corporate domain with zero V10 attribution.'
+                    : 'Complete transfer of intellectual property and source code to run independently on your own infrastructure and API keys.'}
                 </p>
 
                 <div className="bg-black/40 border border-white/10 rounded-xl p-4 mb-5 space-y-2 text-xs text-slate-300">
-                  <div className="font-bold text-white uppercase tracking-wider text-[11px] mb-1">Included in Turnkey Package (.ZIP):</div>
+                  <div className="font-bold text-white uppercase tracking-wider text-[11px] mb-1">
+                    {activeModalAgent.isHermesWhiteLabelOnly
+                      ? 'Included in White-Label Deployment:'
+                      : 'Included in Turnkey Package (.ZIP):'}
+                  </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span><strong>Deliverables:</strong> {activeModalAgent.deliverables || 'Custom-branded HTML/Tailwind/React interface + n8n Workflow (.JSON) + README.md'}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span><strong>Full IP Ownership:</strong> Rebrand, deploy for unlimited clients, or resell as your own SaaS</span>
+                    <span>
+                      {activeModalAgent.isHermesWhiteLabelOnly ? (
+                        <><strong>100% Custom White-Label Branding:</strong> Styled to your brand identity and connected to your live database / CRM for 1 company domain</>
+                      ) : (
+                        <><strong>Full IP Ownership:</strong> Rebrand, deploy for unlimited clients, or resell as your own SaaS</>
+                      )}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span><strong>Self-Hosted Deployment Guide & Support:</strong> Complete assistance with installation and configuration included</span>
+                    <span><strong>Expert Installation & Deployment Support:</strong> Complete assistance with setup, API connection, and production launch included</span>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-baseline justify-between gap-2 pt-2 border-t border-white/10">
-                  <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">One-Time Acquisition Price:</span>
+                  <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">
+                    {activeModalAgent.isHermesWhiteLabelOnly ? 'White-Label License Price:' : 'One-Time Acquisition Price:'}
+                  </span>
                   <p className={`${getColorClasses(activeModalAgent.colorTheme).text} font-black text-2xl md:text-3xl`}>
-                    {activeModalAgent.whiteLabelPrice} <span className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-wider">/ one-time</span>
+                    {activeModalAgent.whiteLabelPrice}{' '}
+                    <span className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-wider">
+                      / {activeModalAgent.isHermesWhiteLabelOnly ? 'white-label' : 'one-time'}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -3109,12 +3336,14 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 </button>
               )}
               <a 
-                href={`https://wa.me/381648201496?text=${encodeURIComponent(`Hi Goran, I want to acquire the White-Label License for: ${activeModalAgent.name} (${activeModalAgent.whiteLabelPrice})`)}`}
+                href={`https://wa.me/381648201496?text=${encodeURIComponent(`Hi Goran, I want to order the White-Label Deployment for: ${activeModalAgent.name} (${activeModalAgent.whiteLabelPrice})`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`flex-1 text-center ${getColorClasses(activeModalAgent.colorTheme).button} text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg`}
               >
-                Acquire via VIP WhatsApp
+                {activeModalAgent.isHermesWhiteLabelOnly
+                  ? `Order White-Label (${activeModalAgent.whiteLabelPrice})`
+                  : 'Acquire via VIP WhatsApp'}
               </a>
               <button
                 type="button"
@@ -3786,6 +4015,130 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           </div>
         </section>
 
+        {/* ===================================================================== */}
+        {/* LINIJA RAZDVAJANJA IZMEĐU TVOJIH AI AGENATA I NOVIH HERMES AGENATA     */}
+        {/* ===================================================================== */}
+        <div className="relative py-6">
+          <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-amber-400/70 to-transparent shadow-[0_0_25px_rgba(245,158,11,0.5)]" />
+        </div>
+
+        {/* ===================================================================== */}
+        {/* ✦ 15 WHITE-LABEL HERMES AI AGENTS (IDENTICAL HEADER STRUCTURE, EN) ✦  */}
+        {/* ===================================================================== */}
+        <section id="v10-hermes-agents">
+          <div className="text-center max-w-4xl mx-auto mb-14 relative">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-amber-500/15 blur-[115px] pointer-events-none z-0"></div>
+            <span className="relative z-10 inline-block text-[10px] sm:text-xs font-black uppercase tracking-[0.25em] px-4 py-1.5 bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-full mb-4">
+              Enterprise Turnkey AI Deployment • Exclusive White-Label Licensing
+            </span>
+            <h2 className="relative z-10 text-3xl sm:text-5xl font-black uppercase tracking-wider mb-4 drop-shadow-[0_0_20px_rgba(245,158,11,0.45)]">
+              V10 White-Label Hermes AI Agents
+            </h2>
+
+            {/* IDENTICAL CUSTOMIZATION & INSTALLATION SUPPORT BANNER FOR HERMES AGENTS */}
+            <div className="relative z-10 max-w-2xl mx-auto mb-4 bg-white/5 border border-amber-500/25 rounded-2xl p-4 backdrop-blur-md">
+              <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300 flex items-center justify-center gap-2">
+                <Sliders size={16} className="text-amber-400 shrink-0" />
+                Every Hermes AI agent is fully customized to match your specific business needs
+              </p>
+              <p className="text-[11px] sm:text-xs text-slate-300 mt-1 flex items-center justify-center gap-1.5">
+                <Wrench size={14} className="text-emerald-400 shrink-0" />
+                Expert installation and deployment support provided with every purchase
+              </p>
+            </div>
+
+            <p className="relative z-10 text-slate-300 text-sm sm:text-base font-medium max-w-3xl mx-auto leading-relaxed">
+              Acquire production-ready Nous Hermes AI architectures (Custom-Branded React Frontend UI + Node.js/Railway Backend Route + Strict Function-Calling JSON Engine) deployed under your company brand and domain. One-time White-Label license, zero recurring SaaS fees.
+            </p>
+          </div>
+
+          {/* 4 TRUST PILLARS FOR PURE-CODE HERMES WHITE-LABEL DEPLOYMENT */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-14 relative z-10">
+            <div className="bg-[#050914] border border-amber-500/25 rounded-2xl p-4 flex items-center gap-3">
+              <ShieldCheck className="w-8 h-8 text-amber-400 shrink-0" />
+              <div>
+                <div className="text-xs font-black uppercase text-white">100% Custom Branded</div>
+                <div className="text-[11px] text-slate-400">Your Logo, Colors &amp; Domain</div>
+              </div>
+            </div>
+            <div className="bg-[#050914] border border-amber-500/25 rounded-2xl p-4 flex items-center gap-3">
+              <Terminal className="w-8 h-8 text-cyan-400 shrink-0" />
+              <div>
+                <div className="text-xs font-black uppercase text-white">Nous Hermes Tool-Calling</div>
+                <div className="text-[11px] text-slate-400">Strict JSON + Live DB / CRM</div>
+              </div>
+            </div>
+            <div className="bg-[#050914] border border-amber-500/25 rounded-2xl p-4 flex items-center gap-3">
+              <Code className="w-8 h-8 text-emerald-400 shrink-0" />
+              <div>
+                <div className="text-xs font-black uppercase text-white">Pure React + Node.js</div>
+                <div className="text-[11px] text-slate-400">Fast Railway Micro-Backend</div>
+              </div>
+            </div>
+            <div className="bg-[#050914] border border-amber-500/25 rounded-2xl p-4 flex items-center gap-3">
+              <Zap className="w-8 h-8 text-indigo-400 shrink-0" />
+              <div>
+                <div className="text-xs font-black uppercase text-white">White-Label Deployment</div>
+                <div className="text-[11px] text-slate-400">One-Time Fee ($1,650 – $3,200)</div>
+              </div>
+            </div>
+          </div>
+
+          {/* 15 HERMES WHITE-LABEL AGENTS GRID */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
+            {hermesWhiteLabelAgentsList.map((agent) => {
+              const themeClasses = getColorClasses(agent.colorTheme);
+              return (
+                <div key={agent.id} className="flex flex-col gap-4">
+                  <div className={`bg-[#050914] border ${themeClasses.border} rounded-3xl p-6 flex flex-col items-center text-center ${themeClasses.shadow} h-full justify-between relative`}>
+                    <div className="w-full flex items-center justify-between gap-2 mb-3">
+                      <span className="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 bg-amber-500/15 text-amber-300 border border-amber-400/35 rounded-full">
+                        {agent.hermesCode}
+                      </span>
+                      <span className="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 bg-white/5 text-slate-300 border border-white/15 rounded-full">
+                        White-Label Only
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col items-center">
+                      <div className={`w-16 h-16 rounded-2xl ${themeClasses.bg} flex items-center justify-center ${themeClasses.text} mb-4`}>
+                        <agent.icon size={32} />
+                      </div>
+                      <span className="text-[9px] font-bold uppercase tracking-widest text-slate-500 mb-1">
+                        {agent.groupBadge}
+                      </span>
+                      <h3 className="text-white font-black text-lg uppercase mb-1">
+                        {agent.name}
+                      </h3>
+                      <p className={`${themeClasses.text} text-xs font-bold uppercase tracking-widest mb-4`}>
+                        {agent.shortDesc}
+                      </p>
+                      <p className="text-slate-300 text-xs font-medium leading-relaxed">
+                        {agent.longDesc}
+                      </p>
+                    </div>
+
+                    <div className="w-full mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
+                      <span className="text-slate-400 font-bold uppercase tracking-wider">White-Label License</span>
+                      <span className={`font-black text-base ${themeClasses.text}`}>{agent.whiteLabelPrice}</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-auto">
+                    <button 
+                      type="button"
+                      onClick={() => setActiveModalAgent(agent)}
+                      className={`w-full text-center ${themeClasses.button} text-xs font-black uppercase tracking-widest py-4 rounded-xl transition shadow-lg cursor-pointer`}
+                    >
+                      White-Label License ({agent.whiteLabelPrice})
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         <hr className="border-white/10" />
 
         {/* ========================================= */}
@@ -3833,4 +4186,4 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
     </div>
   );
 }
-// END OF FILE: AIAgentsShowcase.jsx
+// END OF FILE: AIAgentsShowcase.jsx (PART 2 OF 2)

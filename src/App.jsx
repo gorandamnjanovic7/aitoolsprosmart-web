@@ -126,7 +126,12 @@ import UniqueKeywords, { HIDDEN_UNIQUE_VAULT_ROUTE } from './hide/UniqueKeywords
 import V10ClientPitchPage from './dodatno/V10ClientPitchPage';
 
 //VIDEO
-import V10MotionAdStudio from './dodatno/V10MotionAdStudio';
+import V10MotionAdStudio from './video/V10MotionAdStudio';
+
+
+
+//HERMES
+import V10HermesConcierge from "./hermes/V10HermesConcierge";
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
@@ -782,6 +787,7 @@ function AppContent({ appsData, refreshData }) {
         </div>
         {!isPublicMenuRoute && <SmartScrollButton />}
         {!isPublicMenuRoute && <V8ContactWidget />}
+        {!isPublicMenuRoute && <V10HermesConcierge />}
         {!isPublicMenuRoute && isDesktop && (
           <div id="v8-counter-container">
             <VisitorCounter />
