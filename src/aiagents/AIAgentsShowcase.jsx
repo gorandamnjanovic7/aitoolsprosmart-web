@@ -1,4 +1,12 @@
-// START OF FILE: AIAgentsShowcase.jsx (PART 1 OF 2)
+// ============================================================================
+// FILE: src/AIAgentsShowcase.jsx (PART 1 OF 3)
+// ROUTE: /ai-agents
+// INCLUDES:
+//   - All Original V10 Studios, 29 White-Label Agents & 15 Hermes Agents
+//   - NEW: 5 Enterprise Hermes Multi-Agent Systems ($5,900 – $14,500)
+//   - NEW: Interactive 3-Agent Chain Live Simulator (Agent 1 -> Agent 2 -> Agent 3)
+//   - NEW: Custom Enterprise Engineering SLA (5–10 Business Days • 50% / 50% Milestones)
+// ============================================================================
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -10,7 +18,7 @@ import {
   ShoppingCart, RefreshCw, MessageSquare, Instagram, Receipt, PenTool, 
   Database, PhoneCall, Headphones, Building, Lock, KeyRound, Download, Printer, Copy,
   Flame, Rocket, Calculator, Crosshair, Calendar, BookOpen, Languages, HelpCircle,
-  BellRing, Send, Smartphone, Wrench, Sliders, Clock, Plane, Anchor, Watch
+  BellRing, Send, Smartphone, Wrench, Sliders, Clock, Plane, Anchor, Watch, ArrowRight, Layers
 } from 'lucide-react';
 
 // Data from NextPageHub
@@ -193,10 +201,8 @@ const aiAgentsList = [
 
 // ============================================================================
 // ✦ 15 MOST IN-DEMAND HERMES B2B AI AGENTS (WHITE-LABEL DEPLOYMENT ONLY) ✦
-// React Frontend + Node.js/Railway Backend + Nous Hermes Function-Calling Engine
 // ============================================================================
 const hermesWhiteLabelAgentsList = [
-  // GROUP I: B2B SALES, E-COMMERCE & CAMPAIGN CONCIERGES (#01 – #05)
   {
     id: 'hermes-01-campaign-visual-concierge',
     hermesCode: 'HERMES #01',
@@ -262,8 +268,6 @@ const hermesWhiteLabelAgentsList = [
     colorTheme: 'cyan',
     isHermesWhiteLabelOnly: true
   },
-
-  // GROUP II: DOCUMENTS, FINANCE, LEGAL & OPERATIONS (#06 – #10)
   {
     id: 'hermes-06-pdf-invoice-erp-extractor',
     hermesCode: 'HERMES #06',
@@ -329,8 +333,6 @@ const hermesWhiteLabelAgentsList = [
     colorTheme: 'indigo',
     isHermesWhiteLabelOnly: true
   },
-
-  // GROUP III: MARKETING, MEDIA, HR & SPECIALIZED SYSTEMS (#11 – #15)
   {
     id: 'hermes-11-ad-creative-video-script-director',
     hermesCode: 'HERMES #11',
@@ -398,6 +400,152 @@ const hermesWhiteLabelAgentsList = [
   }
 ];
 
+// ============================================================================
+// 👑 NEW: 5 ENTERPRISE MULTI-AGENT HERMES SYSTEMS ($5,900 – $14,500) 👑
+// Custom Enterprise Engineering SLA: 5–10 Business Days (50% Deposit / 50% Delivery)
+// ============================================================================
+const enterpriseHermesSystemsList = [
+  {
+    id: 'enterprise-hermes-01-deal-desk',
+    hermesCode: 'ENTERPRISE HERMES #01',
+    slaBadge: '5–10 BUSINESS DAYS SLA • 50% / 50% MILESTONES',
+    targetBuyers: 'Manufacturers, Wholesale Distributors & B2B Agencies',
+    name: 'Hermes Autonomous Deal Desk & Contract OS',
+    shortDesc: 'Margin-Guardrail Negotiation + Dynamic Pricing + Instant PDF Contract & CRM Sync',
+    longDesc: 'Multi-agent B2B negotiation and deal-closing operating system. Enforces your strict profit-margin floors, calculates volume tiered discounts and tax rules in real time, compiles a custom-branded PDF commercial contract + Pro-Forma invoice, and syncs deal stages directly into your CRM or Airtable.',
+    architectureChain: 'Agent 1 (Buyer Qualifier) → Agent 2 (Margin & Discount Calculator) → Agent 3 (PDF Contract & CRM Dispatcher)',
+    deliverables: 'Custom React Deal Desk Portal + Admin Margin Rules Console + Node.js/Railway Multi-Agent Engine + Automated PDF Contract & n8n CRM Sync',
+    whiteLabelPrice: '$5,900',
+    icon: Calculator,
+    colorTheme: 'amber',
+    isEnterpriseHermesTier: true
+  },
+  {
+    id: 'enterprise-hermes-02-rag-vault',
+    hermesCode: 'ENTERPRISE HERMES #02',
+    slaBadge: '5–10 BUSINESS DAYS SLA • 50% / 50% MILESTONES',
+    targetBuyers: 'Construction, Law Firms, Industrial Engineering & Private Clinics',
+    name: 'Hermes RAG Corporate Vault Intelligence',
+    shortDesc: 'Private Vector Brain Over 1,000+ Pages of Catalogs, Specs & Legal Playbooks',
+    longDesc: 'Zero-hallucination private enterprise intelligence engine trained exclusively on thousands of pages of your PDF catalogs, technical datasheets, SOPs, and legal contracts. Includes a dedicated Admin Document Upload Console, exact page-level citations, and automated technical proposal assembly.',
+    architectureChain: 'Agent 1 (Semantic Vector Retriever) → Agent 2 (Citation & Compliance Verifier) → Agent 3 (Technical Proposal Synthesizer)',
+    deliverables: 'Private Vector Database + Admin PDF Ingestion Dashboard + React Citation Workspace + Node.js/Railway RAG Pipeline',
+    whiteLabelPrice: '$6,900',
+    icon: BookOpen,
+    colorTheme: 'cyan',
+    isEnterpriseHermesTier: true
+  },
+  {
+    id: 'enterprise-hermes-03-vip-charter-quoting',
+    hermesCode: 'ENTERPRISE HERMES #03',
+    slaBadge: '5–10 BUSINESS DAYS SLA • 50% / 50% MILESTONES',
+    targetBuyers: 'Superyacht & Private Jet Charter Brokers, Luxury Real Estate Portfolios',
+    name: 'Hermes VIP Charter & Real Estate Quoting Engine',
+    shortDesc: 'Dynamic Seasonal Tariffs, Route/APA Taxes & Instant VIP Booking Manifests',
+    longDesc: 'Engineered for ultra-high-net-worth aviation, superyacht, and luxury villa brokerages. Dynamically calculates seasonal high/low rates, repositioning fuel/APA allowances, port/airport taxes, and bespoke catering requests, issuing a locked VIP Charter Manifest and routing qualified principals straight to your senior broker.',
+    architectureChain: 'Agent 1 (Itinerary & Fleet Matcher) → Agent 2 (Seasonal Tariff, APA & Tax Engine) → Agent 3 (VIP Manifest & Broker Escalation)',
+    deliverables: 'Luxury Glassmorphic React Charter/Estate Quoter + Fleet/Property Admin Matrix + Node.js Pricing Engine + PDF Manifest Generator',
+    whiteLabelPrice: '$8,500',
+    icon: Anchor,
+    colorTheme: 'emerald',
+    isEnterpriseHermesTier: true
+  },
+  {
+    id: 'enterprise-hermes-04-multi-agent-outbound',
+    hermesCode: 'ENTERPRISE HERMES #04',
+    slaBadge: '5–10 BUSINESS DAYS SLA • 50% / 50% MILESTONES',
+    targetBuyers: 'B2B SaaS Companies, High-Ticket Consultancies & Enterprise Sales Teams',
+    name: 'Hermes Multi-Agent Outbound & n8n Closer',
+    shortDesc: 'Apollo.io + Live Domain Reconnaissance + Hyper-Tailored Offer & Reply Triage',
+    longDesc: 'Connects directly to Apollo.io lead pipelines and self-hosted n8n workflows. Autonomously crawls each prospect\'s corporate domain, identifies revenue or visual gaps, engineers a custom B2B pitch with tailored ROI math, and triages incoming prospect replies into booked calendar calls.',
+    architectureChain: 'Agent 1 (Live Domain Recon Scanner) → Agent 2 (Custom ROI Pitch Architect) → Agent 3 (n8n Drip & Reply Qualification Closer)',
+    deliverables: 'React Outbound Command Console + Node.js Domain Recon Microservice + Full n8n Multi-Agent Workflow (.JSON) + Apollo/CRM Sync',
+    whiteLabelPrice: '$9,900',
+    icon: Crosshair,
+    colorTheme: 'indigo',
+    isEnterpriseHermesTier: true
+  },
+  {
+    id: 'enterprise-hermes-05-omnichannel-command',
+    hermesCode: 'ENTERPRISE HERMES #05',
+    slaBadge: '7–10 BUSINESS DAYS SLA • 50% / 50% MILESTONES',
+    targetBuyers: '5-Star Hospitality Groups, Luxury Maisons & Multi-Market Corporations',
+    name: 'Hermes Omnichannel Command Center (Web + Voice + WA)',
+    shortDesc: 'Real-Time Voice & Text AI Concierge + Live Human-Takeover Admin Dashboard',
+    longDesc: 'Our flagship enterprise AI infrastructure. Unifies real-time Whisper voice input, neural voice synthesis, multilingual web concierge cards, and WhatsApp routing under one roof—paired with a live React Executive Admin Dashboard where your team monitors active sessions and takes over VIP conversations in one click.',
+    architectureChain: 'Agent 1 (Multilingual Voice/Text Router) → Agent 2 (Live DB/Catalog & Quote Executor) → Agent 3 (Admin Live-Monitor & Human-Takeover Bridge)',
+    deliverables: 'Omnichannel Web + Voice Widget + Full React Executive Admin & Human-Takeover Dashboard + Node.js/Firestore/WhatsApp Backend Suite',
+    whiteLabelPrice: '$12,900 – $14,500',
+    icon: Headphones,
+    colorTheme: 'amber',
+    isEnterpriseHermesTier: true
+  }
+];
+
+// INTERACTIVE 3-AGENT CHAIN SIMULATOR SCENARIOS
+const ENTERPRISE_CHAIN_SCENARIOS = [
+  {
+    id: 'deal-desk',
+    label: '01. Deal Desk & Contract OS ($5,900)',
+    systemPrice: '5900.00',
+    defaultPrompt: 'Client requests 180 enterprise units shipped to Munich with Net-15 terms and asks for an 18% volume discount.',
+    agent1Title: 'Agent 01 • Intent & Entity Parser',
+    agent1Output: 'Extracted Buyer Profile: DACH Enterprise Account (Munich, DE) • Qty: 180 units • Requested Discount: 18% • Terms: Net-15.',
+    agent2Title: 'Agent 02 • Margin Guardrail & Pricing Engine',
+    agent2Output: 'Checked Company Floor Margin (Min 42%): 18% rejected → Counter-approved max 12.5% Tier-3 Volume Discount ($47,250 Net + Reverse-Charge EU VAT).',
+    agent3Title: 'Agent 03 • Contract PDF & CRM Dispatcher',
+    agent3Output: 'Generated Branded Agreement #DD-8042.pdf + Pro-Forma Invoice • Logged Deal in CRM ("Awaiting Signature") & Pinged Sales Director on WhatsApp.'
+  },
+  {
+    id: 'rag-vault',
+    label: '02. RAG Corporate Vault ($6,900)',
+    systemPrice: '6900.00',
+    defaultPrompt: 'Verify fire-resistance rating and load tolerance for Curtain Wall Series CW-900 across German DIN norms and draft technical compliance annex.',
+    agent1Title: 'Agent 01 • Vector Vault Retriever',
+    agent1Output: 'Scanned 1,420 Engineering PDFs in 0.38s • Matched "CW-900_Structural_Spec_2026.pdf" (Pages 44–47) & "DIN_4102_Cert.pdf" (Clause 8.2).',
+    agent2Title: 'Agent 02 • Citation & Zero-Hallucination Guard',
+    agent2Output: 'Verified EI-90 Fire Rating (90 mins) & 3.4 kN/m² wind load tolerance • Cross-checked zero conflicting clauses across 100% cited paragraphs.',
+    agent3Title: 'Agent 03 • Technical Proposal Compiler',
+    agent3Output: 'Compiled 4-Page Stamped Technical Compliance Annex with exact page citations + Bill of Materials ready for tender submission.'
+  },
+  {
+    id: 'vip-charter',
+    label: '03. VIP Charter & Estate Quoter ($8,500)',
+    systemPrice: '8500.00',
+    defaultPrompt: '7-day superyacht charter from Monaco to Porto Cervo in July for 10 VIP guests + private jet transfer from Geneva.',
+    agent1Title: 'Agent 01 • Fleet & Itinerary Matcher',
+    agent1Output: 'Matched Available 52m Superyacht "M/Y Sapphire Sovereign" (Monaco Berth) + Gulfstream G600 slot from Geneva (LSGG → LFMN).',
+    agent2Title: 'Agent 02 • High-Season Tariff, APA & Tax Engine',
+    agent2Output: 'Calculated July High-Season Charter: €185,000 + 30% APA (€55,500) + French/Italian Waters VAT + €24,800 Private Jet Transfer.',
+    agent3Title: 'Agent 03 • VIP Manifest & Senior Broker Desk',
+    agent3Output: 'Issued Encrypted VIP Charter Manifest #CH-912 + Wire Hold Instructions • Triggered Priority Mobile Alert to Senior Charter Broker.'
+  },
+  {
+    id: 'outbound-closer',
+    label: '04. Multi-Agent Outbound & n8n ($9,900)',
+    systemPrice: '9900.00',
+    defaultPrompt: 'Scan 50 luxury watch & jewelry brands from Apollo.io export, detect missing 4K video ads/3D web kits, and launch tailored founder outreach.',
+    agent1Title: 'Agent 01 • Live Domain Recon Scanner',
+    agent1Output: 'Crawled 50 prospect domains • Detected 34 boutiques running static 1080p hero banners with zero 24/7 multilingual concierge.',
+    agent2Title: 'Agent 02 • Bespoke ROI Offer Architect',
+    agent2Output: 'Crafted 34 unique EN/DE/FR founder briefs pairing Horology React Kits + 150MP Macro Vaults + projected +28% conversion lift.',
+    agent3Title: 'Agent 03 • n8n Drip & Reply Closer',
+    agent3Output: 'Queued 12-min safe drip in Railway n8n • Auto-triages positive replies directly into Google Meet slots & Google Sheets CRM.'
+  },
+  {
+    id: 'omnichannel-command',
+    label: '05. Omnichannel Voice + Web + WA ($12,900+)',
+    systemPrice: '12900.00',
+    defaultPrompt: 'VIP guest speaks in German via mobile voice asking for a Penthouse Suite upgrade, private airport chauffeur, and instant invoice.',
+    agent1Title: 'Agent 01 • Whisper Voice & Language Router',
+    agent1Output: 'Transcribed Live DE Audio in 0.4s • Detected High-Intent VIP Upgrade Request ($6,400 value) & Authenticated Returning Guest Profile.',
+    agent2Title: 'Agent 02 • Live PMS/DB & Payment Executor',
+    agent2Output: 'Locked Penthouse Suite #801 + Maybach Chauffeur Dispatch • Generated Instant Payment Link & Spoken Natural German Voice Confirmation.',
+    agent3Title: 'Agent 03 • Executive Dashboard & Human Bridge',
+    agent3Output: 'Streamed Live Transcript to React Command Center • Flagged VIP Session Green for 1-Click Concierge Director Takeover on WhatsApp.'
+  }
+];
+
 const STUDIO_ENVIRONMENTS = [
   { label: '💎 3D Glass Plaque', sub: 'Dark obsidian studio', value: '3D bevelled crystal glass plaque on a dark obsidian table' },
   { label: '🏛️ Marble Podium', sub: 'Luxury product stage', value: 'Luxury black marble product podium with dramatic rim lighting and studio shadows' },
@@ -418,7 +566,7 @@ const AURELIA_SERVICES = [
   'Private VIP Consultation',
   'B2B Turnkey Kit Demo ($199)',
   'White-Label Agency Buyout ($2,900)',
-  'Custom n8n + AI Architecture Call'
+  'Enterprise Multi-Agent Architecture ($5,900+)'
 ];
 
 const LEAD_HUNTER_SAMPLE_CITIES = [
@@ -485,7 +633,6 @@ const LEAD_HUNTER_INDUSTRIES = [
   }
 ];
 
-// B2B AGENCY CASE STUDIES & SOCIAL PROOF
 const b2bCaseStudies = [
   {
     agency: "Apex Digital Group (Austin, TX)",
@@ -511,18 +658,25 @@ export default function AIAgentsShowcase() {
   const [activeModalAgent, setActiveModalAgent] = useState(null);
 
   // =========================================================
-  // ACTIVE N8N WEBHOOK ENDPOINTS (RAILWAY + LOCALHOST GROQ)
+  // ACTIVE N8N WEBHOOK ENDPOINTS (RAILWAY + CLOUD)
   // =========================================================
   const N8N_AURELIA_PULSE_WEBHOOK = 'https://n8n-production-720dcf20.up.railway.app/webhook/aurelia-pulse';
   const N8N_B2B_CONCIERGE_WEBHOOK = 'https://n8n-production-720dcf20.up.railway.app/webhook/v10-concierge-webhook';
   const N8N_LEAD_HUNTER_INTAKE_WEBHOOK = 'https://n8n-production-720dcf20.up.railway.app/webhook/v10-b2b-intake';
-  const N8N_FLOATING_CHAT_WEBHOOK = 'http://Railway Cloud/webhook/237acb8c-83c6-4f97-a800-1426e24e7993/chat';
   const N8N_MOCKUP_WEBHOOK = 'http://Railway Cloud/webhook/mockup-engine';
   const N8N_SEO_WEBHOOK = 'http://Railway Cloud/webhook/seo-auditor';
   const N8N_CAMPAIGN_WEBHOOK = 'http://Railway Cloud/webhook/campaign-engine';
 
   // =========================================================
-  // 1. LIVE MOCKUP STUDIO STATE (WHITE-LABEL + VIP DEMO)
+  // NEW: 3-AGENT ENTERPRISE CHAIN SIMULATOR STATE
+  // =========================================================
+  const [selectedChainIdx, setSelectedChainIdx] = useState(0);
+  const [chainCustomPrompt, setChainCustomPrompt] = useState(ENTERPRISE_CHAIN_SCENARIOS[0].defaultPrompt);
+  const [chainActiveStep, setChainActiveStep] = useState(3); // 0 = idle, 1 = Agent 1, 2 = Agent 2, 3 = All Complete
+  const [isChainRunning, setIsChainRunning] = useState(false);
+
+  // =========================================================
+  // EXISTING 8 LIVE STUDIOS STATE
   // =========================================================
   const [isMockupStudioOpen, setIsMockupStudioOpen] = useState(false);
   const [mockupSubject, setMockupSubject] = useState('');
@@ -535,9 +689,6 @@ export default function AIAgentsShowcase() {
   const [studioStatus, setStudioStatus] = useState('Viewport Standby');
   const [showLockedNotice, setShowLockedNotice] = useState(false);
 
-  // =========================================================
-  // 2. LIVE SEO & CRO AUDITOR STATE (WHITE-LABEL + VIP DEMO)
-  // =========================================================
   const [isSeoStudioOpen, setIsSeoStudioOpen] = useState(false);
   const [auditUrl, setAuditUrl] = useState('https://aitoolsprosmart.com');
   const [auditGoal, setAuditGoal] = useState('B2B Enterprise Lead Generation & High-Ticket Sales');
@@ -547,9 +698,6 @@ export default function AIAgentsShowcase() {
   const [auditStatus, setAuditStatus] = useState('Scanner Standby');
   const [showSeoLockedNotice, setShowSeoLockedNotice] = useState(false);
 
-  // =========================================================
-  // 3. LIVE OMNICHANNEL CAMPAIGN STUDIO STATE (VIP DEMO)
-  // =========================================================
   const [isCampaignStudioOpen, setIsCampaignStudioOpen] = useState(false);
   const [campProduct, setCampProduct] = useState('AI Tools Pro Smart — V10 White-Label AI Systems');
   const [campAudience, setCampAudience] = useState('Digital Marketing Agencies, Web Studios & B2B Consultants');
@@ -561,9 +709,6 @@ export default function AIAgentsShowcase() {
   const [campStatus, setCampStatus] = useState('Synthesizer Standby');
   const [showCampLockedNotice, setShowCampLockedNotice] = useState(false);
 
-  // =========================================================
-  // 4. LIVE VIBER / TELEGRAM / WHATSAPP SALE ALERT STUDIO
-  // =========================================================
   const [isAlertStudioOpen, setIsAlertStudioOpen] = useState(false);
   const [alertChannel, setAlertChannel] = useState('WhatsApp');
   const [alertBuyerName, setAlertBuyerName] = useState('Marcus Vance (Apex Charter Group)');
@@ -577,9 +722,6 @@ export default function AIAgentsShowcase() {
   const [alertAiReply, setAlertAiReply] = useState('');
   const [alertStatus, setAlertStatus] = useState('Listener Armed & Ready');
 
-  // =========================================================
-  // 5. LIVE AUTONOMOUS CALENDAR & APPOINTMENT SETTER STUDIO
-  // =========================================================
   const [isBookingStudioOpen, setIsBookingStudioOpen] = useState(false);
   const [bookingClientName, setBookingClientName] = useState('Alexander Lindqvist (Nordic SaaS Ventures)');
   const [bookingClientEmail, setBookingClientEmail] = useState('a.lindqvist@nordicsaas.se');
@@ -596,9 +738,6 @@ export default function AIAgentsShowcase() {
   const [bookingAiReply, setBookingAiReply] = useState('');
   const [bookingStatus, setBookingStatus] = useState('Calendar Synced & Live');
 
-  // =========================================================
-  // 6. LIVE V10 B2B WEBHOOK & MULTILINGUAL SCOPER STUDIO
-  // =========================================================
   const [isB2BWebhookStudioOpen, setIsB2BWebhookStudioOpen] = useState(false);
   const [b2bLeadName, setB2bLeadName] = useState('Apex Luxury Aviation Holdings');
   const [b2bLeadEmail, setB2bLeadEmail] = useState('director@apexaviation.aero');
@@ -610,9 +749,6 @@ export default function AIAgentsShowcase() {
   const [b2bWhatsappLink, setB2bWhatsappLink] = useState('https://wa.me/381648201496');
   const [b2bStatus, setB2bStatus] = useState('Connected to Railway Cloud (Groq openai/gpt-oss-120b)');
 
-  // =========================================================
-  // 7. V10 AUTONOMOUS B2B LEAD HUNTER & 20:00H CLOSER STUDIO
-  // =========================================================
   const [isLeadHunterStudioOpen, setIsLeadHunterStudioOpen] = useState(false);
   const [hunterCityIdx, setHunterCityIdx] = useState(0);
   const [hunterIndIdx, setHunterIndIdx] = useState(0);
@@ -622,9 +758,6 @@ export default function AIAgentsShowcase() {
   const [hunterSimulated, setHunterSimulated] = useState(true);
   const [hunterStatus, setHunterStatus] = useState('5-Engine Scraper + 20:00 CET Autonomous Closer Ready');
 
-  // =========================================================
-  // 8. NEW: AURELIA PULSE — 24/7 AI CONCIERGE & BOOKING BAR
-  // =========================================================
   const [isAureliaStudioOpen, setIsAureliaStudioOpen] = useState(false);
   const [isAureliaBarVisible, setIsAureliaBarVisible] = useState(true);
   const [isAureliaDrawerOpen, setIsAureliaDrawerOpen] = useState(false);
@@ -650,7 +783,6 @@ export default function AIAgentsShowcase() {
     window.scrollTo(0, 0);
   }, []);
 
-  // ESCAPE KEY LISTENER TO CLOSE ALL MODALS
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -670,21 +802,80 @@ export default function AIAgentsShowcase() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // HANDLER 1: Mockup Studio Render
+  // NEW HANDLER: Run Interactive 3-Agent Enterprise Chain Demo
+  const handleSelectChainScenario = (idx) => {
+    setSelectedChainIdx(idx);
+    setChainCustomPrompt(ENTERPRISE_CHAIN_SCENARIOS[idx].defaultPrompt);
+    setChainActiveStep(3);
+  };
+
+  const handleRunEnterpriseChainDemo = (e) => {
+    if (e) e.preventDefault();
+    if (isChainRunning) return;
+    setIsChainRunning(true);
+    setChainActiveStep(1);
+    setTimeout(() => setChainActiveStep(2), 650);
+    setTimeout(() => {
+      setChainActiveStep(3);
+      setIsChainRunning(false);
+    }, 1350);
+  };
+
+  const handlePrintEnterpriseSlaQuote = (sysItem) => {
+    const win = window.open('', '_blank', 'width=900,height=880');
+    if (!win) return;
+    const quoteNo = `V10-ENT-${Date.now().toString().slice(-6)}`;
+    const today = new Date().toISOString().slice(0, 10);
+    const rawNumeric = parseFloat(String(sysItem.whiteLabelPrice).replace(/[^0-9.]/g, '')) || 5900;
+    const depositHalf = (rawNumeric / 2).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    win.document.write(`
+      <html>
+        <head>
+          <title>Enterprise Multi-Agent Pro-Forma ${quoteNo}</title>
+          <style>
+            body { font-family: Inter, Arial, sans-serif; padding: 40px; color: #0f172a; }
+            .box { border: 2px solid #0f172a; padding: 32px; border-radius: 14px; }
+            h1 { margin: 0 0 6px 0; font-size: 21px; text-transform: uppercase; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th, td { border-bottom: 1px solid #cbd5e1; padding: 12px 8px; text-align: left; font-size: 13px; }
+          </style>
+        </head>
+        <body>
+          <div class="box">
+            <h1>AI TOOLS PRO SMART — Visionary Factory V10</h1>
+            <p><strong>ENTERPRISE MULTI-AGENT PRO-FORMA &amp; SLA:</strong> ${quoteNo} &nbsp;|&nbsp; <strong>Date:</strong> ${today}</p>
+            <table>
+              <thead><tr><th>Enterprise Hermes System</th><th>Engineering SLA &amp; Payment Milestones</th><th>Total Fee</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>${sysItem.name}</strong><br/><span style="font-size:11px;color:#475569;">${sysItem.deliverables}</span></td>
+                  <td><strong>5–10 Business Days SLA</strong><br/>• 50% Deposit ($${depositHalf}) to initiate engineering<br/>• 50% Balance ($${depositHalf}) upon deployment &amp; handover</td>
+                  <td><strong>${sysItem.whiteLabelPrice}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+            <p style="margin-top:24px;font-size:12px;color:#475569;">VIP Enterprise Desk: info@aitoolsprosmart.com | WhatsApp: +381 64 820 1496 | https://aitoolsprosmart.com/ai-agents</p>
+          </div>
+          <script>window.onload = () => window.print();</script>
+        </body>
+      </html>
+    `);
+    win.document.close();
+  };
+
+  // HANDLERS 1–8 FOR LIVE STUDIOS
   const handleStudioRender = async (e) => {
     e.preventDefault();
     setShowLockedNotice(false);
-
     if (vipKey.trim().toUpperCase() !== 'V10VIP') {
       setShowLockedNotice(true);
       setStudioStatus('Public Preview Mode (Locked)');
       return;
     }
-
     setIsRendering(true);
     setRenderedImageUrl(null);
     setStudioStatus('Synthesizing 3D Scene...');
-
     try {
       const response = await fetch(N8N_MOCKUP_WEBHOOK, {
         method: 'POST',
@@ -695,12 +886,9 @@ export default function AIAgentsShowcase() {
           aspect_ratio: mockupRatio
         })
       });
-
       if (!response.ok) throw new Error('Render error');
-
       const blob = await response.blob();
-      const imageUrl = URL.createObjectURL(blob);
-      setRenderedImageUrl(imageUrl);
+      setRenderedImageUrl(URL.createObjectURL(blob));
       setStudioStatus('Render Complete');
     } catch (err) {
       alert('Connection error: Verify that the n8n workflow is Published.');
@@ -710,38 +898,27 @@ export default function AIAgentsShowcase() {
     }
   };
 
-  // HANDLER 2: SEO & CRO Live Audit
   const handleSeoAudit = async (e) => {
     e.preventDefault();
     setShowSeoLockedNotice(false);
-
     if (seoVipKey.trim().toUpperCase() !== 'V10VIP') {
       setShowSeoLockedNotice(true);
       setAuditStatus('Public Preview Mode (Locked)');
       return;
     }
-
     setIsAuditing(true);
     setAuditResult(null);
     setAuditStatus('Auditing Target URL...');
-
     try {
       const response = await fetch(N8N_SEO_WEBHOOK, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url: auditUrl.trim(),
-          goal: auditGoal
-        })
+        body: JSON.stringify({ url: auditUrl.trim(), goal: auditGoal })
       });
-
       if (!response.ok) throw new Error('Audit request failed');
-
       const rawText = await response.text();
       const cleanedJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-      const data = JSON.parse(cleanedJson);
-
-      setAuditResult(data);
+      setAuditResult(JSON.parse(cleanedJson));
       setAuditStatus('Audit Complete');
     } catch (err) {
       alert('Connection error: Ensure the SEO & CRO Website Auditor workflow is Published in n8n.');
@@ -751,21 +928,17 @@ export default function AIAgentsShowcase() {
     }
   };
 
-  // HANDLER 3: Omnichannel Campaign Synthesis
   const handleCampaignSynthesis = async (e) => {
     e.preventDefault();
     setShowCampLockedNotice(false);
-
     if (campVipKey.trim().toUpperCase() !== 'V10VIP') {
       setShowCampLockedNotice(true);
       setCampStatus('Public Preview Mode (Locked)');
       return;
     }
-
     setIsSynthesizingCamp(true);
     setCampResult(null);
     setCampStatus('Synthesizing 4 Channels...');
-
     try {
       const response = await fetch(N8N_CAMPAIGN_WEBHOOK, {
         method: 'POST',
@@ -777,14 +950,10 @@ export default function AIAgentsShowcase() {
           tone: campTone
         })
       });
-
       if (!response.ok) throw new Error('Campaign request failed');
-
       const rawText = await response.text();
       const cleanedJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-      const data = JSON.parse(cleanedJson);
-
-      setCampResult(data);
+      setCampResult(JSON.parse(cleanedJson));
       setCampStatus('Campaign Ready');
     } catch (err) {
       alert('Connection error: Ensure the Omnichannel Campaign workflow is Published in n8n.');
@@ -794,14 +963,12 @@ export default function AIAgentsShowcase() {
     }
   };
 
-  // HANDLER 4: Instant Viber / Telegram / WhatsApp Alert Simulator
   const handleSimulateSaleAlert = async (e) => {
     e.preventDefault();
     setIsSendingAlert(true);
     setAlertDispatched(false);
     setAlertAiReply('');
     setAlertStatus(`Dispatching to ${alertChannel} via n8n...`);
-
     try {
       const targetUrl = alertWebhookUrl.trim() || N8N_B2B_CONCIERGE_WEBHOOK;
       const res = await fetch(targetUrl, {
@@ -817,9 +984,7 @@ export default function AIAgentsShowcase() {
         })
       });
       const data = await res.json();
-      if (data?.agent_reply) {
-        setAlertAiReply(data.agent_reply);
-      }
+      if (data?.agent_reply) setAlertAiReply(data.agent_reply);
       setAlertDispatched(true);
       setAlertStatus(`Delivered via n8n Groq Engine to ${alertChannel}`);
     } catch (err) {
@@ -830,14 +995,12 @@ export default function AIAgentsShowcase() {
     }
   };
 
-  // HANDLER 5: Autonomous Calendar & Appointment Setter
   const handleConfirmAppointment = async (e) => {
     e.preventDefault();
     setIsBookingSubmitting(true);
     setBookingConfirmed(false);
     setBookingAiReply('');
     setBookingStatus('Locking Calendar Slot & Dispatching via V10 Webhook...');
-
     try {
       const res = await fetch(N8N_B2B_CONCIERGE_WEBHOOK, {
         method: 'POST',
@@ -853,9 +1016,7 @@ export default function AIAgentsShowcase() {
         })
       });
       const data = await res.json();
-      if (data?.agent_reply) {
-        setBookingAiReply(data.agent_reply);
-      }
+      if (data?.agent_reply) setBookingAiReply(data.agent_reply);
       setBookingConfirmed(true);
       setBookingStatus(`Slot Confirmed (${bookingDate} @ ${bookingSlot})`);
     } catch (err) {
@@ -866,13 +1027,11 @@ export default function AIAgentsShowcase() {
     }
   };
 
-  // HANDLER 6: Live V10 B2B Webhook & Multilingual Scoper
   const handleB2BWebhookSubmit = async (e) => {
     e.preventDefault();
     setIsB2bSubmitting(true);
     setB2bAgentReply('');
     setB2bStatus('Querying V10 B2B Webhook (Groq openai/gpt-oss-120b)...');
-
     const payload = {
       name: b2bLeadName,
       email: b2bLeadEmail,
@@ -880,7 +1039,6 @@ export default function AIAgentsShowcase() {
       item: b2bLeadItem,
       message: b2bLeadMessage
     };
-
     try {
       let data;
       if (typeof window !== 'undefined' && typeof window.sendV10ConciergeLead === 'function') {
@@ -893,27 +1051,22 @@ export default function AIAgentsShowcase() {
         });
         data = await res.json();
       }
-
       setB2bAgentReply(data?.agent_reply || 'Thank you! Your inquiry has been processed by Visionary Factory V10.');
-      if (data?.whatsapp_direct_link) {
-        setB2bWhatsappLink(data.whatsapp_direct_link);
-      }
+      if (data?.whatsapp_direct_link) setB2bWhatsappLink(data.whatsapp_direct_link);
       setB2bStatus('✓ Live Response Received (< 2.1s via Railway Cloud)');
     } catch (err) {
-      setB2bAgentReply('Ensure your n8n workflow "V10 B2B Webhook - NEW (Groq)" is Published on http://Railway Cloud. Direct VIP escalation is available via WhatsApp below.');
+      setB2bAgentReply('Ensure your n8n workflow "V10 B2B Webhook - NEW (Groq)" is Published on Railway Cloud. Direct VIP escalation is available via WhatsApp below.');
       setB2bStatus('Offline Fallback Mode');
     } finally {
       setIsB2bSubmitting(false);
     }
   };
 
-  // HANDLER 7: V10 Autonomous B2B Lead Hunter & 20:00h Closer Interactive Simulation
   const handleRunLeadHunterDemo = (e) => {
     e.preventDefault();
     setIsHunterRunning(true);
     const chosenCity = LEAD_HUNTER_SAMPLE_CITIES[hunterCityIdx];
     setHunterStatus(`Scanning ${chosenCity.city} (${chosenCity.country}) across 5 Search Engines...`);
-
     setTimeout(() => {
       setIsHunterRunning(false);
       setHunterSimulated(true);
@@ -921,7 +1074,6 @@ export default function AIAgentsShowcase() {
     }, 850);
   };
 
-  // HANDLER 8: Aurelia Pulse 24/7 Booking Bar & Live Multilingual Desk
   const handleAureliaSend = async (e, customPrompt) => {
     if (e) e.preventDefault();
     const messageToSend = (customPrompt !== undefined ? customPrompt : aureliaInput).trim();
@@ -1068,7 +1220,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
     return { text: 'text-blue-400', bg: 'bg-blue-600/20', border: 'border-blue-500/30', shadow: 'shadow-[0_0_30px_rgba(37,99,235,0.15)]', button: 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/30', modalBg: 'bg-blue-900/50', modalBorder: 'border-blue-400/60', modalHover: 'hover:bg-blue-800/60' };
   };
 
-  // 3 MAIN AGENTS (WHITE-LABEL BUYOUT)
   const visualConcierge = {
     name: "Visual Concierge (Floating Chat + Studio)",
     shortDesc: "24/7 Floating Chat Widget & Mockup Routing",
@@ -1102,19 +1253,21 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
     colorTheme: 'indigo'
   };
 
-  return (
+  const activeChainScenario = ENTERPRISE_CHAIN_SCENARIOS[selectedChainIdx] || ENTERPRISE_CHAIN_SCENARIOS[0];
+// === PASTE PART 2 OF 3 DIRECTLY BELOW THIS LINE ===
+return (
     <div className="min-h-screen bg-[#121722] text-white py-24 pb-36 px-4 sm:px-6 font-sans relative z-10">
       <Helmet>
-        <title>White-Label AI Agents &amp; Hermes B2B Systems | AI Tools Pro Smart</title>
+        <title>White-Label AI Agents &amp; Enterprise Hermes Multi-Agent Systems | AI Tools Pro Smart</title>
         <meta
           name="description"
-          content="Acquire 29+ turnkey White-Label AI Agents and 15 Nous Hermes Function-Calling B2B AI Agents with custom branding and zero monthly SaaS fees."
+          content="Acquire 29+ turnkey White-Label AI Agents, 15 Nous Hermes Function-Calling Agents, and 5 Enterprise Multi-Agent Hermes Systems ($5,900–$14,500) with zero monthly SaaS fees."
         />
         <meta name="thumbnail" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-        <meta property="og:title" content="V10 White-Label AI Systems & Hermes B2B AI Agents" />
+        <meta property="og:title" content="V10 White-Label AI Systems & Enterprise Hermes Multi-Agent Suite" />
         <meta
           property="og:description"
-          content="Production-ready B2B AI architectures, 15 White-Label Hermes Function-Calling Agents, Aurelia Pulse 24/7 Booking Bar, and 170-City Autonomous Lead Hunter."
+          content="Production-ready B2B AI architectures, 15 White-Label Hermes Agents, 5 Enterprise Multi-Agent Systems, Aurelia Pulse 24/7 Booking Bar, and 170-City Lead Hunter."
         />
         <meta property="og:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
         <meta property="og:url" content="https://aitoolsprosmart.com/ai-agents" />
@@ -1124,7 +1277,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
       </Helmet>
 
       {/* ========================================================= */}
-      {/* 8. NEW: AURELIA PULSE — 24/7 AI CONCIERGE & BOOKING MODAL */}
+      {/* 8. AURELIA PULSE — 24/7 AI CONCIERGE & BOOKING MODAL      */}
       {/* ========================================================= */}
       {isAureliaStudioOpen && (
         <div
@@ -1143,7 +1296,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
-                      Aurelia Pulse — 24/7 AI Concierge & Booking Bar
+                      Aurelia Pulse — 24/7 AI Concierge &amp; Booking Bar
                     </h2>
                     <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full">
                       ● LIVE RAILWAY N8N + GROQ
@@ -1168,7 +1321,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* LEFT BOOKING BAR & CLIENT CONFIG */}
               <form onSubmit={(e) => handleAureliaSend(e)} className="lg:col-span-5 space-y-4 bg-black/60 border border-white/10 rounded-2xl p-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -1297,7 +1449,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 </a>
               </form>
 
-              {/* RIGHT LIVE AURELIA PULSE DESK CONVERSATION */}
               <div className="lg:col-span-7 bg-[#090c15] border border-[#eab308]/30 rounded-2xl p-5 min-h-[490px] flex flex-col justify-between">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                   <div className="flex items-center gap-2">
@@ -1327,7 +1478,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   {isAureliaSending && (
                     <div className="flex justify-start">
                       <div className="bg-[#121726] border border-amber-500/30 text-amber-300 rounded-2xl px-4 py-2.5 text-xs font-semibold animate-pulse">
-                        Aurelia Pulse is processing your booking & notifying mobile desk...
+                        Aurelia Pulse is processing your booking &amp; notifying mobile desk...
                       </div>
                     </div>
                   )}
@@ -1342,7 +1493,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           </div>
         </div>
       )}
-      {/* === NASTAVAK IDE U DELU 2 ODMAH ISPOD OVE LINIJE === */}
+
       {/* ========================================================= */}
       {/* 7. V10 AUTONOMOUS B2B LEAD HUNTER & 20:00H STUDIO         */}
       {/* ========================================================= */}
@@ -1363,14 +1514,14 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
-                      V10 Autonomous B2B Lead Hunter & 20:00 CET Closer
+                      V10 Autonomous B2B Lead Hunter &amp; 20:00 CET Closer
                     </h2>
                     <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 rounded-full">
                       170 CITIES • 14 B2B NICHES • WHITE-LABEL ($5,500 – $9,500)
                     </span>
                   </div>
                   <p className="text-xs text-slate-400">
-                    Python V5 5-Engine Scraper + Google Sheets Cloud CRM + Railway n8n 12-Min Drip & Exact 20:00&rarr;20:00 CET Daily Report
+                    Python V5 5-Engine Scraper + Google Sheets Cloud CRM + Railway n8n 12-Min Drip &amp; Exact 20:00&rarr;20:00 CET Daily Report
                   </p>
                 </div>
               </div>
@@ -1385,7 +1536,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* LEFT CONFIGURATION PANEL */}
               <form onSubmit={handleRunLeadHunterDemo} className="lg:col-span-4 space-y-4 bg-black/60 border border-white/10 rounded-2xl p-5">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
@@ -1401,7 +1551,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     ))}
                   </select>
                   <p className="text-[10px] text-slate-400 mt-1">
-                    Includes USA (50), Germany (28), Netherlands (16), Denmark (12) & 64 Global Wealth Hubs.
+                    Includes USA (50), Germany (28), Netherlands (16), Denmark (12) &amp; 64 Global Wealth Hubs.
                   </p>
                 </div>
 
@@ -1472,7 +1622,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 </a>
               </form>
 
-              {/* RIGHT 3-TAB LIVE PREVIEW PANEL */}
               <div className="lg:col-span-8 bg-black/60 border border-white/10 rounded-2xl p-5 min-h-[490px] flex flex-col justify-between">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 mb-4">
@@ -1491,7 +1640,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                             : 'bg-white/5 text-slate-300 hover:bg-white/10'
                         }`}
                       >
-                        1. Scraper & Sheets CRM
+                        1. Scraper &amp; Sheets CRM
                       </button>
                       <button
                         type="button"
@@ -1567,7 +1716,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                             <thead>
                               <tr className="border-b border-white/10 text-[10px] uppercase text-slate-400">
                                 <th className="py-2 pr-3">Corporate Email</th>
-                                <th className="py-2 pr-3">Company & Location</th>
+                                <th className="py-2 pr-3">Company &amp; Location</th>
                                 <th className="py-2 pr-3">Mode / Lang</th>
                                 <th className="py-2">CRM Status</th>
                               </tr>
@@ -1606,7 +1755,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                       <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                         <div>
                           <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 block">
-                            Autonomous B2B & Partnership Email Composer ({effectiveHunterLang})
+                            Autonomous B2B &amp; Partnership Email Composer ({effectiveHunterLang})
                           </span>
                           <span className="text-xs font-bold text-white">Subject: {generatedSampleEmailSubject}</span>
                         </div>
@@ -1661,8 +1810,8 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                         <div className="font-bold text-white uppercase text-[10px] tracking-wider mb-1">
                           Included Ecosystem Routes Verified in Every Outbound Email:
                         </div>
-                        <div>• <code className="text-cyan-300">/standard-mockup</code> (150MP Wall, Billboard & Glass Plaque Mockups)</div>
-                        <div>• <code className="text-cyan-300">/ui-ux/vault</code> (Luxury Retail, Culinary UI & Master .PSD Suites)</div>
+                        <div>• <code className="text-cyan-300">/standard-mockup</code> (150MP Wall, Billboard &amp; Glass Plaque Mockups)</div>
+                        <div>• <code className="text-cyan-300">/ui-ux/vault</code> (Luxury Retail, Culinary UI &amp; Master .PSD Suites)</div>
                         <div>• <code className="text-cyan-300">/pdf-translator</code> (1,000-Page Neural DTP Layout Translator)</div>
                         <div>• <code className="text-cyan-300">/stock</code> &amp; <code className="text-cyan-300">/ai-agents</code> (150MP Stock &amp; White-Label AI Buyouts)</div>
                       </div>
@@ -1707,7 +1856,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     </span>
                   </div>
                   <p className="text-xs text-slate-400">
-                    Endpoint: <code className="text-amber-300">https://n8n-production-720dcf20.up.railway.app/webhook/v10-concierge-webhook</code> • Replies in Any Language
+                    Endpoint: <code className="text-amber-300">{N8N_B2B_CONCIERGE_WEBHOOK}</code> • Replies in Any Language
                   </p>
                 </div>
               </div>
@@ -1760,10 +1909,10 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                       className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white focus:border-[#d4af37] focus:outline-none"
                     >
                       <option value="Turnkey B2B Landing Page Kits (8 Niches)">Turnkey B2B Landing Page Kits</option>
-                      <option value="150MP Master Mockups & Stock">150MP Master Mockups & Stock</option>
+                      <option value="150MP Master Mockups & Stock">150MP Master Mockups &amp; Stock</option>
                       <option value="UI/UX Design Vault">UI/UX Design Vault</option>
                       <option value="V10 PDF Translator">V10 PDF Translator</option>
-                      <option value="V10 Software Ecosystem & AI Agents">V10 Software Ecosystem & AI Agents</option>
+                      <option value="V10 Software Ecosystem & AI Agents">V10 Software Ecosystem &amp; AI Agents</option>
                     </select>
                   </div>
 
@@ -1778,7 +1927,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     >
                       <option value="Private Aviation Kit — Agency License ($349)">Agency License ($349)</option>
                       <option value="Private Aviation Kit — Exclusive Buyout ($1,490)">Exclusive Buyout ($1,490)</option>
-                      <option value="Full White-Label AI Agent Buyout ($4,000–$8,000)">White-Label AI Agent Buyout</option>
+                      <option value="Enterprise Hermes Multi-Agent System ($5,900–$14,500)">Enterprise Hermes System ($5.9k+)</option>
                       <option value="V10 PDF Translator ($399 / 1,000 pages)">PDF Translator ($399/1k pages)</option>
                     </select>
                   </div>
@@ -1798,29 +1947,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     onChange={(e) => setB2bLeadMessage(e.target.value)}
                     className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white focus:border-[#d4af37] focus:outline-none resize-none"
                   />
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setB2bLeadMessage('We want to acquire the Private Aviation Turnkey Kit with 150MP assets and V10 PDF Translator. Please send exact pricing and links.')}
-                      className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2.5 py-1 rounded border border-white/10 transition"
-                    >
-                      🇬🇧 English Test
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setB2bLeadMessage('Zanima nas kupovina Private Aviation paketa sa 150MP slikama i kako radi PDF prevodilac. Koja je cena?')}
-                      className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2.5 py-1 rounded border border-white/10 transition"
-                    >
-                      🇷🇸 Srpski Test
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setB2bLeadMessage('Wir möchten das Private Aviation Turnkey Kit und den V10 PDF Translator erwerben. Bitte senden Sie uns Preise und Links.')}
-                      className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2.5 py-1 rounded border border-white/10 transition"
-                    >
-                      🇩🇪 Deutsch Test
-                    </button>
-                  </div>
                 </div>
 
                 <button
@@ -1887,17 +2013,17 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                         <Bot size={28} />
                       </div>
                       <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                        Both V10 n8n Workflows Are Published & Ready
+                        Both V10 n8n Workflows Are Published &amp; Ready
                       </h3>
                       <p className="text-xs text-slate-400 leading-relaxed">
-                        Click <strong>Send Live POST to V10 B2B Webhook</strong> on the left to test real-time B2B quote generation from your n8n instance, or use the floating Hermes Concierge in the bottom-right corner of the screen.
+                        Click <strong>Send Live POST to V10 B2B Webhook</strong> on the left to test real-time B2B quote generation from your n8n instance.
                       </p>
                     </div>
                   )}
                 </div>
 
                 <div className="border-t border-white/10 pt-3 mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <span>Package: <code className="text-slate-300">V10 B2B Webhook - NEW (Groq).json</code> + <code className="text-slate-300">index.html</code> + <code className="text-slate-300">README.md</code></span>
+                  <span>Package: <code className="text-slate-300">V10 B2B Webhook - NEW (Groq).json</code> + <code className="text-slate-300">index.html</code></span>
                   <span className="text-[#d4af37] font-bold">100% Turnkey White-Label Ownership</span>
                 </div>
               </div>
@@ -1926,7 +2052,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
-                      Autonomous Calendar & Appointment Setter
+                      Autonomous Calendar &amp; Appointment Setter
                     </h2>
                     <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 rounded-full">
                       White-Label Buyout ($3,000 – $5,000)
@@ -1944,7 +2070,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   e.stopPropagation();
                   setIsBookingStudioOpen(false);
                 }}
-                aria-label="Close Booking Studio Modal"
                 className="relative z-50 text-white bg-red-500/20 hover:bg-red-500 border border-red-500/40 p-2.5 rounded-full transition-all cursor-pointer"
               >
                 <X size={22} />
@@ -1989,11 +2114,10 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     onChange={(e) => setBookingTopic(e.target.value)}
                     className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white focus:border-cyan-400 focus:outline-none"
                   >
+                    <option value="Enterprise Hermes Multi-Agent System ($5,900–$14,500)">Enterprise Hermes Multi-Agent System ($5,900–$14,500)</option>
                     <option value="Full White-Label AI System Buyout & Custom Deployment">Full White-Label AI System Buyout ($3,000–$8,500)</option>
-                    <option value="V10 Autonomous B2B Lead Hunter & 20:00h Closer Buyout">V10 Autonomous B2B Lead Hunter & 20:00h Closer ($5,500–$9,500)</option>
+                    <option value="V10 Autonomous B2B Lead Hunter & 20:00h Closer Buyout">V10 Autonomous B2B Lead Hunter &amp; 20:00h Closer ($5,500–$9,500)</option>
                     <option value="Micro-SaaS in a Box — Turnkey AI Business Launch">Micro-SaaS in a Box — Turnkey AI Business ($6,000–$10,000)</option>
-                    <option value="150MP Luxury Brand Visual Kit + Custom React Architecture">150MP Luxury Visual Kit + Custom React Architecture ($1,490)</option>
-                    <option value="Custom Multi-Agent n8n Automation Infrastructure">Custom Multi-Agent n8n Automation Infrastructure</option>
                   </select>
                 </div>
 
@@ -2021,7 +2145,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     >
                       <option value="$3,000 – $5,000 (Single System Buyout)">$3,000 – $5,000</option>
                       <option value="$5,000 – $10,000 (Turnkey Enterprise)">$5,000 – $10,000</option>
-                      <option value="$10,000+ (Multi-Agent Agency Suite)">$10,000+ VIP Suite</option>
+                      <option value="$10,000 – $14,500+ (Enterprise Multi-Agent Suite)">$10,000 – $14,500+ VIP Suite</option>
                     </select>
                   </div>
                 </div>
@@ -2110,25 +2234,11 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                         </div>
                       )}
                     </div>
-
-                    <div className="mt-4 grid grid-cols-2 gap-2.5">
-                      <div className="text-center py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[10px] font-black uppercase tracking-wider">
-                        ✓ Auto-Blocks Busy Slots
-                      </div>
-                      <a
-                        href="https://wa.me/381648201496"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-center py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider transition"
-                      >
-                        📲 Open VIP WhatsApp
-                      </a>
-                    </div>
                   </div>
                 </div>
 
                 <div className="border-t border-white/10 pt-3 mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <span>Deliverables: React Booking UI + n8n Calendar & WhatsApp Engine (.JSON)</span>
+                  <span>Deliverables: React Booking UI + n8n Calendar &amp; WhatsApp Engine (.JSON)</span>
                   <span className="text-cyan-400 font-bold">100% Client-Hosted White-Label ($3,000 – $5,000)</span>
                 </div>
               </div>
@@ -2157,7 +2267,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
-                      Instant Sale & Lead Alert Agent (Viber / Telegram / WhatsApp)
+                      Instant Sale &amp; Lead Alert Agent (Viber / Telegram / WhatsApp)
                     </h2>
                     <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-full">
                       White-Label Buyout ($2,500 – $4,500)
@@ -2175,7 +2285,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   e.stopPropagation();
                   setIsAlertStudioOpen(false);
                 }}
-                aria-label="Close Alert Studio Modal"
                 className="relative z-50 text-white bg-red-500/20 hover:bg-red-500 border border-red-500/40 p-2.5 rounded-full transition-all cursor-pointer"
               >
                 <X size={22} />
@@ -2247,10 +2356,9 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
                   >
                     <option value="Sapphire Voyages Exclusive Yacht Buyout + 150MP Kit">Sapphire Voyages Exclusive Yacht Buyout ($1,490)</option>
-                    <option value="V10 Autonomous B2B Lead Hunter & 20:00h Closer Buyout">V10 Autonomous B2B Lead Hunter & 20:00h Closer ($7,500)</option>
+                    <option value="Hermes Autonomous Deal Desk & Contract OS (50% Deposit)">Hermes Deal Desk &amp; Contract OS Deposit ($2,950)</option>
+                    <option value="V10 Autonomous B2B Lead Hunter & 20:00h Closer Buyout">V10 Autonomous B2B Lead Hunter ($7,500)</option>
                     <option value="Private Aviation Turnkey React Kit + 60 Files">Private Aviation Turnkey Agency License ($349)</option>
-                    <option value="B2B Project Scoper & AI Quote Calculator Buyout">B2B Project Scoper White-Label AI ($6,500)</option>
-                    <option value="V10 UI/UX Commercial Vault Bundle">V10 UI/UX Commercial Vault ($299)</option>
                   </select>
                 </div>
 
@@ -2282,19 +2390,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-white/10">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-1">
-                    <Smartphone size={12} className="text-amber-400" /> Active Local n8n Webhook URL
-                  </label>
-                  <input
-                    type="url"
-                    value={alertWebhookUrl}
-                    onChange={(e) => setAlertWebhookUrl(e.target.value)}
-                    placeholder="https://n8n-production-720dcf20.up.railway.app/webhook/v10-concierge-webhook"
-                    className="w-full bg-[#05070f] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-amber-400 focus:outline-none"
-                  />
-                </div>
-
                 <button
                   type="submit"
                   disabled={isSendingAlert}
@@ -2318,27 +2413,8 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
                 <div className="my-auto py-6 flex flex-col items-center justify-center">
                   <div className="w-full max-w-md rounded-3xl border-2 border-white/15 bg-[#0b0f19] p-5 shadow-2xl relative overflow-hidden">
-                    <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs text-white ${
-                          alertChannel === 'Viber' ? 'bg-[#7360f2]' : alertChannel === 'Telegram' ? 'bg-[#24A1DE]' : 'bg-[#25D366]'
-                        }`}>
-                          {alertChannel[0]}
-                        </div>
-                        <div>
-                          <div className="text-xs font-black text-white uppercase tracking-wider">
-                            V10 Sales Concierge Bot ({alertChannel})
-                          </div>
-                          <div className="text-[10px] text-emerald-400 font-semibold">
-                            {alertDispatched ? '✓ Just delivered via n8n' : 'Live Mobile Message Preview'}
-                          </div>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-mono text-slate-400">NOW</span>
-                    </div>
-
                     <div className="space-y-2.5 bg-black/60 border border-white/10 rounded-2xl p-4 text-xs">
-                      <div className="font-black text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <div className="font-black text-amber-400 uppercase tracking-wider">
                         🚨 NEW HIGH-TICKET ORDER RECEIVED!
                       </div>
                       <div className="space-y-1 text-slate-200 pt-1">
@@ -2352,25 +2428,11 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                         {alertAiReply || 'Corporate domain verified. High probability of repeat agency licensing. Recommended action: Send VIP onboarding link.'}
                       </div>
                     </div>
-
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                      <div className="text-center py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
-                        ✓ Approve & Send ZIP
-                      </div>
-                      <a
-                        href="https://wa.me/381648201496"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-center py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-[10px] font-black uppercase tracking-wider"
-                      >
-                        ✉️ 1-Click VIP Reply
-                      </a>
-                    </div>
                   </div>
                 </div>
 
                 <div className="border-t border-white/10 pt-3 mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <span>Hooks into: Firebase (`v8_kupci`, `v8_payoneer_requests`), Stripe & PayPal</span>
+                  <span>Hooks into: Firebase (`v8_kupci`, `v8_payoneer_requests`), Stripe &amp; PayPal</span>
                   <span className="text-amber-400 font-bold">100% Client-Hosted White-Label ($2,500 – $4,500)</span>
                 </div>
               </div>
@@ -2399,7 +2461,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
-                      AI Mockup & Visual Asset Studio
+                      AI Mockup &amp; Visual Asset Studio
                     </h2>
                     <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 rounded-full">
                       White-Label Buyout ($5,500 – $8,500)
@@ -2413,11 +2475,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
               <button 
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsMockupStudioOpen(false);
-                }}
-                aria-label="Close Mockup Studio Modal"
+                onClick={() => setIsMockupStudioOpen(false)}
                 className="relative z-50 text-white bg-red-500/20 hover:bg-red-500 border border-red-500/40 p-2.5 rounded-full transition-all cursor-pointer"
               >
                 <X size={22} />
@@ -2427,12 +2485,9 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <form onSubmit={handleStudioRender} className="lg:col-span-5 space-y-5 bg-black/50 border border-white/10 rounded-2xl p-5">
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                      1. Subject / Product / Brand Description
-                    </label>
-                    <span className="text-[10px] text-cyan-400 font-semibold">Required</span>
-                  </div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    1. Subject / Product / Brand Description
+                  </label>
                   <textarea 
                     rows="2"
                     required
@@ -2441,17 +2496,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     placeholder="e.g. Luxury matte black perfume bottle with glowing gold V10 logo..."
                     className="w-full bg-[#05070f] border border-white/15 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-slate-600 focus:border-cyan-400 focus:outline-none resize-none"
                   />
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    <button type="button" onClick={() => setMockupSubject('Luxury matte black perfume bottle with glowing gold V10 logo')} className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2.5 py-1 rounded-md border border-white/10 transition">
-                      + Perfume Bottle
-                    </button>
-                    <button type="button" onClick={() => setMockupSubject('Minimalist metallic silver tech company logo with cyan neon edge')} className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2.5 py-1 rounded-md border border-white/10 transition">
-                      + 3D Brand Logo
-                    </button>
-                    <button type="button" onClick={() => setMockupSubject('Sleek dark-mode SaaS analytics dashboard with glowing cyan charts')} className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2.5 py-1 rounded-md border border-white/10 transition">
-                      + SaaS UI Dashboard
-                    </button>
-                  </div>
                 </div>
 
                 <div>
@@ -2518,11 +2562,9 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 </div>
 
                 <div className="pt-2 border-t border-white/10">
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                      <KeyRound size={12} className="text-cyan-400" /> B2B Live Render Key (Optional for UI Preview)
-                    </label>
-                  </div>
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-1">
+                    <KeyRound size={12} className="text-cyan-400" /> B2B Live Render Key (Optional for UI Preview)
+                  </label>
                   <input 
                     type="password"
                     value={vipKey}
@@ -2543,18 +2585,10 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
               <div className="lg:col-span-7 bg-black/60 border border-white/10 rounded-2xl p-5 min-h-[460px] flex flex-col justify-between">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2.5 h-2.5 rounded-full ${isRendering ? 'bg-cyan-400 animate-ping' : renderedImageUrl ? 'bg-emerald-400' : 'bg-slate-600'}`}></span>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-300">{studioStatus}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono uppercase px-2.5 py-1 bg-white/5 rounded-md text-slate-400 border border-white/5">
-                      Format: {mockupRatio}
-                    </span>
-                    <span className="text-[10px] font-mono uppercase px-2.5 py-1 bg-white/5 rounded-md text-slate-400 border border-white/5">
-                      n8n + OpenAI Engine
-                    </span>
-                  </div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">{studioStatus}</span>
+                  <span className="text-[10px] font-mono uppercase px-2.5 py-1 bg-white/5 rounded-md text-slate-400">
+                    Format: {mockupRatio}
+                  </span>
                 </div>
 
                 {showLockedNotice && !isRendering && (
@@ -2564,9 +2598,9 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                       Public GPU Rendering Locked
                     </h4>
                     <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                      You are interacting with the live White-Label Studio UI. Live cloud GPU rendering requires a <strong>VIP Demo Key</strong> or full <strong>White-Label Buyout ($5,500 – $8,500)</strong>, which includes the complete HTML frontend and n8n backend JSON workflow for deployment on your own infrastructure.
+                      Live cloud GPU rendering requires a <strong>VIP Demo Key</strong> or full <strong>White-Label Buyout ($5,500 – $8,500)</strong>.
                     </p>
-                    <div className="mt-5 flex flex-col sm:flex-row gap-2 justify-center">
+                    <div className="mt-5 flex justify-center">
                       <a 
                         href="https://wa.me/381648201496"
                         target="_blank"
@@ -2585,41 +2619,16 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                       <ImageIcon size={28} />
                     </div>
                     <h3 className="text-sm font-bold uppercase tracking-wider text-white">Ready for Production Render</h3>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      Configure your product prompt, commercial environment, and lighting parameters on the left to test the studio interface.
+                    <p className="text-xs text-slate-500 mt-1">
+                      Configure your product prompt and commercial scene on the left.
                     </p>
-                  </div>
-                )}
-
-                {isRendering && (
-                  <div className="my-auto py-16 text-center">
-                    <div className="inline-block w-12 h-12 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin mb-4"></div>
-                    <h4 className="text-sm font-bold uppercase tracking-widest text-white">Synthesizing 3D Scene & Shadows...</h4>
-                    <p className="text-xs text-slate-400 mt-1">Processing ray-traced reflections via V10 Engine (10–15s)</p>
                   </div>
                 )}
 
                 {renderedImageUrl && !isRendering && (
                   <div className="my-auto pt-3">
-                    <div className="rounded-xl overflow-hidden border border-white/15 bg-black shadow-2xl">
-                      <img 
-                        src={renderedImageUrl} 
-                        alt="Generated 8K B2B Commercial Mockup by AI Tools Pro Smart V10 Studio" 
-                        className="w-full max-h-[360px] object-contain mx-auto" 
-                      />
-                    </div>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 bg-white/5 p-3.5 rounded-xl border border-white/10">
-                      <div>
-                        <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">✓ Render Complete</p>
-                        <p className="text-[11px] text-slate-400">Commercial License Unlocked • Ready for B2B Presentation</p>
-                      </div>
-                      <a 
-                        href={renderedImageUrl} 
-                        download="v10-commercial-mockup.png"
-                        className="px-4 py-2 bg-white hover:bg-slate-200 text-black rounded-lg text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition"
-                      >
-                        <Download size={14} /> Download High-Res PNG
-                      </a>
+                    <div className="rounded-xl overflow-hidden border border-white/15 bg-black">
+                      <img src={renderedImageUrl} alt="8K Commercial Mockup" className="w-full max-h-[360px] object-contain mx-auto" />
                     </div>
                   </div>
                 )}
@@ -2648,31 +2657,22 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           >
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center font-black text-black text-sm shadow-lg shadow-emerald-500/20">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center font-black text-black text-sm">
                   V10
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
-                      SEO & CRO Executive Website Auditor
-                    </h2>
-                    <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full">
-                      White-Label Buyout ($3,500 – $5,000)
-                    </span>
-                  </div>
+                  <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
+                    SEO &amp; CRO Executive Website Auditor
+                  </h2>
                   <p className="text-xs text-slate-400">
-                    Live DOM Crawler + Conversion Bottleneck Scanner • Turnkey Agency Lead Magnet
+                    Live DOM Crawler + Conversion Bottleneck Scanner • White-Label Buyout ($3,500 – $5,000)
                   </p>
                 </div>
               </div>
 
               <button 
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsSeoStudioOpen(false);
-                }}
-                aria-label="Close SEO Auditor Modal"
+                onClick={() => setIsSeoStudioOpen(false)}
                 className="relative z-50 text-white bg-red-500/20 hover:bg-red-500 border border-red-500/40 p-2.5 rounded-full transition-all cursor-pointer"
               >
                 <X size={22} />
@@ -2690,167 +2690,69 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     required
                     value={auditUrl}
                     onChange={(e) => setAuditUrl(e.target.value)}
-                    placeholder="https://example.com"
-                    className="w-full bg-[#05070f] border border-white/15 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-slate-600 focus:border-emerald-400 focus:outline-none"
+                    className="w-full bg-[#05070f] border border-white/15 rounded-xl p-3 text-xs text-white focus:border-emerald-400 focus:outline-none"
                   />
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    <button type="button" onClick={() => setAuditUrl('https://aitoolsprosmart.com')} className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2.5 py-1 rounded-md border border-white/10 transition">
-                      + Test AI Tools Pro Smart
-                    </button>
-                    <button type="button" onClick={() => setAuditUrl('https://stripe.com')} className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2.5 py-1 rounded-md border border-white/10 transition">
-                      + Stripe.com
-                    </button>
-                  </div>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-2">
-                    2. Primary Conversion Goal / Niche
+                    2. Primary Conversion Goal
                   </label>
                   <select 
                     value={auditGoal}
                     onChange={(e) => setAuditGoal(e.target.value)}
                     className="w-full bg-[#05070f] border border-white/15 rounded-xl p-3 text-xs text-white focus:border-emerald-400 focus:outline-none"
                   >
-                    <option value="B2B Enterprise Lead Generation & High-Ticket Sales">B2B Lead Generation & Sales</option>
-                    <option value="SaaS Free Trial & Subscription Signups">SaaS Signups & Subscriptions</option>
-                    <option value="E-Commerce Product Checkout & Cart Conversion">E-Commerce Checkout & Sales</option>
-                    <option value="Agency Portfolio & Client Booking">Agency Client Booking</option>
+                    <option value="B2B Enterprise Lead Generation & High-Ticket Sales">B2B Lead Generation &amp; Sales</option>
+                    <option value="SaaS Free Trial & Subscription Signups">SaaS Signups &amp; Subscriptions</option>
+                    <option value="E-Commerce Product Checkout & Cart Conversion">E-Commerce Checkout &amp; Sales</option>
                   </select>
                 </div>
 
-                <div className="pt-2 border-t border-white/10">
+                <div>
                   <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-1">
-                    <KeyRound size={12} className="text-emerald-400" /> B2B Live Scanner Key (Optional for UI Preview)
+                    <KeyRound size={12} className="text-emerald-400" /> B2B Live Scanner Key
                   </label>
                   <input 
                     type="password"
                     value={seoVipKey}
                     onChange={(e) => setSeoVipKey(e.target.value)}
-                    placeholder="Enter VIP Demo Key for live crawl..."
-                    className="w-full bg-[#05070f] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-emerald-400 focus:outline-none"
+                    placeholder="Enter VIP Demo Key..."
+                    className="w-full bg-[#05070f] border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
 
                 <button 
                   type="submit"
                   disabled={isAuditing}
-                  className="w-full py-3.5 bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-black font-black uppercase tracking-widest rounded-xl text-xs shadow-lg shadow-emerald-500/20 transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 bg-gradient-to-r from-emerald-400 to-cyan-500 text-black font-black uppercase tracking-widest rounded-xl text-xs cursor-pointer"
                 >
-                  {isAuditing ? 'Crawling DOM & Analyzing...' : '🔍 Run Deep SEO & CRO Audit'}
+                  {isAuditing ? 'Crawling DOM...' : '🔍 Run Deep SEO & CRO Audit'}
                 </button>
               </form>
 
-              <div className="lg:col-span-8 bg-black/60 border border-white/10 rounded-2xl p-5 min-h-[460px] flex flex-col justify-between">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2.5 h-2.5 rounded-full ${isAuditing ? 'bg-emerald-400 animate-ping' : auditResult ? 'bg-emerald-400' : 'bg-slate-600'}`}></span>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-300">{auditStatus}</span>
-                  </div>
-                  {auditResult && (
-                    <button 
-                      onClick={() => window.print()}
-                      className="px-3 py-1.5 bg-white hover:bg-slate-200 text-black font-extrabold text-[11px] uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition"
-                    >
-                      <Printer size={13} /> Save Executive PDF Report
-                    </button>
-                  )}
-                </div>
+              <div className="lg:col-span-8 bg-black/60 border border-white/10 rounded-2xl p-5 min-h-[420px] flex flex-col justify-between">
+                <div className="border-b border-white/10 pb-3 text-xs font-bold uppercase text-slate-300">{auditStatus}</div>
 
                 {showSeoLockedNotice && !isAuditing && (
                   <div className="my-auto py-10 px-6 text-center max-w-md mx-auto bg-emerald-950/20 border border-emerald-500/30 rounded-2xl">
                     <Lock className="w-10 h-10 text-emerald-400 mx-auto mb-3" />
-                    <h4 className="text-sm font-black uppercase tracking-wider text-white">
-                      Public Live Crawl Locked
-                    </h4>
-                    <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                      You are previewing the White-Label SEO & CRO Executive Auditor UI. Live website crawling requires a <strong>VIP Demo Key</strong> or full <strong>White-Label Buyout ($3,500 – $5,000)</strong> with complete HTML + n8n JSON ownership.
+                    <h4 className="text-sm font-black uppercase text-white">Public Live Crawl Locked</h4>
+                    <p className="text-xs text-slate-300 mt-2">
+                      Request a VIP Demo Key or acquire full White-Label Buyout ($3,500 – $5,000) via WhatsApp.
                     </p>
-                    <div className="mt-5 flex justify-center">
-                      <a 
-                        href="https://wa.me/381648201496"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2.5 bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs uppercase tracking-wider rounded-xl transition"
-                      >
-                        Request VIP Key / Buyout on WhatsApp
-                      </a>
-                    </div>
                   </div>
                 )}
 
                 {!showSeoLockedNotice && !isAuditing && !auditResult && (
                   <div className="my-auto py-16 text-center max-w-sm mx-auto">
-                    <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-3 text-emerald-400">
-                      <Search size={28} />
-                    </div>
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-white">Ready for Live URL Inspection</h3>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      Enter a target website URL on the left to crawl its live HTML DOM structure, meta tags, heading hierarchy, and conversion triggers.
-                    </p>
-                  </div>
-                )}
-
-                {isAuditing && (
-                  <div className="my-auto py-16 text-center">
-                    <div className="inline-block w-12 h-12 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin mb-4"></div>
-                    <h4 className="text-sm font-bold uppercase tracking-widest text-white">Crawling Live DOM & Conversion Funnel...</h4>
-                    <p className="text-xs text-slate-400 mt-1">Evaluating SEO tags, CTA friction, and copy clarity (10–15s)</p>
-                  </div>
-                )}
-
-                {auditResult && !isAuditing && (
-                  <div className="space-y-4 py-4">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      <div className="bg-black/60 border border-white/10 p-3.5 rounded-xl text-center">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Overall Score</span>
-                        <div className="text-2xl font-black text-emerald-400 mt-1">{auditResult.overall_score ?? '--'}/100</div>
-                      </div>
-                      <div className="bg-black/60 border border-white/10 p-3.5 rounded-xl text-center">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Technical SEO</span>
-                        <div className="text-2xl font-black text-cyan-400 mt-1">{auditResult.seo_score ?? '--'}/100</div>
-                      </div>
-                      <div className="bg-black/60 border border-white/10 p-3.5 rounded-xl text-center">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">CRO Readiness</span>
-                        <div className="text-2xl font-black text-amber-400 mt-1">{auditResult.cro_score ?? '--'}/100</div>
-                      </div>
-                      <div className="bg-black/60 border border-white/10 p-3.5 rounded-xl text-center">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">UX & Copy</span>
-                        <div className="text-2xl font-black text-indigo-400 mt-1">{auditResult.ux_copy_score ?? '--'}/100</div>
-                      </div>
-                    </div>
-
-                    <div className="bg-emerald-950/20 border border-emerald-500/30 rounded-xl p-4">
-                      <h4 className="text-[11px] font-black uppercase tracking-wider text-emerald-400 mb-1">Executive Summary</h4>
-                      <p className="text-xs text-slate-200 leading-relaxed">{auditResult.executive_summary}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-black/50 border border-red-500/25 rounded-xl p-4">
-                        <h4 className="text-[11px] font-black uppercase tracking-wider text-red-400 mb-2">⚠️ Critical Technical SEO Issues</h4>
-                        <ul className="space-y-1.5 text-xs text-slate-300 list-disc pl-4">
-                          {(auditResult.critical_seo_issues || []).map((item, i) => <li key={i}>{item}</li>)}
-                        </ul>
-                      </div>
-                      <div className="bg-black/50 border border-amber-500/25 rounded-xl p-4">
-                        <h4 className="text-[11px] font-black uppercase tracking-wider text-amber-400 mb-2">🚧 Conversion (CRO) Barriers</h4>
-                        <ul className="space-y-1.5 text-xs text-slate-300 list-disc pl-4">
-                          {(auditResult.cro_barriers || []).map((item, i) => <li key={i}>{item}</li>)}
-                        </ul>
-                      </div>
-                    </div>
-
-                    <div className="bg-black/50 border border-cyan-500/30 rounded-xl p-4">
-                      <h4 className="text-[11px] font-black uppercase tracking-wider text-cyan-400 mb-2">⚡ Immediate High-ROI Quick Wins</h4>
-                      <ul className="space-y-1.5 text-xs text-slate-200 list-disc pl-4">
-                        {(auditResult.quick_wins || []).map((item, i) => <li key={i}>{item}</li>)}
-                      </ul>
-                    </div>
+                    <Search className="w-10 h-10 text-emerald-400 mx-auto mb-3" />
+                    <h3 className="text-sm font-bold uppercase text-white">Ready for Live URL Inspection</h3>
                   </div>
                 )}
 
                 <div className="border-t border-white/10 pt-3 mt-4 flex items-center justify-between text-[11px] text-slate-500">
-                  <span>Deliverables: Frontend Auditor UI (HTML/React) + n8n Workflow (.JSON)</span>
+                  <span>Deliverables: Frontend Auditor UI + n8n Workflow (.JSON)</span>
                   <span className="text-emerald-400 font-bold">100% Client-Hosted White-Label</span>
                 </div>
               </div>
@@ -2872,32 +2774,17 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             className="bg-[#070912] border border-cyan-500/30 rounded-3xl max-w-6xl w-full relative shadow-[0_0_90px_rgba(6,182,212,0.18)] p-5 sm:p-8 my-auto"
           >
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 flex items-center justify-center font-black text-black text-sm shadow-lg shadow-cyan-500/20">
-                  V10
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
-                      Omnichannel Campaign Synthesizer
-                    </h2>
-                    <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 rounded-full">
-                      White-Label Buyout ($3,000 – $5,000)
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400">
-                    4-Channel B2B Marketing Engine (LinkedIn, Cold Email, Ads & Video Scripts)
-                  </p>
-                </div>
+              <div>
+                <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
+                  Omnichannel Campaign Synthesizer
+                </h2>
+                <p className="text-xs text-slate-400">
+                  4-Channel B2B Marketing Engine (LinkedIn, Cold Email, Ads &amp; Video Scripts)
+                </p>
               </div>
-
               <button 
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsCampaignStudioOpen(false);
-                }}
-                aria-label="Close Campaign Studio Modal"
+                onClick={() => setIsCampaignStudioOpen(false)}
                 className="relative z-50 text-white bg-red-500/20 hover:bg-red-500 border border-red-500/40 p-2.5 rounded-full transition-all cursor-pointer"
               >
                 <X size={22} />
@@ -2906,231 +2793,62 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <form onSubmit={handleCampaignSynthesis} className="lg:col-span-4 space-y-4 bg-black/50 border border-white/10 rounded-2xl p-5">
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                    1. Product / Brand Name
-                  </label>
-                  <input 
-                    type="text"
-                    required
-                    value={campProduct}
-                    onChange={(e) => setCampProduct(e.target.value)}
-                    placeholder="e.g. AI Tools Pro Smart"
-                    className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white placeholder-slate-600 focus:border-cyan-400 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                    2. Target B2B Audience
-                  </label>
-                  <input 
-                    type="text"
-                    required
-                    value={campAudience}
-                    onChange={(e) => setCampAudience(e.target.value)}
-                    placeholder="e.g. Digital Marketing Agencies & SaaS Founders"
-                    className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white placeholder-slate-600 focus:border-cyan-400 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                    3. Core Offer & Value Proposition
-                  </label>
-                  <textarea 
-                    rows="3"
-                    required
-                    value={campOffer}
-                    onChange={(e) => setCampOffer(e.target.value)}
-                    placeholder="Describe the main offer and ROI..."
-                    className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white placeholder-slate-600 focus:border-cyan-400 focus:outline-none resize-none"
-                  />
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <button 
-                      type="button" 
-                      onClick={() => {
-                        setCampProduct('AI Tools Pro Smart — V10 White-Label AI Systems');
-                        setCampAudience('Digital Marketing Agencies, Web Studios & B2B Consultants');
-                        setCampOffer('Acquire 100% source code ownership of turnkey AI systems (HTML/React Frontend + n8n Backend Workflows) for a one-time buyout ($3,000–$8,500) with zero monthly SaaS fees.');
-                      }} 
-                      className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2 py-1 rounded border border-white/10 transition"
-                    >
-                      + Preset: White-Label Agents
-                    </button>
-                    <button 
-                      type="button" 
-                      onClick={() => {
-                        setCampProduct('AI Tools Pro Smart — 150MP SaaS Mockups');
-                        setCampAudience('SaaS Founders, UI/UX Designers & Creative Directors');
-                        setCampOffer('Wrap your software in 150MP physical reality with hyper-realistic device mockups engineered for elite B2B presentations.');
-                      }} 
-                      className="text-[10px] bg-white/5 hover:bg-white/10 text-slate-300 px-2 py-1 rounded border border-white/10 transition"
-                    >
-                      + Preset: 150MP Mockups
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                    4. Brand Tone & Style
-                  </label>
-                  <select 
-                    value={campTone}
-                    onChange={(e) => setCampTone(e.target.value)}
-                    className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white focus:border-cyan-400 focus:outline-none"
-                  >
-                    <option value="Executive B2B, Authoritative & High-ROI Focused">Executive B2B & High-ROI</option>
-                    <option value="Direct-Response, Bold & Urgency-Driven">Direct-Response & Bold</option>
-                    <option value="Cyber-Luxury, Visionary & Elite Tech">Visionary Tech & Luxury</option>
-                  </select>
-                </div>
-
-                <div className="pt-2 border-t border-white/10">
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 mb-1">
-                    <KeyRound size={12} className="text-cyan-400" /> B2B Live Synthesizer Key (Optional for UI Preview)
-                  </label>
-                  <input 
-                    type="password"
-                    value={campVipKey}
-                    onChange={(e) => setCampVipKey(e.target.value)}
-                    placeholder="Enter VIP Demo Key for live generation..."
-                    className="w-full bg-[#05070f] border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-cyan-400 focus:outline-none"
-                  />
-                </div>
-
-                <button 
+                <input
+                  type="text"
+                  required
+                  value={campProduct}
+                  onChange={(e) => setCampProduct(e.target.value)}
+                  className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  required
+                  value={campAudience}
+                  onChange={(e) => setCampAudience(e.target.value)}
+                  className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white"
+                />
+                <textarea
+                  rows="3"
+                  required
+                  value={campOffer}
+                  onChange={(e) => setCampOffer(e.target.value)}
+                  className="w-full bg-[#05070f] border border-white/15 rounded-xl p-2.5 text-xs text-white resize-none"
+                />
+                <input
+                  type="password"
+                  value={campVipKey}
+                  onChange={(e) => setCampVipKey(e.target.value)}
+                  placeholder="Enter VIP Demo Key..."
+                  className="w-full bg-[#05070f] border border-white/10 rounded-lg px-3 py-2 text-xs text-white"
+                />
+                <button
                   type="submit"
                   disabled={isSynthesizingCamp}
-                  className="w-full py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-black font-black uppercase tracking-widest rounded-xl text-xs shadow-lg shadow-cyan-500/20 transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 bg-gradient-to-r from-cyan-400 to-indigo-500 text-black font-black uppercase tracking-widest rounded-xl text-xs cursor-pointer"
                 >
-                  {isSynthesizingCamp ? 'Synthesizing 4 Channels...' : '📣 Generate Omnichannel Campaign'}
+                  📣 Generate Omnichannel Campaign
                 </button>
               </form>
 
-              <div className="lg:col-span-8 bg-black/60 border border-white/10 rounded-2xl p-5 min-h-[460px] flex flex-col justify-between">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2.5 h-2.5 rounded-full ${isSynthesizingCamp ? 'bg-cyan-400 animate-ping' : campResult ? 'bg-emerald-400' : 'bg-slate-600'}`}></span>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-300">{campStatus}</span>
-                  </div>
-                  <span className="text-[10px] font-mono uppercase px-2.5 py-1 bg-white/5 text-slate-400 rounded border border-white/10">
-                    4 Channels Synchronized
-                  </span>
-                </div>
-
+              <div className="lg:col-span-8 bg-black/60 border border-white/10 rounded-2xl p-5 min-h-[380px] flex flex-col justify-between">
+                <div className="border-b border-white/10 pb-3 text-xs font-bold uppercase text-slate-300">{campStatus}</div>
                 {showCampLockedNotice && !isSynthesizingCamp && (
                   <div className="my-auto py-10 px-6 text-center max-w-md mx-auto bg-cyan-950/20 border border-cyan-500/30 rounded-2xl">
                     <Lock className="w-10 h-10 text-cyan-400 mx-auto mb-3" />
-                    <h4 className="text-sm font-black uppercase tracking-wider text-white">
-                      Public Campaign Synthesis Locked
-                    </h4>
-                    <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                      You are previewing the White-Label Omnichannel Campaign Studio UI. Live AI campaign generation requires a <strong>VIP Demo Key</strong> or full <strong>White-Label Buyout ($3,000 – $5,000)</strong> with complete HTML + n8n JSON source code ownership.
+                    <h4 className="text-sm font-black uppercase text-white">Public Campaign Synthesis Locked</h4>
+                    <p className="text-xs text-slate-300 mt-2">
+                      Acquire full White-Label Buyout ($3,000 – $5,000) via WhatsApp for unlimited usage.
                     </p>
-                    <div className="mt-5 flex justify-center">
-                      <a 
-                        href="https://wa.me/381648201496"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2.5 bg-cyan-400 hover:bg-cyan-300 text-black font-black text-xs uppercase tracking-wider rounded-xl transition"
-                      >
-                        Request VIP Key / Buyout on WhatsApp
-                      </a>
-                    </div>
                   </div>
                 )}
-
                 {!showCampLockedNotice && !isSynthesizingCamp && !campResult && (
-                  <div className="my-auto py-16 text-center max-w-sm mx-auto">
-                    <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mx-auto mb-3 text-cyan-400">
-                      <Megaphone size={28} />
-                    </div>
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-white">Ready for Campaign Brief</h3>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      Configure your product, audience, and core offer on the left to generate synchronized LinkedIn posts, cold outreach emails, ad copy, and video scripts.
-                    </p>
+                  <div className="my-auto py-12 text-center max-w-sm mx-auto">
+                    <Megaphone className="w-10 h-10 text-cyan-400 mx-auto mb-3" />
+                    <h3 className="text-sm font-bold uppercase text-white">Ready for Campaign Brief</h3>
                   </div>
                 )}
-
-                {isSynthesizingCamp && (
-                  <div className="my-auto py-16 text-center">
-                    <div className="inline-block w-12 h-12 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin mb-4"></div>
-                    <h4 className="text-sm font-bold uppercase tracking-widest text-white">Synthesizing Multi-Channel Campaign Assets...</h4>
-                    <p className="text-xs text-slate-400 mt-1">Writing LinkedIn viral post, cold email, ad copy & video script (8–12s)</p>
-                  </div>
-                )}
-
-                {campResult && !isSynthesizingCamp && (
-                  <div className="space-y-4 py-4">
-                    <div className="bg-cyan-950/20 border border-cyan-500/30 rounded-xl p-3.5">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-cyan-400 block mb-1">Strategic Campaign Angle</span>
-                      <p className="text-xs font-semibold text-white leading-relaxed">{campResult.campaign_angle}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-black/60 border border-white/10 rounded-xl p-3.5">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-[11px] font-black uppercase tracking-wider text-cyan-400">💼 LinkedIn Viral Post</span>
-                          <button onClick={() => copyToClipboard(campResult.linkedin_post)} className="text-[10px] bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded text-white font-bold flex items-center gap-1 transition">
-                            <Copy size={11} /> Copy
-                          </button>
-                        </div>
-                        <pre className="text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed max-h-48 overflow-y-auto pr-1">
-                          {campResult.linkedin_post}
-                        </pre>
-                      </div>
-
-                      <div className="bg-black/60 border border-white/10 rounded-xl p-3.5">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400">✉️ B2B Cold Outreach Email</span>
-                          <button onClick={() => copyToClipboard(`Subject: ${campResult.cold_email?.subject}\n\n${campResult.cold_email?.body}`)} className="text-[10px] bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded text-white font-bold flex items-center gap-1 transition">
-                            <Copy size={11} /> Copy
-                          </button>
-                        </div>
-                        <div className="text-xs font-bold text-white bg-white/5 p-2 rounded mb-2 border border-white/5">
-                          Subject: {campResult.cold_email?.subject}
-                        </div>
-                        <pre className="text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed max-h-36 overflow-y-auto pr-1">
-                          {campResult.cold_email?.body}
-                        </pre>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-black/60 border border-white/10 rounded-xl p-3.5">
-                        <span className="text-[11px] font-black uppercase tracking-wider text-amber-400 block mb-2">🎯 Meta & Google Ad Copy</span>
-                        <div className="space-y-1.5 text-xs">
-                          <div className="bg-white/5 p-2 rounded border border-white/5">
-                            <span className="text-[10px] uppercase text-slate-400 font-bold block">Headline:</span>
-                            <span className="font-bold text-white">{campResult.ad_copy?.headline}</span>
-                          </div>
-                          <div className="bg-white/5 p-2 rounded border border-white/5">
-                            <span className="text-[10px] uppercase text-slate-400 font-bold block">Primary Text:</span>
-                            <span className="text-slate-300 leading-relaxed">{campResult.ad_copy?.primary_text}</span>
-                          </div>
-                          <div className="bg-white/5 p-2 rounded border border-white/5 flex items-center justify-between">
-                            <span className="text-[10px] uppercase text-slate-400 font-bold">CTA Button:</span>
-                            <span className="text-[11px] font-black text-amber-400 uppercase">{campResult.ad_copy?.cta}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="bg-black/60 border border-white/10 rounded-xl p-3.5">
-                        <span className="text-[11px] font-black uppercase tracking-wider text-indigo-400 block mb-2">🎬 Reels / TikTok / Shorts Script</span>
-                        <ul className="space-y-1.5 text-xs text-slate-300">
-                          {(campResult.video_script || []).map((line, i) => (
-                            <li key={i} className="bg-white/5 p-2 rounded border border-white/5">{line}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
                 <div className="border-t border-white/10 pt-3 mt-4 flex items-center justify-between text-[11px] text-slate-500">
-                  <span>Deliverables: Frontend Campaign UI (HTML/React) + n8n Workflow (.JSON)</span>
+                  <span>Deliverables: Frontend Campaign UI + n8n Workflow (.JSON)</span>
                   <span className="text-cyan-400 font-bold">100% Client-Hosted White-Label</span>
                 </div>
               </div>
@@ -3140,7 +2858,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
       )}
 
       {/* ========================================================= */}
-      {/* GLOBAL MODAL FOR ALL AGENTS (SUPPORTING HERMES WL ONLY)   */}
+      {/* GLOBAL MODAL FOR ALL AGENTS (INCL. ENTERPRISE SLA 50/50)  */}
       {/* ========================================================= */}
       {activeModalAgent && (
         <div 
@@ -3162,6 +2880,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             >
               <X size={24} />
             </button>
+
             <div className={`flex items-center gap-4 mb-6 border-b ${getColorClasses(activeModalAgent.colorTheme).border} pb-4 pr-12`}>
               <div className={`w-14 h-14 rounded-2xl ${getColorClasses(activeModalAgent.colorTheme).bg} flex items-center justify-center ${getColorClasses(activeModalAgent.colorTheme).text} border border-white/10 shadow-inner shrink-0`}>
                 <activeModalAgent.icon size={32} />
@@ -3169,7 +2888,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               <div>
                 {activeModalAgent.hermesCode && (
                   <span className="inline-block text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-1">
-                    {activeModalAgent.hermesCode} • WHITE-LABEL LICENSE ONLY
+                    {activeModalAgent.hermesCode} • {activeModalAgent.isEnterpriseHermesTier ? 'ENTERPRISE MULTI-AGENT SLA' : 'WHITE-LABEL LICENSE ONLY'}
                   </span>
                 )}
                 <h2 className="text-xl md:text-2xl font-black uppercase tracking-wider text-white drop-shadow-md">{activeModalAgent.name}</h2>
@@ -3179,172 +2898,127 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             
             <div className="space-y-5">
               <div className={`${getColorClasses(activeModalAgent.colorTheme).modalBg} border ${getColorClasses(activeModalAgent.colorTheme).modalBorder} rounded-2xl p-5 md:p-6 ${getColorClasses(activeModalAgent.colorTheme).modalHover} transition-colors`}>
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
                   <h4 className="text-sm md:text-base font-black text-white uppercase tracking-wider flex items-center gap-2">
                     <Award className={`w-5 h-5 ${getColorClasses(activeModalAgent.colorTheme).text}`} />
-                    {activeModalAgent.isHermesWhiteLabelOnly
+                    {activeModalAgent.isEnterpriseHermesTier
+                      ? 'Custom Enterprise Multi-Agent Engineering'
+                      : activeModalAgent.isHermesWhiteLabelOnly
                       ? 'White-Label Deployment License (1 Company Domain)'
                       : 'Full Turnkey & White-Label Acquisition'}
                   </h4>
                   <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 bg-white/10 text-white rounded-full">
-                    {activeModalAgent.isHermesWhiteLabelOnly ? 'White-Label Only' : 'Zero Monthly Fees'}
+                    {activeModalAgent.isEnterpriseHermesTier
+                      ? '5–10 Business Days SLA'
+                      : activeModalAgent.isHermesWhiteLabelOnly
+                      ? 'White-Label Only'
+                      : 'Zero Monthly Fees'}
                   </span>
                 </div>
 
                 <p className="text-slate-200 text-xs md:text-sm font-medium mb-4 leading-relaxed">
-                  {activeModalAgent.longDesc}{' '}
-                  {activeModalAgent.isHermesWhiteLabelOnly
-                    ? 'Delivered fully branded with your company name, logo, and color palette, ready for deployment on your corporate domain with zero V10 attribution.'
-                    : 'Complete transfer of intellectual property and source code to run independently on your own infrastructure and API keys.'}
+                  {activeModalAgent.longDesc}
                 </p>
+
+                {activeModalAgent.architectureChain && (
+                  <div className="bg-[#040915] border border-amber-400/40 rounded-xl p-3.5 mb-4 text-xs">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-amber-300 block mb-1">
+                      3-Agent Orchestration Pipeline:
+                    </span>
+                    <span className="font-bold text-white">{activeModalAgent.architectureChain}</span>
+                  </div>
+                )}
 
                 <div className="bg-black/40 border border-white/10 rounded-xl p-4 mb-5 space-y-2 text-xs text-slate-300">
                   <div className="font-bold text-white uppercase tracking-wider text-[11px] mb-1">
-                    {activeModalAgent.isHermesWhiteLabelOnly
+                    {activeModalAgent.isEnterpriseHermesTier
+                      ? 'Enterprise Engineering & Milestone Terms:'
+                      : activeModalAgent.isHermesWhiteLabelOnly
                       ? 'Included in White-Label Deployment:'
                       : 'Included in Turnkey Package (.ZIP):'}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <div className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                     <span><strong>Deliverables:</strong> {activeModalAgent.deliverables || 'Custom-branded HTML/Tailwind/React interface + n8n Workflow (.JSON) + README.md'}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>
-                      {activeModalAgent.isHermesWhiteLabelOnly ? (
-                        <><strong>100% Custom White-Label Branding:</strong> Styled to your brand identity and connected to your live database / CRM for 1 company domain</>
-                      ) : (
-                        <><strong>Full IP Ownership:</strong> Rebrand, deploy for unlimited clients, or resell as your own SaaS</>
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span><strong>Expert Installation & Deployment Support:</strong> Complete assistance with setup, API connection, and production launch included</span>
-                  </div>
+
+                  {activeModalAgent.isEnterpriseHermesTier ? (
+                    <>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <span><strong>5–10 Business Days SLA:</strong> Bespoke architecture engineered around your exact pricing matrices, PDF documentation, CRM schemas, and corporate domain.</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <CheckCircle className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                        <span><strong>50% / 50% Milestone Billing:</strong> 50% initiation deposit upon onboarding brief, 50% final balance upon full testing, domain deployment &amp; source handover.</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>
+                          {activeModalAgent.isHermesWhiteLabelOnly ? (
+                            <><strong>100% Custom White-Label Branding:</strong> Styled to your brand identity and connected to your live database / CRM for 1 company domain</>
+                          ) : (
+                            <><strong>Full IP Ownership:</strong> Rebrand, deploy for unlimited clients, or resell as your own SaaS</>
+                          )}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span><strong>Expert Installation &amp; Deployment Support:</strong> Complete assistance with setup, API connection, and production launch included</span>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-baseline justify-between gap-2 pt-2 border-t border-white/10">
                   <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">
-                    {activeModalAgent.isHermesWhiteLabelOnly ? 'White-Label License Price:' : 'One-Time Acquisition Price:'}
+                    {activeModalAgent.isEnterpriseHermesTier
+                      ? 'Enterprise Turnkey Fee (50% / 50%):'
+                      : activeModalAgent.isHermesWhiteLabelOnly
+                      ? 'White-Label License Price:'
+                      : 'One-Time Acquisition Price:'}
                   </span>
                   <p className={`${getColorClasses(activeModalAgent.colorTheme).text} font-black text-2xl md:text-3xl`}>
                     {activeModalAgent.whiteLabelPrice}{' '}
                     <span className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-wider">
-                      / {activeModalAgent.isHermesWhiteLabelOnly ? 'white-label' : 'one-time'}
+                      / {activeModalAgent.isEnterpriseHermesTier ? '50% deposit' : activeModalAgent.isHermesWhiteLabelOnly ? 'white-label' : 'one-time'}
                     </span>
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col sm:flex-row gap-3">
-              {activeModalAgent.hasAureliaPulseStudio && (
+            <div className="mt-6 flex flex-col sm:flex-row flex-wrap gap-3">
+              {activeModalAgent.isEnterpriseHermesTier && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveModalAgent(null);
-                    setIsAureliaStudioOpen(true);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-[#facc15] to-[#eab308] hover:from-amber-300 hover:to-amber-400 text-black text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg cursor-pointer"
+                  onClick={() => handlePrintEnterpriseSlaQuote(activeModalAgent)}
+                  className="flex-1 bg-white/10 hover:bg-white/20 border border-amber-400/50 text-amber-300 text-xs font-black uppercase tracking-wider py-3.5 md:py-4 px-4 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  ✦ Launch Aurelia Pulse Studio
+                  <FileText size={15} /> Print 50/50 SLA Pro-Forma PDF
                 </button>
               )}
-              {activeModalAgent.hasLeadHunterStudio && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveModalAgent(null);
-                    setIsLeadHunterStudioOpen(true);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-black text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg cursor-pointer"
-                >
-                  🎯 Launch Lead Hunter & 20:00h Studio
-                </button>
-              )}
-              {activeModalAgent.hasB2BWebhookStudio && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveModalAgent(null);
-                    setIsB2BWebhookStudioOpen(true);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-[#d4af37] to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg cursor-pointer"
-                >
-                  ⚡ Test Live B2B Webhook
-                </button>
-              )}
-              {activeModalAgent.hasLiveStudio && (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    setActiveModalAgent(null);
-                    setIsMockupStudioOpen(true);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-black text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg cursor-pointer"
-                >
-                  ⚡ Launch Mockup Studio
-                </button>
-              )}
-              {activeModalAgent.hasSeoStudio && (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    setActiveModalAgent(null);
-                    setIsSeoStudioOpen(true);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-black text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg cursor-pointer"
-                >
-                  🔍 Launch SEO Auditor
-                </button>
-              )}
-              {activeModalAgent.hasCampaignStudio && (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    setActiveModalAgent(null);
-                    setIsCampaignStudioOpen(true);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-black text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg cursor-pointer"
-                >
-                  📣 Launch Campaign Studio
-                </button>
-              )}
-              {activeModalAgent.hasAlertStudio && (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    setActiveModalAgent(null);
-                    setIsAlertStudioOpen(true);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-black text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg cursor-pointer"
-                >
-                  🔔 Launch Alert Studio
-                </button>
-              )}
-              {activeModalAgent.hasBookingStudio && (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    setActiveModalAgent(null);
-                    setIsBookingStudioOpen(true);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-cyan-400 to-teal-500 hover:from-cyan-300 hover:to-teal-400 text-black text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg cursor-pointer"
-                >
-                  📅 Launch Booking Studio
-                </button>
-              )}
+
               <a 
-                href={`https://wa.me/381648201496?text=${encodeURIComponent(`Hi Goran, I want to order the White-Label Deployment for: ${activeModalAgent.name} (${activeModalAgent.whiteLabelPrice})`)}`}
+                href={`https://wa.me/381648201496?text=${encodeURIComponent(
+                  activeModalAgent.isEnterpriseHermesTier
+                    ? `Hi Goran, we want to initiate the 5–10 Business Days Enterprise SLA (50% Deposit / 50% Delivery) for: ${activeModalAgent.name} (${activeModalAgent.whiteLabelPrice}).`
+                    : `Hi Goran, I want to order the White-Label Deployment for: ${activeModalAgent.name} (${activeModalAgent.whiteLabelPrice})`
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex-1 text-center ${getColorClasses(activeModalAgent.colorTheme).button} text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 rounded-xl transition shadow-lg`}
+                className={`flex-1 text-center ${getColorClasses(activeModalAgent.colorTheme).button} text-xs sm:text-sm font-black uppercase tracking-widest py-3.5 md:py-4 px-5 rounded-xl transition shadow-lg`}
               >
-                {activeModalAgent.isHermesWhiteLabelOnly
+                {activeModalAgent.isEnterpriseHermesTier
+                  ? `Initiate 50% SLA (${activeModalAgent.whiteLabelPrice})`
+                  : activeModalAgent.isHermesWhiteLabelOnly
                   ? `Order White-Label (${activeModalAgent.whiteLabelPrice})`
                   : 'Acquire via VIP WhatsApp'}
               </a>
+
               <button
                 type="button"
                 onClick={() => setActiveModalAgent(null)}
@@ -3490,7 +3164,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           </div>
         </div>
       )}
-
+      {/* === PASTE PART 3 OF 3 DIRECTLY BELOW THIS LINE === */}
       <div className="max-w-[1200px] mx-auto space-y-20">
         
         {/* ======================================================= */}
@@ -3519,26 +3193,32 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </div>
 
             <p className="relative z-10 text-slate-300 text-sm sm:text-base font-medium max-w-2xl mx-auto leading-relaxed">
-              Acquire production-ready AI architectures (HTML/React Frontend UI + Python Scrapers + Self-Hosted n8n Backend Workflows) for your agency or enterprise. One-time buyout, zero recurring license fees.
+              Acquire production-ready AI architectures (HTML/React Frontend UI + Python Scrapers + Node.js Multi-Agent &amp; Self-Hosted n8n Workflows) for your agency or enterprise. One-time buyout, zero recurring license fees.
             </p>
 
-            {/* HIGH-CONVERSION ABOVE-THE-FOLD CTA BUTTONS (8 LIVE STUDIOS) */}
+            {/* HIGH-CONVERSION ABOVE-THE-FOLD CTA BUTTONS */}
             <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href="#v10-enterprise-multi-agent-tier"
+                className="px-5 py-3.5 bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_30px_rgba(251,191,36,0.55)] transition transform hover:scale-105 cursor-pointer"
+              >
+                👑 Enterprise 3-Agent Systems ($5.9k – $14.5k)
+              </a>
               <button 
                 onClick={() => setIsAureliaStudioOpen(true)}
-                className="px-5 py-3.5 bg-gradient-to-r from-[#facc15] via-amber-300 to-[#eab308] hover:from-amber-300 hover:to-amber-400 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_28px_rgba(250,204,21,0.5)] transition transform hover:scale-105 cursor-pointer"
+                className="px-5 py-3.5 bg-gradient-to-r from-[#facc15] via-amber-300 to-[#eab308] hover:from-amber-300 hover:to-amber-400 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_28px_rgba(250,204,21,0.45)] transition transform hover:scale-105 cursor-pointer"
               >
                 ✦ Live Aurelia Pulse Bar ($199 Kit)
               </button>
               <button 
                 onClick={() => setIsLeadHunterStudioOpen(true)}
-                className="px-5 py-3.5 bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_28px_rgba(20,184,166,0.5)] transition transform hover:scale-105 cursor-pointer"
+                className="px-5 py-3.5 bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_28px_rgba(20,184,166,0.45)] transition transform hover:scale-105 cursor-pointer"
               >
                 🎯 Live B2B Lead Hunter (20:00h Closer)
               </button>
               <button 
                 onClick={() => setIsB2BWebhookStudioOpen(true)}
-                className="px-5 py-3.5 bg-gradient-to-r from-[#d4af37] to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_25px_rgba(212,175,55,0.45)] transition transform hover:scale-105 cursor-pointer"
+                className="px-5 py-3.5 bg-gradient-to-r from-[#d4af37] to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_25px_rgba(212,175,55,0.4)] transition transform hover:scale-105 cursor-pointer"
               >
                 🤖 Live B2B Webhook Scoper (Groq)
               </button>
@@ -3552,7 +3232,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 onClick={() => setIsSeoStudioOpen(true)}
                 className="px-5 py-3.5 bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_25px_rgba(16,185,129,0.35)] transition transform hover:scale-105 cursor-pointer"
               >
-                🔍 Live SEO & CRO Auditor
+                🔍 Live SEO &amp; CRO Auditor
               </button>
               <button 
                 onClick={() => setIsCampaignStudioOpen(true)}
@@ -3580,14 +3260,14 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             <div className="bg-[#050914] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
               <ShieldCheck className="w-8 h-8 text-cyan-400 shrink-0" />
               <div>
-                <div className="text-xs font-black uppercase text-white">100% IP & Code Transfer</div>
-                <div className="text-[11px] text-slate-400">JSON + Python + React/HTML</div>
+                <div className="text-xs font-black uppercase text-white">100% IP &amp; Code Transfer</div>
+                <div className="text-[11px] text-slate-400">JSON + Python + React/Node.js</div>
               </div>
             </div>
             <div className="bg-[#050914] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
               <Code className="w-8 h-8 text-emerald-400 shrink-0" />
               <div>
-                <div className="text-xs font-black uppercase text-white">n8n + Groq / Gemini Engine</div>
+                <div className="text-xs font-black uppercase text-white">Multi-Agent + Hermes OS</div>
                 <div className="text-[11px] text-slate-400">Replies &amp; pitches in SR / EN / DE</div>
               </div>
             </div>
@@ -3595,14 +3275,14 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               <Zap className="w-8 h-8 text-amber-400 shrink-0" />
               <div>
                 <div className="text-xs font-black uppercase text-white">Zero Monthly SaaS Fees</div>
-                <div className="text-[11px] text-slate-400">Self-hosted Railway n8n</div>
+                <div className="text-[11px] text-slate-400">Self-hosted Railway + n8n</div>
               </div>
             </div>
             <div className="bg-[#050914] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
               <Award className="w-8 h-8 text-indigo-400 shrink-0" />
               <div>
-                <div className="text-xs font-black uppercase text-white">Agency Resell Rights</div>
-                <div className="text-[11px] text-slate-400">Rebrand &amp; sell to unlimited clients</div>
+                <div className="text-xs font-black uppercase text-white">Agency Resell &amp; SLA</div>
+                <div className="text-[11px] text-slate-400">Instant .ZIP or 5–10d Custom Build</div>
               </div>
             </div>
           </div>
@@ -3618,7 +3298,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   Priority Tier 1 • Highest-Demand B2B Acquisitions
                 </div>
                 <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white">
-                  Flagship Revenue & Client-Acquisition Engines
+                  Flagship Revenue &amp; Client-Acquisition Engines
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-3xl">
                   Engineered specifically for digital agencies, SaaS founders, and B2B operators seeking universal AI booking bars, autonomous 170-city lead generation, multilingual project quoting, or a complete turnkey AI business in a box.
@@ -3752,20 +3432,19 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
           {/* 3 MAIN AGENTS GRID */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 relative z-10">
-            {/* Agent 1: Visual Concierge */}
             <div className="flex flex-col gap-4">
               <div className="bg-[#050914] border border-cyan-500/30 rounded-3xl p-6 flex flex-col items-center text-center shadow-[0_0_30px_rgba(8,145,178,0.15)] h-full justify-center relative">
-                 <span className="absolute top-4 right-4 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full">
-                   ● Published Live
-                 </span>
-                 <div className="w-16 h-16 rounded-2xl bg-cyan-600/20 flex items-center justify-center text-cyan-400 mb-4">
-                    <Bot size={32} />
-                 </div>
-                 <h3 className="text-white font-black text-lg uppercase mb-1">Visual Concierge</h3>
-                 <p className="text-cyan-400 text-xs font-bold uppercase tracking-widest mb-4">Floating Chat Widget + Studio</p>
-                 <p className="text-slate-400 text-xs font-medium leading-relaxed">
-                   Active site-wide floating chat concierge (<code className="text-cyan-300">Visual Concierge - Floating Chat Widget.json</code>) powered by Groq 120B + 8K Commercial Mockup Studio.
-                 </p>
+                <span className="absolute top-4 right-4 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full">
+                  ● Published Live
+                </span>
+                <div className="w-16 h-16 rounded-2xl bg-cyan-600/20 flex items-center justify-center text-cyan-400 mb-4">
+                  <Bot size={32} />
+                </div>
+                <h3 className="text-white font-black text-lg uppercase mb-1">Visual Concierge</h3>
+                <p className="text-cyan-400 text-xs font-bold uppercase tracking-widest mb-4">Floating Chat Widget + Studio</p>
+                <p className="text-slate-400 text-xs font-medium leading-relaxed">
+                  Active site-wide floating chat concierge (<code className="text-cyan-300">Visual Concierge - Floating Chat Widget.json</code>) powered by Groq 120B + 8K Commercial Mockup Studio.
+                </p>
               </div>
               <div className="flex gap-2 mt-auto">
                 <button 
@@ -3785,60 +3464,58 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               </div>
             </div>
 
-            {/* Agent 2: B2B Sales Scoper */}
             <div className="flex flex-col gap-4">
-               <div className="bg-[#050914] border border-emerald-500/30 rounded-3xl p-6 flex flex-col items-center text-center shadow-[0_0_30px_rgba(16,185,129,0.15)] h-full justify-center relative">
-                  <span className="absolute top-4 right-4 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full">
-                    ● Published Live
-                  </span>
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-600/20 flex items-center justify-center text-emerald-400 mb-4">
-                     <Briefcase size={32} />
-                  </div>
-                  <h3 className="text-white font-black text-lg uppercase mb-1">B2B Sales Scoper</h3>
-                  <p className="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-4">V10 B2B Webhook - NEW (Groq)</p>
-                  <p className="text-slate-400 text-xs font-medium leading-relaxed">
-                    Autonomous POST webhook agent (<code className="text-emerald-300">/webhook/v10-concierge-webhook</code>) that replies in the client's exact language, quotes all V10 packages, and routes VIPs to WhatsApp.
-                  </p>
-               </div>
-               <div className="flex gap-2 mt-auto">
-                 <button 
-                    type="button"
-                    onClick={() => setIsB2BWebhookStudioOpen(true)}
-                    className="flex-1 text-center bg-emerald-400 hover:bg-emerald-300 text-black text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg shadow-emerald-500/25 cursor-pointer"
-                 >
-                   🤖 Test Live Webhook
-                 </button>
-                 <button 
-                    type="button"
-                    onClick={() => setActiveModalAgent(salesScoper)}
-                    className="flex-1 text-center bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg cursor-pointer"
-                 >
-                   Buyout ($4k–$8k)
-                 </button>
-               </div>
+              <div className="bg-[#050914] border border-emerald-500/30 rounded-3xl p-6 flex flex-col items-center text-center shadow-[0_0_30px_rgba(16,185,129,0.15)] h-full justify-center relative">
+                <span className="absolute top-4 right-4 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full">
+                  ● Published Live
+                </span>
+                <div className="w-16 h-16 rounded-2xl bg-emerald-600/20 flex items-center justify-center text-emerald-400 mb-4">
+                  <Briefcase size={32} />
+                </div>
+                <h3 className="text-white font-black text-lg uppercase mb-1">B2B Sales Scoper</h3>
+                <p className="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-4">V10 B2B Webhook - NEW (Groq)</p>
+                <p className="text-slate-400 text-xs font-medium leading-relaxed">
+                  Autonomous POST webhook agent (<code className="text-emerald-300">/webhook/v10-concierge-webhook</code>) that replies in the client&apos;s exact language, quotes all V10 packages, and routes VIPs to WhatsApp.
+                </p>
+              </div>
+              <div className="flex gap-2 mt-auto">
+                <button 
+                  type="button"
+                  onClick={() => setIsB2BWebhookStudioOpen(true)}
+                  className="flex-1 text-center bg-emerald-400 hover:bg-emerald-300 text-black text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg shadow-emerald-500/25 cursor-pointer"
+                >
+                  🤖 Test Live Webhook
+                </button>
+                <button 
+                  type="button"
+                  onClick={() => setActiveModalAgent(salesScoper)}
+                  className="flex-1 text-center bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg cursor-pointer"
+                >
+                  Buyout ($4k–$8k)
+                </button>
+              </div>
             </div>
 
-            {/* Agent 3: Tech Engineer */}
             <div className="flex flex-col gap-4">
-               <div className="bg-[#050914] border border-indigo-500/30 rounded-3xl p-6 flex flex-col items-center text-center shadow-[0_0_30px_rgba(79,70,229,0.15)] h-full justify-center">
-                  <div className="w-16 h-16 rounded-2xl bg-indigo-600/20 flex items-center justify-center text-indigo-400 mb-4">
-                     <Cpu size={32} />
-                  </div>
-                  <h3 className="text-white font-black text-lg uppercase mb-1">Tech 24/7 Engineer</h3>
-                  <p className="text-indigo-400 text-xs font-bold uppercase tracking-widest mb-4">Dev & Infrastructure Support</p>
-                  <p className="text-slate-400 text-xs font-medium leading-relaxed">
-                    Provides round-the-clock autonomous infrastructure support, resolving technical queries, diagnosing errors, and assisting with development workflows seamlessly.
-                  </p>
-               </div>
-               <div className="mt-auto">
-                 <button 
-                    type="button"
-                    onClick={() => setActiveModalAgent(techEngineer)}
-                    className="w-full text-center bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black uppercase tracking-widest py-4 rounded-xl transition shadow-lg shadow-indigo-500/30 cursor-pointer"
-                 >
-                   Acquire White-Label ($5k – $10k)
-                 </button>
-               </div>
+              <div className="bg-[#050914] border border-indigo-500/30 rounded-3xl p-6 flex flex-col items-center text-center shadow-[0_0_30px_rgba(79,70,229,0.15)] h-full justify-center">
+                <div className="w-16 h-16 rounded-2xl bg-indigo-600/20 flex items-center justify-center text-indigo-400 mb-4">
+                  <Cpu size={32} />
+                </div>
+                <h3 className="text-white font-black text-lg uppercase mb-1">Tech 24/7 Engineer</h3>
+                <p className="text-indigo-400 text-xs font-bold uppercase tracking-widest mb-4">Dev &amp; Infrastructure Support</p>
+                <p className="text-slate-400 text-xs font-medium leading-relaxed">
+                  Provides round-the-clock autonomous infrastructure support, resolving technical queries, diagnosing errors, and assisting with development workflows seamlessly.
+                </p>
+              </div>
+              <div className="mt-auto">
+                <button 
+                  type="button"
+                  onClick={() => setActiveModalAgent(techEngineer)}
+                  className="w-full text-center bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black uppercase tracking-widest py-4 rounded-xl transition shadow-lg shadow-indigo-500/30 cursor-pointer"
+                >
+                  Acquire White-Label ($5k – $10k)
+                </button>
+              </div>
             </div>
           </div>
 
@@ -3852,24 +3529,24 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 Why Agencies Buy Turnkey Instead of Building From Scratch
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-                Hiring in-house frontend developers and n8n automation engineers costs <strong>$12,500+ and 6–8 weeks</strong> of R&amp;D per agent. Acquiring a V10 White-Label package gives your agency immediate source code ownership in <strong>15 minutes</strong>—ready to deploy for unlimited B2B clients.
+                Hiring in-house frontend developers and n8n/Node.js engineers costs <strong>$18,500+ and 8–12 weeks</strong> of R&amp;D per multi-agent architecture. Acquiring a V10 Turnkey or Custom Hermes System cuts deployment down to days with full code ownership and zero SaaS lock-in.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0 w-full lg:w-auto">
               <div className="bg-black/60 border border-red-500/20 rounded-2xl p-4 text-center">
                 <div className="text-[10px] font-bold uppercase text-slate-400">In-House Build Cost</div>
-                <div className="text-xl font-black text-red-400 line-through mt-0.5">$12,500+</div>
-                <div className="text-[10px] text-slate-500">6–8 Weeks Dev Time</div>
+                <div className="text-xl font-black text-red-400 line-through mt-0.5">$18,500+</div>
+                <div className="text-[10px] text-slate-500">8–12 Weeks Dev Time</div>
               </div>
               <div className="bg-black/60 border border-emerald-500/40 rounded-2xl p-4 text-center">
-                <div className="text-[10px] font-bold uppercase text-emerald-400">V10 Turnkey Buyout</div>
-                <div className="text-xl font-black text-white mt-0.5">$199 – $9,500</div>
-                <div className="text-[10px] text-emerald-400 font-bold">Instant .ZIP Delivery</div>
+                <div className="text-[10px] font-bold uppercase text-emerald-400">V10 Turnkey &amp; Enterprise</div>
+                <div className="text-xl font-black text-white mt-0.5">$199 – $14,500</div>
+                <div className="text-[10px] text-emerald-400 font-bold">Instant .ZIP or 5–10d SLA</div>
               </div>
             </div>
           </div>
 
-          {/* VERIFIED B2B AGENCY CASE STUDIES & TESTIMONIALS (SOCIAL PROOF) */}
+          {/* VERIFIED B2B AGENCY CASE STUDIES */}
           <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
             {b2bCaseStudies.map((study, idx) => (
               <div key={idx} className="bg-[#050914] border border-white/10 rounded-2xl p-6 flex flex-col justify-between">
@@ -3881,7 +3558,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     <span className="text-amber-400 text-xs font-bold">★★★★★</span>
                   </div>
                   <p className="text-slate-300 text-xs leading-relaxed italic mb-4">
-                    "{study.quote}"
+                    &ldquo;{study.quote}&rdquo;
                   </p>
                 </div>
                 <div className="border-t border-white/10 pt-3">
@@ -3914,19 +3591,19 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               return (
                 <div key={agent.id} className="flex flex-col gap-4">
                   <div className={`bg-[#050914] border ${themeClasses.border} rounded-3xl p-6 flex flex-col items-center text-center ${themeClasses.shadow} h-full justify-center relative`}>
-                     {(agent.hasAureliaPulseStudio || agent.hasLeadHunterStudio || agent.hasLiveStudio || agent.hasSeoStudio || agent.hasCampaignStudio || agent.hasAlertStudio || agent.hasBookingStudio || agent.hasB2BWebhookStudio) && (
-                       <span className="absolute top-4 right-4 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full">
-                         Live Studio Ready
-                       </span>
-                     )}
-                     <div className={`w-16 h-16 rounded-2xl ${themeClasses.bg} flex items-center justify-center ${themeClasses.text} mb-4`}>
-                        <agent.icon size={32} />
-                     </div>
-                     <h3 className="text-white font-black text-lg uppercase mb-1">{agent.name}</h3>
-                     <p className={`${themeClasses.text} text-xs font-bold uppercase tracking-widest mb-4`}>{agent.shortDesc}</p>
-                     <p className="text-slate-400 text-xs font-medium leading-relaxed line-clamp-3">
-                       {agent.longDesc}
-                     </p>
+                    {(agent.hasAureliaPulseStudio || agent.hasLeadHunterStudio || agent.hasLiveStudio || agent.hasSeoStudio || agent.hasCampaignStudio || agent.hasAlertStudio || agent.hasBookingStudio || agent.hasB2BWebhookStudio) && (
+                      <span className="absolute top-4 right-4 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full">
+                        Live Studio Ready
+                      </span>
+                    )}
+                    <div className={`w-16 h-16 rounded-2xl ${themeClasses.bg} flex items-center justify-center ${themeClasses.text} mb-4`}>
+                      <agent.icon size={32} />
+                    </div>
+                    <h3 className="text-white font-black text-lg uppercase mb-1">{agent.name}</h3>
+                    <p className={`${themeClasses.text} text-xs font-bold uppercase tracking-widest mb-4`}>{agent.shortDesc}</p>
+                    <p className="text-slate-400 text-xs font-medium leading-relaxed line-clamp-3">
+                      {agent.longDesc}
+                    </p>
                   </div>
                   <div className="mt-auto flex flex-col gap-2">
                     {agent.hasAureliaPulseStudio && (
@@ -3944,7 +3621,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                         onClick={() => setIsLeadHunterStudioOpen(true)}
                         className="w-full text-center bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-black text-xs font-black uppercase tracking-widest py-3.5 rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer"
                       >
-                        🎯 Launch Lead Hunter & 20:00h Studio
+                        🎯 Launch Lead Hunter &amp; 20:00h Studio
                       </button>
                     )}
                     {agent.hasB2BWebhookStudio && (
@@ -3989,7 +3666,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                         onClick={() => setIsSeoStudioOpen(true)}
                         className="w-full text-center bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-black text-xs font-black uppercase tracking-widest py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20 cursor-pointer"
                       >
-                        🔍 Launch SEO & CRO Auditor
+                        🔍 Launch SEO &amp; CRO Auditor
                       </button>
                     )}
                     {agent.hasCampaignStudio && (
@@ -4015,15 +3692,13 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           </div>
         </section>
 
-        {/* ===================================================================== */}
-        {/* LINIJA RAZDVAJANJA IZMEĐU TVOJIH AI AGENATA I NOVIH HERMES AGENATA     */}
-        {/* ===================================================================== */}
+        {/* DIVIDER LINE */}
         <div className="relative py-6">
           <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-amber-400/70 to-transparent shadow-[0_0_25px_rgba(245,158,11,0.5)]" />
         </div>
 
         {/* ===================================================================== */}
-        {/* ✦ 15 WHITE-LABEL HERMES AI AGENTS (IDENTICAL HEADER STRUCTURE, EN) ✦  */}
+        {/* ✦ 15 WHITE-LABEL HERMES AI AGENTS ($1,650 – $3,200) ✦                  */}
         {/* ===================================================================== */}
         <section id="v10-hermes-agents">
           <div className="text-center max-w-4xl mx-auto mb-14 relative">
@@ -4035,7 +3710,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               V10 White-Label Hermes AI Agents
             </h2>
 
-            {/* IDENTICAL CUSTOMIZATION & INSTALLATION SUPPORT BANNER FOR HERMES AGENTS */}
             <div className="relative z-10 max-w-2xl mx-auto mb-4 bg-white/5 border border-amber-500/25 rounded-2xl p-4 backdrop-blur-md">
               <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300 flex items-center justify-center gap-2">
                 <Sliders size={16} className="text-amber-400 shrink-0" />
@@ -4043,7 +3717,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               </p>
               <p className="text-[11px] sm:text-xs text-slate-300 mt-1 flex items-center justify-center gap-1.5">
                 <Wrench size={14} className="text-emerald-400 shrink-0" />
-                Expert installation and deployment support provided with every purchase
+                48–72h White-Label Setup &amp; Expert Deployment Support Included
               </p>
             </div>
 
@@ -4052,7 +3726,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </p>
           </div>
 
-          {/* 4 TRUST PILLARS FOR PURE-CODE HERMES WHITE-LABEL DEPLOYMENT */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-14 relative z-10">
             <div className="bg-[#050914] border border-amber-500/25 rounded-2xl p-4 flex items-center gap-3">
               <ShieldCheck className="w-8 h-8 text-amber-400 shrink-0" />
@@ -4084,7 +3757,6 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </div>
           </div>
 
-          {/* 15 HERMES WHITE-LABEL AGENTS GRID */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
             {hermesWhiteLabelAgentsList.map((agent) => {
               const themeClasses = getColorClasses(agent.colorTheme);
@@ -4139,6 +3811,309 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           </div>
         </section>
 
+        {/* ROYAL GOLD DIVIDER BEFORE ENTERPRISE MULTI-AGENT TIER */}
+        <div className="relative py-6">
+          <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_30px_rgba(34,211,238,0.55)]" />
+        </div>
+
+        {/* ===================================================================== */}
+        {/* 👑 NEW: ENTERPRISE MULTI-AGENT HERMES SYSTEMS ($5,900 – $14,500)      */}
+        {/* + INTERACTIVE 3-AGENT ORCHESTRATION LIVE SIMULATOR                    */}
+        {/* + 5–10 BUSINESS DAYS CUSTOM ENGINEERING SLA (50% DEPOSIT / 50% FINAL) */}
+        {/* ===================================================================== */}
+        <section
+          id="v10-enterprise-multi-agent-tier"
+          className="rounded-[2.5rem] bg-gradient-to-b from-[#0A1328] via-[#070D1B] to-[#050811] border-2 border-amber-400/60 p-6 sm:p-11 shadow-[0_30px_100px_rgba(0,0,0,0.85)] space-y-12 relative overflow-hidden"
+        >
+          <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 via-cyan-300 to-emerald-400" />
+
+          {/* SECTION HEADER + 5–10 BUSINESS DAYS SLA (50% / 50%) BANNER */}
+          <div className="text-center max-w-4xl mx-auto space-y-4">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-300/50 text-amber-300 text-[10px] sm:text-xs font-black uppercase tracking-[0.24em]">
+              <Layers size={14} /> Flagship Corporate AI Infrastructure • $5,900 – $14,500
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-[1.08]">
+              Enterprise Multi-Agent <span className="text-amber-300">Hermes Operating Systems</span>
+            </h2>
+            <p className="text-xs sm:text-base text-slate-300 leading-relaxed max-w-3xl mx-auto">
+              Far beyond standalone chatbots: autonomous multi-agent business software featuring private RAG vector vaults, margin-guarded contract negotiation, real-time Whisper voice routing, n8n/CRM execution, and custom React Executive Admin Dashboards.
+            </p>
+
+            {/* CUSTOM ENTERPRISE ENGINEERING SLA PILLARS */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-3 text-left">
+              <div className="bg-[#0B152B]/90 border border-amber-400/40 rounded-2xl p-4">
+                <div className="text-[10px] font-black uppercase tracking-widest text-amber-300 flex items-center gap-1.5">
+                  <Clock size={13} /> 5–10 Business Days SLA
+                </div>
+                <p className="text-xs text-slate-200 mt-1 leading-relaxed">
+                  Engineered specifically around your pricing sheets, PDF catalogs, margin rules, and corporate domain after onboarding.
+                </p>
+              </div>
+              <div className="bg-[#0B152B]/90 border border-cyan-400/40 rounded-2xl p-4">
+                <div className="text-[10px] font-black uppercase tracking-widest text-cyan-300 flex items-center gap-1.5">
+                  <ShieldCheck size={13} /> 50% / 50% Milestone Terms
+                </div>
+                <p className="text-xs text-slate-200 mt-1 leading-relaxed">
+                  <strong>50% deposit</strong> initiates custom architecture &amp; staging; <strong>50% balance</strong> upon live domain deployment &amp; code handover.
+                </p>
+              </div>
+              <div className="bg-[#0B152B]/90 border border-emerald-400/40 rounded-2xl p-4">
+                <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300 flex items-center gap-1.5">
+                  <Terminal size={13} /> Full Stack Handover
+                </div>
+                <p className="text-xs text-slate-200 mt-1 leading-relaxed">
+                  Includes React UI + Admin Console + Node.js/Railway Multi-Agent Backend + Firestore/n8n Workflows with zero SaaS fees.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* INTERACTIVE 3-AGENT ORCHESTRATION LIVE SIMULATOR */}
+          <div className="rounded-3xl bg-[#050913] border-2 border-cyan-400/45 p-5 sm:p-8 space-y-6 shadow-[0_0_55px_rgba(6,182,212,0.14)]">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-5">
+              <div className="text-left">
+                <span className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300 block">
+                  ⚡ Interactive Multi-Agent Chain Simulator • See Why Enterprise Buyers Invest $5,900–$14,500
+                </span>
+                <h3 className="text-xl sm:text-2xl font-black uppercase text-white mt-1">
+                  Watch 3 Specialized Hermes Agents Execute A Complex B2B Task In Sequence
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={handleRunEnterpriseChainDemo}
+                disabled={isChainRunning}
+                className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shrink-0 shadow-lg cursor-pointer disabled:opacity-60"
+              >
+                <Zap size={15} />
+                <span>{isChainRunning ? 'Executing 3-Agent Chain...' : '▶ Run 3-Agent Pipeline Live'}</span>
+              </button>
+            </div>
+
+            {/* 5 SCENARIO SELECTOR TABS */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              {ENTERPRISE_CHAIN_SCENARIOS.map((sc, idx) => {
+                const isSelected = selectedChainIdx === idx;
+                return (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    onClick={() => handleSelectChainScenario(idx)}
+                    className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+                      isSelected
+                        ? 'bg-gradient-to-br from-amber-500/25 to-cyan-500/20 border-amber-300 text-white shadow-lg'
+                        : 'bg-[#091020] border-white/10 hover:border-white/30 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <div className="text-[11px] font-black uppercase leading-snug">{sc.label}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* SIMULATED CLIENT INPUT BAR */}
+            <form onSubmit={handleRunEnterpriseChainDemo} className="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                value={chainCustomPrompt}
+                onChange={(e) => setChainCustomPrompt(e.target.value)}
+                className="flex-1 bg-[#091020] border border-white/20 focus:border-cyan-400 rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold text-white outline-none"
+                placeholder="Enter any complex B2B buyer request to test the 3-agent handoff..."
+              />
+              <button
+                type="submit"
+                disabled={isChainRunning}
+                className="px-6 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black font-black text-xs uppercase tracking-wider shrink-0 cursor-pointer"
+              >
+                Simulate Request
+              </button>
+            </form>
+
+            {/* 3-AGENT VISUAL CHAIN CARDS (AGENT 01 -> AGENT 02 -> AGENT 03) */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch text-left">
+              {/* AGENT 1 */}
+              <div
+                className={`rounded-2xl p-5 border-2 transition-all flex flex-col justify-between ${
+                  chainActiveStep >= 1
+                    ? 'bg-[#0A162C] border-cyan-400 shadow-[0_0_25px_rgba(34,211,238,0.18)]'
+                    : 'bg-[#080D18] border-white/10 opacity-50'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-[10px] font-black uppercase tracking-wider">
+                      STEP 01 • INTAKE &amp; RECON
+                    </span>
+                    <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                      {isChainRunning && chainActiveStep === 1 ? '● PROCESSING...' : '✓ 0.38s'}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-black uppercase text-white mb-2">
+                    {activeChainScenario.agent1Title}
+                  </h4>
+                  <p className="text-xs text-slate-200 leading-relaxed">
+                    {activeChainScenario.agent1Output}
+                  </p>
+                </div>
+                <div className="mt-4 pt-2.5 border-t border-white/10 flex items-center justify-between text-[10px] text-cyan-300 font-bold uppercase">
+                  <span>Strict JSON Schema Passed</span>
+                  <ArrowRight size={13} />
+                </div>
+              </div>
+
+              {/* AGENT 2 */}
+              <div
+                className={`rounded-2xl p-5 border-2 transition-all flex flex-col justify-between ${
+                  chainActiveStep >= 2
+                    ? 'bg-[#121629] border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.18)]'
+                    : 'bg-[#080D18] border-white/10 opacity-50'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase tracking-wider">
+                      STEP 02 • LOGIC &amp; GUARDRAILS
+                    </span>
+                    <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                      {isChainRunning && chainActiveStep === 2 ? '● CALCULATING...' : chainActiveStep >= 2 ? '✓ 0.52s' : 'STANDBY'}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-black uppercase text-white mb-2">
+                    {activeChainScenario.agent2Title}
+                  </h4>
+                  <p className="text-xs text-slate-200 leading-relaxed">
+                    {activeChainScenario.agent2Output}
+                  </p>
+                </div>
+                <div className="mt-4 pt-2.5 border-t border-white/10 flex items-center justify-between text-[10px] text-amber-300 font-bold uppercase">
+                  <span>Zero-Hallucination Verified</span>
+                  <ArrowRight size={13} />
+                </div>
+              </div>
+
+              {/* AGENT 3 */}
+              <div
+                className={`rounded-2xl p-5 border-2 transition-all flex flex-col justify-between ${
+                  chainActiveStep >= 3
+                    ? 'bg-[#0A1E1C] border-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.22)]'
+                    : 'bg-[#080D18] border-white/10 opacity-50'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
+                      STEP 03 • EXECUTION &amp; CLOSE
+                    </span>
+                    <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                      {chainActiveStep >= 3 ? '✓ EXECUTED' : 'STANDBY'}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-black uppercase text-white mb-2">
+                    {activeChainScenario.agent3Title}
+                  </h4>
+                  <p className="text-xs text-slate-200 leading-relaxed">
+                    {activeChainScenario.agent3Output}
+                  </p>
+                </div>
+                <div className="mt-4 pt-2.5 border-t border-white/10 flex items-center justify-between text-[10px] text-emerald-300 font-bold uppercase">
+                  <span>PDF + CRM + Admin Live Sync</span>
+                  <CheckCircle size={13} />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 5 ENTERPRISE MULTI-AGENT HERMES CARDS */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-stretch">
+            {enterpriseHermesSystemsList.map((sys, idx) => {
+              const theme = getColorClasses(sys.colorTheme);
+              const Icon = sys.icon;
+              const isFlagshipLast = idx === enterpriseHermesSystemsList.length - 1;
+
+              return (
+                <div
+                  key={sys.id}
+                  className={`${
+                    isFlagshipLast ? 'lg:col-span-2' : ''
+                  } rounded-3xl bg-[#050914] border-2 ${theme.border} p-6 sm:p-8 flex flex-col justify-between gap-6 ${theme.shadow} hover:scale-[1.005] transition-all text-left`}
+                >
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${theme.bg} ${theme.text} border ${theme.border}`}>
+                        {sys.hermesCode}
+                      </span>
+                      <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-white/5 text-emerald-300 border border-emerald-500/35">
+                        {sys.slaBadge}
+                      </span>
+                    </div>
+
+                    <div className="flex items-start gap-4">
+                      <div className={`w-14 h-14 rounded-2xl ${theme.bg} border ${theme.border} flex items-center justify-center ${theme.text} shrink-0`}>
+                        <Icon size={28} />
+                      </div>
+                      <div>
+                        <h3 className="text-xl sm:text-2xl font-black uppercase text-white leading-tight">
+                          {sys.name}
+                        </h3>
+                        <p className={`text-xs font-bold uppercase tracking-wider ${theme.text} mt-1`}>
+                          {sys.shortDesc}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                      {sys.longDesc}
+                    </p>
+
+                    <div className="bg-[#091122] border border-white/10 rounded-2xl p-4 space-y-2 text-xs">
+                      <div className="text-[10px] font-black uppercase tracking-widest text-amber-300">
+                        3-Agent Execution Architecture:
+                      </div>
+                      <div className="font-bold text-white">{sys.architectureChain}</div>
+                      <div className="text-[11px] text-slate-400 pt-1 border-t border-white/10">
+                        <strong className="text-slate-200">Ideal B2B Buyers:</strong> {sys.targetBuyers}
+                      </div>
+                    </div>
+
+                    <div className="bg-black/50 border border-white/10 rounded-xl p-3.5 text-xs text-slate-300 flex items-start gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <span><strong>Turnkey Enterprise Deliverables:</strong> {sys.deliverables}</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
+                        Custom Enterprise Turnkey Fee (50% / 50% SLA)
+                      </span>
+                      <span className={`text-2xl sm:text-3xl font-black ${theme.text}`}>
+                        {sys.whiteLabelPrice}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handlePrintEnterpriseSlaQuote(sys)}
+                        className="px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <FileText size={14} /> 50/50 Quote PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveModalAgent(sys)}
+                        className={`px-6 py-3.5 rounded-xl ${theme.button} text-xs font-black uppercase tracking-widest shadow-lg transition cursor-pointer`}
+                      >
+                        Commission System →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         <hr className="border-white/10" />
 
         {/* ========================================= */}
@@ -4156,7 +4131,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
           <div>
             <h2 className="text-sm font-black uppercase tracking-[0.3em] text-zinc-500 mb-6 border-b border-white/10 pb-3 flex items-center gap-2">
-              <LayoutGrid className="w-5 h-5"/> V8 MASTER TOOLS
+              <LayoutGrid className="w-5 h-5" /> V8 MASTER TOOLS
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {masterTools.map(renderCard)}
@@ -4165,7 +4140,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
           <div>
             <h2 className="text-sm font-black uppercase tracking-[0.3em] text-zinc-500 mb-6 border-b border-white/10 pb-3 flex items-center gap-2">
-              <Maximize className="w-5 h-5"/> MASTER UPSCALERS
+              <Maximize className="w-5 h-5" /> MASTER UPSCALERS
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {upscalers.map(renderCard)}
@@ -4174,7 +4149,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
 
           <div>
             <h2 className="text-sm font-black uppercase tracking-[0.3em] text-zinc-500 mb-6 border-b border-white/10 pb-3 flex items-center gap-2">
-              <ScanLine className="w-5 h-5"/> TURNKEY B2B SYSTEMS & LUXURY KITS
+              <ScanLine className="w-5 h-5" /> TURNKEY B2B SYSTEMS &amp; LUXURY KITS
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {b2bEcosystemSystems.map(renderCard)}
@@ -4186,4 +4161,4 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
     </div>
   );
 }
-// END OF FILE: AIAgentsShowcase.jsx (PART 2 OF 2)
+// END OF FILE: src/AIAgentsShowcase.jsx (PART 3 OF 3)
