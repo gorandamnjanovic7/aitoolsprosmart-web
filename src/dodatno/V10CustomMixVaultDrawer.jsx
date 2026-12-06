@@ -1,7 +1,7 @@
 // ============================================================================
 // FAJL: src/dodatno/V10CustomMixVaultDrawer.jsx
 // NAMENA: "Build Your Custom 20-Scene Vault ($349 / $590)" + B2B Client Pitch Link
-//         Generator za agencije (radi kroz Stock Vault I, Vault II i Mockups)
+//         + Samostalni B2B Pro-Forma Quote & Specimen Studio sa vodičem za kupce
 // ============================================================================
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -13,6 +13,7 @@ import { db } from '../firebase';
 import { collection, addDoc, setDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { v8Toast } from '../v8Utils';
 import { trackV8Action } from '../utils/analytics';
+import V10CorporateQuoteGuideModal from './V10CorporateQuoteGuideModal';
 
 export const MAX_MIX_SCENES = 20;
 export const MIX_PRICE_STANDARD = '349.00';
@@ -197,13 +198,13 @@ export function V10CustomMixPromoStrip({ mixCount = 0, onOpenDrawer }) {
         </div>
         <div>
           <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#F3E5AB]">
-            <Sparkles size={12} className="text-[#C5A059]" /> B2B Mix &amp; Match + Shareable Client Pitch Deck
+            <Sparkles size={12} className="text-[#C5A059]" /> B2B Mix &amp; Match + Shareable Client Pitch Deck + Pro-Forma Quote
           </div>
           <h3 className="text-sm sm:text-base font-black uppercase tracking-wide text-white mt-0.5">
-            Build a Custom 20-Scene 150MP Vault (${MIX_PRICE_STANDARD}) or Share a Client Approval Link
+            Build a Custom 20-Scene 150MP Vault (${MIX_PRICE_STANDARD}), Share a Pitch Link, or Download a B2B Quote PDF
           </h3>
           <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5">
-            Click <strong className="text-[#F3E5AB]">+ Mix</strong> on any cover or thumbnail to pick up to {MAX_MIX_SCENES} scenes, then checkout directly or send a live Pitch Link to your client for approval.
+            Click <strong className="text-[#F3E5AB]">+ Mix</strong> on any cover or thumbnail to pick up to {MAX_MIX_SCENES} scenes, generate an instant Pro-Forma Invoice for CFO/Legal review, or send a live Pitch Link to your client.
           </p>
         </div>
       </div>
@@ -221,7 +222,7 @@ export function V10CustomMixPromoStrip({ mixCount = 0, onOpenDrawer }) {
 }
 
 // ============================================================================
-// PLUTAJUĆA FIOKA + MODAL SA GENERATOROM "CLIENT PITCH DECK" LINKA
+// PLUTAJUĆA FIOKA + MODAL SA PITCH LINKOM + B2B PRO-FORMA QUOTE STUDIJOM
 // ============================================================================
 export default function V10CustomMixVaultDrawer({
   mixItems = [],
@@ -326,7 +327,6 @@ export default function V10CustomMixVaultDrawer({
     }
   };
 
-  // KREIRA ŠERABILAN PITCH DECK DOKUMENT U FIREBASE-U I VRAĆA ČIST LINK ZA KLIJENTA
   const handleGenerateClientPitchLink = async () => {
     if (count === 0) return;
     setIsGeneratingPitch(true);
@@ -691,6 +691,15 @@ export default function V10CustomMixVaultDrawer({
                       );
                     })}
                   </div>
+
+                  {/* 🔥 KORAK 1: B2B PRO-FORMA QUOTE & SPECIMEN LICENSE STUDIO SA OBJAŠNJENJEM ZA KUPCE 🔥 */}
+                  <V10CorporateQuoteGuideModal
+                    scenes={mixItems}
+                    mixCode={mixCode}
+                    defaultEmail={clientEmail || currentUserEmail}
+                    priceStandard={MIX_PRICE_STANDARD}
+                    priceEnterprise={MIX_PRICE_ENTERPRISE}
+                  />
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#0b0f17] border border-white/10 rounded-2xl p-4">
                     <div>

@@ -1,5 +1,6 @@
 // ============================================================================
 // POČETAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (DEO 1 OD 2)
+// DODATO: VIZUELNI PREGLED SVIH MALIH SLIČICA U ADMIN FORMI + BLOKADA DUPLIKATA!
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -10,7 +11,7 @@ import {
   ShieldCheck, Edit, Trash2, Sparkles, Compass, Utensils,
   Wine, Car, Mail, CheckCircle2, ChevronDown, Cpu, Watch,
   Home, Building2, ArrowUpRight, Sun, Snowflake, Gem, Flame,
-  Lock, Search, ArrowRight
+  Lock, Search, ArrowRight, X
 } from 'lucide-react';
 import { db, auth } from '../firebase';
 import {
@@ -326,7 +327,7 @@ const resolveStockLicenseMeta = (licenseTier = 'standard') => {
   const licensePdf = isEnt ? '/PREMIUM ENTERPRISE LICENSE.pdf' : '/V8_COMMERCIAL_LICENSE.pdf';
   return { isEnt, licenseTitle, licensePdf };
 };
-// === KRAJ 1. DELA ZA V8StockBerza.jsx — ODMAH ISPOD ZALEPI DEO 2 ===
+// === KRAJ 1. DELA — ODMAH ISPOD NALEPI DEO 2 ===
 // ============================================================================
 // NASTAVAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (DEO 2 OD 2)
 // ============================================================================
@@ -357,6 +358,10 @@ const V8StockBerzaBase = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadingPrimer, setIsUploadingPrimer] = useState(false);
   const [primeriUrls, setPrimeriUrls] = useState([]);
+  // Pamti potpise fajlova (ime + veličina u bajtovima) da spreči duplikate!
+  const [uploadedFileKeys, setUploadedFileKeys] = useState([]);
+  const [coverFileKey, setCoverFileKey] = useState('');
+
   const [editingPaketId, setEditingPaketId] = useState(null);
   const [lightboxState, setLightboxState] = useState({ isOpen: false, images: [], currentIndex: 0, title: '', mixItemsMeta: [] });
 
@@ -506,7 +511,7 @@ const V8StockBerzaBase = () => {
     if (foundTab && activeTab !== 'all') {
       const is45 = paketTier === 'master';
       setNoviFormat(foundTab.formatCode);
-      setNoviVolume(isObsidianFormat(foundTab.formatCode) ? (is45 ? '45x 21:9 + 45x 16:9 + 45x WEBP' : '20x 21:9 + 20x 16:9 + 20x WEBP') : (is45 ? '45x 150MP + 45x 4K + 45x WEBP' : '20x 150MP + 20x 4K + 20x WEBP'));
+      setNoviVolume(isObsidianFormat(foundTab.formatCode) ? (is45 ? '45x 21:9 + 45x 16:9 + 45x WEBP' : '20x 21:9 + 20x 16:9 + 20x WEBP') : (is45 ? '45x 150MP + 45x 4K + 45x WEBP' : '20x 150MP + 20x 4K + 45x WEBP'.replace('45x WEBP', '20x WEBP')));
       setNoviOpisEn(buildUnifiedDescription(foundTab.formatCode, is45));
     }
   }, [activeTab, editingPaketId, paketTier]);
@@ -637,28 +642,70 @@ const V8StockBerzaBase = () => {
 
   const handleUploadPreview = async (e) => {
     const file = e.target.files[0]; if (!file) return;
+    const fKey = `${file.name.toLowerCase()}__${file.size}`;
     setIsUploading(true);
     const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
     try {
       const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`, { method: 'POST', body: fd });
-      const d = await res.json(); setPreviewUrl(d.secure_url);
+      const d = await res.json();
+      setPreviewUrl(d.secure_url);
+      setCoverFileKey(fKey);
     } catch { v8Toast.error('Upload error!'); } finally { setIsUploading(false); e.target.value = null; }
   };
 
+  // 🔥 AUTOMATSKA BLOKADA DUPLIKATA KOD MALIH SLIČICA!
   const handleUploadPrimeri = async (e) => {
-    const files = Array.from(e.target.files);
+    const files = Array.from(e.target.files || []);
     const free = adminSlotLimit - primeriUrls.length;
     if (files.length === 0 || free <= 0) return;
+
+    const existingKeys = new Set(uploadedFileKeys);
+    if (coverFileKey) existingKeys.add(coverFileKey);
+
+    const uniqueFiles = [];
+    let skippedDuplicates = 0;
+
+    for (const f of files) {
+      const key = `${f.name.toLowerCase()}__${f.size}`;
+      if (existingKeys.has(key)) {
+        skippedDuplicates += 1;
+      } else {
+        existingKeys.add(key);
+        uniqueFiles.push({ file: f, key });
+      }
+    }
+
+    if (skippedDuplicates > 0) {
+      v8Toast.error(`⚠️ Preskočeno ${skippedDuplicates} duplih slika (već su ubačene u ovaj paket)!`);
+    }
+
+    const toUpload = uniqueFiles.slice(0, free);
+    if (toUpload.length === 0) {
+      e.target.value = null;
+      return;
+    }
+
     setIsUploadingPrimer(true);
     try {
-      const added = [];
-      for (const file of files.slice(0, free)) {
-        const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+      const addedUrls = [];
+      const addedKeys = [];
+      for (const item of toUpload) {
+        const fd = new FormData(); fd.append('file', item.file); fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
         const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`, { method: 'POST', body: fd });
-        const d = await res.json(); added.push(d.secure_url);
+        const d = await res.json();
+        if (d.secure_url) {
+          addedUrls.push(d.secure_url);
+          addedKeys.push(item.key);
+        }
       }
-      setPrimeriUrls(prev => [...prev, ...added]);
+      setPrimeriUrls(prev => [...prev, ...addedUrls]);
+      setUploadedFileKeys(prev => [...prev, ...addedKeys]);
     } finally { setIsUploadingPrimer(false); e.target.value = null; }
+  };
+
+  const ukloniJednuSlicicuIzForme = (idxToRemove) => {
+    setPrimeriUrls(prev => prev.filter((_, i) => i !== idxToRemove));
+    setUploadedFileKeys(prev => prev.filter((_, i) => i !== idxToRemove));
   };
 
   const stoziEdit = () => {
@@ -667,6 +714,7 @@ const V8StockBerzaBase = () => {
     setNovaKategorijaEn(''); setNovaCena('149.00'); setNovaEnterpriseCena('299.00');
     setNoviOpisEn(buildUnifiedDescription('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)', false));
     setPreviewUrl(''); setZipLink(''); setIsFree(false); setPrimeriUrls([]);
+    setUploadedFileKeys([]); setCoverFileKey('');
   };
 
   const dodajPaket = async (e) => {
@@ -677,7 +725,7 @@ const V8StockBerzaBase = () => {
       format: noviFormat, kategorijaEn: novaKategorijaEn.trim(), cena: isFree ? '0.00' : novaCena,
       cenaEnterprise: isFree ? '0.00' : (novaEnterpriseCena || computeDefaultEnterprisePrice(novaCena)),
       tip: noviTip, opisEn: noviOpisEn, previewUrl, isFree, previewSlotCount: adminSlotLimit,
-      primeri: primeriUrls.slice(0, adminSlotLimit), updatedAt: serverTimestamp()
+      primeri: Array.from(new Set(primeriUrls)).slice(0, adminSlotLimit), updatedAt: serverTimestamp()
     };
     try {
       let tid = editingPaketId;
@@ -697,6 +745,8 @@ const V8StockBerzaBase = () => {
     setNovaCena(p.cena || '149.00'); setNovaEnterpriseCena(p.cenaEnterprise || computeDefaultEnterprisePrice(p.cena || '149.00'));
     setNoviOpisEn(p.opisEn || buildUnifiedDescription(p.format || '', slots === 20));
     setPreviewUrl(p.previewUrl || ''); setIsFree(p.isFree || false); setPrimeriUrls(p.primeri || []); setZipLink(p.zipLink || '');
+    setUploadedFileKeys((p.primeri || []).map((u, idx) => `existing_${idx}_${u}`));
+    setCoverFileKey('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const vUrl = await dohvatiSiguranZipLink(p); if (vUrl) setZipLink(vUrl);
   };
@@ -825,9 +875,9 @@ const V8StockBerzaBase = () => {
           switchVaultLabel="Explore Stock Vault II Divisions →"
         />
         <V10BeforeAfter150MP
-  paketi={filtriraniPaketi.length > 0 ? filtriraniPaketi : paketi}
-  sectionLabel={`STOCK VAULT I • ${currentTabInfo.shortLabel}`}
-/>
+          paketi={filtriraniPaketi.length > 0 ? filtriraniPaketi : paketi}
+          sectionLabel={`STOCK VAULT I • ${currentTabInfo.shortLabel}`}
+        />
 
         {/* 1B. AGENCY ALL-ACCESS VAULT PASS */}
         <V10AgencyPassSection activePassState={activeAgencyPass} onSelectPass={(plan) => prijavaIKupovina({ id: plan.id, nazivEn: plan.name, cena: plan.price, cenaEnterprise: plan.price, previewUrl: '/v8-secure-blue.webp' }, 'enterprise', plan.price)} />
@@ -866,7 +916,7 @@ const V8StockBerzaBase = () => {
         {/* 2B. $950 BESPOKE COMMISSION BANNER */}
         <V10BespokeCommissionBanner onCommissionClick={() => prijavaIKupovina({ id: 'bespoke_vault1_950', nazivEn: 'BESPOKE 30-SCENE 150MP EXCLUSIVE VAULT (48H TURNKEY)', cena: '950.00', cenaEnterprise: '950.00', previewUrl: '/v8-secure-blue.webp' }, 'enterprise', null)} />
 
-        {/* 3. ADMIN FORMA */}
+        {/* 3. ADMIN FORMA SA UŽIVO PREGLEDOM COVERA I SVIH MALIH SLIČICA */}
         {isAdmin && (
           <form onSubmit={dodajPaket} className="bg-[#121722] border-2 border-[#C5A059]/40 rounded-[2rem] p-6 md:p-8 mb-16 shadow-2xl max-w-5xl mx-auto">
             {nezasticeniPaketi.length > 0 && (
@@ -920,6 +970,74 @@ const V8StockBerzaBase = () => {
                 {isFree ? '⚡ FREE PACKAGE ($0.00)' : 'PAID DUAL-LICENSE PACKAGE'}
               </button>
             </div>
+
+            {/* 🔥 UŽIVO VIZUELNI PREGLED COVERA I SVIH MALIH SLIČICA SA BRISANJEM (BEZ DUPLIKATA!) 🔥 */}
+            <div className="mb-5 p-4 rounded-2xl bg-[#0B0E14] border border-[#C5A059]/40 space-y-4 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#F3E5AB]">
+                  👁️ UŽIVO PREGLED SLIKA PRE OBJAVE ({Math.min(primeriUrls.length, adminSlotLimit)}/{adminSlotLimit} SLOTS • DUPLIKATI BLOKIRANI)
+                </span>
+                {primeriUrls.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => { setPrimeriUrls([]); setUploadedFileKeys([]); }}
+                    className="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-600 text-red-200 hover:text-white text-[10px] font-black uppercase cursor-pointer"
+                  >
+                    Obriši sve male sličice
+                  </button>
+                )}
+              </div>
+
+              {previewUrl ? (
+                <div className="flex items-center gap-3">
+                  <div className="relative h-20 aspect-video rounded-xl overflow-hidden border border-[#C5A059]">
+                    <img src={toFastWebp(previewUrl, 400)} alt="Cover Preview" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => { setPreviewUrl(''); setCoverFileKey(''); }}
+                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center cursor-pointer"
+                      title="Ukloni Cover"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                  <span className="text-xs font-extrabold uppercase text-emerald-400">✓ Glavna Cover slika spremna</span>
+                </div>
+              ) : (
+                <div className="text-xs font-semibold text-slate-400">Još nije učitana glavna Cover slika.</div>
+              )}
+
+              <div className={`grid ${adminSlotLimit === 20 ? 'grid-cols-5 sm:grid-cols-10' : 'grid-cols-5 sm:grid-cols-10'} gap-2`}>
+                {Array.from({ length: adminSlotLimit }).map((_, idx) => {
+                  const thumbUrl = primeriUrls[idx];
+                  return thumbUrl ? (
+                    <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-[#C5A059] bg-black group">
+                      <img src={toFastWebp(thumbUrl, 240)} alt={`Slot ${idx + 1}`} className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => ukloniJednuSlicicuIzForme(idx)}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-md cursor-pointer"
+                        title="Izbaci ovu sličicu"
+                      >
+                        <X size={11} />
+                      </button>
+                      <span className="absolute bottom-0.5 left-1 text-[8px] font-black text-[#F3E5AB] bg-black/80 px-1 rounded">
+                        #{idx + 1}
+                      </span>
+                    </div>
+                  ) : (
+                    <div
+                      key={idx}
+                      onClick={() => galleryImagesRef.current && galleryImagesRef.current.click()}
+                      className="aspect-square rounded-xl border border-dashed border-white/15 hover:border-[#C5A059]/60 bg-[#121722]/60 flex flex-col items-center justify-center text-slate-500 cursor-pointer"
+                    >
+                      <span className="text-[9px] font-black">#{idx + 1}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
               <div className="flex flex-wrap gap-3">
                 <button type="button" onClick={() => mainImageRef.current.click()} className="bg-[#182030] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer"><UploadCloud size={16} className="text-[#C5A059]" /> {isUploading ? 'Uploading...' : previewUrl ? 'Cover Ready ✓' : 'Upload Cover'}</button>
@@ -972,7 +1090,6 @@ const V8StockBerzaBase = () => {
                 imageUrl: toFastWebp(paket.previewUrl, 600)
               };
 
-              // Pripremamo ceo niz URL-ova i odgovarajućih Mix objekata za Lightbox
               const validThumbItems = [];
               (paket.primeri || []).slice(0, cardSlotCount).forEach((u, i) => {
                 if (u) {

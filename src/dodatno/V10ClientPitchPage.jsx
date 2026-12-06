@@ -1,8 +1,8 @@
 // ============================================================================
 // FAJL: src/dodatno/V10ClientPitchPage.jsx
 // RUTA: /pitch/:pitchId
-// NAMENA: Brendirana B2B "Client Pitch & Approval" tabla sa 3x/5x 150MP lupom,
-//         diskretnom zaštitom pregleda i direktnim Checkout odobrenjem ($349 / $590)
+// NAMENA: Brendirana B2B "Client Pitch & Approval" tabla sa svim 150MP alatima,
+//         B2B Pro-Forma Quote generatorom za CFO/pravni tim i Checkout odobrenjem
 // ============================================================================
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -21,6 +21,7 @@ import { trackV8Action } from '../utils/analytics';
 import V8SecureCheckout from '../V8SecureCheckout';
 import LoginRequiredModal from '../LoginRequiredModal';
 import { FullScreenLightbox, toFastWebp } from './V10StockSharedUI';
+import V10CorporateQuoteGuideModal from './V10CorporateQuoteGuideModal';
 import {
   useV10CustomMixVault,
   MIX_PRICE_STANDARD,
@@ -298,13 +299,13 @@ export default function V10ClientPitchPage() {
           </div>
         </div>
 
-        {/* MREŽA IZABRANIH SCENA SA DISKRETNIM ZAŠTITNIM ŽIGOM + 3X/5X LUPOM */}
+        {/* MREŽA IZABRANIH SCENA SA DISKRETNIM ZAŠTITNIM ŽIGOM + SVI 150MP ALATI */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 className="text-sm sm:text-base font-black uppercase tracking-widest text-[#F3E5AB]">
             Curated Campaign Scenes ({scenes.length})
           </h2>
           <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-            <Search size={13} className="text-[#C5A059]" /> Click any scene to inspect in Full-Screen with 3x/5x 150MP Optical Loupe
+            <Search size={13} className="text-[#C5A059]" /> Click any scene for 3x/5x Loupe, Live Web Hero, CSS Palette &amp; 24m Jet Print Scale
           </span>
         </div>
 
@@ -323,7 +324,6 @@ export default function V10ClientPitchPage() {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 pointer-events-none"
                 />
 
-                {/* Diskretni zaštitni vodeni žig dok klijent ne licencira paket */}
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-30 group-hover:opacity-15 transition-opacity">
                   <span className="px-3 py-1 rounded border border-white/40 bg-black/40 text-[10px] font-black uppercase tracking-[0.28em] text-white -rotate-12">
                     V10 PITCH PREVIEW
@@ -335,7 +335,7 @@ export default function V10ClientPitchPage() {
                 </span>
 
                 <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-[#0B0E14]/90 border border-white/20 text-white text-[9px] font-extrabold uppercase tracking-wider flex items-center gap-1">
-                  <Search size={11} className="text-[#C5A059]" /> 3x/5x Loupe
+                  <Search size={11} className="text-[#C5A059]" /> 3x/5x Loupe &amp; Tools
                 </span>
               </div>
 
@@ -356,16 +356,28 @@ export default function V10ClientPitchPage() {
           ))}
         </div>
 
-        {/* ZAVRŠNI BOKS ZA IZBOR LICENCE I ODOBRENJE */}
-        <div className="rounded-[2rem] bg-[#111722] border-2 border-[#C5A059]/60 p-6 sm:p-9 shadow-2xl">
-          <h3 className="text-lg sm:text-2xl font-black uppercase text-white mb-2">
-            Finalize License Tier &amp; Unlock Unwatermarked 150MP Master ZIP
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-300 mb-6">
-            Upon approval, all {scenes.length} scenes are delivered without watermarks in 150MP Master Print JPG, 4K UHD JPG, and Web-Ready WebP with an official V10 Commercial License PDF.
-          </p>
+        {/* ZAVRŠNI BOKS ZA PRO-FORMA FAKTURU, IZBOR LICENCE I ODOBRENJE */}
+        <div className="rounded-[2rem] bg-[#111722] border-2 border-[#C5A059]/60 p-6 sm:p-9 shadow-2xl space-y-6">
+          <div>
+            <h3 className="text-lg sm:text-2xl font-black uppercase text-white mb-2">
+              Finalize License Tier &amp; Unlock Unwatermarked 150MP Master ZIP
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-300">
+              Upon approval, all {scenes.length} scenes are delivered without watermarks in 150MP Master Print JPG, 4K UHD JPG, and Web-Ready WebP with an official V10 Commercial License PDF.
+            </p>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          {/* 🔥 KORAK 1 I NA PITCH TABLI: KLIJENT MOŽE SAM SEBI DA SKINE PRO-FORMA PREDRAČUN I SPECIMEN UGOVOR 🔥 */}
+          <V10CorporateQuoteGuideModal
+            scenes={scenes}
+            mixCode={pitchData.mixCode || pitchId.toUpperCase()}
+            defaultEmail={currentUser?.email || pitchData.creatorEmail || ''}
+            priceStandard={priceStd}
+            priceEnterprise={priceEnt}
+            packageTitleOverride={`${pitchData.projectTitle || 'Approved Campaign Pitch'} (${scenes.length} Master 150MP Scenes) [${pitchData.mixCode || pitchId.toUpperCase()}]`}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <button
               type="button"
               onClick={() => setLicenseTier('standard')}

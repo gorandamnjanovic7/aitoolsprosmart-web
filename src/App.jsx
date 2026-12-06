@@ -125,6 +125,9 @@ import UniqueKeywords, { HIDDEN_UNIQUE_VAULT_ROUTE } from './hide/UniqueKeywords
 
 import V10ClientPitchPage from './dodatno/V10ClientPitchPage';
 
+//VIDEO
+import V10MotionAdStudio from './dodatno/V10MotionAdStudio';
+
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
   if (window.location.hash) { window.history.replaceState(null, '', window.location.pathname); }
@@ -748,11 +751,14 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/villa-page-5" element={<SovereignIslandMandates />} />
               {/* 🔥 REAL ESTATE & PENTHOUSES KITS (IMENA PO .JSX FAJLOVIMA) 🔥 */}
 
-
-              
               <Route path="/stock" element={<V8PageWrapper><V8StockBerza /></V8PageWrapper>} />
               <Route path="/stock-2" element={<V8PageWrapper><V8Stock2 /></V8PageWrapper>} /> 
-             <Route path="/pitch/:pitchId" element={<V8PageWrapper><V10ClientPitchPage /></V8PageWrapper>} />
+              <Route path="/pitch/:pitchId" element={<V8PageWrapper><V10ClientPitchPage /></V8PageWrapper>} />
+
+              {/* 🔥 COMMERCIAL MOTION VAULTS & BESPOKE VIDEO ADS STUDIO 🔥 */}
+              <Route path="/video-ads" element={<V8PageWrapper><V10MotionAdStudio /></V8PageWrapper>} />
+              <Route path="/motion-ads" element={<V8PageWrapper><V10MotionAdStudio /></V8PageWrapper>} />
+
               <Route path="/showroom" element={<V8PageWrapper><V8Showroom /></V8PageWrapper>} />
               <Route path="/terms" element={<V8PageWrapper><V8Terms /></V8PageWrapper>} />
               <Route path="/privacy" element={<V8PageWrapper><V8Privacy /></V8PageWrapper>} />

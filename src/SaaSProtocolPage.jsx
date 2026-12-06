@@ -1,9 +1,26 @@
-// POČETAK FAJLA: SaaSProtocolPage.jsx
+// POČETAK FAJLA: src/SaaSProtocolPage.jsx
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronRight, X, Upload, Trash2, Download, Eye, Sparkles, Loader2, Monitor, Tablet, Smartphone, Layers, LayoutGrid, Minus, Maximize2, Zap, ArrowLeft } from 'lucide-react';
-import { useNavigate, Link } from 'react-router-dom'; 
+import {
+  ChevronRight, Trash2, Download, Eye, Sparkles, Loader2,
+  Monitor, Tablet, Smartphone, Layers, Minus, Maximize2, Zap, ArrowLeft, Search
+} from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import html2canvas from 'html2canvas'; 
+import { AnimatePresence } from 'framer-motion';
+import html2canvas from 'html2canvas';
+
+import { auth } from './firebase';
+import { onAuthStateChanged } from 'firebase/auth';
+import V8SecureCheckout from './V8SecureCheckout';
+import LoginRequiredModal from './LoginRequiredModal';
+import V10BeforeAfter150MP from './dodatno/V10BeforeAfter150MP';
+import { FullScreenLightbox } from './dodatno/V10StockSharedUI';
+import V10CustomMixVaultDrawer, {
+  useV10CustomMixVault,
+  V10ScenePickButton,
+  V10CustomMixPromoStrip,
+  MIX_PRICE_STANDARD
+} from './dodatno/V10CustomMixVaultDrawer';
 
 // 🔥 VRAĆENE TVOJE ORIGINALNE KOORDINATE (VIŠE SE NE DIRAJU!) 🔥
 const SCENE_PRESETS = {
@@ -20,25 +37,25 @@ const DEFAULT_CALIBS = {
   phone: { top: 41.7, left: 80.2, width: 6.6, height: 28.4, transX: 21, transY: 1, rotX: 4.6, rotY: -18.6, rotZ: -0.7, skewX: -8.8, skewY: 14.3, perspective: 1250, originX: 0, originY: 0, scaleX: 1, scaleY: 1, borderRadius: 12 }
 };
 
-// Podaci za nove kartice sa tekstovima i bedževima
+// Podaci za kartice sa tekstovima i bedževima
 const MOCKUP_CARDS = [
-  { 
-    id: 1, 
-    image: "/bilbord_1.webp", 
+  {
+    id: 1,
+    image: "/bilbord_1.webp",
     alt: "Billboard Mockup",
     title: "Mega Billboard Environments",
     desc: "Showcase your brand on giant urban digital displays and high-traffic metropolitan setups. Perfect for massive outdoor advertising campaigns."
   },
-  { 
-    id: 2, 
-    image: "/wall1_2.webp", 
+  {
+    id: 2,
+    image: "/wall1_2.webp",
     alt: "Wall Mockup",
     title: "Corporate Wall Presentations",
     desc: "Luxury office interiors and minimalist architectural textures for premium B2B branding. Elevate your logo on high-end reception walls."
   },
-  { 
-    id: 3, 
-    image: "/glass_3.webp", 
+  {
+    id: 3,
+    image: "/glass_3.webp",
     alt: "Executive Plaque Mockup",
     title: "Executive Glass Plaques",
     desc: "Ultra-realistic glass and metal signage mockups for enterprise lobbies and executive suites. Crafted for absolute corporate prestige.",
@@ -47,13 +64,36 @@ const MOCKUP_CARDS = [
   }
 ];
 
+const normalizeAssetPath = (p) => {
+  if (!p || typeof p !== 'string') return '';
+  if (p.startsWith('http') || p.startsWith('/')) return p;
+  return `/${p}`;
+};
+
 // POČETAK FUNKCIJE: SaaSProtocolPage
 export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
   // POČETAK INICIJALIZACIJE STATE-A I REFOVA
-  const navigate = useNavigate(); 
-  const mockupRef = useRef(null); 
-  
-  // 🔥 PAMETNA DETEKCIJA ADMINA (Zamenjena striktna detekcija da bi radilo lokalno) 🔥
+  const navigate = useNavigate();
+  const mockupRef = useRef(null);
+
+  const {
+    mixItems,
+    isDrawerOpen,
+    setIsDrawerOpen,
+    isSceneInMix,
+    toggleSceneInMix,
+    removeSceneFromMix,
+    clearCustomMix
+  } = useV10CustomMixVault();
+
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (u) => setCurrentUser(u || null));
+    return () => unsub();
+  }, []);
+
+  // 🔥 PAMETNA DETEKCIJA ADMINA 🔥
   const [isAdminMode, setIsAdminMode] = useState(() => {
     return isAdmin === true || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || localStorage.getItem('v8_goran_mode') === 'true'));
   });
@@ -76,29 +116,53 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
 
   const [activeBg, setActiveBg] = useState("magnific_a-moody-lowkey-tech-scene_2994482255.png");
   const [calibs, setCalibs] = useState(SCENE_PRESETS["magnific_a-moody-lowkey-tech-scene_2994482255.png"]);
-  const [activeDeviceTab, setActiveDeviceTab] = useState('phone'); 
+  const [activeDeviceTab, setActiveDeviceTab] = useState('phone');
 
   const [laptopPreview, setLaptopPreview] = useState(null);
   const [ipadPreview, setIpadPreview] = useState(null);
   const [phonePreview, setPhonePreview] = useState(null);
-  const [isProcessing, setIsProcessing] = useState(false); 
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const [selectedImage, setSelectedImage] = useState(null);
+  // Napredni FullScreenLightbox state (menja stari obicni modal — daje Lupu, Web Hero, Color CSS, Print Scale i +Mix!)
+  const [lightboxState, setLightboxState] = useState({
+    isOpen: false,
+    images: [],
+    currentIndex: 0,
+    title: '',
+    mixItemsMeta: []
+  });
+
+  // Checkout state za Custom 20-Scene Mix Vault ($349 / $590) direktno sa ove stranice
+  const [mixCheckoutModal, setMixCheckoutModal] = useState({
+    isOpen: false,
+    paketId: null,
+    name: '',
+    price: MIX_PRICE_STANDARD,
+    licenseTier: 'standard',
+    previewUrl: '/bilbord_1.webp'
+  });
+
+  const [loginModal, setLoginModal] = useState({
+    isOpen: false,
+    pendingPayload: null,
+    pendingTier: 'standard',
+    pendingPrice: MIX_PRICE_STANDARD
+  });
 
   const [isDragging, setIsDragging] = useState(false);
-  const [dragDevice, setDragDevice] = useState(null); 
+  const [dragDevice, setDragDevice] = useState(null);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   // KRAJ INICIJALIZACIJE STATE-A I REFOVA
 
   // POČETAK FUNKCIJE: handleDragStart
   const handleDragStart = (e, device) => {
-    if (!isAdminMode) return; 
+    if (!isAdminMode) return;
     if (e.target.closest('button') || e.target.closest('label')) return;
-    
+
     e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
     setDragDevice(device);
-    setActiveDeviceTab(device); 
+    setActiveDeviceTab(device);
     setDragStart({ x: e.clientX, y: e.clientY });
   };
   // KRAJ FUNKCIJE: handleDragStart
@@ -108,17 +172,17 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
     if (!isDragging || !isAdminMode || !dragDevice) return;
     const dx = e.clientX - dragStart.x;
     const dy = e.clientY - dragStart.y;
-    const speed = 0.08; 
-    
-    setCalibs(prev => ({ 
-      ...prev, 
+    const speed = 0.08;
+
+    setCalibs(prev => ({
+      ...prev,
       [dragDevice]: {
         ...prev[dragDevice],
-        top: prev[dragDevice].top + dy * speed, 
-        left: prev[dragDevice].left + dx * speed 
+        top: prev[dragDevice].top + dy * speed,
+        left: prev[dragDevice].left + dx * speed
       }
     }));
-    
+
     setDragStart({ x: e.clientX, y: e.clientY });
   };
   // KRAJ FUNKCIJE: handleDragMove
@@ -169,7 +233,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
   // KRAJ FUNKCIJE: updateCalib
 
   // POČETAK FUNKCIJE: handlePurchaseAndDownload
-  // 🔥 SECURITY CHECKOUT LOGIKA 🔥
+  // 🔥 SECURITY CHECKOUT LOGIKA ($20 EXPORT) 🔥
   const handlePurchaseAndDownload = async () => {
     setIsProcessing(true);
     let paymentSuccess = false;
@@ -177,9 +241,9 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
     try {
       if (openCheckout) {
         const result = await openCheckout(20.00, `V10 Premium Mockup: ${activeBg}`);
-        paymentSuccess = result !== false; 
+        paymentSuccess = result !== false;
       } else {
-        await new Promise(resolve => setTimeout(resolve, 2000)); 
+        await new Promise(resolve => setTimeout(resolve, 2000));
         paymentSuccess = true;
       }
 
@@ -189,18 +253,18 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
 
       if (mockupRef.current) {
         const canvas = await html2canvas(mockupRef.current, {
-          scale: 2, 
-          useCORS: true, 
+          scale: 2,
+          useCORS: true,
           backgroundColor: '#000000',
         });
 
         const image = canvas.toDataURL("image/png", 1.0);
         const downloadLink = document.createElement('a');
         downloadLink.href = image;
-        downloadLink.download = `V10_Mockup_Export_${Date.now()}.png`; 
+        downloadLink.download = `V10_Mockup_Export_${Date.now()}.png`;
         downloadLink.click();
       }
-      
+
     } catch (error) {
       console.error("Payment failure:", error);
       alert("Payment authorization failed. Your transaction did not pass. Please verify your payment details and try again.");
@@ -210,13 +274,35 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
   };
   // KRAJ FUNKCIJE: handlePurchaseAndDownload
 
-  const currentDev = calibs[activeDeviceTab] || DEFAULT_CALIBS[activeDeviceTab]; 
+  // Checkout za Custom 20-Scene Mix Vault ($349 / $590)
+  const handleCheckoutCustomMixFromSaaS = (customPaketPayload, tier, priceStr) => {
+    const u = currentUser || auth.currentUser;
+    if (!u) {
+      setLoginModal({
+        isOpen: true,
+        pendingPayload: customPaketPayload,
+        pendingTier: tier,
+        pendingPrice: priceStr
+      });
+      return;
+    }
+    setMixCheckoutModal({
+      isOpen: true,
+      paketId: customPaketPayload.id,
+      name: customPaketPayload.nazivEn,
+      price: priceStr,
+      licenseTier: tier,
+      previewUrl: customPaketPayload.previewUrl || '/bilbord_1.webp'
+    });
+  };
 
-  // 🔥 DODATE TVOJE SLIKE U DRUGI RED 🔥
+  const currentDev = calibs[activeDeviceTab] || DEFAULT_CALIBS[activeDeviceTab];
+
+  // 🔥 TVOJE SLIKE U GALERIJI 🔥
   const galleryImages = [
     "magnific_premium-tech-setup-on-a-p_2994483605.png",
-    "magnific_a-highly-detailed-photore_2994474179.png", 
-    "/red_2_mocup_1.jpeg",                               
+    "magnific_a-highly-detailed-photore_2994474179.png",
+    "/red_2_mocup_1.jpeg",
     "/red_3_mocup_1.jpeg",
     "/14.jpeg",
     "/6.jpeg",
@@ -224,10 +310,69 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
     "/16.png"
   ];
 
+  // Meta objekti za Custom Mix i Lightbox za glavnu scenu i 3 Latest 150MP Releases kartice
+  const activeHeroSceneMixObj = {
+    uid: `saas_hero_${activeBg}`,
+    storeSection: 'SAAS MOCKUPS',
+    paketId: 'saas_multi_device_rig',
+    paketTitle: 'SaaS Multi-Device 150MP Rig',
+    volTitle: '3-DEVICE STUDIO',
+    slotLabel: 'HERO RIG',
+    imageUrl: normalizeAssetPath(activeBg)
+  };
+
+  const releaseCardsMixMeta = MOCKUP_CARDS.map((card, idx) => ({
+    uid: `saas_release_card_${card.id}`,
+    storeSection: '150MP MOCKUPS',
+    paketId: `saas_release_${card.id}`,
+    paketTitle: card.title,
+    volTitle: '150MP MASTER',
+    slotLabel: `REL #${idx + 1}`,
+    imageUrl: card.image
+  }));
+
+  // Uzorci za V10BeforeAfter150MP klizač (koristi tvoje postojeće slike sa ove stranice)
+  const beforeAfterSamples = [
+    {
+      id: 'saas_ba_1',
+      nazivEn: 'SaaS Multi-Device Studio Environment',
+      volTitle: '150MP RIG',
+      previewUrl: normalizeAssetPath(activeBg)
+    },
+    ...MOCKUP_CARDS.map((c) => ({
+      id: `saas_ba_card_${c.id}`,
+      nazivEn: c.title,
+      volTitle: '150MP OOH',
+      previewUrl: c.image
+    }))
+  ];
+
+  const openReleasesLightbox = (startIndex = 0) => {
+    setLightboxState({
+      isOpen: true,
+      images: MOCKUP_CARDS.map((c) => c.image),
+      currentIndex: startIndex,
+      title: 'Latest 150MP Mockup Releases',
+      mixItemsMeta: releaseCardsMixMeta
+    });
+  };
+
+  const openHeroSceneToolsLightbox = () => {
+    const allHeroAndGallery = [normalizeAssetPath(activeBg), ...MOCKUP_CARDS.map((c) => c.image)];
+    const allMeta = [activeHeroSceneMixObj, ...releaseCardsMixMeta];
+    setLightboxState({
+      isOpen: true,
+      images: allHeroAndGallery,
+      currentIndex: 0,
+      title: 'SaaS 150MP Environment Inspection',
+      mixItemsMeta: allMeta
+    });
+  };
+
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-300 font-sans selection:bg-amber-500 selection:text-black">
-      
-      {/* INLINE STILOVI ZA ANIMACIJE (DODATE MUNJA I PULSIRANJE SLIKE) */}
+
+      {/* INLINE STILOVI ZA ANIMACIJE */}
       <style>{`
         @keyframes geminiGlow {
           0% { background-position: 0% 50%; }
@@ -240,7 +385,6 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
           animation: geminiGlow 6s ease infinite;
         }
 
-        /* Pulsiranje slika koje "bodu oči" */
         @keyframes imgPulse {
           0%, 100% { transform: scale(1); filter: brightness(1); }
           50% { transform: scale(1.05); filter: brightness(1.15); }
@@ -249,7 +393,6 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
           animation: imgPulse 4s ease-in-out infinite;
         }
 
-        /* Žuta munja koja naglo blesne */
         @keyframes zapFlash {
           0%, 85%, 100% { opacity: 0; transform: scale(0.5); }
           88% { opacity: 1; transform: scale(1.3) rotate(15deg); filter: drop-shadow(0 0 20px #f59e0b); }
@@ -262,27 +405,25 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
         }
       `}</style>
 
-      {/* 🔥 TAJNA AKTIVACIJA ADMINA (DODATA NAZAD DA BI MOGAO RUČNO DA PALIŠ/GASIŠ) 🔥 */}
+      {/* 🔥 TAJNA AKTIVACIJA ADMINA 🔥 */}
       <div className="fixed bottom-4 left-4 z-[99999]">
-        <button 
-          onClick={toggleAdminMode} 
+        <button
+          onClick={toggleAdminMode}
           className={`px-3 py-1.5 rounded-lg text-[10px] uppercase font-mono tracking-widest transition-all border transform-gpu ${isAdminMode ? 'bg-amber-500 text-black border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]' : 'bg-zinc-900/80 hover:bg-amber-500 hover:text-black border-white/10 text-zinc-500'}`}
         >
           {isAdminMode ? "🔒 Zatvori V8 Panel" : "🛠️ Goran Mode"}
         </button>
       </div>
 
-      {/* 🔥 OMNI KONTROLNI V8 PANEL (PRIKAZUJE SE SAMO KAD JE UPALJEN ADMIN MODE) 🔥 */}
+      {/* 🔥 OMNI KONTROLNI V8 PANEL 🔥 */}
       {isAdminMode && (
         <div className="fixed top-24 right-6 bg-[#0a0a0a]/95 backdrop-blur-xl border-2 border-amber-500 p-5 rounded-2xl z-[999999] text-xs text-amber-500 shadow-[0_0_40px_rgba(245,158,11,0.4)] w-80 font-mono flex flex-col max-h-[80vh] transition-all duration-300">
-          
-          {/* HEADER PANELA SA DUGMETOM ZA MINIMIZACIJU */}
           <div className={`flex justify-between items-center ${isCalibratorMinimized ? '' : 'mb-4 border-b border-amber-500/20 pb-3'}`}>
             <h3 className="font-black text-white text-sm uppercase flex items-center gap-2 m-0">
               <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
               V8 Master Calibrator
             </h3>
-            <button 
+            <button
               onClick={() => setIsCalibratorMinimized(!isCalibratorMinimized)}
               className="text-zinc-500 hover:text-amber-500 bg-black/50 p-1.5 rounded-md border border-white/10 hover:border-amber-500/50 transition-all"
               title={isCalibratorMinimized ? "Maksimiziraj" : "Minimiziraj"}
@@ -291,7 +432,6 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
             </button>
           </div>
 
-          {/* SADRŽAJ PANELA (PRIKAZUJE SE SAMO KAD NIJE MINIMIZIRAN) */}
           {!isCalibratorMinimized && (
             <div className="overflow-y-auto custom-scrollbar flex-1 pr-2">
               <div className="flex gap-1 mb-4 bg-black/50 p-1 rounded-lg border border-white/10">
@@ -315,7 +455,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                   <label className="block mb-1 text-[10px] text-white">Leva Ivica (Left): {currentDev.left.toFixed(1)}%</label>
                   <input type="range" min="0" max="100" step="0.1" value={currentDev.left} onChange={(e) => updateCalib('left', parseFloat(e.target.value))} className="w-full accent-amber-500" />
                 </div>
-                
+
                 <div className="h-px w-full bg-amber-500/20 my-2"></div>
 
                 <div>
@@ -326,20 +466,20 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                   <label className="block mb-1 text-[10px] text-green-400">Visina (Pomiče DONJU ivicu): {currentDev.height.toFixed(1)}%</label>
                   <input type="range" min="1" max="60" step="0.1" value={currentDev.height} onChange={(e) => updateCalib('height', parseFloat(e.target.value))} className="w-full accent-green-500" />
                 </div>
-                
+
                 <div className="h-px w-full bg-amber-500/20 my-2"></div>
 
                 <div><label className="block mb-1 text-[10px] text-purple-400">Rotate Z (Levo/Desno): {currentDev.rotZ}deg</label><input type="range" min="-45" max="45" step="0.1" value={currentDev.rotZ} onChange={(e) => updateCalib('rotZ', parseFloat(e.target.value))} className="w-full accent-purple-500" /></div>
                 <div><label className="block mb-1 text-[10px] text-amber-300">Rotate Y (Perspektiva zida): {currentDev.rotY}deg</label><input type="range" min="-45" max="45" step="0.1" value={currentDev.rotY} onChange={(e) => updateCalib('rotY', parseFloat(e.target.value))} className="w-full accent-amber-400" /></div>
                 <div><label className="block mb-1 text-[10px] text-amber-300">Rotate X (Naginjanje ekrana): {currentDev.rotX}deg</label><input type="range" min="-45" max="45" step="0.1" value={currentDev.rotX} onChange={(e) => updateCalib('rotX', parseFloat(e.target.value))} className="w-full accent-amber-400" /></div>
-                
+
                 <div className="bg-amber-500/10 p-2 rounded border border-amber-500/30">
                   <label className="block mb-1 text-[10px] text-amber-300 font-bold">Skew X (Uvlači gornju ivicu!): {currentDev.skewX}deg</label>
                   <input type="range" min="-30" max="30" step="0.1" value={currentDev.skewX} onChange={(e) => updateCalib('skewX', parseFloat(e.target.value))} className="w-full accent-amber-400" />
                 </div>
-                
+
                 <div><label className="block mb-1 text-[10px] text-amber-300">Skew Y: {currentDev.skewY}deg</label><input type="range" min="-30" max="30" step="0.1" value={currentDev.skewY} onChange={(e) => updateCalib('skewY', parseFloat(e.target.value))} className="w-full accent-amber-400" /></div>
-                
+
                 <div className="h-px w-full bg-amber-500/20 my-2"></div>
 
                 <div className="bg-emerald-500/10 p-2 rounded border border-emerald-500/30">
@@ -353,40 +493,13 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                 <div><label className="block mb-1 text-[10px] text-cyan-400">Trans Y: {currentDev.transY}px</label><input type="range" min="-100" max="100" step="1" value={currentDev.transY} onChange={(e) => updateCalib('transY', parseFloat(e.target.value))} className="w-full accent-cyan-500" /></div>
                 <div><label className="block mb-1 text-[10px] text-blue-400">Perspective: {currentDev.perspective}px</label><input type="range" min="100" max="4000" step="10" value={currentDev.perspective} onChange={(e) => updateCalib('perspective', parseFloat(e.target.value))} className="w-full accent-blue-500" /></div>
               </div>
-              
+
               <div className="mt-4 p-3 bg-black rounded-lg border border-amber-500/30 text-[10px] break-all select-all custom-scrollbar overflow-x-hidden overflow-y-auto max-h-24">
                 <div className="text-white font-bold mb-1">/* Copy into SCENE_PRESETS: */</div>
                 "{activeBg}": {JSON.stringify(calibs)}
               </div>
             </div>
           )}
-        </div>
-      )}
-
-      {/* FULL SCREEN IMAGE MODAL */}
-      {selectedImage && (
-        <div 
-          className="fixed inset-0 z-[999] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 transition-all duration-300 cursor-zoom-out"
-          onClick={() => setSelectedImage(null)}
-        >
-          <button 
-            className="fixed top-10 right-6 md:top-20 md:right-20 text-amber-500 hover:text-black bg-black/60 backdrop-blur-md hover:bg-amber-500 border-2 border-amber-500/50 p-4 rounded-full transition-all z-[1000] cursor-pointer shadow-[0_0_30px_rgba(245,158,11,0.5)]"
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedImage(null);
-            }}
-          >
-            <X className="w-8 h-8 md:w-10 md:h-10" />
-          </button>
-
-          <div className="relative max-w-[1920px] w-full max-h-[95vh] flex items-center justify-center">
-            <img 
-              src={selectedImage} 
-              alt="Fullscreen Preview" 
-              className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-[0_0_80px_rgba(245,158,11,0.15)] cursor-default"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </div>
         </div>
       )}
 
@@ -405,38 +518,59 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
             Test Your Design In <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-600">150MP Reality</span>
           </h1>
-          
+
           {/* 🔥 ORIGINALNI TEKST NA SRPSKOM 🔥 */}
           <p className="text-zinc-400 text-sm md:text-base max-w-xl mx-auto mb-8 font-light">
             Dizajneri, ubacite vaš PNG/JPG skrinšot direktno na ekrane uređaja. Ako vam se svidi rezultat, aktivirajte Secure Checkout od 20$ i sistem će automatski generisati premium render visoke rezolucije za vaš portfolio.
           </p>
 
-          <div className="mt-8 mb-4 flex justify-center">
-            <Link 
+          <div className="mt-8 mb-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
               to="/standard-mocup"
               onClick={() => localStorage.setItem('v8_active_mocup_tab', 'ultra2')}
               className="inline-flex items-center justify-center bg-amber-500 text-black font-black uppercase tracking-widest text-xs px-8 py-3.5 rounded-xl hover:bg-amber-400 hover:scale-105 transition-all shadow-[0_0_20px_rgba(245,158,11,0.3)]"
             >
               PREMIUM DEVICES <ChevronRight size={16} className="ml-1" />
             </Link>
+
+            <button
+              type="button"
+              onClick={() => setIsDrawerOpen(true)}
+              className="inline-flex items-center justify-center gap-2 bg-[#0f1726] hover:bg-[#19263e] text-[#F3E5AB] border border-[#C5A059]/60 font-black uppercase tracking-widest text-xs px-6 py-3.5 rounded-xl transition-all cursor-pointer shadow-lg"
+            >
+              <Layers size={15} className="text-[#C5A059]" />
+              <span>Custom Mix Cart &amp; Client Pitch ({mixItems.length}/20)</span>
+            </button>
           </div>
         </div>
 
+        {/* 🔥 B2B MIX & MATCH + CLIENT PITCH PROMO TRAKA 🔥 */}
+        <div className="max-w-5xl mx-auto text-left">
+          <V10CustomMixPromoStrip
+            mixCount={mixItems.length}
+            onOpenDrawer={() => setIsDrawerOpen(true)}
+          />
+        </div>
+
         {/* MOCKUP RADNI PROSTOR */}
-        <div className="relative z-10 w-full max-w-5xl mx-auto mt-6 border border-white/5 bg-[#0d0d0d] rounded-2xl overflow-hidden shadow-2xl group">
-          
-          {/* HUD PANEL */}
-          <div className="absolute top-4 left-4 right-4 z-30 flex flex-wrap justify-between items-center gap-3 bg-black/80 backdrop-blur-md border border-white/10 p-3 rounded-xl shadow-lg">
-            <div className="flex items-center gap-2">
+        <div className="relative z-10 w-full max-w-5xl mx-auto mt-2 border border-white/5 bg-[#0d0d0d] rounded-2xl overflow-hidden shadow-2xl group">
+
+          {/* HUD PANEL SA DODATIM "+ MIX" I "150MP TOOLS (LUPA / WEB HERO / COLORS / SCALE)" */}
+          <div className="absolute top-4 left-4 right-4 z-30 flex flex-wrap justify-between items-center gap-2.5 bg-black/80 backdrop-blur-md border border-white/10 p-3 rounded-xl shadow-lg">
+            <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-3 bg-amber-500 rounded-full animate-ping"></span>
               <span className="text-zinc-200 text-xs font-bold uppercase tracking-wider font-mono">
                 Live Preview Model Active
               </span>
+              <V10ScenePickButton
+                selected={isSceneInMix(activeHeroSceneMixObj.uid)}
+                onToggle={() => toggleSceneInMix(activeHeroSceneMixObj)}
+              />
             </div>
-            
-            <div className="flex items-center gap-3">
+
+            <div className="flex flex-wrap items-center gap-2.5">
               {(laptopPreview && ipadPreview && phonePreview) && (
-                <button 
+                <button
                   onClick={handlePurchaseAndDownload}
                   disabled={isProcessing}
                   className={`bg-gradient-to-r from-amber-500 to-amber-600 text-black font-black text-xs uppercase tracking-widest px-5 py-2.5 rounded-lg hover:from-amber-400 hover:to-amber-500 transition-all shadow-[0_0_20px_rgba(245,158,11,0.3)] flex items-center gap-2 ${isProcessing ? 'opacity-70 cursor-wait' : ''}`}
@@ -448,35 +582,45 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                   )}
                 </button>
               )}
-              <button 
+
+              <button
+                type="button"
+                onClick={openHeroSceneToolsLightbox}
+                className="bg-[#121928] border border-[#C5A059]/60 hover:bg-[#C5A059] text-[#F3E5AB] hover:text-[#0B0E14] font-black text-[11px] uppercase tracking-wider px-3.5 py-2.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
+                title="Open 3x/5x 150MP Loupe, Live Web Hero, Color/CSS & Print Scale"
+              >
+                <Search className="w-3.5 h-3.5" /> 150MP Tools (Loupe / Hero / CSS)
+              </button>
+
+              <button
                 onClick={() => navigate('/standard-mocup')}
-                className="bg-zinc-900 border border-white/10 hover:border-amber-500/50 hover:text-white text-zinc-400 font-bold text-xs uppercase tracking-widest px-4 py-2.5 rounded-lg transition-all flex items-center gap-2"
+                className="bg-zinc-900 border border-white/10 hover:border-amber-500/50 hover:text-white text-zinc-400 font-bold text-xs uppercase tracking-widest px-4 py-2.5 rounded-lg transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Eye className="w-4 h-4" /> Premium Cinematic Video
               </button>
             </div>
           </div>
 
-          {/* 🔥 MOUNT RENDER MATRICA 🔥 */}
+          {/* 🔥 MOUNT RENDER MATRICA (TVOJE KOORDINATE NETAKNUTE) 🔥 */}
           <div ref={mockupRef} className="relative w-full h-auto bg-black">
-            <img 
-              src={activeBg} 
-              alt="Active Premium Tech Environment" 
+            <img
+              src={activeBg}
+              alt="Active Premium Tech Environment"
               className="w-full h-auto object-cover relative z-0 pointer-events-none select-none"
-              crossOrigin="anonymous" 
+              crossOrigin="anonymous"
             />
-            
+
             {/* 🔥 LAPTOP LIVE SLOT 🔥 */}
-            <div 
+            <div
               className={`absolute z-10 overflow-hidden flex items-center justify-center group/screen ${laptopPreview ? 'shadow-[inset_0_0_20px_rgba(0,0,0,0.9)] bg-black' : 'border border-transparent hover:border-dashed hover:border-amber-500/40 hover:bg-amber-500/10 hover:backdrop-blur-[2px] transition-all duration-300'} ${isDragging && dragDevice === 'laptop' ? '!transition-none' : ''}`}
               onPointerDown={(e) => handleDragStart(e, 'laptop')}
               onPointerMove={handleDragMove}
               onPointerUp={handleDragEnd}
               onPointerCancel={handleDragEnd}
-              style={{ 
-                top: `${calibs.laptop.top}%`, 
-                left: `${calibs.laptop.left}%`, 
-                width: `${calibs.laptop.width}%`, 
+              style={{
+                top: `${calibs.laptop.top}%`,
+                left: `${calibs.laptop.left}%`,
+                width: `${calibs.laptop.width}%`,
                 height: `${calibs.laptop.height}%`,
                 borderRadius: `${calibs.laptop.borderRadius || 0}px`,
                 transformOrigin: `${calibs.laptop.originX}% ${calibs.laptop.originY}%`,
@@ -500,16 +644,16 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
             </div>
 
             {/* 🔥 IPAD LIVE SLOT 🔥 */}
-            <div 
+            <div
               className={`absolute z-20 overflow-hidden flex items-center justify-center group/screen ${ipadPreview ? 'shadow-[inset_0_0_20px_rgba(0,0,0,0.9)] bg-black' : 'border border-transparent hover:border-dashed hover:border-amber-500/40 hover:bg-amber-500/10 hover:backdrop-blur-[2px] transition-all duration-300'} ${isDragging && dragDevice === 'ipad' ? '!transition-none' : ''}`}
               onPointerDown={(e) => handleDragStart(e, 'ipad')}
               onPointerMove={handleDragMove}
               onPointerUp={handleDragEnd}
               onPointerCancel={handleDragEnd}
-              style={{ 
-                top: `${calibs.ipad.top}%`, 
-                left: `${calibs.ipad.left}%`, 
-                width: `${calibs.ipad.width}%`, 
+              style={{
+                top: `${calibs.ipad.top}%`,
+                left: `${calibs.ipad.left}%`,
+                width: `${calibs.ipad.width}%`,
                 height: `${calibs.ipad.height}%`,
                 borderRadius: `${calibs.ipad.borderRadius || 0}px`,
                 transformOrigin: `${calibs.ipad.originX}% ${calibs.ipad.originY}%`,
@@ -533,16 +677,16 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
             </div>
 
             {/* 🔥 PHONE LIVE SLOT 🔥 */}
-            <div 
+            <div
               className={`absolute z-30 overflow-hidden flex items-center justify-center group/screen ${phonePreview ? 'shadow-[inset_0_0_10px_rgba(0,0,0,0.9)] bg-black' : 'border border-transparent hover:border-dashed hover:border-amber-500/40 hover:bg-amber-500/10 hover:backdrop-blur-[2px] transition-all duration-300'} ${isDragging && dragDevice === 'phone' ? '!transition-none' : ''}`}
               onPointerDown={(e) => handleDragStart(e, 'phone')}
               onPointerMove={handleDragMove}
               onPointerUp={handleDragEnd}
               onPointerCancel={handleDragEnd}
-              style={{ 
-                top: `${calibs.phone.top}%`, 
-                left: `${calibs.phone.left}%`, 
-                width: `${calibs.phone.width}%`, 
+              style={{
+                top: `${calibs.phone.top}%`,
+                left: `${calibs.phone.left}%`,
+                width: `${calibs.phone.width}%`,
                 height: `${calibs.phone.height}%`,
                 borderRadius: `${calibs.phone.borderRadius || 0}px`,
                 transformOrigin: `${calibs.phone.originX}% ${calibs.phone.originY}%`,
@@ -572,7 +716,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
       {/* GALERIJA POZADINA ZA PROMENU SCENE */}
       <section className="py-12 px-6 bg-[#0a0a0a] border-t border-white/5 relative">
         <div className="max-w-6xl mx-auto">
-          
+
           <div className="text-center mb-10">
             <h3 className="text-xl md:text-2xl font-black text-white uppercase tracking-widest">
               Select Another Presentation Base
@@ -584,21 +728,40 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
 
           {/* OBUHVAĆEN CELOKUPAN GRID SA ZAKLJUČANIM "IN PROGRESS" SLOJEM (OSIM AKO SI ADMIN) */}
           <div className="relative w-full rounded-2xl overflow-hidden mb-10 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
-            
+
             <div className={`grid grid-cols-2 md:grid-cols-4 gap-6 ${!isAdminMode ? 'pointer-events-none opacity-20 grayscale blur-[4px]' : ''}`}>
-              {galleryImages.map((img, idx) => (
-                <div key={idx} onClick={() => changeScene(img)} className={`relative aspect-[16/10] bg-zinc-900 rounded-xl overflow-hidden border-2 transition-all duration-300 group cursor-pointer ${activeBg === img ? 'border-amber-500 scale-95 shadow-[0_0_20px_rgba(245,158,11,0.2)]' : 'border-white/5 hover:border-white/20'}`}>
-                  <img src={img} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt={`Scene Setup ${idx}`} />
-                  <div className="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors flex items-center justify-center">
-                    <span className="bg-black/80 backdrop-blur-sm text-[9px] text-zinc-300 font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity">
-                      Load Scene
-                    </span>
+              {galleryImages.map((img, idx) => {
+                const mixSceneObj = {
+                  uid: `saas_gallery_${idx + 1}_${img}`,
+                  storeSection: 'SAAS MOCKUPS',
+                  paketId: `saas_base_${idx + 1}`,
+                  paketTitle: `SaaS Multi-Device Base #${idx + 1}`,
+                  volTitle: '150MP RIG',
+                  slotLabel: `#${idx + 1}`,
+                  imageUrl: normalizeAssetPath(img)
+                };
+
+                return (
+                  <div key={idx} onClick={() => changeScene(img)} className={`relative aspect-[16/10] bg-zinc-900 rounded-xl overflow-hidden border-2 transition-all duration-300 group cursor-pointer ${activeBg === img ? 'border-amber-500 scale-95 shadow-[0_0_20px_rgba(245,158,11,0.2)]' : 'border-white/5 hover:border-white/20'}`}>
+                    <img src={img} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt={`Scene Setup ${idx}`} />
+                    {isAdminMode && (
+                      <V10ScenePickButton
+                        compact
+                        selected={isSceneInMix(mixSceneObj.uid)}
+                        onToggle={() => toggleSceneInMix(mixSceneObj)}
+                        className="absolute top-2 left-2"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors flex items-center justify-center">
+                      <span className="bg-black/80 backdrop-blur-sm text-[9px] text-zinc-300 font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity">
+                        Load Scene
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
-            {/* APSOLUTNI OVERLAY PREKO CELOG GRIDA - PRIKAZUJE SE SAMO KORISNICIMA, GORAN GA NE VIDI */}
             {!isAdminMode && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm z-10 cursor-not-allowed">
                 <h2 className="text-amber-500 font-black uppercase tracking-[0.3em] text-4xl md:text-6xl drop-shadow-2xl">
@@ -613,7 +776,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
 
           {/* STANDARD DEVICE DUGME ISPOD GRIDA */}
           <div className="text-center flex justify-center mb-8">
-            <Link 
+            <Link
               to="/standard-mocup"
               onClick={() => localStorage.setItem('v8_active_mocup_tab', 'ultra1')}
               className="inline-flex items-center justify-center bg-transparent border border-zinc-800 hover:border-amber-500 hover:text-white text-zinc-500 font-bold uppercase tracking-widest text-[10px] md:text-xs px-8 py-3.5 rounded-full transition-all"
@@ -624,119 +787,137 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
 
         </div>
 
-        {/* 🔥 TANKA HORIZONTALNA LINIJA DUŽ CELOG EKRANA/KONTEJNERA 🔥 */}
         <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-zinc-700 to-transparent"></div>
       </section>
 
-      {/* 🔥 BOX PROŠIREN PO DUŽINI, POVEĆAN PO VISINI, IZDVOJENA DONJA IVICA + DODATA GEMINI ANIMACIJA 🔥 */}
+      {/* 🔥 INTERAKTIVNI 4K vs 150MP BEFORE/AFTER KLIZAČ + LATEST 150MP RELEASES SA SVIH 5 ALATA 🔥 */}
       <section className="py-16 px-4 md:px-8 flex flex-col items-center">
-        
-        {/* 🔥 STRELICA ZA POVRATAK NAZAD 🔥 */}
+
+        {/* STRELICA ZA POVRATAK NAZAD */}
         <div className="w-full max-w-[1400px] flex justify-start mb-6 px-2">
-          <button 
-            onClick={() => navigate(-1)} 
-            className="flex items-center justify-center bg-[#0a0a0a]/80 hover:bg-amber-500 text-zinc-400 hover:text-black border border-white/10 hover:border-amber-500 p-3 rounded-full transition-all shadow-lg hover:scale-105"
+          <button
+            onClick={() => navigate(-1)}
+            className="flex items-center justify-center bg-[#0a0a0a]/80 hover:bg-amber-500 text-zinc-400 hover:text-black border border-white/10 hover:border-amber-500 p-3 rounded-full transition-all shadow-lg hover:scale-105 cursor-pointer"
             title="Go Back"
           >
             <ArrowLeft size={20} strokeWidth={3} />
           </button>
         </div>
 
+        {/* 🔥 V10 150MP PRINT PROOF KLIZAČ (450% EXTREME CROP) 🔥 */}
+        <div className="w-full max-w-[1400px] mb-10">
+          <V10BeforeAfter150MP
+            paketi={beforeAfterSamples}
+            sectionLabel="SAAS & OOH 150MP MOCKUP ENGINE"
+            fallbackImage="/bilbord_1.webp"
+          />
+        </div>
+
         <div className="max-w-[1400px] mx-auto w-full min-h-[600px] relative p-[2px] rounded-t-3xl overflow-hidden">
-          {/* Animirani Gemini okvir iza providnog panela */}
           <div className="absolute inset-0 gemini-border-animation z-0"></div>
-          
-          {/* Unutrašnji providni deo sa odsečenom donjom ivicom */}
+
           <div className="w-full h-full min-h-[596px] bg-[#050505] rounded-t-[22px] border-l border-r border-t border-transparent z-10 relative flex flex-col items-center px-4 md:px-10 py-20">
-            
-            {/* NOVI NASLOV SA 150MP U NARANDŽASTOJ */}
-            <h2 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter mb-20 text-center drop-shadow-xl">
+
+            <h2 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter mb-6 text-center drop-shadow-xl">
               Latest <span className="text-amber-500 drop-shadow-[0_0_20px_rgba(245,158,11,0.6)]">150MP</span> Releases
             </h2>
+            <p className="text-xs sm:text-sm text-zinc-400 mb-14 text-center max-w-2xl">
+              Click any card below to inspect with <strong className="text-amber-400">3x/5x 150MP Loupe</strong>, <strong className="text-fuchsia-300">Live Web Hero</strong>, <strong className="text-emerald-300">HEX/CSS Palette</strong> &amp; <strong className="text-sky-300">24m VIP Jet Scale</strong> — or click <strong className="text-[#F3E5AB]">+ Mix</strong> to add to your custom 20-scene bundle.
+            </p>
 
-            {/* KARTICE ZA SLIKE 16:9 SA GEMINI ANIMACIJOM OKVIRA I PULSIRAJUĆIM SLIKAMA */}
+            {/* KARTICE ZA SLIKE 16:9 SA "+ MIX" DUGMETOM I NAPREDNIM 150MP LIGHTBOX-OM */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 w-full mb-20">
-              {MOCKUP_CARDS.map((card, index) => (
-                <div key={card.id} className="relative p-[2px] rounded-2xl overflow-hidden flex flex-col shadow-2xl group">
-                  {/* GEMINI ANIMACIJA NA KARTICI */}
-                  <div className="absolute inset-0 gemini-border-animation z-0"></div>
-                  
-                  {/* UNUTRAŠNJOST KARTICE (minimalan p-2 kako bi slika bila što veća) */}
-                  <div className="bg-[#0a0a0a] rounded-[14px] p-2 flex flex-col flex-grow z-10 relative">
-                    
-                    {/* MAKSIMALNO PROŠIREN SLIKA PLACEHOLDER 16:9 SA TVOJIM SLIKAMA (DODAT ONCLICK ZA FULL SCREEN MODAL) */}
-                    <div 
-                      className="w-full aspect-video border border-amber-500/30 rounded-[10px] bg-[#050505] mb-4 flex items-center justify-center overflow-hidden relative cursor-pointer"
-                      onClick={() => setSelectedImage(card.image)}
-                    >
-                      {/* ŽUTA MUNJA KOJA BLESNE */}
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
-                        <Zap 
-                          className="text-amber-500 fill-amber-500 animate-zap-flash w-16 h-16 opacity-0"
-                          style={{ animationDelay: `${index * 1.5}s` }} 
+              {MOCKUP_CARDS.map((card, index) => {
+                const cardMixMeta = releaseCardsMixMeta[index];
+                return (
+                  <div key={card.id} className="relative p-[2px] rounded-2xl overflow-hidden flex flex-col shadow-2xl group">
+                    <div className="absolute inset-0 gemini-border-animation z-0"></div>
+
+                    <div className="bg-[#0a0a0a] rounded-[14px] p-2 flex flex-col flex-grow z-10 relative">
+
+                      <div
+                        className="w-full aspect-video border border-amber-500/30 rounded-[10px] bg-[#050505] mb-4 flex items-center justify-center overflow-hidden relative cursor-zoom-in"
+                        onClick={() => openReleasesLightbox(index)}
+                      >
+                        {/* "+ MIX" DUGME NA SVAKOJ KARTICI */}
+                        <V10ScenePickButton
+                          selected={isSceneInMix(cardMixMeta.uid)}
+                          onToggle={() => toggleSceneInMix(cardMixMeta)}
+                          className="absolute top-3 left-3"
+                        />
+
+                        {/* ŽUTA MUNJA KOJA BLESNE */}
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
+                          <Zap
+                            className="text-amber-500 fill-amber-500 animate-zap-flash w-16 h-16 opacity-0"
+                            style={{ animationDelay: `${index * 1.5}s` }}
+                          />
+                        </div>
+
+                        {/* Oznake NEW i HOT */}
+                        <div className="absolute top-3 right-3 flex gap-2 z-20">
+                          {card.isNew && (
+                            <span className="bg-amber-500 text-black text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest animate-pulse">
+                              NEW
+                            </span>
+                          )}
+                          {card.isHot && (
+                            <span className="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest">
+                              HOT
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Bedž za 150MP alate u donjem desnom uglu */}
+                        <span className="absolute bottom-2.5 right-2.5 z-20 px-2.5 py-1 rounded-lg bg-black/85 border border-amber-500/40 text-[#F3E5AB] text-[9px] font-black uppercase tracking-wider flex items-center gap-1">
+                          <Search size={11} className="text-amber-400" /> 3x/5x Loupe • Hero • CSS • Scale
+                        </span>
+
+                        <img
+                          src={card.image}
+                          alt={card.alt}
+                          className="w-full h-full object-cover animate-img-pulse"
+                          style={{ animationDelay: `${index * 0.5}s` }}
                         />
                       </div>
 
-                      {/* Oznake NEW i HOT za treću sliku */}
-                      <div className="absolute top-3 right-3 flex gap-2 z-20">
-                        {card.isNew && (
-                          <span className="bg-amber-500 text-black text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest animate-pulse">
-                            NEW
-                          </span>
-                        )}
-                        {card.isHot && (
-                          <span className="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest">
-                            HOT
-                          </span>
-                        )}
+                      <div className="flex-grow flex flex-col gap-2 px-2 pb-2">
+                        <h3 className="text-white font-black text-lg uppercase tracking-wider">{card.title}</h3>
+                        <p className="text-zinc-400 text-xs leading-relaxed font-light">{card.desc}</p>
                       </div>
 
-                      {/* Slika koja suptilno pulsira */}
-                      <img 
-                        src={card.image} 
-                        alt={card.alt} 
-                        className="w-full h-full object-cover animate-img-pulse" 
-                        style={{ animationDelay: `${index * 0.5}s` }}
-                      />
                     </div>
-                    
-                    {/* TEKST KARTICE */}
-                    <div className="flex-grow flex flex-col gap-2 px-2 pb-2">
-                      <h3 className="text-white font-black text-lg uppercase tracking-wider">{card.title}</h3>
-                      <p className="text-zinc-400 text-xs leading-relaxed font-light">{card.desc}</p>
-                    </div>
-
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
-            {/* 🔥 AŽURIRANI DUGMIĆI ZA NAVIGACIJU 🔥 */}
+            {/* DUGMIĆI ZA NAVIGACIJU */}
             <div className="flex flex-wrap justify-center gap-4 mt-auto">
-              <button 
+              <button
                 onClick={() => {
                   localStorage.setItem('v8_active_mocup_tab', 'ultra3');
                   navigate('/standard-mocup');
                 }}
-                className="bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm uppercase tracking-widest py-4 px-8 rounded-2xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                className="bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm uppercase tracking-widest py-4 px-8 rounded-2xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
               >
                 Billboard Mockups
               </button>
-              <button 
+              <button
                 onClick={() => {
                   localStorage.setItem('v8_active_mocup_tab', 'ultra4');
                   navigate('/standard-mocup');
                 }}
-                className="bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm uppercase tracking-widest py-4 px-8 rounded-2xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                className="bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm uppercase tracking-widest py-4 px-8 rounded-2xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
               >
                 Wall Mockups
               </button>
-              <button 
+              <button
                 onClick={() => {
                   localStorage.setItem('v8_active_mocup_tab', 'ultra5');
                   navigate('/standard-mocup');
                 }}
-                className="bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm uppercase tracking-widest py-4 px-8 rounded-2xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                className="bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm uppercase tracking-widest py-4 px-8 rounded-2xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
               >
                 Executive Plaque Mockups
               </button>
@@ -746,7 +927,69 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
         </div>
       </section>
 
+      {/* 🔥 NAPREDNI FULLSCREEN LIGHTBOX (LUPA + WEB HERO + COLOR CSS + JET SCALE + MIX) 🔥 */}
+      {lightboxState.isOpen && (
+        <FullScreenLightbox
+          images={lightboxState.images}
+          currentIndex={lightboxState.currentIndex}
+          title={lightboxState.title}
+          mixItemsMeta={lightboxState.mixItemsMeta}
+          onSelectIndex={(idx) => setLightboxState((prev) => ({ ...prev, currentIndex: idx }))}
+          onClose={() => setLightboxState((prev) => ({ ...prev, isOpen: false }))}
+        />
+      )}
+
+      {/* 🔥 ZAJEDNIČKA CUSTOM 20-SCENE MIX FIOKA + CLIENT PITCH LINK GENERATOR 🔥 */}
+      <V10CustomMixVaultDrawer
+        mixItems={mixItems}
+        isOpen={isDrawerOpen}
+        onOpen={() => setIsDrawerOpen(true)}
+        onClose={() => setIsDrawerOpen(false)}
+        onRemoveItem={removeSceneFromMix}
+        onClearAll={clearCustomMix}
+        currentUserEmail={currentUser?.email || ''}
+        onCheckoutCustomMix={handleCheckoutCustomMixFromSaaS}
+      />
+
+      <LoginRequiredModal
+        isOpen={loginModal.isOpen}
+        onClose={() => setLoginModal((prev) => ({ ...prev, isOpen: false }))}
+        packageName={loginModal.pendingPayload?.nazivEn || 'Custom 20-Scene Mix Vault'}
+        price={loginModal.pendingPrice}
+        onLoginSuccess={(u) => {
+          setCurrentUser(u);
+          const payload = loginModal.pendingPayload;
+          const tier = loginModal.pendingTier;
+          const pr = loginModal.pendingPrice;
+          setLoginModal((prev) => ({ ...prev, isOpen: false }));
+          if (payload) {
+            setMixCheckoutModal({
+              isOpen: true,
+              paketId: payload.id,
+              name: payload.nazivEn,
+              price: pr,
+              licenseTier: tier,
+              previewUrl: payload.previewUrl || '/bilbord_1.webp'
+            });
+          }
+        }}
+      />
+
+      <AnimatePresence>
+        {mixCheckoutModal.isOpen && (
+          <V8SecureCheckout
+            isOpen={mixCheckoutModal.isOpen}
+            paketId={mixCheckoutModal.paketId}
+            productName={mixCheckoutModal.name}
+            price={mixCheckoutModal.price}
+            licenseTier={mixCheckoutModal.licenseTier}
+            projectImage={mixCheckoutModal.previewUrl}
+            onClose={() => setMixCheckoutModal((prev) => ({ ...prev, isOpen: false }))}
+          />
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }
-// KRAJ FAJLA: SaaSProtocolPage
+// KRAJ FAJLA: src/SaaSProtocolPage.jsx

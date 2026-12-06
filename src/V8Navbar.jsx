@@ -1,10 +1,10 @@
 // POČETAK FAJLA: V8Navbar.jsx
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Globe, ChevronDown, Layers, Image as ImageIcon, Zap, Settings,
   ShieldAlert, Lock, LogOut, User, MonitorPlay, FileText, ShieldCheck,
-  LayoutGrid, Cpu, Gift, Menu, X, Briefcase, Sparkles, Bot,
+  LayoutGrid, Cpu, Gift, Menu, X, Briefcase, Sparkles, Bot, Clapperboard,
   Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -109,6 +109,7 @@ const SOON_KITS_COUNT = TURNKEY_KITS_MENU.filter((k) => k.status !== 'LIVE').len
 
 const V8Navbar = ({ handleHomeClick }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   
   const [user, setUser] = useState(null);
@@ -123,6 +124,7 @@ const V8Navbar = ({ handleHomeClick }) => {
     currentUserEmail === "aitoolsprosmart@gmail.com" ||
     currentUserEmail === "info@aitoolsprosmart.com";
   const isVIP = isAdmin || isVIPInDB;
+  const isOnVideoAds = location.pathname === '/video-ads' || location.pathname === '/motion-ads';
 
   useEffect(() => {
     let unsubTrial = null;
@@ -240,8 +242,14 @@ const V8Navbar = ({ handleHomeClick }) => {
     }
   };
 
+  const goToVideoAds = () => {
+    setIsMobileMenuOpen(false);
+    navigate('/video-ads');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div className="fixed inset-x-0 top-0 z-[1000] w-full max-w-[100vw]">
+    <div className="fixed inset-x-0 top-0 z-[1000] w-full max-w-[100vw] pointer-events-auto">
       <nav 
         className={`w-full max-w-[100vw] transition-all duration-500 border-b-2 ${
           scrolled 
@@ -257,28 +265,28 @@ const V8Navbar = ({ handleHomeClick }) => {
           backgroundRepeat: 'no-repeat'
         }}
       >
-        <div className="mx-auto flex w-full max-w-[1600px] min-w-0 items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-4 md:px-6">
+        <div className="mx-auto flex w-full max-w-[1600px] min-w-0 items-center justify-between gap-1 px-3 sm:gap-2 sm:px-4 md:px-5">
           
           {/* LOGO */}
-          <Link to="/" onClick={() => { if (typeof handleHomeClick === 'function') handleHomeClick(); setIsMobileMenuOpen(false); }} className="group flex min-w-0 max-w-[calc(100%_-_3.25rem)] flex-1 items-center gap-2 overflow-hidden pr-1 sm:max-w-[calc(100%_-_3.75rem)] sm:gap-2.5 sm:pr-2 xl:max-w-none xl:flex-none">
-            <img src={data.logoUrl} className={`object-contain transition-all duration-500 shrink-0 ${scrolled ? 'h-8 md:h-10' : 'h-9 md:h-11'} animate-pulse group-hover:scale-105`} alt="logo" />
+          <Link to="/" onClick={() => { if (typeof handleHomeClick === 'function') handleHomeClick(); setIsMobileMenuOpen(false); }} className="relative z-50 group flex min-w-0 max-w-[calc(100%_-_3.25rem)] flex-1 items-center gap-2 overflow-hidden pr-1 sm:max-w-[calc(100%_-_3.75rem)] sm:gap-2 xl:max-w-none xl:flex-none">
+            <img src={data.logoUrl} className={`object-contain transition-all duration-500 shrink-0 ${scrolled ? 'h-8 md:h-9' : 'h-9 md:h-10'} animate-pulse group-hover:scale-105`} alt="logo" />
             <div className="flex flex-col justify-center overflow-hidden min-w-0">
-              <span className={`font-black uppercase tracking-[0.1em] text-blue-500 italic group-hover:text-orange-500 transition-all duration-500 truncate w-full leading-none ${scrolled ? 'text-[11px] md:text-[12px]' : 'text-[12px] md:text-[13px]'} mb-0.5`}>AI TOOLS</span>
-              <span className={`font-black uppercase tracking-[0.1em] text-orange-500 italic group-hover:text-blue-500 transition-all duration-500 truncate w-full leading-none ${scrolled ? 'text-[11px] md:text-[12px]' : 'text-[12px] md:text-[13px]'}`}>PRO SMART</span>
+              <span className={`font-black uppercase tracking-[0.1em] text-blue-500 italic group-hover:text-orange-500 transition-all duration-500 truncate w-full leading-none ${scrolled ? 'text-[11px]' : 'text-[12px]'} mb-0.5`}>AI TOOLS</span>
+              <span className={`font-black uppercase tracking-[0.1em] text-orange-500 italic group-hover:text-blue-500 transition-all duration-500 truncate w-full leading-none ${scrolled ? 'text-[11px]' : 'text-[12px]'}`}>PRO SMART</span>
             </div>
           </Link>
 
-          {/* Desktop navigacija */}
-          <div className="hidden xl:flex items-center justify-end gap-1.5 font-black uppercase tracking-widest shrink-0">
+          {/* Desktop navigacija — sada ima relative z-50 da ništa ne može da je preklopi */}
+          <div className="relative z-50 hidden xl:flex items-center justify-end gap-1 2xl:gap-1.5 font-black uppercase tracking-widest shrink-0">
             
             {/* HOME DUGME */}
             <div className="relative group">
-              <Link to="/" onClick={() => { if (typeof handleHomeClick === 'function') handleHomeClick(); }} className="flex items-center gap-1 px-2.5 py-2 rounded-full bg-emerald-900/30 border border-emerald-500/40 text-emerald-400 text-[9px] xl:text-[10px] hover:text-white hover:bg-emerald-800/50 hover:border-emerald-400 transition-all shadow-[0_0_15px_rgba(16,185,129,0.15)] cursor-pointer whitespace-nowrap">
+              <Link to="/" onClick={() => { if (typeof handleHomeClick === 'function') handleHomeClick(); }} className="flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-emerald-900/30 border border-emerald-500/40 text-emerald-400 text-[9px] 2xl:text-[10px] hover:text-white hover:bg-emerald-800/50 hover:border-emerald-400 transition-all shadow-[0_0_15px_rgba(16,185,129,0.15)] cursor-pointer whitespace-nowrap">
                 <Globe className="w-3.5 h-3.5 shrink-0" /> 
                 <span>HOME</span>
                 <ChevronDown className="w-3 h-3 group-hover:rotate-180 transition-transform duration-300 shrink-0" />
               </Link>
-              <div className="absolute top-full left-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-400 z-[9999]">
+              <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full left-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
                 <div className="bg-black/90 backdrop-blur-2xl border border-white/10 border-t-emerald-500 border-b-emerald-500/30 rounded-2xl p-2 w-52 shadow-[0_30px_60px_rgba(0,0,0,0.9)] flex flex-col gap-1 relative overflow-hidden">
                   <div className="absolute -top-12 -left-12 w-32 h-32 bg-emerald-600/20 rounded-full blur-[40px] pointer-events-none z-0"></div>
                   <Link to="/portfolio" className="flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-white/5 text-zinc-300 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-emerald-500/30">
@@ -294,12 +302,12 @@ const V8Navbar = ({ handleHomeClick }) => {
               </div>
             </div>
 
-            {/* 🔥 POSEBNO DUGME: TURNKEY KITS - 6 LIVE + 4 IN PRODUCTION 🔥 */}
+            {/* TURNKEY KITS */}
             <div className="relative group">
               <Link
                 to="/aviation-charter-kit"
                 onClick={() => window.scrollTo(0, 0)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-black font-black text-[9px] xl:text-[10px] hover:scale-105 transition-all shadow-[0_0_25px_rgba(251,191,36,0.7)] border border-amber-200 cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1 px-2.5 2xl:px-3 py-2 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-black font-black text-[9px] 2xl:text-[10px] hover:scale-105 transition-all shadow-[0_0_25px_rgba(251,191,36,0.7)] border border-amber-200 cursor-pointer whitespace-nowrap"
               >
                 <Crown className="w-3.5 h-3.5 text-black shrink-0" />
                 <span>TURNKEY KITS</span>
@@ -309,7 +317,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                 <ChevronDown className="w-3 h-3 text-black group-hover:rotate-180 transition-transform duration-300 shrink-0" />
               </Link>
 
-              <div className="absolute top-full left-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-400 z-[9999]">
+              <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full left-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
                 <div className="bg-[#0b0c10]/95 backdrop-blur-2xl border-2 border-amber-400/70 rounded-2xl p-3 w-[680px] max-h-[82vh] overflow-y-auto shadow-[0_30px_70px_rgba(251,191,36,0.25)] flex flex-col gap-2 relative">
                   <div className="absolute -top-12 -right-12 w-48 h-48 bg-amber-400/20 rounded-full blur-[60px] pointer-events-none z-0"></div>
 
@@ -391,21 +399,35 @@ const V8Navbar = ({ handleHomeClick }) => {
               </div>
             </div>
 
+            {/* 🔥 VIDEO ADS DUGME — DIREKTAN KLIK SA Z-[80] I NAVIGATE 🔥 */}
+            <button
+              type="button"
+              onClick={goToVideoAds}
+              className={`relative z-[80] pointer-events-auto flex items-center gap-1 px-2.5 2xl:px-3 py-2 rounded-full border-2 font-black hover:scale-105 active:scale-95 transition-all whitespace-nowrap cursor-pointer ${
+                isOnVideoAds
+                  ? 'bg-gradient-to-r from-fuchsia-400 via-amber-300 to-fuchsia-400 border-white text-black shadow-[0_0_28px_rgba(217,70,239,0.75)]'
+                  : 'bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 border-fuchsia-300/80 text-white hover:brightness-110 shadow-[0_0_22px_rgba(192,38,211,0.55)]'
+              }`}
+            >
+              <Clapperboard className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]" />
+              <span className="text-[9px] 2xl:text-[10px] uppercase tracking-widest">VIDEO ADS</span>
+            </button>
+
             {/* AI AGENTS DUGME */}
-            <Link to="/ai-agents" onClick={() => window.scrollTo(0,0)} className="flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-full bg-cyan-600 border-2 border-cyan-400 text-white font-black hover:bg-cyan-500 hover:scale-105 transition-all shadow-[0_0_20px_rgba(8,145,178,0.6)] whitespace-nowrap cursor-pointer">
+            <Link to="/ai-agents" onClick={() => window.scrollTo(0,0)} className="flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-cyan-600 border-2 border-cyan-400 text-white font-black hover:bg-cyan-500 hover:scale-105 transition-all shadow-[0_0_20px_rgba(8,145,178,0.6)] whitespace-nowrap cursor-pointer">
               <Bot className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]" />
-              <span className="text-[9px] xl:text-[10px] uppercase tracking-widest">AI AGENTS</span>
+              <span className="text-[9px] 2xl:text-[10px] uppercase tracking-widest">AI AGENTS</span>
             </Link>
 
             {/* PREMIUM STOCK */}
             <div className="relative group">
-              <button className="flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-full bg-blue-600 border-2 border-blue-400 text-white font-black text-[9px] xl:text-[10px] hover:bg-blue-500 hover:scale-105 transition-all shadow-[0_0_20px_rgba(37,99,235,0.6)] cursor-pointer whitespace-nowrap">
+              <button type="button" className="flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-blue-600 border-2 border-blue-400 text-white font-black text-[9px] 2xl:text-[10px] hover:bg-blue-500 hover:scale-105 transition-all shadow-[0_0_20px_rgba(37,99,235,0.6)] cursor-pointer whitespace-nowrap">
                 <ImageIcon className="w-3.5 h-3.5 text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] shrink-0" /> 
                 <span>PREMIUM STOCK</span>
                 <ChevronDown className="w-3 h-3 text-white group-hover:rotate-180 transition-transform duration-300 shrink-0" />
               </button>
-              <div className="absolute top-full right-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-400 z-[9999]">
-                <div className="bg-black/80 backdrop-blur-2xl border border-white/10 border-t-blue-500/60 border-b-purple-500/30 rounded-2xl p-2 w-72 shadow-[0_30px_60px_rgba(0,0,0,0.8)] flex flex-col gap-1 relative overflow-hidden">
+              <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full right-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
+                <div className="bg-black/85 backdrop-blur-2xl border border-white/10 border-t-blue-500/60 border-b-purple-500/30 rounded-2xl p-2 w-72 shadow-[0_30px_60px_rgba(0,0,0,0.8)] flex flex-col gap-1 relative overflow-hidden">
                   <div className="absolute -top-12 -right-12 w-32 h-32 bg-blue-600/20 rounded-full blur-[40px] pointer-events-none z-0"></div>
                   
                   <Link to="/stock" className="flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-white/5 text-zinc-400 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-blue-500/30">
@@ -414,11 +436,21 @@ const V8Navbar = ({ handleHomeClick }) => {
                     </div>
                     <div className="flex flex-col text-left overflow-hidden">
                       <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:drop-shadow-[0_0_8px_rgba(59,130,246,0.5)] transition-all truncate">MASTER STOCK BUNDLES</span>
-                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">High-End Visuals</span>
+                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">150MP High-End Visuals</span>
                     </div>
                   </Link>
+
+                  <button type="button" onClick={goToVideoAds} className="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-fuchsia-500/10 text-zinc-400 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-fuchsia-500/40 mt-0.5 cursor-pointer text-left">
+                    <div className="bg-fuchsia-500/15 p-2 rounded-lg group-hover/item:bg-fuchsia-500/30 transition-colors shrink-0">
+                      <Clapperboard className="w-5 h-5 text-fuchsia-400 transition-transform group-hover/item:scale-110" />
+                    </div>
+                    <div className="flex flex-col text-left overflow-hidden">
+                      <span className="text-[11px] font-black uppercase tracking-widest text-fuchsia-200 group-hover/item:text-white transition-all truncate">MOTION &amp; VIDEO ADS</span>
+                      <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">$199 Vaults • $490 Custom Ad</span>
+                    </div>
+                  </button>
                   
-                  <Link to="/showroom" className="flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-white/5 text-zinc-400 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-purple-500/30 mt-1">
+                  <Link to="/showroom" className="flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-white/5 text-zinc-400 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-purple-500/30 mt-0.5">
                     <div className="bg-purple-500/10 p-2 rounded-lg group-hover/item:bg-purple-500/20 transition-colors shrink-0">
                       <ImageIcon className="w-5 h-5 text-purple-400 transition-transform group-hover/item:scale-110" />
                     </div>
@@ -439,55 +471,55 @@ const V8Navbar = ({ handleHomeClick }) => {
             </div>
           </div>
 
-          {/* 🔥 B2B SERVISI 🔥 */}
-          <div className="relative z-50 hidden xl:flex items-center gap-1.5 ml-1 border-l border-white/10 pl-2 shrink-0">
-            <Link to="/standard-mocup" onClick={() => window.scrollTo(0,0)} className="flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-full bg-orange-500 border-2 border-orange-400 text-white font-black hover:bg-orange-400 hover:scale-105 transition-all shadow-[0_0_20px_rgba(249,115,22,0.6)] whitespace-nowrap cursor-pointer">
+          {/* B2B SERVISI */}
+          <div className="relative z-50 hidden xl:flex items-center gap-1 2xl:gap-1.5 ml-1 border-l border-white/10 pl-2 shrink-0">
+            <Link to="/standard-mocup" onClick={() => window.scrollTo(0,0)} className="flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-orange-500 border-2 border-orange-400 text-white font-black hover:bg-orange-400 hover:scale-105 transition-all shadow-[0_0_20px_rgba(249,115,22,0.6)] whitespace-nowrap cursor-pointer">
               <MonitorPlay className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]" />
-              <span className="text-[9px] xl:text-[10px] uppercase tracking-widest">SaaS MOCKUPS</span>
+              <span className="text-[9px] 2xl:text-[10px] uppercase tracking-widest">SaaS MOCKUPS</span>
             </Link>
 
             <Link 
               to={isAdmin ? "/ui-ux" : "/ui-ux/vault"} 
               onClick={() => window.scrollTo(0,0)} 
-              className="flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-full bg-black border-2 border-orange-500 text-orange-500 font-black hover:bg-orange-500 hover:text-black transition-colors duration-150 shadow-[0_0_15px_rgba(249,115,22,0.4)] hover:shadow-[0_0_25px_rgba(249,115,22,0.8)] whitespace-nowrap cursor-pointer"
+              className="flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-black border-2 border-orange-500 text-orange-500 font-black hover:bg-orange-500 hover:text-black transition-colors duration-150 shadow-[0_0_15px_rgba(249,115,22,0.4)] hover:shadow-[0_0_25px_rgba(249,115,22,0.8)] whitespace-nowrap cursor-pointer"
             >
               <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[9px] xl:text-[10px] uppercase tracking-widest">UI/UX</span>
+              <span className="text-[9px] 2xl:text-[10px] uppercase tracking-widest">UI/UX</span>
             </Link>
 
             <Link 
               to="/pdf-translator" 
               onClick={() => window.scrollTo(0,0)} 
-              className="flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-full bg-emerald-950/50 border-2 border-emerald-500 text-emerald-400 font-black hover:bg-emerald-500 hover:text-white transition-colors duration-150 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.6)] whitespace-nowrap cursor-pointer"
+              className="flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-emerald-950/50 border-2 border-emerald-500 text-emerald-400 font-black hover:bg-emerald-500 hover:text-white transition-colors duration-150 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.6)] whitespace-nowrap cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[9px] xl:text-[10px] uppercase tracking-widest">PDF TRANS</span>
+              <span className="text-[9px] 2xl:text-[10px] uppercase tracking-widest">PDF TRANS</span>
             </Link>
           </div>
 
           {/* AUTH SYSTEM */}
           {user ? (
-             <div className="flex items-center gap-2 ml-1 lg:border-l lg:border-white/10 lg:pl-2 relative group shrink-0">
-                 <button className="flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/50 text-white transition-all shadow-md cursor-pointer whitespace-nowrap">
+             <div className="relative z-50 flex items-center gap-2 ml-1 lg:border-l lg:border-white/10 lg:pl-2 group shrink-0">
+                 <button type="button" className="flex items-center gap-1.5 px-2 2xl:px-2.5 py-2 rounded-full bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/50 text-white transition-all shadow-md cursor-pointer whitespace-nowrap">
                    {userCredits?.trialClaimed === false && !isAdmin ? (
                      <>
                         <Gift className="w-3.5 h-3.5 text-fuchsia-400 animate-pulse shrink-0" /> 
-                        <span className="font-black text-[9px] xl:text-[10px] tracking-widest uppercase">CLAIM TRIAL</span>
+                        <span className="font-black text-[9px] 2xl:text-[10px] tracking-widest uppercase">CLAIM TRIAL</span>
                      </>
                    ) : (
                      <>
                         {user.photoURL ? (
-                           <img src={user.photoURL} alt="User Avatar" className="w-4 h-4 xl:w-5 xl:h-5 rounded-full object-cover border border-white/20 shrink-0" referrerPolicy="no-referrer" />
+                           <img src={user.photoURL} alt="User Avatar" className="w-4 h-4 rounded-full object-cover border border-white/20 shrink-0" referrerPolicy="no-referrer" />
                         ) : (
                            <Zap className="w-3.5 h-3.5 text-emerald-400 animate-pulse shrink-0" />
                         )}
-                        <span className="font-black text-[9px] xl:text-[10px] tracking-widest uppercase">{isAdmin ? 'ADMIN' : 'ACCOUNT'}</span>
+                        <span className="font-black text-[9px] 2xl:text-[10px] tracking-widest uppercase">{isAdmin ? 'ADMIN' : 'ACCOUNT'}</span>
                      </>
                    )}
                    <ChevronDown className="w-3 h-3 text-zinc-400 group-hover:rotate-180 transition-transform duration-300 shrink-0" />
                  </button>
 
-                 <div className="absolute top-full right-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-400 z-[9999]">
+                 <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full right-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
                    <div className="bg-black/95 backdrop-blur-2xl border border-white/10 border-t-emerald-500 rounded-2xl p-4 w-64 shadow-2xl flex flex-col gap-2 relative overflow-hidden">
                      
                      {userCredits?.trialClaimed === false && !isAdmin && (
@@ -557,8 +589,8 @@ const V8Navbar = ({ handleHomeClick }) => {
                  </div>
                </div>
           ) : (
-             <div className="ml-1 border-l border-white/10 pl-2 shrink-0">
-               <button type="button" onClick={handleLogin} className="bg-zinc-800 px-2.5 py-2 rounded-full text-zinc-400 shadow-xl hover:bg-zinc-700 hover:text-white transition-all border border-white/5 cursor-pointer whitespace-nowrap text-[9px] xl:text-[10px] shrink-0">
+             <div className="relative z-50 ml-1 border-l border-white/10 pl-2 shrink-0">
+               <button type="button" onClick={handleLogin} className="bg-zinc-800 px-2.5 py-2 rounded-full text-zinc-400 shadow-xl hover:bg-zinc-700 hover:text-white transition-all border border-white/5 cursor-pointer whitespace-nowrap text-[9px] 2xl:text-[10px] shrink-0">
                  <User className="w-3.5 h-3.5 inline mr-1 shrink-0" /> LOGIN
                </button>
              </div>
@@ -576,7 +608,7 @@ const V8Navbar = ({ handleHomeClick }) => {
         </div>
       </nav>
 
-      {/* 🔥 MOBILNI MENI 🔥 */}
+      {/* MOBILNI MENI */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -587,7 +619,6 @@ const V8Navbar = ({ handleHomeClick }) => {
             transition={{ type: "spring", damping: 28, stiffness: 260 }}
             className="fixed inset-0 z-[99999] flex h-[100dvh] w-[100dvw] max-w-[100dvw] touch-pan-y flex-col overflow-y-auto overflow-x-hidden overscroll-contain bg-[#050505]/95 backdrop-blur-3xl"
           >
-            {/* MOBILNI MENI HEADER */}
             <div className="sticky top-0 z-20 flex w-full max-w-full shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[#050505]/95 px-3 py-4 backdrop-blur-3xl sm:p-5">
               <div className="flex items-center gap-3 min-w-0">
                 <img src={data.logoUrl} className="h-8 object-contain shrink-0" alt="logo" />
@@ -673,7 +704,6 @@ const V8Navbar = ({ handleHomeClick }) => {
 
               <div className="flex flex-col gap-6 w-full min-w-0">
 
-                {/* 🔥 TURNKEY BRAND PAKETI U MOBILNOM MENIJU (6 LIVE + 4 SOON) 🔥 */}
                 <div className="flex flex-col gap-2.5 w-full">
                   <h4 className="text-[10px] text-amber-400 font-black uppercase tracking-[0.2em] border-b border-amber-500/20 pb-2 truncate w-full flex items-center gap-1.5">
                     <Crown className="w-3.5 h-3.5 shrink-0" /> Turnkey Brand Kits ({LIVE_KITS_COUNT} Live • $349 / $1,490)
@@ -766,11 +796,20 @@ const V8Navbar = ({ handleHomeClick }) => {
                     </div>
                   </Link>
 
+                  {/* MOBILNO VIP DUGME: VIDEO ADS STUDIO */}
+                  <button type="button" onClick={goToVideoAds} className="flex items-center gap-3 sm:gap-4 bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 border border-fuchsia-300/70 p-4 rounded-2xl active:scale-95 transition-transform w-full min-w-0 shadow-[0_0_25px_rgba(192,38,211,0.45)] cursor-pointer text-left">
+                    <div className="bg-white/20 p-3 rounded-xl shrink-0"><Clapperboard className="w-6 h-6 text-white" /></div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-[13px] sm:text-[14px] font-black uppercase tracking-widest text-white truncate w-full">VIDEO ADS STUDIO</span>
+                      <span className="text-[9px] sm:text-[10px] text-fuchsia-100 font-bold uppercase truncate w-full">4K Hooks &amp; Custom Commercials ($199–$1,490)</span>
+                    </div>
+                  </button>
+
                   <Link to="/ai-agents" onClick={handleMobileLinkClick} className="flex items-center gap-3 sm:gap-4 bg-cyan-600 border border-cyan-500 p-4 rounded-2xl active:scale-95 transition-transform w-full min-w-0 shadow-[0_0_20px_rgba(8,145,178,0.4)]">
                     <div className="bg-white/20 p-3 rounded-xl shrink-0"><Bot className="w-6 h-6 text-white" /></div>
                     <div className="flex flex-col min-w-0">
                       <span className="text-[13px] sm:text-[14px] font-black uppercase tracking-widest text-white truncate w-full">AI AGENTS</span>
-                      <span className="text-[9px] sm:text-[10px] text-cyan-200 font-bold uppercase truncate w-full">Sales & Support</span>
+                      <span className="text-[9px] sm:text-[10px] text-cyan-200 font-bold uppercase truncate w-full">Sales &amp; Support</span>
                     </div>
                   </Link>
 
