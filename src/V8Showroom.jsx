@@ -8,12 +8,29 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // 🔥 FIREBASE IMPORTS 🔥
-import { db } from './firebase';
+import { db, auth } from './firebase';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
+import {
+    isV10AdminUser,
+    useV10AntiTheftShield,
+    V10AdminDownloadBtn
+} from './dodatno/V10AdminMediaGuard';
 
 // POČETAK FUNKCIJE: V8Showroom
 const V8Showroom = () => {
     const navigate = useNavigate();
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    // Aktivira blokadu desnog klika i prevlačenja slika/videa za sve koji nisu Admin
+    useV10AntiTheftShield(isAdmin);
+
+    useEffect(() => {
+        const unsubAuth = onAuthStateChanged(auth, (user) => {
+            setIsAdmin(isV10AdminUser(user));
+        });
+        return () => unsubAuth();
+    }, []);
     
     // Učitavamo poslednji aktivni filter
     const [activeFilter, setActiveFilter] = useState(() => {
@@ -266,7 +283,7 @@ const V8Showroom = () => {
     };
     
     return (
-        <div className="min-h-screen bg-[#050505] pt-32 pb-24 px-6 font-sans text-white overflow-hidden">
+        <div className="min-h-screen bg-[#050505] pt-32 pb-24 px-6 font-sans text-white overflow-hidden" data-v10-protected="true">
             {/* HERO SEKCIJA */}
             <motion.div 
                 initial={{ opacity: 0, y: 50 }}
@@ -300,7 +317,7 @@ const V8Showroom = () => {
                         Step into the V8 Masterwork Showroom. Experience 33.2 Megapixel resolution and hyper-realistic cinematic motion. Designed exclusively for top-tier agencies and visionary brands.
                     </p>
                     
-                    <button onClick={handleOpenStore} className="bg-gradient-to-r from-orange-600 to-amber-500 text-white px-12 py-5 rounded-full font-black text-[13px] uppercase tracking-widest shadow-[0_0_30px_rgba(234,88,12,0.5)] hover:scale-105 hover:shadow-[0_0_50px_rgba(234,88,12,0.8)] transition-all flex items-center gap-3 mx-auto border border-orange-400/50 relative z-50">
+                    <button onClick={handleOpenStore} className="bg-gradient-to-r from-orange-600 to-amber-500 text-white px-12 py-5 rounded-full font-black text-[13px] uppercase tracking-widest shadow-[0_0_30px_rgba(234,88,12,0.5)] hover:scale-105 hover:shadow-[0_0_50px_rgba(234,88,12,0.8)] transition-all flex items-center gap-3 mx-auto border border-orange-400/50 relative z-50 cursor-pointer">
                         <Zap size={20} fill="currentColor" /> UNLOCK FULL BUNDLES NOW
                     </button>
                 </div>
@@ -347,104 +364,128 @@ const V8Showroom = () => {
             {/* 🔥 3D MASONRY GALERIJA 🔥 */}
             <div className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8 max-w-7xl mx-auto" style={{ perspective: "1500px" }}>
                 <AnimatePresence>
-                    {filteredItems.map((item, index) => (
-                        <motion.div 
-                            key={item.id} 
-                            initial={{ opacity: 0, y: 80 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: "-50px" }}
-                            transition={{ duration: 0.6, delay: (index % 10) * 0.05 }}
-                            whileHover={{ scale: 1.03, rotateX: 2, rotateY: -2, y: -10 }}
-                            onClick={() => navigate('/media', { state: { item } })}
-                            className="relative group cursor-pointer break-inside-avoid z-50"
-                            style={{ transformStyle: "preserve-3d" }}
-                        >
-                            {/* 🎯 3D KUTIJA (FRAME PROIZVODA) 🎯 */}
-                            <div className="relative w-full rounded-[2rem] bg-gradient-to-b from-[#151515] to-[#050505] border border-zinc-800 p-3 shadow-[0_15px_30px_rgba(0,0,0,0.9)] transition-all duration-500 group-hover:border-orange-500/40 group-hover:shadow-[0_25px_60px_-10px_rgba(255,140,0,0.35)]">
-                                
-                                {/* GLOSSY ODSJAJ PREKO KUTIJE */}
-                                <div className="absolute inset-0 z-30 pointer-events-none rounded-[2rem] bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                    {filteredItems.map((item, index) => {
+                        const isPlaceholderUrl = !item.url || String(item.url).includes('LINK_');
 
-                                {/* 🎯 TVOJ LOGO - GORE LEVO (ZAMENI SRC SA SVOJIM LOGOOM) 🎯 */}
-                                <div className="absolute top-5 left-5 z-40 w-8 h-8 md:w-10 md:h-10 opacity-70 group-hover:opacity-100 transition-opacity duration-500">
-                                    <img 
-                                        src="/logo.png" 
-                                        alt="Brand Logo" 
-                                        className="w-full h-full object-contain drop-shadow-[0_0_10px_rgba(255,140,0,0.3)]"
-                                    />
-                                </div>
-
-                                {/* V8 PREMIUM PEČAT */}
-                                <div className="absolute -top-3 -right-3 z-40 bg-gradient-to-br from-[#FF8C00] to-amber-700 text-black font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full border-2 border-[#050505] shadow-[0_0_20px_rgba(255,140,0,0.6)] transform rotate-12 group-hover:rotate-0 transition-transform duration-500">
-                                    V8 Edition
-                                </div>
-
-                                {/* MEDIJA KONTEJNER */}
-                                <div className="relative rounded-xl overflow-hidden border border-white/5 bg-black mb-3">
+                        return (
+                            <motion.div 
+                                key={item.id} 
+                                initial={{ opacity: 0, y: 80 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, margin: "-50px" }}
+                                transition={{ duration: 0.6, delay: (index % 10) * 0.05 }}
+                                whileHover={{ scale: 1.03, rotateX: 2, rotateY: -2, y: -10 }}
+                                onClick={() => navigate('/media', { state: { item } })}
+                                className="relative group cursor-pointer break-inside-avoid z-50"
+                                style={{ transformStyle: "preserve-3d" }}
+                            >
+                                {/* 🎯 3D KUTIJA (FRAME PROIZVODA) 🎯 */}
+                                <div className="relative w-full rounded-[2rem] bg-gradient-to-b from-[#151515] to-[#050505] border border-zinc-800 p-3 shadow-[0_15px_30px_rgba(0,0,0,0.9)] transition-all duration-500 group-hover:border-orange-500/40 group-hover:shadow-[0_25px_60px_-10px_rgba(255,140,0,0.35)]">
                                     
-                                    {/* Video Indikator */}
-                                    {item.type === 'video' && (
-                                        <div className="absolute top-3 right-3 z-20">
-                                            <span className="bg-red-900/90 backdrop-blur-md border border-red-500 text-red-100 px-2.5 py-1 rounded-md font-black text-[8px] uppercase tracking-widest flex items-center gap-1 shadow-[0_0_15px_rgba(220,38,38,0.8)]">
-                                                <Film size={10} /> CINEMATIC
-                                            </span>
-                                        </div>
-                                    )}
+                                    {/* GLOSSY ODSJAJ PREKO KUTIJE */}
+                                    <div className="absolute inset-0 z-30 pointer-events-none rounded-[2rem] bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
 
-                                    {/* Play Dugme za Video */}
-                                    {item.type === 'video' && (
-                                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 group-hover:bg-transparent transition-all">
-                                            <div className="w-14 h-14 bg-[#FF8C00] rounded-full flex items-center justify-center text-black pl-1 shadow-[0_0_30px_rgba(255,140,0,0.5)] group-hover:scale-110 transition-transform">
-                                                <Play size={20} fill="currentColor" />
-                                            </div>
-                                        </div>
-                                    )}
-                                    
-                                    {/* Učitavanje fajla */}
-                                    {item.type === 'video' ? (
-                                        item.url.includes('LINK_') ? (
-                                            <div className={`w-full bg-zinc-900 flex items-center justify-center text-zinc-700 font-black tracking-widest ${item.format === '9:16' ? 'aspect-[9/16]' : 'aspect-video'}`}>
-                                                {item.format} VIDEO PLACEHOLDER
-                                            </div>
-                                        ) : (
-                                            <video 
-                                                src={`${item.url}#t=0.001`} 
-                                                preload="metadata" 
-                                                muted
-                                                controls={false} 
-                                                className={`w-full object-cover transition-transform duration-700 ease-in-out ${item.format === '9:16' ? 'aspect-[9/16]' : 'aspect-video'}`}
-                                                onContextMenu={(e) => e.preventDefault()} 
-                                            />
-                                        )
-                                    ) : (
+                                    {/* 🎯 TVOJ LOGO - GORE LEVO (ZAMENI SRC SA SVOJIM LOGOOM) 🎯 */}
+                                    <div className="absolute top-5 left-5 z-40 w-8 h-8 md:w-10 md:h-10 opacity-70 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
                                         <img 
-                                            src={item.url.includes('LINK_') ? `https://placehold.co/1920x1080/0a0a0a/444?text=${item.title}` : item.url} 
-                                            alt={item.title} 
-                                            loading="lazy" 
-                                            className="w-full object-cover transition-transform duration-700 ease-in-out" 
-                                            onContextMenu={(e) => e.preventDefault()} 
-                                            onDragStart={(e) => e.preventDefault()} 
+                                            src="/logo.png" 
+                                            alt="Brand Logo"
+                                            draggable={isAdmin}
+                                            onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                                            className="w-full h-full object-contain drop-shadow-[0_0_10px_rgba(255,140,0,0.3)] select-none"
                                         />
-                                    )}
-                                </div>
+                                    </div>
 
-                                {/* PODACI O PROIZVODU (DNO KUTIJE) */}
-                                <div className="px-2 pb-1 pt-1 flex justify-between items-end relative z-20">
-                                    <div>
-                                        <h3 className="text-[15px] md:text-[17px] font-black text-white uppercase tracking-widest mb-1 group-hover:text-[#FF8C00] transition-colors line-clamp-1">{item.title}</h3>
-                                        <p className="text-zinc-500 font-bold text-[9px] uppercase tracking-[0.2em] flex items-center gap-1.5">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-700 group-hover:bg-[#FF8C00] transition-colors"></span>
-                                            {item.category}
-                                        </p>
+                                    {/* V8 PREMIUM PEČAT */}
+                                    <div className="absolute -top-3 -right-3 z-40 bg-gradient-to-br from-[#FF8C00] to-amber-700 text-black font-black text-[9px] uppercase tracking-widest px-4 py-1.5 rounded-full border-2 border-[#050505] shadow-[0_0_20px_rgba(255,140,0,0.6)] transform rotate-12 group-hover:rotate-0 transition-transform duration-500 pointer-events-none">
+                                        V8 Edition
                                     </div>
-                                    <div className="bg-black/80 rounded px-2 py-1.5 border border-zinc-800 flex items-center gap-1.5 shadow-inner">
-                                        <MonitorSmartphone size={10} className="text-[#FF8C00]" />
-                                        <span className="text-zinc-400 text-[8px] font-black">{item.format}</span>
+
+                                    {/* MEDIJA KONTEJNER */}
+                                    <div
+                                        className="relative rounded-xl overflow-hidden border border-white/5 bg-black mb-3"
+                                        data-v10-protected="true"
+                                        onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                                    >
+                                        
+                                        {/* Video Indikator */}
+                                        {item.type === 'video' && (
+                                            <div className="absolute top-3 right-3 z-20 pointer-events-none">
+                                                <span className="bg-red-900/90 backdrop-blur-md border border-red-500 text-red-100 px-2.5 py-1 rounded-md font-black text-[8px] uppercase tracking-widest flex items-center gap-1 shadow-[0_0_15px_rgba(220,38,38,0.8)]">
+                                                    <Film size={10} /> CINEMATIC
+                                                </span>
+                                            </div>
+                                        )}
+
+                                        {/* ADMIN ONLY DOWNLOAD BUTTON (SKIDA ČIST ORIGINAL BEZ OTVARANJA /media) */}
+                                        {isAdmin && !isPlaceholderUrl && (
+                                            <V10AdminDownloadBtn
+                                                isAdmin={isAdmin}
+                                                url={item.url}
+                                                filename={`${item.title || 'V8_Showroom_Asset'}_${item.type}`}
+                                                className="absolute bottom-3 right-3 z-40"
+                                            />
+                                        )}
+
+                                        {/* Play Dugme za Video */}
+                                        {item.type === 'video' && (
+                                            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 group-hover:bg-transparent transition-all pointer-events-none">
+                                                <div className="w-14 h-14 bg-[#FF8C00] rounded-full flex items-center justify-center text-black pl-1 shadow-[0_0_30px_rgba(255,140,0,0.5)] group-hover:scale-110 transition-transform">
+                                                    <Play size={20} fill="currentColor" />
+                                                </div>
+                                            </div>
+                                        )}
+                                        
+                                        {/* Učitavanje fajla */}
+                                        {item.type === 'video' ? (
+                                            isPlaceholderUrl ? (
+                                                <div className={`w-full bg-zinc-900 flex items-center justify-center text-zinc-700 font-black tracking-widest ${item.format === '9:16' ? 'aspect-[9/16]' : 'aspect-video'}`}>
+                                                    {item.format} VIDEO PLACEHOLDER
+                                                </div>
+                                            ) : (
+                                                <video 
+                                                    src={`${item.url}#t=0.001`} 
+                                                    preload="metadata" 
+                                                    muted
+                                                    controls={false}
+                                                    controlsList={isAdmin ? undefined : "nodownload noplaybackrate"}
+                                                    disablePictureInPicture={!isAdmin}
+                                                    draggable={isAdmin}
+                                                    className={`w-full object-cover transition-transform duration-700 ease-in-out select-none ${item.format === '9:16' ? 'aspect-[9/16]' : 'aspect-video'}`}
+                                                    onContextMenu={(e) => !isAdmin && e.preventDefault()} 
+                                                />
+                                            )
+                                        ) : (
+                                            <img 
+                                                src={isPlaceholderUrl ? `https://placehold.co/1920x1080/0a0a0a/444?text=${item.title}` : item.url} 
+                                                alt={item.title} 
+                                                loading="lazy"
+                                                draggable={isAdmin}
+                                                className="w-full object-cover transition-transform duration-700 ease-in-out select-none" 
+                                                onContextMenu={(e) => !isAdmin && e.preventDefault()} 
+                                                onDragStart={(e) => !isAdmin && e.preventDefault()} 
+                                            />
+                                        )}
+                                    </div>
+
+                                    {/* PODACI O PROIZVODU (DNO KUTIJE) */}
+                                    <div className="px-2 pb-1 pt-1 flex justify-between items-end relative z-20">
+                                        <div>
+                                            <h3 className="text-[15px] md:text-[17px] font-black text-white uppercase tracking-widest mb-1 group-hover:text-[#FF8C00] transition-colors line-clamp-1">{item.title}</h3>
+                                            <p className="text-zinc-500 font-bold text-[9px] uppercase tracking-[0.2em] flex items-center gap-1.5">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-zinc-700 group-hover:bg-[#FF8C00] transition-colors"></span>
+                                                {item.category}
+                                            </p>
+                                        </div>
+                                        <div className="bg-black/80 rounded px-2 py-1.5 border border-zinc-800 flex items-center gap-1.5 shadow-inner">
+                                            <MonitorSmartphone size={10} className="text-[#FF8C00]" />
+                                            <span className="text-zinc-400 text-[8px] font-black">{item.format}</span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </motion.div>
-                    ))}
+                            </motion.div>
+                        );
+                    })}
                 </AnimatePresence>
             </div>
 
@@ -458,7 +499,7 @@ const V8Showroom = () => {
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-[#FF8C00] to-transparent opacity-50"></div>
                 <h2 className="text-3xl font-black uppercase text-white tracking-widest mb-4">READY TO UPGRADE YOUR VISUALS?</h2>
                 <p className="text-zinc-500 font-bold uppercase text-[11px] tracking-widest mb-10">Stop using generic stock. Dominate your market with V8.</p>
-                <button onClick={handleOpenStore} className="bg-[#FF8C00] text-black px-12 py-5 rounded-full font-black text-[13px] uppercase tracking-widest shadow-[0_0_40px_rgba(255,140,0,0.3)] hover:scale-105 hover:bg-white transition-all flex items-center gap-3 mx-auto relative z-50">
+                <button onClick={handleOpenStore} className="bg-[#FF8C00] text-black px-12 py-5 rounded-full font-black text-[13px] uppercase tracking-widest shadow-[0_0_40px_rgba(255,140,0,0.3)] hover:scale-105 hover:bg-white transition-all flex items-center gap-3 mx-auto relative z-50 cursor-pointer">
                     <Layers size={20} /> BROWSE V8 STORE
                 </button>
             </motion.div>

@@ -45,6 +45,7 @@ import {
 } from '../dodatno/V10StockSharedUI';
 import { trackV8Action } from '../utils/analytics';
 import V10BeforeAfter150MP from '../dodatno/V10BeforeAfter150MP';
+import { useV10AntiTheftShield, V10AdminDownloadBtn } from '../dodatno/V10AdminMediaGuard';
 
 // Zasebna Firebase kolekcija za Stock Vault II (/stock-2)
 const STOCK2_COLLECTION = 'v8_stock2_paketi';
@@ -222,7 +223,7 @@ const detectVault2Industry = (paket) => {
   if (fmt.startsWith('G05') || text.includes('ARCHITECT') || text.includes('INTERIOR') || text.includes('REAL ESTATE') || text.includes('LOBBY') || text.includes('KITCHEN')) return 'g5_architecture_interiors';
   if (fmt.startsWith('G06') || text.includes('LANDSCAPE') || text.includes('TRAVEL') || text.includes('MOUNTAIN') || text.includes('DUNE') || text.includes('COAST')) return 'g6_landscapes_travel';
   if (fmt.startsWith('G07') || text.includes('MACRO') || text.includes('TEXTURE') || text.includes('CRYSTAL') || text.includes('MATERIAL')) return 'g7_macro_textures';
-  if (fmt.startsWith('G08') || text.includes('SPORT') || text.includes('ACTION') || text.includes('SUPERCAR') || text.includes('MOTORCYCLE') || text.includes('PANNING')) return 'g8_action_sport_auto';
+  if (fmt.startsWith('G08') || text.includes('SPORT') || text.includes('ACTION') || text.includes('SUPERCAR') || text.includes('MOTORCYCLE') || text.includes('PANNING') || text.includes('DRIFT') || text.includes('MOTORSPORT')) return 'g8_action_sport_auto';
   if (fmt.startsWith('G09') || text.includes('NIGHT') || text.includes('LOW LIGHT') || text.includes('NEON') || text.includes('MILKY WAY') || text.includes('LONG EXPOSURE')) return 'g9_night_lowlight';
   if (fmt.startsWith('G10') || text.includes('ANAMORPHIC') || text.includes('STORYTELLING') || text.includes('SCI-FI')) return 'g10_cinema_frames';
   if (fmt.includes('MYSTIC') || fmt.includes('ANCIENT') || text.includes('MYSTIC') || text.includes('ANCIENT')) return 'legacy_mystic_ancient';
@@ -281,6 +282,9 @@ const V8Stock2Base = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [isMigratingLinks, setIsMigratingLinks] = useState(false);
+
+  // Aktivira blokadu desnog klika i prevlačenja slika za sve koji nisu Admin
+  useV10AntiTheftShield(isAdmin);
 
   const [selectedLicenses, setSelectedLicenses] = useState({});
   const [liveTesterPaket, setLiveTesterPaket] = useState(null);
@@ -597,7 +601,13 @@ const V8Stock2Base = () => {
     const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
     try {
       const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`, { method: 'POST', body: fd });
-      const d = await res.json(); setPreviewUrl(d.secure_url);
+      const d = await res.json();
+      if (d.secure_url) {
+        setPreviewUrl(d.secure_url);
+        v8Toast.success('Cover uploaded!');
+      } else {
+        v8Toast.error('Cloudinary cover upload failed!');
+      }
     } catch { v8Toast.error('Upload error!'); } finally { setIsUploading(false); e.target.value = null; }
   };
 
@@ -611,10 +621,18 @@ const V8Stock2Base = () => {
       for (const file of files.slice(0, free)) {
         const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
         const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`, { method: 'POST', body: fd });
-        const d = await res.json(); added.push(d.secure_url);
+        const d = await res.json();
+        if (d.secure_url) added.push(d.secure_url);
       }
       setPrimeriUrls(prev => [...prev, ...added]);
+      if (added.length > 0) v8Toast.success(`Uploaded ${added.length} thumbnail(s)!`);
+    } catch {
+      v8Toast.error('Thumbnail upload error!');
     } finally { setIsUploadingPrimer(false); e.target.value = null; }
+  };
+
+  const ukloniPrimerIzForme = (indexToRemove) => {
+    setPrimeriUrls(prev => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
   const stoziEdit = () => {
@@ -684,7 +702,7 @@ const V8Stock2Base = () => {
   const seoDesc = 'License 100% IP-safe, unbranded 150MP Master Print JPG, 4K UHD & WebP commercial photography bundles across Optical, Cinema, Macro & Imperial Relics.';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#090C12] via-[#0E131D] to-[#090C12] text-[#EAE6DF] font-sans relative pb-28">
+    <div className="min-h-screen bg-gradient-to-b from-[#090C12] via-[#0E131D] to-[#090C12] text-[#EAE6DF] font-sans relative pb-28" data-v10-protected="true">
       <Helmet>
         <html lang="en" />
         <title>{seoTitle}</title>
@@ -693,7 +711,6 @@ const V8Stock2Base = () => {
 
       <div className="relative z-10 pt-28 px-4 sm:px-6 max-w-[1600px] mx-auto">
 
-        {/* 0. JASNO VIDLJIV VRHUNSKI PREKLOPNIK KA STOCK BERZI 1 */}
         {/* 0. GORNJA TRAKA SA 3 TABA KOJA OTVARAJU PLAVI INFORMATIVNI MODAL */}
         <V10TopVaultNavigatorBar
           currentVault="vault2"
@@ -741,8 +758,9 @@ const V8Stock2Base = () => {
               <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
                 {activeTabPreviewItems.map((item, idx) => (
                   <div key={item.uid} onClick={() => openGalleryLightbox(activeTabPreviewUrls, idx, `${currentTabInfo.shortLabel} — PREVIEW`)} className="aspect-square rounded-xl overflow-hidden border border-[#C5A059]/40 hover:border-[#F3E5AB] bg-[#0B0E14] cursor-zoom-in group relative">
-                    <img src={toFastWebp(item.url, 320)} loading="lazy" alt={`Preview ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                    <img src={toFastWebp(item.url, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 select-none" />
                     <V10ScenePickButton compact selected={isSceneInMix(item.uid)} onToggle={() => toggleSceneInMix({ uid: item.uid, storeSection: `STOCK II • ${currentTabInfo.shortLabel}`, paketId: item.paketId, paketTitle: item.paketTitle, volTitle: item.volTitle, slotLabel: item.slotLabel, imageUrl: toFastWebp(item.url, 500) })} className="absolute top-1 left-1" />
+                    <V10AdminDownloadBtn isAdmin={isAdmin} compact url={item.url} filename={`${item.paketTitle}_Strip_${idx + 1}`} className="absolute top-1 right-1" />
                     <span className="absolute bottom-0.5 right-1 text-[8px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
                   </div>
                 ))}
@@ -761,9 +779,9 @@ const V8Stock2Base = () => {
           switchVaultLabel="← Switch to Stock Vault I Divisions"
         />
         <V10BeforeAfter150MP
-  paketi={filtriraniPaketi.length > 0 ? filtriraniPaketi : paketi}
-  sectionLabel={`STOCK VAULT II • ${currentTabInfo.shortLabel}`}
-/>
+          paketi={filtriraniPaketi.length > 0 ? filtriraniPaketi : paketi}
+          sectionLabel={`STOCK VAULT II • ${currentTabInfo.shortLabel}`}
+        />
 
         {/* 1B. AGENCY ALL-ACCESS VAULT PASS */}
         <V10AgencyPassSection activePassState={activeAgencyPass} onSelectPass={(plan) => prijavaIKupovina({ id: plan.id, nazivEn: plan.name, cena: plan.price, cenaEnterprise: plan.price, previewUrl: '/v8-secure-blue.webp' }, 'enterprise', plan.price)} />
@@ -802,7 +820,7 @@ const V8Stock2Base = () => {
         {/* 2B. $950 BESPOKE COMMISSION BANNER */}
         <V10BespokeCommissionBanner onCommissionClick={() => prijavaIKupovina({ id: 'bespoke_vault2_950', nazivEn: 'BESPOKE 30-SCENE 150MP EXCLUSIVE VAULT (48H TURNKEY)', cena: '950.00', cenaEnterprise: '950.00', previewUrl: '/v8-secure-blue.webp' }, 'enterprise', null)} />
 
-        {/* 3. ADMIN FORMA (SA SVA 3 PRESETA: $149, $399, $499) */}
+        {/* 3. ADMIN FORMA (SA SVA 3 PRESETA + VIZUELNI PREGLED COVERA I MALIH SLIKA) */}
         {isAdmin && (
           <form onSubmit={dodajPaket} className="bg-[#121722] border-2 border-[#C5A059]/40 rounded-[2rem] p-6 md:p-8 mb-16 shadow-2xl max-w-5xl mx-auto">
             {nezasticeniPaketi.length > 0 && (
@@ -866,17 +884,149 @@ const V8Stock2Base = () => {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
               <div className="flex flex-wrap gap-3">
-                <button type="button" onClick={() => mainImageRef.current.click()} className="bg-[#182030] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer"><UploadCloud size={16} className="text-[#C5A059]" /> {isUploading ? 'Uploading...' : previewUrl ? 'Cover Ready ✓' : 'Upload Cover'}</button>
+                <button type="button" onClick={() => mainImageRef.current.click()} className="bg-[#182030] hover:bg-[#222d42] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer transition-colors">
+                  <UploadCloud size={16} className="text-[#C5A059]" /> {isUploading ? 'Uploading Cover...' : previewUrl ? 'Change Cover ✓' : 'Upload Cover'}
+                </button>
                 <input type="file" accept="image/*" ref={mainImageRef} onChange={handleUploadPreview} className="hidden" />
-                <button type="button" onClick={() => galleryImagesRef.current.click()} className="bg-[#182030] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer"><UploadCloud size={16} className="text-[#C5A059]" /> {isUploadingPrimer ? 'Uploading...' : `Thumbnails (${Math.min(primeriUrls.length, adminSlotLimit)}/${adminSlotLimit})`}</button>
+
+                <button type="button" onClick={() => galleryImagesRef.current.click()} className="bg-[#182030] hover:bg-[#222d42] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer transition-colors">
+                  <UploadCloud size={16} className="text-[#C5A059]" /> {isUploadingPrimer ? 'Uploading Thumbnails...' : `Thumbnails (${Math.min(primeriUrls.length, adminSlotLimit)}/${adminSlotLimit})`}
+                </button>
                 <input type="file" accept="image/*" multiple ref={galleryImagesRef} onChange={handleUploadPrimeri} className="hidden" />
+
+                {primeriUrls.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setPrimeriUrls([])}
+                    className="bg-red-950/50 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 px-4 py-3 rounded-xl font-extrabold text-[11px] uppercase flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Trash2 size={14} /> Clear All Thumbnails
+                  </button>
+                )}
               </div>
-              <button type="submit" className="px-8 py-3.5 rounded-xl font-black text-xs uppercase bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] flex items-center gap-2 cursor-pointer"><Zap size={15} /> {editingPaketId ? 'SAVE UPDATES' : 'PUBLISH TO VAULT II'}</button>
+              <button type="submit" className="px-8 py-3.5 rounded-xl font-black text-xs uppercase bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] flex items-center gap-2 cursor-pointer shadow-lg">
+                <Zap size={15} /> {editingPaketId ? 'SAVE UPDATES' : 'PUBLISH TO VAULT II'}
+              </button>
+            </div>
+
+            {/* VIZUELNI PREGLED COVER SLIKE I SVIH MALIH SLIKA (THUMBNAILS) U ADMIN FORMI */}
+            <div className="mt-5 pt-5 border-t border-white/10 bg-[#0B0E14]/90 rounded-2xl p-4 border border-[#C5A059]/25">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#F3E5AB]">
+                  LIVE UPLOAD PREVIEW — COVER &amp; THUMBNAIL SLOTS ({Math.min(primeriUrls.length, adminSlotLimit)}/{adminSlotLimit})
+                </span>
+                <span className="text-[10px] font-semibold text-slate-400">
+                  Klikni na sliku za uvećanje • Klikni na X da obrišeš pojedinačnu sliku • Klikni zeleno dugme za Admin Save
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                {/* LEVO: COVER PREVIEW (16:9) */}
+                <div className="lg:col-span-4">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#C5A059] mb-1.5">
+                    Main Cover (16:9)
+                  </div>
+                  {previewUrl ? (
+                    <div className="relative aspect-[16/9] rounded-xl overflow-hidden border-2 border-[#C5A059] bg-[#121722] group">
+                      <img
+                        src={toFastWebp(previewUrl, 640)}
+                        alt="Cover preview"
+                        onClick={() => openGalleryLightbox([previewUrl], 0, 'COVER PREVIEW')}
+                        className="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <span className="absolute bottom-1.5 left-2 bg-black/80 text-[#F3E5AB] text-[9px] font-black uppercase px-2 py-0.5 rounded">
+                        COVER ✓
+                      </span>
+                      <V10AdminDownloadBtn
+                        isAdmin={isAdmin}
+                        compact
+                        url={previewUrl}
+                        filename={`${noviNazivEn || 'Vault2_Cover'}_COVER`}
+                        className="absolute top-1.5 left-1.5"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setPreviewUrl('')}
+                        title="Remove cover"
+                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-lg cursor-pointer z-20"
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => mainImageRef.current.click()}
+                      className="w-full aspect-[16/9] rounded-xl border-2 border-dashed border-[#C5A059]/40 hover:border-[#C5A059] bg-[#121722]/60 flex flex-col items-center justify-center gap-1.5 text-slate-400 hover:text-[#F3E5AB] cursor-pointer transition-colors"
+                    >
+                      <UploadCloud size={22} className="text-[#C5A059]" />
+                      <span className="text-[10px] font-black uppercase tracking-wider">Click to Select Cover</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* DESNO: MREŽA MALIH SLIKA (10 ILI 20 SLOTOVA) */}
+                <div className="lg:col-span-8">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#C5A059] mb-1.5">
+                    Small Gallery Thumbnails ({Math.min(primeriUrls.length, adminSlotLimit)} / {adminSlotLimit} Slots)
+                  </div>
+                  <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                    {Array.from({ length: adminSlotLimit }).map((_, idx) => {
+                      const imgUrl = primeriUrls[idx];
+                      return imgUrl ? (
+                        <div
+                          key={idx}
+                          className="relative aspect-square rounded-xl overflow-hidden border border-[#C5A059]/70 bg-[#121722] group"
+                        >
+                          <img
+                            src={toFastWebp(imgUrl, 260)}
+                            alt={`Thumbnail ${idx + 1}`}
+                            onClick={() => openGalleryLightbox(primeriUrls.slice(0, adminSlotLimit), idx, `THUMBNAIL #${idx + 1}`)}
+                            className="w-full h-full object-cover cursor-zoom-in group-hover:scale-110 transition-transform duration-300"
+                          />
+                          <V10AdminDownloadBtn
+                            isAdmin={isAdmin}
+                            compact
+                            url={imgUrl}
+                            filename={`${noviNazivEn || 'Vault2_Thumb'}_${idx + 1}`}
+                            className="absolute top-1 left-1"
+                          />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              ukloniPrimerIzForme(idx);
+                            }}
+                            title={`Remove thumbnail #${idx + 1}`}
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/95 hover:bg-red-500 text-white flex items-center justify-center shadow-md cursor-pointer z-20"
+                          >
+                            <X size={11} />
+                          </button>
+                          <span className="absolute bottom-0.5 left-1 bg-black/80 text-[#F3E5AB] text-[8px] font-black px-1 rounded pointer-events-none">
+                            #{idx + 1}
+                          </span>
+                        </div>
+                      ) : (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => galleryImagesRef.current.click()}
+                          title={`Add image to slot #${idx + 1}`}
+                          className="aspect-square rounded-xl border border-dashed border-white/15 hover:border-[#C5A059]/70 bg-[#121722]/50 flex flex-col items-center justify-center text-slate-500 hover:text-[#F3E5AB] cursor-pointer transition-colors"
+                        >
+                          <span className="text-[10px] font-black leading-none">+</span>
+                          <span className="text-[8px] font-bold mt-0.5">#{idx + 1}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             </div>
           </form>
         )}
 
-        {/* 4. KARTICE PROIZVODA SA "+ MIX" DUGMIĆIMA I 3X/5X LUPOM */}
+        {/* 4. KARTICE PROIZVODA SA "+ MIX" DUGMIĆIMA, 3X/5X LUPOM I ADMIN SAVE DUGMETOM */}
         {filtriraniPaketi.length === 0 ? (
           <div className="text-center py-20 bg-[#121722] border border-white/10 rounded-3xl mb-16 shadow-xl">
             <Aperture className="w-11 h-11 text-[#C5A059] mx-auto mb-3" />
@@ -913,12 +1063,17 @@ const V8Stock2Base = () => {
                       {paket.volTitle && <span className="bg-gradient-to-r from-[#C5A059] to-[#E2C383] text-[#0B0E14] text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full">{paket.volTitle}</span>}
                       <span className="bg-[#0B0E14]/90 border border-white/15 text-[#F7F4EE] text-[10px] font-extrabold uppercase px-3 py-1.5 rounded-full">{paket.volume || '20x 150MP + 4K + WEBP'}</span>
                     </div>
-                    <div className="absolute top-7 right-7 z-20">
+                    <div className="absolute top-7 right-7 z-20 flex items-center gap-1.5">
                       <span className="bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[#F3E5AB] text-[10px] font-black uppercase px-3 py-1.5 rounded-full">150MP + 4K + WEBP</span>
+                      <V10AdminDownloadBtn
+                        isAdmin={isAdmin}
+                        url={paket.previewUrl}
+                        filename={`${paket.nazivEn || 'Vault2_Package'}_COVER`}
+                      />
                     </div>
 
                     <div onClick={() => { const vp = (paket.primeri || []).slice(0, cardSlotCount).filter(Boolean); openGalleryLightbox([paket.previewUrl, ...vp.filter(u => u !== paket.previewUrl)].filter(Boolean), 0, formatPaketDisplayTitle(paket)); }} className="w-full aspect-[16/9] rounded-2xl overflow-hidden cursor-zoom-in relative group border border-white/10 bg-[#080A0F]">
-                      <img src={toFastWebp(paket.previewUrl, 1200)} loading="lazy" alt={formatPaketDisplayTitle(paket)} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700" />
+                      <img src={toFastWebp(paket.previewUrl, 1200)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={formatPaketDisplayTitle(paket)} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 select-none" />
                       <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4 pointer-events-none">
                         <span className="px-3.5 py-1.5 rounded-full bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[10px] font-black uppercase tracking-widest text-[#F3E5AB] flex items-center gap-1.5"><Search size={13} className="text-[#C5A059]" /> Inspect + 3x/5x 150MP Loupe</span>
                       </div>
@@ -934,8 +1089,15 @@ const V8Stock2Base = () => {
                         const slotMixUid = `stock2_${paket.id}_SLOT_${idx + 1}`;
                         return thumb ? (
                           <div key={idx} onClick={() => { const vp = (paket.primeri || []).slice(0, cardSlotCount).filter(Boolean); openGalleryLightbox(vp, Math.max(0, vp.indexOf(thumb)), `${formatPaketDisplayTitle(paket)} — THUMBNAILS`); }} className="aspect-square rounded-xl overflow-hidden cursor-zoom-in border border-white/15 hover:border-[#C5A059] bg-[#080A0F] relative group">
-                            <img src={toFastWebp(thumb, 320)} loading="lazy" alt={`Asset ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            <img src={toFastWebp(thumb, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Asset ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" />
                             <V10ScenePickButton compact selected={isSceneInMix(slotMixUid)} onToggle={() => toggleSceneInMix({ uid: slotMixUid, storeSection: `STOCK II • ${matchedTab.shortLabel}`, paketId: paket.id, paketTitle: paket.nazivEn || 'Optical Campaign Vault', volTitle: paket.volTitle || '', slotLabel: `#${idx + 1}`, imageUrl: toFastWebp(thumb, 500) })} className="absolute top-1 left-1" />
+                            <V10AdminDownloadBtn
+                              isAdmin={isAdmin}
+                              compact
+                              url={thumb}
+                              filename={`${paket.nazivEn || 'Vault2_Scene'}_${idx + 1}`}
+                              className="absolute top-1 right-1"
+                            />
                             <span className="absolute bottom-0.5 right-1 text-[8px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
                           </div>
                         ) : (
@@ -1055,7 +1217,27 @@ const V8Stock2Base = () => {
 
       <LoginRequiredModal isOpen={loginRequiredData.isOpen} onClose={() => setLoginRequiredData({ isOpen: false, paket: null, licenseTier: 'standard', name: '', price: 0, customPriceOverride: null })} packageName={loginRequiredData.name} price={loginRequiredData.price} onLoginSuccess={async (user) => { if (loginRequiredData.paket) await otvoriCheckoutIliPaddle(user, loginRequiredData.paket, loginRequiredData.licenseTier, loginRequiredData.customPriceOverride); setLoginRequiredData({ isOpen: false, paket: null, licenseTier: 'standard', name: '', price: 0, customPriceOverride: null }); }} />
 
-      {lightboxState.isOpen && <FullScreenLightbox images={lightboxState.images} currentIndex={lightboxState.currentIndex} title={lightboxState.title} onSelectIndex={(newIdx) => setLightboxState(prev => ({ ...prev, currentIndex: newIdx }))} onClose={() => setLightboxState({ isOpen: false, images: [], currentIndex: 0, title: '' })} />}
+      {lightboxState.isOpen && (
+        <>
+          <FullScreenLightbox
+            images={lightboxState.images}
+            currentIndex={lightboxState.currentIndex}
+            title={lightboxState.title}
+            onSelectIndex={(newIdx) => setLightboxState(prev => ({ ...prev, currentIndex: newIdx }))}
+            onClose={() => setLightboxState({ isOpen: false, images: [], currentIndex: 0, title: '' })}
+          />
+          {isAdmin && lightboxState.images[lightboxState.currentIndex] && (
+            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[1000001]">
+              <V10AdminDownloadBtn
+                isAdmin={isAdmin}
+                url={lightboxState.images[lightboxState.currentIndex]}
+                filename={`${lightboxState.title || 'Vault2_Scene'}_${lightboxState.currentIndex + 1}`}
+                className="px-4 py-2 text-xs"
+              />
+            </div>
+          )}
+        </>
+      )}
 
       <AnimatePresence>
         {checkoutData.isOpen && <V8SecureCheckout isOpen={checkoutData.isOpen} paketId={checkoutData.paketId} productName={checkoutData.name} price={checkoutData.price} licenseTier={checkoutData.licenseTier} projectImage={checkoutData.previewUrl || '/v8-secure-blue.webp'} onClose={() => setCheckoutData({ isOpen: false, paketId: null, name: '', price: 0, licenseTier: 'standard', previewUrl: '' })} />}

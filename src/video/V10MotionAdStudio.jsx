@@ -7,6 +7,7 @@
 //   3. DEDICATED "WANT A COMMERCIAL LIKE THIS?" SPEC AD PORTFOLIO BOX (16:9 & 9:16)
 //      + BUILT-IN TRADEMARK & INDEPENDENT SPEC CONCEPT LEGAL DISCLAIMER
 //   4. KLING 4.0 & SEEDANCE 2.5 + ASPECT RATIOS + DURATION (5s, 10s, 15s, 30s)
+//   5. V10 ADMIN MEDIA GUARD (BLOCKS PUBLIC VIDEO DOWNLOADS + ADMIN-ONLY SAVE)
 // ============================================================================
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -29,6 +30,7 @@ import { v8Toast } from '../v8Utils';
 
 import V8SecureCheckout from '../V8SecureCheckout';
 import LoginRequiredModal from '../LoginRequiredModal';
+import { useV10AntiTheftShield, V10AdminDownloadBtn } from '../dodatno/V10AdminMediaGuard';
 
 // PUBLIC STORE IS 100% UNLOCKED
 const PUBLIC_COMING_SOON_LOCK = false;
@@ -79,7 +81,7 @@ const ADMIN_BUILDER_PRESETS = {
     id: 'video_1',
     btnTitle: '1. PACK: 1 VIDEO',
     btnSub: 'Std: $79 • Ent: $149 • Buyout: $490',
-    badge: 'SINGLE 4K VIDEO',
+    badge: 'SINGLE 4K VIDEO PACK (1X)',
     clipsCount: 1,
     extraSlots: 0,
     formatsText: '1x 4K Master MP4 (16:9 / 9:16)',
@@ -92,7 +94,7 @@ const ADMIN_BUILDER_PRESETS = {
     id: 'video_2',
     btnTitle: '2. PACK: 2 VIDEOS',
     btnSub: 'Std: $139 • Ent: $249 • Buyout: $690',
-    badge: 'DUO VIDEO PACK (2x)',
+    badge: 'DUO VIDEO PACK (2X)',
     clipsCount: 2,
     extraSlots: 1,
     formatsText: '2x 4K Master MP4 (16:9 / 9:16)',
@@ -105,7 +107,7 @@ const ADMIN_BUILDER_PRESETS = {
     id: 'video_3',
     btnTitle: '3. PACK: 3 VIDEOS',
     btnSub: 'Std: $189 • Ent: $349 • Buyout: $890',
-    badge: 'TRIO VIDEO PACK (3x)',
+    badge: 'TRIO VIDEO PACK (3X)',
     clipsCount: 3,
     extraSlots: 2,
     formatsText: '3x 4K Master MP4 (16:9 / 9:16)',
@@ -118,39 +120,40 @@ const ADMIN_BUILDER_PRESETS = {
     id: 'video_5',
     btnTitle: '4. PACK: 5 VIDEOS',
     btnSub: 'Std: $229 • Ent: $399 • Buyout: $1,090',
-    badge: '5-VIDEO REELS VAULT (5x)',
+    badge: '5-VIDEO REELS VAULT (5X)',
     clipsCount: 5,
     extraSlots: 4,
-    formatsText: '5x 4K Master MP4 (9:16 Vertical)',
+    formatsText: '5x 4K Master MP4 (9:16 / 16:9)',
     priceStandard: '229.00',
     priceEnterprise: '399.00',
     priceBuyout: '1090.00',
     isShowcaseOnly: false
   },
-  custom_ad: {
-    id: 'custom_ad',
-    btnTitle: '5. BESPOKE SHOWCASE',
-    btnSub: 'Spec Commercial ($1,490) • Not Raw Stock',
-    badge: 'UNOFFICIAL SPEC AD • CONCEPT SHOWCASE',
-    clipsCount: 1,
-    extraSlots: 0,
-    formatsText: 'Custom Engineered In 48–72h (All Formats)',
-    priceStandard: '1490.00',
-    priceEnterprise: '1490.00',
-    priceBuyout: '2490.00',
-    isShowcaseOnly: true
+  video_8: {
+    id: 'video_8',
+    btnTitle: '5. VAULT: 8 VIDEOS',
+    btnSub: 'Std: $279 • Ent: $490 • Buyout: $1,490',
+    badge: 'MASTER MOTION VAULT (8X)',
+    clipsCount: 8,
+    extraSlots: 7,
+    formatsText: '8x 4K Master MP4 (16:9 / 9:16)',
+    priceStandard: '279.00',
+    priceEnterprise: '490.00',
+    priceBuyout: '1490.00',
+    isShowcaseOnly: false
   }
 };
 
-const buildPresetDescription = (presetKey) => {
+const buildPresetDescription = (presetKey, customCount, aspect = '16:9') => {
   if (presetKey === 'want_ad_showcase') {
     return 'Independent V10 Spec Commercial Concept — Created strictly for directorial & technical motion demonstration (not sold as raw stock download and non-affiliated with any depicted third-party trademarks). Commission a custom 4K commercial for your own brand below in 48–72h.';
   }
   if (presetKey === 'custom_ad') {
     return 'Official V10 Bespoke Spec Commercial — Reference production showcase (not sold as raw stock download). Send us a reference photo of your product/scene & a short creative brief to commission a custom 4K commercial in 48–72h.';
   }
-  const cnt = presetKey === 'video_5' ? 5 : presetKey === 'video_3' ? 3 : presetKey === 'video_2' ? 2 : 1;
-  return `${cnt}x 100% IP-Safe Unbranded 4K UHD MP4 Master Video${cnt > 1 ? 's' : ''} — Zero third-party logos, zero watermarks, ready for Meta/TikTok Paid Social Ads, YouTube & Luxury Website Heroes. Instant ZIP download + Commercial PDF License.`;
+  const cnt = customCount || (presetKey === 'video_8' ? 8 : presetKey === 'video_5' ? 5 : presetKey === 'video_3' ? 3 : presetKey === 'video_2' ? 2 : 1);
+  const formatLabel = aspect === '9:16' ? '9:16 Vertical' : '16:9 Widescreen';
+  return `${cnt}x 100% IP-Safe Unbranded 4K UHD MP4 Master Video${cnt > 1 ? 's' : ''} (${formatLabel}) — High-energy luxury & commercial motion sequences with zero third-party logos and zero watermarks, engineered for E-Commerce Brands, Paid Social Campaigns & Website Hero Headers. Instant ZIP download + Commercial PDF License.`;
 };
 
 const LOCKED_PRICES = {
@@ -357,12 +360,26 @@ function printBuiltInProForma({ brand, email, pkgTitle, price, formats, engine, 
 }
 
 // ============================================================================
-// UNIFORM 16:9 & 9:16 VIDEO STAGE COMPONENT (HANDLES BOTH HORIZONTAL & VERTICAL)
+// UNIFORM 16:9 & 9:16 VIDEO STAGE COMPONENT (WITH ANTI-THEFT & ADMIN DOWNLOAD)
 // ============================================================================
-function UniformShowcaseMediaStage({ videoUrl, posterUrl, title, aspect = '16:9', controls = true }) {
+function UniformShowcaseMediaStage({
+  videoUrl,
+  posterUrl,
+  title,
+  aspect = '16:9',
+  controls = true,
+  isAdmin = false,
+  adminBtnClass = 'top-3 right-3'
+}) {
   const isVertical = aspect === '9:16' || aspect === '4:5' || aspect === '3:4';
+  const targetMediaUrl = videoUrl || posterUrl;
+
   return (
-    <div className="relative w-full h-64 sm:h-72 bg-[#05070E] overflow-hidden flex items-center justify-center border-b border-white/10">
+    <div
+      className="relative w-full h-64 sm:h-72 bg-[#05070E] overflow-hidden flex items-center justify-center border-b border-white/10"
+      data-v10-protected="true"
+      onContextMenu={(e) => !isAdmin && e.preventDefault()}
+    >
       {videoUrl ? (
         <>
           {isVertical && (
@@ -372,8 +389,10 @@ function UniformShowcaseMediaStage({ videoUrl, posterUrl, title, aspect = '16:9'
               loop
               autoPlay
               playsInline
+              draggable={false}
+              onContextMenu={(e) => !isAdmin && e.preventDefault()}
               aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 scale-110 pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 scale-110 pointer-events-none select-none"
             />
           )}
           <video
@@ -383,14 +402,29 @@ function UniformShowcaseMediaStage({ videoUrl, posterUrl, title, aspect = '16:9'
             loop
             playsInline
             controls={controls}
-            className={`relative z-10 w-full h-full ${isVertical ? 'object-contain' : 'object-cover'}`}
+            controlsList={isAdmin ? undefined : 'nodownload noplaybackrate'}
+            disablePictureInPicture={!isAdmin}
+            draggable={isAdmin}
+            onContextMenu={(e) => !isAdmin && e.preventDefault()}
+            className={`relative z-10 w-full h-full select-none ${isVertical ? 'object-contain' : 'object-cover'}`}
           />
         </>
       ) : (
         <img
           src={posterUrl || '/v8-secure-blue.webp'}
           alt={title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          draggable={isAdmin}
+          onContextMenu={(e) => !isAdmin && e.preventDefault()}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 select-none"
+        />
+      )}
+
+      {isAdmin && targetMediaUrl && (
+        <V10AdminDownloadBtn
+          isAdmin={isAdmin}
+          url={targetMediaUrl}
+          filename={`${title || 'V10_Motion_Master'}_4K`}
+          className={`absolute ${adminBtnClass} z-30`}
         />
       )}
     </div>
@@ -398,8 +432,7 @@ function UniformShowcaseMediaStage({ videoUrl, posterUrl, title, aspect = '16:9'
 }
 
 // ============================================================================
-// QUICK ADMIN "+" UPLOAD MODAL (AUTO-SETS "UNOFFICIAL SPEC AD" BADGE & COPY
-// FOR THE "WANT A COMMERCIAL LIKE THIS?" 16:9 & 9:16 COMMERCIAL BOX)
+// QUICK ADMIN "+" UPLOAD MODAL
 // ============================================================================
 function QuickAdminPlusModal({ isOpen, initialMode = 'showcase_only', onClose }) {
   const [uploadMode, setUploadMode] = useState(initialMode);
@@ -453,7 +486,6 @@ function QuickAdminPlusModal({ isOpen, initialMode = 'showcase_only', onClose })
       const resJson = await res.json();
       if (resJson.error) throw new Error(resJson.error.message);
 
-      // Auto-detect 9:16 vs 16:9 from Cloudinary video dimensions
       if (resJson.width && resJson.height) {
         setAspectFormat(resJson.height > resJson.width ? '9:16' : '16:9');
       }
@@ -482,7 +514,7 @@ function QuickAdminPlusModal({ isOpen, initialMode = 'showcase_only', onClose })
       const isNotForRawSale = uploadMode === 'showcase_only' || uploadMode === 'want_ad_showcase';
 
       await addDoc(collection(db, 'v10_motion_studio_items'), {
-        itemType: uploadMode, // 'want_ad_showcase' | 'showcase_only' | 'single_clip'
+        itemType: uploadMode,
         forSale: !isNotForRawSale,
         title: finalTitle,
         badge: nicheTag.trim().toUpperCase(),
@@ -553,7 +585,6 @@ function QuickAdminPlusModal({ isOpen, initialMode = 'showcase_only', onClose })
         </div>
 
         <form onSubmit={handleQuickSubmit} className="p-6 space-y-4 text-left">
-          {/* TARGET SECTION SELECTOR */}
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
@@ -602,7 +633,6 @@ function QuickAdminPlusModal({ isOpen, initialMode = 'showcase_only', onClose })
             </button>
           </div>
 
-          {/* EXPLICIT 16:9 AND 9:16 BUTTONS */}
           <div className="space-y-1.5">
             <label className="text-[10px] font-black uppercase tracking-wider text-[#F3E5AB] block">
               Select Video Format (Auto-detected on upload, or click to switch):
@@ -674,13 +704,21 @@ function QuickAdminPlusModal({ isOpen, initialMode = 'showcase_only', onClose })
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase text-emerald-400">
                     <CheckCircle2 size={14} /> {aspectFormat} Spec Ad Ready ✓
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                    className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#C5A059] text-white hover:text-black text-[10px] font-black uppercase cursor-pointer"
-                  >
-                    Replace Video
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <V10AdminDownloadBtn
+                      isAdmin={true}
+                      compact
+                      url={uploadedCloudUrl}
+                      filename={`${title || 'V10_Quick_Spec_Ad'}_4K`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#C5A059] text-white hover:text-black text-[10px] font-black uppercase cursor-pointer"
+                    >
+                      Replace Video
+                    </button>
+                  </div>
                 </div>
                 <div className="relative w-full h-52 rounded-xl overflow-hidden bg-black border border-emerald-400/60 flex items-center justify-center">
                   <video
@@ -735,7 +773,7 @@ function QuickAdminPlusModal({ isOpen, initialMode = 'showcase_only', onClose })
 }
 
 // ============================================================================
-// BUYER'S GUIDE MODAL (100% ENGLISH)
+// BUYER'S GUIDE MODAL (100% UNTOUCHED)
 // ============================================================================
 function MotionStudioBuyerGuideModal({ isOpen, onClose, onJumpToCustom }) {
   if (!isOpen) return null;
@@ -815,11 +853,13 @@ function MotionStudioBuyerGuideModal({ isOpen, onClose, onJumpToCustom }) {
     document.body
   );
 }
-// === PASTE PART 2 DIRECTLY BELOW THIS LINE ===
+// === END OF PART 1 OF 2 — PASTE PART 2 IMMEDIATELY BELOW ===
 // ============================================================================
-// INTERACTIVE TIKTOK / REELS & WEBSITE HERO SIMULATOR (100% ENGLISH)
+// CONTINUATION OF FILE: src/video/V10MotionAdStudio.jsx (PART 2 OF 2)
 // ============================================================================
-function LiveVideoAdSimulatorModal({ item, onClose, onLicensePack, onOrderBrandInjection }) {
+// INTERACTIVE TIKTOK / REELS & WEBSITE HERO SIMULATOR (WITH ANTI-THEFT & ADMIN SAVE)
+// ============================================================================
+function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePack, onOrderBrandInjection }) {
   const [simMode, setSimMode] = useState(item?.aspect === '9:16' ? 'reels' : 'web');
   const [brandName, setBrandName] = useState(item?.defaultAdBrand || 'YOUR BRAND NAME');
   const [hookText, setHookText] = useState(item?.defaultAdHook || item?.title || 'Upgrade Your Visual Standard.');
@@ -879,7 +919,12 @@ function LiveVideoAdSimulatorModal({ item, onClose, onLicensePack, onOrderBrandI
 
   return createPortal(
     <div className="fixed inset-0 z-[9999999] bg-[#04070F]/92 backdrop-blur-2xl flex items-center justify-center p-3 sm:p-6 font-sans text-white" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-5xl rounded-[2rem] bg-[#0B111E] border-2 border-[#C5A059]/65 shadow-2xl overflow-hidden flex flex-col lg:flex-row max-h-[92vh]">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        data-v10-protected="true"
+        onContextMenu={(e) => !isAdmin && e.preventDefault()}
+        className="w-full max-w-5xl rounded-[2rem] bg-[#0B111E] border-2 border-[#C5A059]/65 shadow-2xl overflow-hidden flex flex-col lg:flex-row max-h-[92vh]"
+      >
         <div className="lg:w-3/5 bg-[#05070C] p-4 sm:p-6 flex flex-col items-center justify-center relative border-b lg:border-b-0 lg:border-r border-white/10">
           <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="inline-flex rounded-xl bg-[#0F172A] border border-white/15 p-1">
@@ -903,6 +948,13 @@ function LiveVideoAdSimulatorModal({ item, onClose, onLicensePack, onOrderBrandI
                   <span>{muted ? 'Unmute' : 'Sound On'}</span>
                 </button>
               )}
+              {isAdmin && (activeVideoUrl || item.fallbackPoster) && (
+                <V10AdminDownloadBtn
+                  isAdmin={isAdmin}
+                  url={activeVideoUrl || item.fallbackPoster}
+                  filename={`${item.title || 'V10_Sim_Video'}_Clip_${activeClipIdx + 1}`}
+                />
+              )}
             </div>
           </div>
 
@@ -917,10 +969,20 @@ function LiveVideoAdSimulatorModal({ item, onClose, onLicensePack, onOrderBrandI
                 onEnded={() => { if (hasMultipleVideos) goNextClip(); }}
                 muted={muted}
                 playsInline
-                className="w-full h-full object-cover"
+                controlsList={isAdmin ? undefined : 'nodownload noplaybackrate'}
+                disablePictureInPicture={!isAdmin}
+                draggable={isAdmin}
+                onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                className="w-full h-full object-cover select-none"
               />
             ) : item.fallbackPoster ? (
-              <img src={item.fallbackPoster} alt={item.title} className="w-full h-full object-cover" />
+              <img
+                src={item.fallbackPoster}
+                alt={item.title}
+                draggable={isAdmin}
+                onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                className="w-full h-full object-cover select-none"
+              />
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-[#13203B] via-[#0B1324] to-[#1E1233] flex flex-col items-center justify-center p-6 text-center">
                 <Film className="w-12 h-12 text-[#F3E5AB] mb-2 opacity-80" />
@@ -1082,24 +1144,26 @@ export default function V10MotionAdStudio() {
   const [showAdminBuilderForm, setShowAdminBuilderForm] = useState(true);
   const [tierSelectionMap, setTierSelectionMap] = useState({});
 
+  // ADMIN PANEL PACKAGE BUILDER STATE (DEFAULTS TO 5-VIDEO PACK READY FOR VAULTS)
   const [editingItemId, setEditingItemId] = useState(null);
   const [editingSourceType, setEditingSourceType] = useState(null);
   const [editingOriginalItemType, setEditingOriginalItemType] = useState(null);
-  const [builderPreset, setBuilderPreset] = useState('video_1');
-  const [pkgClipsCount, setPkgClipsCount] = useState(1);
-  const [pkgVolBadge, setPkgVolBadge] = useState('SINGLE 4K VIDEO');
+  const [builderPreset, setBuilderPreset] = useState('video_5');
+  const [pkgClipsCount, setPkgClipsCount] = useState(5);
+  const [pkgVolBadge, setPkgVolBadge] = useState('5-VIDEO REELS VAULT (5X)');
   const [pkgTitle, setPkgTitle] = useState('');
   const [pkgCategoryTag, setPkgCategoryTag] = useState('COMMERCIAL 4K MOTION');
   const [pkgAspect, setPkgAspect] = useState('16:9');
-  const [pkgStdPrice, setPkgStdPrice] = useState('79.00');
-  const [pkgEntPrice, setPkgEntPrice] = useState('149.00');
-  const [pkgBuyoutPrice, setPkgBuyoutPrice] = useState('490.00');
-  const [pkgDesc, setPkgDesc] = useState(() => buildPresetDescription('video_1'));
+  const [pkgStdPrice, setPkgStdPrice] = useState('229.00');
+  const [pkgEntPrice, setPkgEntPrice] = useState('399.00');
+  const [pkgBuyoutPrice, setPkgBuyoutPrice] = useState('1090.00');
+  const [pkgDesc, setPkgDesc] = useState(() => buildPresetDescription('video_5', 5, '16:9'));
   const [pkgMainVideoUrl, setPkgMainVideoUrl] = useState('');
   const [pkgExtraVideoUrls, setPkgExtraVideoUrls] = useState([]);
   const [pkgZipUrl, setPkgZipUrl] = useState('');
   const [isUploadingMainVid, setIsUploadingMainVid] = useState(false);
   const [isUploadingExtraVids, setIsUploadingExtraVids] = useState(false);
+  const [uploadingSpecificExtraIdx, setUploadingSpecificExtraIdx] = useState(null);
 
   const mainVideoFileRef = useRef(null);
   const extraVideosFileRef = useRef(null);
@@ -1136,6 +1200,9 @@ export default function V10MotionAdStudio() {
     const em = (currentUser?.email || '').toLowerCase();
     return em === 'damnjanovicgoran7@gmail.com' || em === 'aitoolsprosmart@gmail.com' || em === 'info@aitoolsprosmart.com';
   }, [currentUser]);
+
+  // ACTIVATES GLOBAL ANTI-THEFT SHIELD FOR ALL VISITORS (UNLOCKED FOR ADMIN)
+  useV10AntiTheftShield(isAdmin);
 
   const isLockedForVisitor = PUBLIC_COMING_SOON_LOCK && !isAdmin;
 
@@ -1246,15 +1313,16 @@ export default function V10MotionAdStudio() {
   };
 
   const handleSelectBuilderPreset = (presetKey) => {
-    const pr = ADMIN_BUILDER_PRESETS[presetKey] || ADMIN_BUILDER_PRESETS.video_1;
+    const pr = ADMIN_BUILDER_PRESETS[presetKey] || ADMIN_BUILDER_PRESETS.video_5;
     setBuilderPreset(pr.id);
     setPkgClipsCount(pr.clipsCount);
     setPkgVolBadge(pr.badge);
     setPkgStdPrice(pr.priceStandard);
     setPkgEntPrice(pr.priceEnterprise);
     setPkgBuyoutPrice(pr.priceBuyout);
+    const nextAspect = presetKey === 'video_5' ? '9:16' : pkgAspect;
     if (presetKey === 'video_5') setPkgAspect('9:16');
-    if (!editingItemId) setPkgDesc(buildPresetDescription(pr.id));
+    if (!editingItemId) setPkgDesc(buildPresetDescription(pr.id, pr.clipsCount, nextAspect));
   };
 
   const handleUploadBuilderMainVideo = async (e) => {
@@ -1280,17 +1348,38 @@ export default function V10MotionAdStudio() {
     }
   };
 
+  const handleUploadSingleExtraSlot = async (extraIdx, file) => {
+    if (!file) return;
+    setUploadingSpecificExtraIdx(extraIdx);
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', data.CLOUDINARY_UPLOAD_PRESET);
+    try {
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${data.CLOUDINARY_CLOUD_NAME}/video/upload`, { method: 'POST', body: fd });
+      const d = await res.json();
+      if (d.error) throw new Error(d.error.message);
+      setPkgExtraVideoUrls((prev) => {
+        const next = [...prev];
+        while (next.length <= extraIdx) next.push('');
+        next[extraIdx] = d.secure_url;
+        return next;
+      });
+      if (typeof v8Toast !== 'undefined') v8Toast.success(`✅ Extra Video #${extraIdx + 2} uploaded!`);
+    } catch (err) {
+      if (typeof v8Toast !== 'undefined') v8Toast.error(`Upload error: ${err.message}`);
+    } finally {
+      setUploadingSpecificExtraIdx(null);
+    }
+  };
+
   const handleUploadBuilderExtraVideos = async (e) => {
     const files = Array.from(e.target.files || []);
-    const maxExtra = Math.max(ADMIN_BUILDER_PRESETS[builderPreset]?.extraSlots || 0, pkgExtraVideoUrls.length);
-    const allowedSlots = maxExtra > 0 ? maxExtra : 4;
-    const free = allowedSlots - pkgExtraVideoUrls.length;
-    if (files.length === 0 || free <= 0) return;
+    if (files.length === 0) return;
 
     setIsUploadingExtraVids(true);
     try {
       const added = [];
-      for (const file of files.slice(0, free)) {
+      for (const file of files.slice(0, 11)) {
         const fd = new FormData();
         fd.append('file', file);
         fd.append('upload_preset', data.CLOUDINARY_UPLOAD_PRESET);
@@ -1299,8 +1388,20 @@ export default function V10MotionAdStudio() {
         if (d.error) throw new Error(d.error.message);
         added.push(d.secure_url);
       }
-      setPkgExtraVideoUrls((prev) => [...prev, ...added]);
-      if (typeof v8Toast !== 'undefined') v8Toast.success(`✅ Added ${added.length} extra video(s) to pack!`);
+
+      if (!pkgMainVideoUrl && added.length > 0) {
+        const [firstVid, ...restVids] = added;
+        setPkgMainVideoUrl(firstVid);
+        setPkgExtraVideoUrls((prev) => [...prev.filter(Boolean), ...restVids]);
+        setPkgClipsCount((c) => Math.max(Number(c) || 1, 1 + restVids.length));
+      } else {
+        setPkgExtraVideoUrls((prev) => {
+          const merged = [...prev.filter(Boolean), ...added];
+          setPkgClipsCount((c) => Math.max(Number(c) || 1, (pkgMainVideoUrl ? 1 : 0) + merged.length));
+          return merged;
+        });
+      }
+      if (typeof v8Toast !== 'undefined') v8Toast.success(`✅ Uploaded ${added.length} video(s) into pack!`);
     } catch (err) {
       if (typeof v8Toast !== 'undefined') v8Toast.error(`Upload error: ${err.message}`);
     } finally {
@@ -1313,7 +1414,7 @@ export default function V10MotionAdStudio() {
     setEditingItemId(null);
     setEditingSourceType(null);
     setEditingOriginalItemType(null);
-    handleSelectBuilderPreset('video_1');
+    handleSelectBuilderPreset('video_5');
     setPkgTitle('');
     setPkgCategoryTag('COMMERCIAL 4K MOTION');
     setPkgMainVideoUrl('');
@@ -1321,11 +1422,13 @@ export default function V10MotionAdStudio() {
     setPkgZipUrl('');
   };
 
+  // EVERY NEW PACKAGE BUILT IN TOP ADMIN PANEL GOES DIRECTLY INTO
+  // "READY-TO-LICENSE MOTION VAULTS" RIGHT NEXT TO PACKAGE #1 (SL1)!
   const handlePublishBuilderPackage = async (e) => {
     e.preventDefault();
-    const activePr = ADMIN_BUILDER_PRESETS[builderPreset] || ADMIN_BUILDER_PRESETS.video_1;
-    const isShowcase = activePr.isShowcaseOnly;
+    const activePr = ADMIN_BUILDER_PRESETS[builderPreset] || ADMIN_BUILDER_PRESETS.video_5;
     const isEditingDefaultVault = DEFAULT_READY_MOTION_VAULTS.some((d) => d.id === editingItemId);
+    const cleanExtras = pkgExtraVideoUrls.filter(Boolean);
 
     if (editingSourceType === 'marine') {
       const marineField = editingItemId === 'featured_showcase_great_white_shark' ? 'sharkCustom' : 'whaleCustom';
@@ -1350,37 +1453,45 @@ export default function V10MotionAdStudio() {
       return;
     }
 
+    const isKeepingExistingShowcase =
+      Boolean(editingItemId) &&
+      (editingOriginalItemType === 'showcase_only' || editingOriginalItemType === 'want_ad_showcase') &&
+      !pkgZipUrl.trim();
+
     if (!pkgMainVideoUrl && !isEditingDefaultVault) {
-      if (typeof v8Toast !== 'undefined') v8Toast.error('Please upload the Main Video (.MP4) first!');
+      if (typeof v8Toast !== 'undefined') v8Toast.error('Please upload the Main Video (#1 .MP4) first!');
       return;
     }
-    if (!isShowcase && !pkgZipUrl.trim() && !isEditingDefaultVault) {
+    if (!isKeepingExistingShowcase && !pkgZipUrl.trim() && !isEditingDefaultVault) {
       if (typeof v8Toast !== 'undefined') v8Toast.error('Please enter the Google Drive ZIP / MP4 download link for buyers!');
       return;
     }
 
-    const finalClipsCount = Number(pkgClipsCount) > 0 ? Number(pkgClipsCount) : activePr.clipsCount;
+    const loadedTotal = (pkgMainVideoUrl ? 1 : 0) + cleanExtras.length;
+    const finalClipsCount = Math.max(Number(pkgClipsCount) || activePr.clipsCount, loadedTotal, 1);
     const finalBadge = pkgCategoryTag.trim() ? `${pkgVolBadge.trim()} • ${pkgCategoryTag.trim()}`.toUpperCase() : pkgVolBadge.trim().toUpperCase();
 
-    const resolvedItemType = isShowcase
-      ? editingOriginalItemType === 'want_ad_showcase' ? 'want_ad_showcase' : 'showcase_only'
-      : editingSourceType === 'legacy' ? 'single_clip' : 'bundle_pack';
+    const resolvedItemType = isKeepingExistingShowcase
+      ? editingOriginalItemType
+      : editingSourceType === 'legacy'
+      ? 'single_clip'
+      : 'bundle_pack';
 
     const payload = {
       builderPreset,
       itemType: resolvedItemType,
-      forSale: !isShowcase,
+      forSale: !isKeepingExistingShowcase,
       badge: finalBadge,
       volBadge: pkgVolBadge.trim(),
       categoryTag: pkgCategoryTag.trim(),
       title: pkgTitle.trim(),
       aspect: pkgAspect,
       clipsCount: finalClipsCount,
-      formats: `${pkgAspect} (${finalClipsCount}x 4K Master MP4)`,
+      formats: `${pkgAspect} (${finalClipsCount}x 4K Master MP4 (16:9 / 9:16))`,
       desc: pkgDesc.trim(),
       previewVideoUrl: pkgMainVideoUrl || '',
-      extraVideoUrls: isShowcase ? [] : pkgExtraVideoUrls,
-      downloadZipUrl: isShowcase ? '' : pkgZipUrl.trim(),
+      extraVideoUrls: isKeepingExistingShowcase ? [] : cleanExtras,
+      downloadZipUrl: isKeepingExistingShowcase ? '' : pkgZipUrl.trim(),
       priceStandard: pkgStdPrice,
       priceEnterprise: pkgEntPrice,
       priceBuyout: pkgBuyoutPrice,
@@ -1399,7 +1510,7 @@ export default function V10MotionAdStudio() {
         if (typeof v8Toast !== 'undefined') v8Toast.success('✅ Package changes saved!');
       } else {
         await addDoc(collection(db, 'v10_motion_studio_items'), { ...payload, createdAt: serverTimestamp() });
-        if (typeof v8Toast !== 'undefined') v8Toast.success(isShowcase ? '🎬 Spec commercial published!' : `🚀 Package (${activePr.btnTitle}) published to store!`);
+        if (typeof v8Toast !== 'undefined') v8Toast.success(`🚀 Package (${finalClipsCount}x 4K) published next to your Motion Vaults!`);
       }
       resetBuilderForm();
     } catch (err) {
@@ -1415,22 +1526,22 @@ export default function V10MotionAdStudio() {
 
     if (item.isFeaturedMarine) {
       setEditingSourceType('marine');
-      setBuilderPreset('custom_ad');
+      setBuilderPreset('video_1');
     } else if (item.isLegacy) {
       setEditingSourceType('legacy');
       setBuilderPreset('video_1');
     } else if (DEFAULT_READY_MOTION_VAULTS.some((d) => d.id === item.id) && !item.isCustomDbBundle) {
       setEditingSourceType('default_vault');
-      setBuilderPreset('video_3');
+      setBuilderPreset('video_8');
     } else {
       setEditingSourceType('db');
       setBuilderPreset(
-        item.builderPreset ||
-          (item.itemType === 'showcase_only' || item.itemType === 'want_ad_showcase' || item.forSale === false
-            ? 'custom_ad'
-            : (item.clipsCount || 1) >= 5 ? 'video_5'
-            : (item.clipsCount || 1) >= 3 ? 'video_3'
-            : item.clipsCount === 2 ? 'video_2' : 'video_1')
+        ADMIN_BUILDER_PRESETS[item.builderPreset]
+          ? item.builderPreset
+          : (item.clipsCount || 1) >= 8 ? 'video_8'
+          : (item.clipsCount || 1) >= 5 ? 'video_5'
+          : (item.clipsCount || 1) >= 3 ? 'video_3'
+          : item.clipsCount === 2 ? 'video_2' : 'video_1'
       );
     }
 
@@ -1439,9 +1550,9 @@ export default function V10MotionAdStudio() {
     setPkgCategoryTag(item.categoryTag || '');
     setPkgTitle(item.title || '');
     setPkgAspect(item.aspect || '16:9');
-    setPkgStdPrice(item.priceStandard || '79.00');
-    setPkgEntPrice(item.priceEnterprise || '149.00');
-    setPkgBuyoutPrice(item.priceBuyout || '490.00');
+    setPkgStdPrice(item.priceStandard && item.priceStandard !== '0.00' ? item.priceStandard : '229.00');
+    setPkgEntPrice(item.priceEnterprise && item.priceEnterprise !== '0.00' ? item.priceEnterprise : '399.00');
+    setPkgBuyoutPrice(item.priceBuyout && item.priceBuyout !== '0.00' ? item.priceBuyout : '1090.00');
     setPkgDesc(item.desc || '');
     setPkgMainVideoUrl(item.previewVideoUrl || '');
     setPkgExtraVideoUrls(item.extraVideoUrls || []);
@@ -1512,9 +1623,11 @@ export default function V10MotionAdStudio() {
     return [...fromNew, ...fromLegacy];
   }, [studioItems, legacyCmsVideos]);
 
+  // ORDERED CHRONOLOGICALLY SO PACKAGE #1 STAYS LEFT (SL1) AND PACKAGE #2 GOES RIGHT NEXT TO IT!
   const allBundleVaults = useMemo(() => {
     const hiddenSet = new Set(hiddenDefaultVaultIds);
-    const customBundles = studioItems
+    const customBundles = [...studioItems]
+      .reverse()
       .filter((x) => x.itemType === 'bundle_pack' && x.forSale !== false && !hiddenSet.has(x.id))
       .map((b) => ({ ...b, isCustomDbBundle: true, formats: b.formats || `${b.aspect || '16:9 & 9:16'} (4K Master MP4)` }));
     const overriddenIds = new Set(customBundles.map((b) => b.id));
@@ -1611,20 +1724,31 @@ export default function V10MotionAdStudio() {
     });
   };
 
-  const activeExtraSlots = Math.max(ADMIN_BUILDER_PRESETS[builderPreset]?.extraSlots || 0, pkgExtraVideoUrls.length);
+  // DYNAMIC EXTRA SLOTS COUNT SO 5 VIDEOS ALWAYS SHOWS #1 MAIN + #2, #3, #4, #5 EXTRA
+  const activeExtraSlots = Math.min(
+    Math.max(
+      (Number(pkgClipsCount) || 1) - 1,
+      ADMIN_BUILDER_PRESETS[builderPreset]?.extraSlots || 0,
+      pkgExtraVideoUrls.length
+    ),
+    11
+  );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#070A10] via-[#0C1322] to-[#070A10] text-white font-sans pt-28 pb-24 px-4 sm:px-6 relative">
+    <div
+      className="min-h-screen bg-gradient-to-b from-[#070A10] via-[#0C1322] to-[#070A10] text-white font-sans pt-28 pb-24 px-4 sm:px-6 relative"
+      data-v10-protected="true"
+    >
       {/* ADMIN CONTROL PANEL + PACKAGE BUILDER FORM */}
       {isAdmin && (
         <div ref={builderFormRef} className="max-w-7xl mx-auto mb-12 space-y-4">
           <div className="rounded-2xl bg-emerald-950/45 border-2 border-emerald-400/75 p-4 flex flex-col lg:flex-row items-center justify-between gap-3 shadow-[0_0_30px_rgba(16,185,129,0.2)]">
             <div className="text-left">
               <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 block">
-                👑 ADMIN STUDIO ACTIVE • SPEC AD LEGAL DISCLAIMER ENABLED • KLING 4.0 &amp; SEEDANCE 2.5 READY
+                👑 ADMIN STUDIO ACTIVE • PACKAGES PUBLISHED HERE GO NEXT TO YOUR MOTION VAULTS
               </span>
               <p className="text-xs text-slate-200 mt-0.5">
-                Upload 16:9 &amp; 9:16 Spec Commercials safely inside the &ldquo;Want A Commercial Like This?&rdquo; box — protected by automatic Non-Affiliation Spec Notice!
+                Every package built in this panel (1, 2, 3, 5 or 8 videos) is placed right next to your existing Motion Vault pack below. All &ldquo;+&rdquo; cards remain untouched!
               </p>
             </div>
             <div className="flex flex-wrap gap-2 shrink-0">
@@ -1650,7 +1774,7 @@ export default function V10MotionAdStudio() {
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4 mb-6">
                 <h2 className="text-base sm:text-lg font-black text-[#F7F4EE] uppercase tracking-widest flex items-center gap-2">
                   <Zap className="w-5 h-5 text-[#C5A059]" />
-                  {editingItemId ? `EDITING ITEM: ${pkgTitle || editingItemId}` : 'PUBLISH V10 MOTION PACKAGE (1, 2, 3, 5 VIDEOS OR SHOWCASE)'}
+                  {editingItemId ? `EDITING ITEM: ${pkgTitle || editingItemId}` : 'PUBLISH V10 MOTION VAULT PACKAGE (1, 2, 3, 5 OR 8 VIDEOS)'}
                 </h2>
                 {editingItemId && (
                   <button type="button" onClick={resetBuilderForm} className="text-xs font-bold uppercase px-4 py-2 bg-[#1B2232] hover:bg-rose-600 rounded-lg text-[#F3E5AB] hover:text-white cursor-pointer">
@@ -1669,10 +1793,18 @@ export default function V10MotionAdStudio() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-5">
-                <input type="text" value={pkgVolBadge} onChange={(e) => setPkgVolBadge(e.target.value)} placeholder="VOL. 01 / TRIO PACK" className="bg-[#0B0E14] border border-[#C5A059]/50 p-3.5 rounded-xl text-sm font-black uppercase text-[#F3E5AB] outline-none" />
+                <input type="text" value={pkgVolBadge} onChange={(e) => setPkgVolBadge(e.target.value)} placeholder="5-VIDEO REELS VAULT (5X)" className="bg-[#0B0E14] border border-[#C5A059]/50 p-3.5 rounded-xl text-sm font-black uppercase text-[#F3E5AB] outline-none" />
                 <input type="text" value={pkgTitle} onChange={(e) => setPkgTitle(e.target.value)} placeholder="Package Title *" className="lg:col-span-2 bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-sm font-bold text-white outline-none" required />
                 <input type="text" value={pkgCategoryTag} onChange={(e) => setPkgCategoryTag(e.target.value)} placeholder="Sub-Niche Tag (optional)" className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-sm font-bold text-white outline-none" />
-                <select value={pkgAspect} onChange={(e) => setPkgAspect(e.target.value)} className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-sm font-bold text-[#F3E5AB] outline-none">
+                <select
+                  value={pkgAspect}
+                  onChange={(e) => {
+                    const nextAsp = e.target.value;
+                    setPkgAspect(nextAsp);
+                    if (!editingItemId) setPkgDesc(buildPresetDescription(builderPreset, pkgClipsCount, nextAsp));
+                  }}
+                  className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-sm font-bold text-[#F3E5AB] outline-none"
+                >
                   <option value="16:9">Format: 16:9 Horizontal</option>
                   <option value="9:16">Format: 9:16 Vertical (Reels/TikTok)</option>
                   <option value="1:1">Format: 1:1 Square</option>
@@ -1686,11 +1818,22 @@ export default function V10MotionAdStudio() {
                 <div className="md:col-span-2 flex flex-col justify-between gap-4">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div>
-                      <label className="text-[10px] font-black uppercase text-emerald-300 block mb-1">Clips Count</label>
-                      <input type="number" min={1} max={50} value={pkgClipsCount} onChange={(e) => setPkgClipsCount(Number(e.target.value) || 1)} className="w-full bg-[#0B0E14] border border-emerald-400/40 p-3 rounded-xl text-sm font-black text-emerald-300 outline-none" />
+                      <label className="text-[10px] font-black uppercase text-emerald-300 block mb-1">Clips Count (1–12)</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={pkgClipsCount}
+                        onChange={(e) => {
+                          const cnt = Math.min(Math.max(Number(e.target.value) || 1, 1), 12);
+                          setPkgClipsCount(cnt);
+                          if (!editingItemId) setPkgDesc(buildPresetDescription(builderPreset, cnt, pkgAspect));
+                        }}
+                        className="w-full bg-[#0B0E14] border border-emerald-400/40 p-3 rounded-xl text-sm font-black text-emerald-300 outline-none"
+                      />
                     </div>
                     <div>
-                      <label className="text-[10px] font-black uppercase text-sky-300 block mb-1">{builderPreset === 'custom_ad' ? 'Production ($)' : 'Standard ($)'}</label>
+                      <label className="text-[10px] font-black uppercase text-sky-300 block mb-1">Standard ($)</label>
                       <input type="text" value={pkgStdPrice} onChange={(e) => setPkgStdPrice(e.target.value)} className="w-full bg-[#0B0E14] border border-white/15 p-3 rounded-xl text-sm font-black text-white outline-none" />
                     </div>
                     <div>
@@ -1703,80 +1846,118 @@ export default function V10MotionAdStudio() {
                     </div>
                   </div>
 
-                  {builderPreset !== 'custom_ad' ? (
-                    <input type="url" value={pkgZipUrl} onChange={(e) => setPkgZipUrl(e.target.value)} placeholder="Google Drive ZIP / MP4 Download Link (Unlocked After Payment)..." className="w-full bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-xs font-bold text-white outline-none" required={!DEFAULT_READY_MOTION_VAULTS.some((d) => d.id === editingItemId)} />
-                  ) : (
-                    <div className="p-3.5 rounded-xl bg-fuchsia-950/30 border border-fuchsia-400/40 text-xs font-bold text-fuchsia-200">
-                      🎬 <strong>SPEC / SHOWCASE MODE</strong> — Portfolio demonstration only (no raw ZIP download link required).
-                    </div>
-                  )}
+                  {/* ALWAYS VISIBLE GOOGLE DRIVE ZIP / MP4 LINK */}
+                  <div>
+                    <label className="text-[10px] font-black uppercase tracking-wider text-emerald-300 block mb-1">
+                      📦 Google Drive ZIP / MP4 Download Link (Unlocked Automatically After Payment) *
+                    </label>
+                    <input
+                      type="url"
+                      value={pkgZipUrl}
+                      onChange={(e) => setPkgZipUrl(e.target.value)}
+                      placeholder="https://drive.google.com/file/d/..."
+                      className="w-full bg-[#0B0E14] border-2 border-emerald-400/55 focus:border-[#F3E5AB] p-3.5 rounded-xl text-xs font-bold text-white outline-none"
+                      required={!DEFAULT_READY_MOTION_VAULTS.some((d) => d.id === editingItemId) && editingOriginalItemType !== 'showcase_only' && editingOriginalItemType !== 'want_ad_showcase'}
+                    />
+                  </div>
                 </div>
               </div>
 
               <div className="mb-5 p-4 rounded-2xl bg-[#0B0E14] border border-[#C5A059]/45 space-y-3">
                 <div className="flex items-center justify-between border-b border-white/10 pb-2">
                   <span className="text-[11px] font-black uppercase tracking-wider text-[#F3E5AB]">
-                    🎬 LIVE VIDEO PREVIEW SLOTS ({(pkgMainVideoUrl ? 1 : 0) + Math.min(pkgExtraVideoUrls.length, activeExtraSlots)} / {1 + activeExtraSlots} LOADED)
+                    🎬 LIVE VIDEO PREVIEW SLOTS ({(pkgMainVideoUrl ? 1 : 0) + pkgExtraVideoUrls.filter(Boolean).length} / {1 + activeExtraSlots} LOADED)
                   </span>
-                  {(pkgMainVideoUrl || pkgExtraVideoUrls.length > 0) && (
+                  {(pkgMainVideoUrl || pkgExtraVideoUrls.some(Boolean)) && (
                     <button type="button" onClick={() => { setPkgMainVideoUrl(''); setPkgExtraVideoUrls([]); }} className="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-600 text-rose-200 hover:text-white text-[10px] font-black uppercase cursor-pointer">
                       Clear All Loaded Videos
                     </button>
                   )}
                 </div>
 
-                <div className={`grid grid-cols-1 ${activeExtraSlots >= 2 ? 'md:grid-cols-3' : activeExtraSlots === 1 ? 'md:grid-cols-2' : 'md:grid-cols-1 max-w-md'} gap-4`}>
+                <div className={`grid grid-cols-1 ${activeExtraSlots >= 4 ? 'sm:grid-cols-2 lg:grid-cols-5' : activeExtraSlots >= 2 ? 'md:grid-cols-3' : activeExtraSlots === 1 ? 'md:grid-cols-2' : 'md:grid-cols-1 max-w-md'} gap-3.5`}>
                   <div className="rounded-xl border border-[#C5A059]/50 bg-[#06080E] overflow-hidden">
                     <div className="px-3 py-1.5 bg-[#121826] border-b border-white/10 flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase text-[#F3E5AB]">#1 Main Video {pkgMainVideoUrl ? '✓ LOADED' : '(Upload .MP4)'}</span>
+                      <span className="text-[10px] font-black uppercase text-[#F3E5AB]">#1 Main Video {pkgMainVideoUrl ? '✓' : ''}</span>
                       {pkgMainVideoUrl && (
-                        <button type="button" onClick={() => setPkgMainVideoUrl('')} className="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer">
-                          <X size={11} />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <V10AdminDownloadBtn
+                            isAdmin={isAdmin}
+                            compact
+                            url={pkgMainVideoUrl}
+                            filename={`${pkgTitle || 'V10_Motion_Pack'}_Video_1`}
+                          />
+                          <button type="button" onClick={() => setPkgMainVideoUrl('')} className="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer">
+                            <X size={11} />
+                          </button>
+                        </div>
                       )}
                     </div>
                     <div className="h-44 flex items-center justify-center relative">
                       {isUploadingMainVid ? (
                         <div className="flex flex-col items-center gap-2 text-amber-300">
                           <Loader2 className="w-7 h-7 animate-spin" />
-                          <span className="text-[10px] font-black uppercase">Uploading main video...</span>
+                          <span className="text-[10px] font-black uppercase">Uploading #1...</span>
                         </div>
                       ) : pkgMainVideoUrl ? (
                         <video src={pkgMainVideoUrl} controls muted loop playsInline className="w-full h-full object-contain bg-black" />
                       ) : (
                         <button type="button" onClick={() => mainVideoFileRef.current && mainVideoFileRef.current.click()} className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-[#F3E5AB] cursor-pointer">
                           <UploadCloud size={26} />
-                          <span className="text-[10px] font-black uppercase">Click To Upload Main .MP4</span>
+                          <span className="text-[10px] font-black uppercase">Click For Video #1 (.MP4)</span>
                         </button>
                       )}
                     </div>
                   </div>
 
                   {Array.from({ length: activeExtraSlots }).map((_, idx) => {
-                    const extraUrl = pkgExtraVideoUrls[idx];
+                    const extraUrl = pkgExtraVideoUrls[idx] || '';
+                    const isThisSlotUploading = uploadingSpecificExtraIdx === idx || (isUploadingExtraVids && !extraUrl);
                     return (
                       <div key={idx} className="rounded-xl border border-white/20 bg-[#06080E] overflow-hidden">
                         <div className="px-3 py-1.5 bg-[#121826] border-b border-white/10 flex items-center justify-between">
-                          <span className="text-[10px] font-black uppercase text-sky-300">#{idx + 2} Extra Video {extraUrl ? '✓ LOADED' : '(Awaiting Upload)'}</span>
+                          <span className="text-[10px] font-black uppercase text-sky-300">#{idx + 2} Extra Video {extraUrl ? '✓' : ''}</span>
                           {extraUrl && (
-                            <button type="button" onClick={() => setPkgExtraVideoUrls((prev) => prev.filter((_, i) => i !== idx))} className="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer">
-                              <X size={11} />
-                            </button>
+                            <div className="flex items-center gap-1">
+                              <V10AdminDownloadBtn
+                                isAdmin={isAdmin}
+                                compact
+                                url={extraUrl}
+                                filename={`${pkgTitle || 'V10_Motion_Pack'}_Video_${idx + 2}`}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setPkgExtraVideoUrls((prev) => prev.map((u, i) => (i === idx ? '' : u)))}
+                                className="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer"
+                              >
+                                <X size={11} />
+                              </button>
+                            </div>
                           )}
                         </div>
                         <div className="h-44 flex items-center justify-center relative">
-                          {isUploadingExtraVids && !extraUrl ? (
+                          {isThisSlotUploading ? (
                             <div className="flex flex-col items-center gap-2 text-sky-300">
                               <Loader2 className="w-7 h-7 animate-spin" />
-                              <span className="text-[10px] font-black uppercase">Uploading extra video...</span>
+                              <span className="text-[10px] font-black uppercase">Uploading #{idx + 2}...</span>
                             </div>
                           ) : extraUrl ? (
                             <video src={extraUrl} controls muted loop playsInline className="w-full h-full object-contain bg-black" />
                           ) : (
-                            <button type="button" onClick={() => extraVideosFileRef.current && extraVideosFileRef.current.click()} className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-sky-300 cursor-pointer">
+                            <label className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-sky-300 cursor-pointer p-2 text-center">
                               <UploadCloud size={26} />
-                              <span className="text-[10px] font-black uppercase">Click For Extra Video #{idx + 2}</span>
-                            </button>
+                              <span className="text-[10px] font-black uppercase">Click For Video #{idx + 2} (.MP4)</span>
+                              <input
+                                type="file"
+                                accept="video/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  if (f) handleUploadSingleExtraSlot(idx, f);
+                                  e.target.value = null;
+                                }}
+                              />
+                            </label>
                           )}
                         </div>
                       </div>
@@ -1789,23 +1970,19 @@ export default function V10MotionAdStudio() {
                 <div className="flex flex-wrap gap-3">
                   <button type="button" onClick={() => mainVideoFileRef.current && mainVideoFileRef.current.click()} className={`px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer border ${pkgMainVideoUrl ? 'bg-emerald-950/60 text-emerald-300 border-emerald-400/60' : 'bg-[#182030] text-white border-[#C5A059]/40'}`}>
                     <UploadCloud size={16} />
-                    {isUploadingMainVid ? 'Uploading Video...' : pkgMainVideoUrl ? 'Main Video Ready ✓ (Replace)' : 'Upload Main Video (.MP4)'}
+                    {isUploadingMainVid ? 'Uploading Video...' : pkgMainVideoUrl ? 'Main Video #1 Ready ✓ (Replace)' : 'Upload Main Video #1 (.MP4)'}
                   </button>
                   <input type="file" accept="video/*" ref={mainVideoFileRef} onChange={handleUploadBuilderMainVideo} className="hidden" />
 
-                  {builderPreset !== 'custom_ad' && (
-                    <>
-                      <button type="button" onClick={() => extraVideosFileRef.current && extraVideosFileRef.current.click()} className="bg-[#182030] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer">
-                        <UploadCloud size={16} className="text-[#C5A059]" />
-                        {isUploadingExtraVids ? 'Uploading...' : `Add Extra Videos (${pkgExtraVideoUrls.length})`}
-                      </button>
-                      <input type="file" accept="video/*" multiple ref={extraVideosFileRef} onChange={handleUploadBuilderExtraVideos} className="hidden" />
-                    </>
-                  )}
+                  <button type="button" onClick={() => extraVideosFileRef.current && extraVideosFileRef.current.click()} className="bg-[#182030] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer">
+                    <UploadCloud size={16} className="text-[#C5A059]" />
+                    {isUploadingExtraVids ? 'Uploading Batch...' : `Bulk Select Multiple Videos (${pkgExtraVideoUrls.filter(Boolean).length} Extra)`}
+                  </button>
+                  <input type="file" accept="video/*" multiple ref={extraVideosFileRef} onChange={handleUploadBuilderExtraVideos} className="hidden" />
                 </div>
 
                 <button type="submit" className="px-8 py-3.5 rounded-xl font-black text-xs uppercase bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] flex items-center gap-2 cursor-pointer shadow-lg">
-                  <Zap size={15} /> {editingItemId ? 'SAVE PACKAGE CHANGES' : 'PUBLISH PACKAGE TO STORE'}
+                  <Zap size={15} /> {editingItemId ? 'SAVE PACKAGE CHANGES' : 'PUBLISH PACKAGE TO MOTION VAULTS'}
                 </button>
               </div>
             </form>
@@ -1813,7 +1990,7 @@ export default function V10MotionAdStudio() {
         </div>
       )}
 
-      {/* MAIN PUBLIC STORE CONTENT (100% ENGLISH & UNLOCKED) */}
+      {/* MAIN PUBLIC STORE CONTENT (100% UNTOUCHED CARDS & "+" MODALS) */}
       <div className="max-w-7xl mx-auto space-y-16">
         {/* HERO SECTION */}
         <div className="rounded-[2.5rem] bg-gradient-to-br from-[#0F1D38] via-[#0D1528] to-[#170F29] border-2 border-[#C5A059]/60 p-7 sm:p-12 shadow-[0_25px_80px_rgba(0,0,0,0.75)] relative overflow-hidden">
@@ -1827,7 +2004,7 @@ export default function V10MotionAdStudio() {
                 Single 4K Hooks, <span className="text-[#F3E5AB]">Motion Vault Bundles</span> &amp; Custom Product Ads
               </h1>
               <p className="text-xs sm:text-base text-slate-300 leading-relaxed">
-                License 1-Video (<strong className="text-white">$79</strong>), 2-Video (<strong className="text-white">$139</strong>), 3-Video (<strong className="text-white">$189</strong>), 5-Video (<strong className="text-white">$229</strong>) or full Motion Vaults (<strong className="text-[#F3E5AB]">$199–$249</strong>), or commission an exclusive <strong>Kling 4.0</strong> &amp; <strong>Seedance 2.5</strong> commercial from your reference photo in 48–72 hours (<strong className="text-fuchsia-300">$1,490</strong>).
+                License 1-Video (<strong className="text-white">$79</strong>), 2-Video (<strong className="text-white">$139</strong>), 3-Video (<strong className="text-white">$189</strong>), 5-Video (<strong className="text-white">$229</strong>) or full Motion Vaults (<strong className="text-[#F3E5AB]">$199–$279</strong>), or commission an exclusive <strong>Kling 4.0</strong> &amp; <strong>Seedance 2.5</strong> commercial from your reference photo in 48–72 hours (<strong className="text-fuchsia-300">$1,490</strong>).
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button type="button" onClick={scrollToCustomBuilder} className="px-7 py-4 rounded-xl bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-[#C5A059] text-[#0B0E14] font-black text-xs uppercase tracking-widest flex items-center gap-2 shadow-lg cursor-pointer">
@@ -1878,7 +2055,15 @@ export default function V10MotionAdStudio() {
                 )}
 
                 <div className="relative">
-                  <UniformShowcaseMediaStage videoUrl={ad.previewVideoUrl} posterUrl={ad.fallbackPoster} title={ad.title} aspect={ad.aspect || '16:9'} controls={!isLockedForVisitor} />
+                  <UniformShowcaseMediaStage
+                    videoUrl={ad.previewVideoUrl}
+                    posterUrl={ad.fallbackPoster}
+                    title={ad.title}
+                    aspect={ad.aspect || '16:9'}
+                    controls={!isLockedForVisitor}
+                    isAdmin={isAdmin}
+                    adminBtnClass={ad.isFeaturedMarine ? 'top-11 right-3' : 'top-3 right-3'}
+                  />
                   <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-lg bg-fuchsia-600/90 border border-fuchsia-200/50 text-white text-[9px] font-black uppercase tracking-wider pointer-events-none">
                     {ad.aspect || '16:9'} • SHOWCASE
                   </span>
@@ -1962,14 +2147,44 @@ export default function V10MotionAdStudio() {
                     {vault.previewVideoUrl && (
                       <div className="space-y-2 mb-3">
                         <div className="rounded-2xl overflow-hidden border border-white/10">
-                          <UniformShowcaseMediaStage videoUrl={vault.previewVideoUrl} posterUrl={vault.fallbackPoster} title={vault.title} aspect={vault.aspect || '16:9'} controls={!isLockedForVisitor} />
+                          <UniformShowcaseMediaStage
+                            videoUrl={vault.previewVideoUrl}
+                            posterUrl={vault.fallbackPoster}
+                            title={vault.title}
+                            aspect={vault.aspect || '16:9'}
+                            controls={!isLockedForVisitor}
+                            isAdmin={isAdmin}
+                          />
                         </div>
                         {vault.extraVideoUrls && vault.extraVideoUrls.length > 0 && (
                           <div className="grid grid-cols-2 gap-2">
                             {vault.extraVideoUrls.map((vUrl, idx) => (
-                              <div key={idx} className="relative h-36 rounded-xl overflow-hidden bg-black border border-[#C5A059]/40">
-                                <video src={vUrl} muted loop playsInline controls={!isLockedForVisitor} className="w-full h-full object-contain bg-black" />
-                                <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[#F3E5AB] text-[8px] font-black">VIDEO #{idx + 2}</span>
+                              <div
+                                key={idx}
+                                className="relative h-36 rounded-xl overflow-hidden bg-black border border-[#C5A059]/40"
+                                data-v10-protected="true"
+                                onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                              >
+                                <video
+                                  src={vUrl}
+                                  muted
+                                  loop
+                                  playsInline
+                                  controls={!isLockedForVisitor}
+                                  controlsList={isAdmin ? undefined : 'nodownload noplaybackrate'}
+                                  disablePictureInPicture={!isAdmin}
+                                  draggable={isAdmin}
+                                  onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                                  className="w-full h-full object-contain bg-black select-none"
+                                />
+                                <V10AdminDownloadBtn
+                                  isAdmin={isAdmin}
+                                  compact
+                                  url={vUrl}
+                                  filename={`${vault.title || 'V10_Vault'}_Video_${idx + 2}`}
+                                  className="absolute top-1.5 right-1.5 z-30"
+                                />
+                                <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[#F3E5AB] text-[8px] font-black pointer-events-none">VIDEO #{idx + 2}</span>
                               </div>
                             ))}
                           </div>
@@ -2076,7 +2291,14 @@ export default function V10MotionAdStudio() {
                 return (
                   <div key={clip.id} className="rounded-3xl bg-[#0D1424] border border-white/15 hover:border-[#C5A059] overflow-hidden shadow-2xl flex flex-col justify-between relative h-full">
                     <div className="relative">
-                      <UniformShowcaseMediaStage videoUrl={clip.previewVideoUrl} posterUrl={clip.fallbackPoster} title={clip.title} aspect={clip.aspect || '16:9'} controls={!isLockedForVisitor} />
+                      <UniformShowcaseMediaStage
+                        videoUrl={clip.previewVideoUrl}
+                        posterUrl={clip.fallbackPoster}
+                        title={clip.title}
+                        aspect={clip.aspect || '16:9'}
+                        controls={!isLockedForVisitor}
+                        isAdmin={isAdmin}
+                      />
                       <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-lg bg-black/80 border border-[#C5A059]/50 text-[#F3E5AB] text-[9px] font-black uppercase pointer-events-none">
                         {clip.aspect || '16:9'} • SINGLE 4K MASTER
                       </span>
@@ -2140,10 +2362,7 @@ export default function V10MotionAdStudio() {
           </div>
         )}
 
-        {/* ===================================================================== */}
-        {/* DEDICATED SPEC COMMERCIAL BOX: "WANT A COMMERCIAL LIKE THIS?"         */}
-        {/* + BUILT-IN INDEPENDENT SPEC CONCEPT & TRADEMARK NON-AFFILIATION BAR   */}
-        {/* ===================================================================== */}
+        {/* DEDICATED SPEC COMMERCIAL BOX: "WANT A COMMERCIAL LIKE THIS?" */}
         {(wantCommercialLikeThisAds.length > 0 || isAdmin) && (
           <div className="rounded-[2.5rem] bg-gradient-to-br from-[#161029] via-[#0E1528] to-[#0A0E1A] border-2 border-[#C5A059]/75 p-6 sm:p-10 shadow-[0_25px_85px_rgba(0,0,0,0.85)] space-y-6 relative overflow-hidden">
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-fuchsia-400" />
@@ -2166,7 +2385,6 @@ export default function V10MotionAdStudio() {
               </button>
             </div>
 
-            {/* LEGAL TRADEMARK & INDEPENDENT SPEC CONCEPT DISCLAIMER */}
             <div className="rounded-2xl bg-[#080C17]/90 border border-[#C5A059]/35 px-4 py-3 flex items-start gap-3 text-left">
               <ShieldCheck size={17} className="text-[#F3E5AB] shrink-0 mt-0.5" />
               <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
@@ -2179,7 +2397,14 @@ export default function V10MotionAdStudio() {
               {wantCommercialLikeThisAds.map((ad) => (
                 <div key={ad.id} className="rounded-3xl bg-gradient-to-b from-[#17122A] to-[#0B0E19] border-2 border-[#C5A059]/50 hover:border-[#F3E5AB] overflow-hidden shadow-2xl flex flex-col justify-between relative group h-full transition-all">
                   <div className="relative">
-                    <UniformShowcaseMediaStage videoUrl={ad.previewVideoUrl} posterUrl={ad.fallbackPoster} title={ad.title} aspect={ad.aspect || '16:9'} controls={!isLockedForVisitor} />
+                    <UniformShowcaseMediaStage
+                      videoUrl={ad.previewVideoUrl}
+                      posterUrl={ad.fallbackPoster}
+                      title={ad.title}
+                      aspect={ad.aspect || '16:9'}
+                      controls={!isLockedForVisitor}
+                      isAdmin={isAdmin}
+                    />
                     <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-lg bg-black/85 border border-[#F3E5AB]/55 text-[#F3E5AB] text-[9px] font-black uppercase tracking-wider pointer-events-none">
                       {ad.aspect || '16:9'} • SPEC CONCEPT
                     </span>
@@ -2355,8 +2580,20 @@ export default function V10MotionAdStudio() {
 
             {briefProductAssetUrl && (
               <div className="flex items-center gap-3 p-3 rounded-xl bg-[#0D1424] border border-emerald-400/50">
-                <img src={briefProductAssetUrl} alt="Reference Preview" className="w-16 h-16 object-cover rounded-lg border border-white/20" />
+                <img
+                  src={briefProductAssetUrl}
+                  alt="Reference Preview"
+                  draggable={isAdmin}
+                  onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                  className="w-16 h-16 object-cover rounded-lg border border-white/20 select-none"
+                />
                 <div className="flex-1 text-xs font-bold text-emerald-300">✓ Reference photo attached and ready for {briefAiEngine} production ({briefDuration})</div>
+                <V10AdminDownloadBtn
+                  isAdmin={isAdmin}
+                  compact
+                  url={briefProductAssetUrl}
+                  filename={`${briefBrandName || 'Client'}_Reference_Photo`}
+                />
                 <button type="button" onClick={() => setBriefProductAssetUrl('')} className="p-1.5 rounded-lg bg-rose-600/80 text-white cursor-pointer"><X size={13} /></button>
               </div>
             )}
@@ -2383,6 +2620,7 @@ export default function V10MotionAdStudio() {
       {simulatorItem && (
         <LiveVideoAdSimulatorModal
           item={simulatorItem}
+          isAdmin={isAdmin}
           onClose={() => setSimulatorItem(null)}
           onLicensePack={(v) => handleCheckoutForSaleAsset(v, 'standard')}
           onOrderBrandInjection={({ isShowcaseReference, referenceClip, brandName, hookText, ctaText }) => {

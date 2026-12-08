@@ -1,12 +1,34 @@
-import React, { useEffect, useRef } from 'react';
+// ============================================================================
+// FAJL: src/v8-ui-components/V8MediaViewer.jsx
+// ============================================================================
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
+import { auth } from '../firebase';
+import { onAuthStateChanged } from 'firebase/auth';
+import {
+    isV10AdminUser,
+    useV10AntiTheftShield,
+    V10AdminDownloadBtn
+} from '../dodatno/V10AdminMediaGuard';
 
 const V8MediaViewer = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const videoRef = useRef(null);
     const item = location.state?.item;
+
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    // Aktivira globalni štit protiv desnog klika i prevlačenja za ne-admine
+    useV10AntiTheftShield(isAdmin);
+
+    useEffect(() => {
+        const unsubAuth = onAuthStateChanged(auth, (user) => {
+            setIsAdmin(isV10AdminUser(user));
+        });
+        return () => unsubAuth();
+    }, []);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -22,7 +44,7 @@ const V8MediaViewer = () => {
             // 2. Ispaljujemo PLAY komandu direktno pretraživaču
             const playPromise = video.play();
             if (playPromise !== undefined) {
-                playPromise.catch(error => {
+                playPromise.catch(() => {
                     console.log("V8 Autoplay bypass aktivan.");
                 });
             }
@@ -32,18 +54,31 @@ const V8MediaViewer = () => {
     if (!item) return null;
 
     const safeUrl = item.url || '';
-    const isPlaceholder = safeUrl.includes('LINK_');
+    const isPlaceholder = !safeUrl || safeUrl.includes('LINK_');
 
     return (
-        <div className="min-h-screen bg-[#050505] flex flex-col w-full text-white font-sans">
-            {/* GORNJI DEO: Premium povratak */}
-            <div className="w-full flex justify-between items-center p-6 md:p-10 shrink-0">
+        <div
+            className="min-h-screen bg-[#050505] flex flex-col w-full text-white font-sans"
+            data-v10-protected="true"
+            onContextMenu={(e) => !isAdmin && e.preventDefault()}
+        >
+            {/* GORNJI DEO: Premium povratak + Admin Save dugme (samo za Admina) */}
+            <div className="w-full flex flex-wrap justify-between items-center gap-4 p-6 md:p-10 shrink-0">
                 <button 
                     onClick={() => navigate(-1)} 
-                    className="flex items-center gap-2 bg-zinc-900/50 border border-white/5 hover:border-[#ea580c] hover:text-[#ea580c] px-6 py-3 rounded-full transition-all font-black uppercase tracking-widest text-[12px]"
+                    className="flex items-center gap-2 bg-zinc-900/50 border border-white/5 hover:border-[#ea580c] hover:text-[#ea580c] px-6 py-3 rounded-full transition-all font-black uppercase tracking-widest text-[12px] cursor-pointer"
                 >
                    <ChevronLeft size={20} /> Back to Showroom
                 </button>
+
+                {isAdmin && !isPlaceholder && (
+                    <V10AdminDownloadBtn
+                        isAdmin={isAdmin}
+                        url={safeUrl}
+                        filename={`${item.title || 'V8_Showroom_Master'}_${item.type}`}
+                        className="px-5 py-3 text-xs rounded-full"
+                    />
+                )}
             </div>
 
             {/* SREDINA: Video / Slika kanvas */}
@@ -53,25 +88,31 @@ const V8MediaViewer = () => {
                         {item.format} PLACEHOLDER
                     </div>
                 ) : item.type === 'video' ? (
-                    <video 
-                        ref={videoRef}
-                        key={safeUrl} // Sprečava bagove kod prebacivanja između videa
-                        src={safeUrl} 
-                        /* V8 FIX: Ovde NE stavljamo muted i autoPlay. To rešava useEffect iznad! */
-                        loop 
-                        controls 
-                        controlsList="nodownload" 
-                        onContextMenu={(e) => e.preventDefault()}
-                        className="w-auto h-auto max-h-[75vh] max-w-full rounded-[2rem] border border-[#ea580c]/30 shadow-[0_0_100px_rgba(234,88,12,0.2)] bg-black" 
-                    />
+                    <div className="relative flex items-center justify-center max-w-full">
+                        <video 
+                            ref={videoRef}
+                            key={safeUrl}
+                            src={safeUrl} 
+                            loop 
+                            controls 
+                            controlsList={isAdmin ? undefined : "nodownload noplaybackrate"} 
+                            disablePictureInPicture={!isAdmin}
+                            draggable={isAdmin}
+                            onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                            className="w-auto h-auto max-h-[75vh] max-w-full rounded-[2rem] border border-[#ea580c]/30 shadow-[0_0_100px_rgba(234,88,12,0.2)] bg-black select-none" 
+                        />
+                    </div>
                 ) : (
-                    <img 
-                        src={safeUrl} 
-                        alt={item.title} 
-                        onContextMenu={(e) => e.preventDefault()}
-                        onDragStart={(e) => e.preventDefault()}
-                        className="w-auto max-w-full max-h-[75vh] rounded-[2rem] border border-white/10 shadow-[0_0_80px_rgba(255,255,255,0.05)] object-contain" 
-                    />
+                    <div className="relative flex items-center justify-center max-w-full">
+                        <img 
+                            src={safeUrl} 
+                            alt={item.title} 
+                            draggable={isAdmin}
+                            onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                            onDragStart={(e) => !isAdmin && e.preventDefault()}
+                            className="w-auto max-w-full max-h-[75vh] rounded-[2rem] border border-white/10 shadow-[0_0_80px_rgba(255,255,255,0.05)] object-contain select-none" 
+                        />
+                    </div>
                 )}
                 
                 {/* TEKSTUALNI DETALJI */}

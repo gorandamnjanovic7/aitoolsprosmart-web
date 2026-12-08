@@ -21,6 +21,11 @@ import V10CustomMixVaultDrawer, {
   V10CustomMixPromoStrip,
   MIX_PRICE_STANDARD
 } from './dodatno/V10CustomMixVaultDrawer';
+import {
+  isV10AdminUser,
+  useV10AntiTheftShield,
+  V10AdminDownloadBtn
+} from './dodatno/V10AdminMediaGuard';
 
 // 🔥 VRAĆENE TVOJE ORIGINALNE KOORDINATE (VIŠE SE NE DIRAJU!) 🔥
 const SCENE_PRESETS = {
@@ -93,18 +98,25 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
     return () => unsub();
   }, []);
 
-  // 🔥 PAMETNA DETEKCIJA ADMINA 🔥
+  // Stroga verifikacija Admina isključivo preko Firebase naloga (za Download i otključavanje desnog klika)
+  const isVerifiedAdmin = Boolean(isAdmin === true || isV10AdminUser(currentUser));
+
+  // Aktivira globalni štit protiv desnog klika i prevlačenja za sve koji nisu verifikovani Admin
+  useV10AntiTheftShield(isVerifiedAdmin);
+
+  // 🔥 PAMETNA DETEKCIJA ADMINA ZA KALIBRATOR 🔥
   const [isAdminMode, setIsAdminMode] = useState(() => {
     return isAdmin === true || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || localStorage.getItem('v8_goran_mode') === 'true'));
   });
 
   useEffect(() => {
-    if (isAdmin === true) {
+    if (isAdmin === true || isVerifiedAdmin) {
       setIsAdminMode(true);
     }
-  }, [isAdmin]);
+  }, [isAdmin, isVerifiedAdmin]);
 
   const toggleAdminMode = () => {
+    if (!isVerifiedAdmin && typeof window !== 'undefined' && window.location.hostname !== 'localhost') return;
     const newState = !isAdminMode;
     setIsAdminMode(newState);
     if (typeof window !== 'undefined') {
@@ -232,9 +244,36 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
   };
   // KRAJ FUNKCIJE: updateCalib
 
+  // DIREKTAN BESPLATAN PNG RENDER KOMPOZITA SAMO ZA VERIFIKOVANOG ADMINA
+  const handleAdminFreeCompositeExport = async () => {
+    if (!isVerifiedAdmin || !mockupRef.current) return;
+    setIsProcessing(true);
+    try {
+      const canvas = await html2canvas(mockupRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#000000',
+      });
+      const image = canvas.toDataURL("image/png", 1.0);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = image;
+      downloadLink.download = `V10_Admin_Mockup_Render_${Date.now()}.png`;
+      downloadLink.click();
+    } catch (err) {
+      console.error("Admin render error:", err);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   // POČETAK FUNKCIJE: handlePurchaseAndDownload
   // 🔥 SECURITY CHECKOUT LOGIKA ($20 EXPORT) 🔥
   const handlePurchaseAndDownload = async () => {
+    if (isVerifiedAdmin) {
+      await handleAdminFreeCompositeExport();
+      return;
+    }
+
     setIsProcessing(true);
     let paymentSuccess = false;
 
@@ -340,7 +379,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
       previewUrl: normalizeAssetPath(activeBg)
     },
     ...MOCKUP_CARDS.map((c) => ({
-      id: `saas_ba_card_${c.id}`,
+      id: 'saas_ba_card_' + c.id,
       nazivEn: c.title,
       volTitle: '150MP OOH',
       previewUrl: c.image
@@ -370,7 +409,11 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-zinc-300 font-sans selection:bg-amber-500 selection:text-black">
+    <div
+      className="min-h-screen bg-[#050505] text-zinc-300 font-sans selection:bg-amber-500 selection:text-black"
+      data-v10-protected="true"
+      onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+    >
 
       {/* INLINE STILOVI ZA ANIMACIJE */}
       <style>{`
@@ -405,15 +448,17 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
         }
       `}</style>
 
-      {/* 🔥 TAJNA AKTIVACIJA ADMINA 🔥 */}
-      <div className="fixed bottom-4 left-4 z-[99999]">
-        <button
-          onClick={toggleAdminMode}
-          className={`px-3 py-1.5 rounded-lg text-[10px] uppercase font-mono tracking-widest transition-all border transform-gpu ${isAdminMode ? 'bg-amber-500 text-black border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]' : 'bg-zinc-900/80 hover:bg-amber-500 hover:text-black border-white/10 text-zinc-500'}`}
-        >
-          {isAdminMode ? "🔒 Zatvori V8 Panel" : "🛠️ Goran Mode"}
-        </button>
-      </div>
+      {/* 🔥 AKTIVACIJA KALIBRATORA (VIDLJIVA SAMO ADMINU ILI NA LOCALHOSTU) 🔥 */}
+      {(isVerifiedAdmin || (typeof window !== 'undefined' && window.location.hostname === 'localhost')) && (
+        <div className="fixed bottom-4 left-4 z-[99999]">
+          <button
+            onClick={toggleAdminMode}
+            className={`px-3 py-1.5 rounded-lg text-[10px] uppercase font-mono tracking-widest transition-all border transform-gpu cursor-pointer ${isAdminMode ? 'bg-amber-500 text-black border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)]' : 'bg-zinc-900/80 hover:bg-amber-500 hover:text-black border-white/10 text-zinc-500'}`}
+          >
+            {isAdminMode ? "🔒 Zatvori V8 Panel" : "🛠️ Goran Mode"}
+          </button>
+        </div>
+      )}
 
       {/* 🔥 OMNI KONTROLNI V8 PANEL 🔥 */}
       {isAdminMode && (
@@ -425,7 +470,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
             </h3>
             <button
               onClick={() => setIsCalibratorMinimized(!isCalibratorMinimized)}
-              className="text-zinc-500 hover:text-amber-500 bg-black/50 p-1.5 rounded-md border border-white/10 hover:border-amber-500/50 transition-all"
+              className="text-zinc-500 hover:text-amber-500 bg-black/50 p-1.5 rounded-md border border-white/10 hover:border-amber-500/50 transition-all cursor-pointer"
               title={isCalibratorMinimized ? "Maksimiziraj" : "Minimiziraj"}
             >
               {isCalibratorMinimized ? <Maximize2 size={14} /> : <Minus size={14} />}
@@ -435,13 +480,13 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
           {!isCalibratorMinimized && (
             <div className="overflow-y-auto custom-scrollbar flex-1 pr-2">
               <div className="flex gap-1 mb-4 bg-black/50 p-1 rounded-lg border border-white/10">
-                <button onClick={() => setActiveDeviceTab('laptop')} className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] uppercase tracking-wider font-bold transition-all ${activeDeviceTab === 'laptop' ? 'bg-amber-500 text-black' : 'text-zinc-500 hover:text-amber-500'}`}>
+                <button onClick={() => setActiveDeviceTab('laptop')} className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] uppercase tracking-wider font-bold transition-all cursor-pointer ${activeDeviceTab === 'laptop' ? 'bg-amber-500 text-black' : 'text-zinc-500 hover:text-amber-500'}`}>
                   <Monitor size={12}/> Laptop
                 </button>
-                <button onClick={() => setActiveDeviceTab('ipad')} className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] uppercase tracking-wider font-bold transition-all ${activeDeviceTab === 'ipad' ? 'bg-amber-500 text-black' : 'text-zinc-500 hover:text-amber-500'}`}>
+                <button onClick={() => setActiveDeviceTab('ipad')} className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] uppercase tracking-wider font-bold transition-all cursor-pointer ${activeDeviceTab === 'ipad' ? 'bg-amber-500 text-black' : 'text-zinc-500 hover:text-amber-500'}`}>
                   <Tablet size={12}/> iPad
                 </button>
-                <button onClick={() => setActiveDeviceTab('phone')} className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] uppercase tracking-wider font-bold transition-all ${activeDeviceTab === 'phone' ? 'bg-amber-500 text-black' : 'text-zinc-500 hover:text-amber-500'}`}>
+                <button onClick={() => setActiveDeviceTab('phone')} className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded text-[9px] uppercase tracking-wider font-bold transition-all cursor-pointer ${activeDeviceTab === 'phone' ? 'bg-amber-500 text-black' : 'text-zinc-500 hover:text-amber-500'}`}>
                   <Smartphone size={12}/> Phone
                 </button>
               </div>
@@ -555,9 +600,9 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
         {/* MOCKUP RADNI PROSTOR */}
         <div className="relative z-10 w-full max-w-5xl mx-auto mt-2 border border-white/5 bg-[#0d0d0d] rounded-2xl overflow-hidden shadow-2xl group">
 
-          {/* HUD PANEL SA DODATIM "+ MIX" I "150MP TOOLS (LUPA / WEB HERO / COLORS / SCALE)" */}
+          {/* HUD PANEL SA DODATIM "+ MIX", "150MP TOOLS" I ADMIN-ONLY DOWNLOADOM */}
           <div className="absolute top-4 left-4 right-4 z-30 flex flex-wrap justify-between items-center gap-2.5 bg-black/80 backdrop-blur-md border border-white/10 p-3 rounded-xl shadow-lg">
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="w-2.5 h-3 bg-amber-500 rounded-full animate-ping"></span>
               <span className="text-zinc-200 text-xs font-bold uppercase tracking-wider font-mono">
                 Live Preview Model Active
@@ -566,19 +611,39 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                 selected={isSceneInMix(activeHeroSceneMixObj.uid)}
                 onToggle={() => toggleSceneInMix(activeHeroSceneMixObj)}
               />
+              {/* ADMIN ONLY: Skini čistu pozadinsku scenu */}
+              <V10AdminDownloadBtn
+                isAdmin={isVerifiedAdmin}
+                url={normalizeAssetPath(activeBg)}
+                filename={`V10_SaaS_Base_${activeBg.replace(/^\/+/, '')}`}
+              />
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              {/* ADMIN ONLY: Besplatan PNG render celog kompozita sa ekranima */}
+              {isVerifiedAdmin && (laptopPreview || ipadPreview || phonePreview) && (
+                <button
+                  type="button"
+                  onClick={handleAdminFreeCompositeExport}
+                  disabled={isProcessing}
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-300/50 font-black text-[10px] uppercase tracking-wider px-3.5 py-2.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shadow-lg"
+                  title="ADMIN ONLY: Besplatno izvezi PNG kompozit sa ekranima"
+                >
+                  {isProcessing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                  <span>Admin PNG Render ($0)</span>
+                </button>
+              )}
+
               {(laptopPreview && ipadPreview && phonePreview) && (
                 <button
                   onClick={handlePurchaseAndDownload}
                   disabled={isProcessing}
-                  className={`bg-gradient-to-r from-amber-500 to-amber-600 text-black font-black text-xs uppercase tracking-widest px-5 py-2.5 rounded-lg hover:from-amber-400 hover:to-amber-500 transition-all shadow-[0_0_20px_rgba(245,158,11,0.3)] flex items-center gap-2 ${isProcessing ? 'opacity-70 cursor-wait' : ''}`}
+                  className={`bg-gradient-to-r from-amber-500 to-amber-600 text-black font-black text-xs uppercase tracking-widest px-5 py-2.5 rounded-lg hover:from-amber-400 hover:to-amber-500 transition-all shadow-[0_0_20px_rgba(245,158,11,0.3)] flex items-center gap-2 cursor-pointer ${isProcessing ? 'opacity-70 cursor-wait' : ''}`}
                 >
                   {isProcessing ? (
-                    <><Loader2 className="w-4 h-4 animate-spin" /> Authorizing Payment...</>
+                    <><Loader2 className="w-4 h-4 animate-spin" /> {isVerifiedAdmin ? 'Rendering PNG...' : 'Authorizing Payment...'}</>
                   ) : (
-                    <><Download className="w-4 h-4" /> Download Commercial Asset ($20)</>
+                    <><Download className="w-4 h-4" /> {isVerifiedAdmin ? 'Admin Export PNG' : 'Download Commercial Asset ($20)'}</>
                   )}
                 </button>
               )}
@@ -602,10 +667,17 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
           </div>
 
           {/* 🔥 MOUNT RENDER MATRICA (TVOJE KOORDINATE NETAKNUTE) 🔥 */}
-          <div ref={mockupRef} className="relative w-full h-auto bg-black">
+          <div
+            ref={mockupRef}
+            className="relative w-full h-auto bg-black"
+            data-v10-protected="true"
+            onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+          >
             <img
               src={activeBg}
               alt="Active Premium Tech Environment"
+              draggable={false}
+              onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
               className="w-full h-auto object-cover relative z-0 pointer-events-none select-none"
               crossOrigin="anonymous"
             />
@@ -632,7 +704,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                 <>
                   <img src={laptopPreview} alt="Laptop UI" crossOrigin="anonymous" className="w-full h-full object-fill pointer-events-none select-none relative z-10" />
                   <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-white/10 pointer-events-none z-20"></div>
-                  <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setLaptopPreview(null); }} data-html2canvas-ignore="true" className="absolute z-30 bg-red-600/90 hover:bg-red-500 text-white p-2 rounded-full opacity-0 group-hover/screen:opacity-100 transition-opacity shadow-[0_0_15px_rgba(220,38,38,0.8)]"><Trash2 size={14}/></button>
+                  <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setLaptopPreview(null); }} data-html2canvas-ignore="true" className="absolute z-30 bg-red-600/90 hover:bg-red-500 text-white p-2 rounded-full opacity-0 group-hover/screen:opacity-100 transition-opacity shadow-[0_0_15px_rgba(220,38,38,0.8)] cursor-pointer"><Trash2 size={14}/></button>
                 </>
               ) : (
                 <label className="absolute inset-0 w-full h-full flex flex-col items-center justify-center cursor-pointer opacity-0 group-hover/screen:opacity-100 transition-all text-white hover:text-amber-500 p-2">
@@ -665,7 +737,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                 <>
                   <img src={ipadPreview} alt="iPad UI" crossOrigin="anonymous" className="w-full h-full object-fill pointer-events-none select-none relative z-10" />
                   <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-white/10 pointer-events-none z-20"></div>
-                  <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setIpadPreview(null); }} data-html2canvas-ignore="true" className="absolute z-30 bg-red-600/90 hover:bg-red-500 text-white p-2 rounded-full opacity-0 group-hover/screen:opacity-100 transition-opacity shadow-[0_0_15px_rgba(220,38,38,0.8)]"><Trash2 size={14}/></button>
+                  <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setIpadPreview(null); }} data-html2canvas-ignore="true" className="absolute z-30 bg-red-600/90 hover:bg-red-500 text-white p-2 rounded-full opacity-0 group-hover/screen:opacity-100 transition-opacity shadow-[0_0_15px_rgba(220,38,38,0.8)] cursor-pointer"><Trash2 size={14}/></button>
                 </>
               ) : (
                 <label className="absolute inset-0 w-full h-full flex flex-col items-center justify-center cursor-pointer opacity-0 group-hover/screen:opacity-100 transition-all text-white hover:text-amber-500 p-2">
@@ -698,7 +770,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                 <>
                   <img src={phonePreview} alt="Phone UI" crossOrigin="anonymous" className="w-full h-full object-fill pointer-events-none select-none relative z-10" />
                   <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-white/20 pointer-events-none z-20"></div>
-                  <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setPhonePreview(null); }} data-html2canvas-ignore="true" className="absolute z-30 bg-red-600/90 hover:bg-red-500 text-white p-1 rounded-full opacity-0 group-hover/screen:opacity-100 transition-opacity shadow-[0_0_15px_rgba(220,38,38,0.8)]"><Trash2 size={12}/></button>
+                  <button onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setPhonePreview(null); }} data-html2canvas-ignore="true" className="absolute z-30 bg-red-600/90 hover:bg-red-500 text-white p-1 rounded-full opacity-0 group-hover/screen:opacity-100 transition-opacity shadow-[0_0_15px_rgba(220,38,38,0.8)] cursor-pointer"><Trash2 size={12}/></button>
                 </>
               ) : (
                 <label className="absolute inset-0 w-full h-full flex flex-col items-center justify-center cursor-pointer opacity-0 group-hover/screen:opacity-100 transition-all text-white hover:text-amber-500 p-1">
@@ -731,6 +803,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
 
             <div className={`grid grid-cols-2 md:grid-cols-4 gap-6 ${!isAdminMode ? 'pointer-events-none opacity-20 grayscale blur-[4px]' : ''}`}>
               {galleryImages.map((img, idx) => {
+                const cleanUrl = normalizeAssetPath(img);
                 const mixSceneObj = {
                   uid: `saas_gallery_${idx + 1}_${img}`,
                   storeSection: 'SAAS MOCKUPS',
@@ -738,12 +811,23 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                   paketTitle: `SaaS Multi-Device Base #${idx + 1}`,
                   volTitle: '150MP RIG',
                   slotLabel: `#${idx + 1}`,
-                  imageUrl: normalizeAssetPath(img)
+                  imageUrl: cleanUrl
                 };
 
                 return (
-                  <div key={idx} onClick={() => changeScene(img)} className={`relative aspect-[16/10] bg-zinc-900 rounded-xl overflow-hidden border-2 transition-all duration-300 group cursor-pointer ${activeBg === img ? 'border-amber-500 scale-95 shadow-[0_0_20px_rgba(245,158,11,0.2)]' : 'border-white/5 hover:border-white/20'}`}>
-                    <img src={img} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt={`Scene Setup ${idx}`} />
+                  <div
+                    key={idx}
+                    onClick={() => changeScene(img)}
+                    onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+                    className={`relative aspect-[16/10] bg-zinc-900 rounded-xl overflow-hidden border-2 transition-all duration-300 group cursor-pointer ${activeBg === img ? 'border-amber-500 scale-95 shadow-[0_0_20px_rgba(245,158,11,0.2)]' : 'border-white/5 hover:border-white/20'}`}
+                  >
+                    <img
+                      src={img}
+                      draggable={isVerifiedAdmin}
+                      onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 select-none"
+                      alt={`Scene Setup ${idx}`}
+                    />
                     {isAdminMode && (
                       <V10ScenePickButton
                         compact
@@ -752,7 +836,14 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                         className="absolute top-2 left-2"
                       />
                     )}
-                    <div className="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors flex items-center justify-center">
+                    <V10AdminDownloadBtn
+                      isAdmin={isVerifiedAdmin}
+                      compact
+                      url={cleanUrl}
+                      filename={`V10_SaaS_Presentation_Base_${idx + 1}`}
+                      className="absolute top-2 right-2"
+                    />
+                    <div className="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors flex items-center justify-center pointer-events-none">
                       <span className="bg-black/80 backdrop-blur-sm text-[9px] text-zinc-300 font-bold px-3 py-1.5 rounded-full uppercase tracking-wider border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity">
                         Load Scene
                       </span>
@@ -825,7 +916,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
               Click any card below to inspect with <strong className="text-amber-400">3x/5x 150MP Loupe</strong>, <strong className="text-fuchsia-300">Live Web Hero</strong>, <strong className="text-emerald-300">HEX/CSS Palette</strong> &amp; <strong className="text-sky-300">24m VIP Jet Scale</strong> — or click <strong className="text-[#F3E5AB]">+ Mix</strong> to add to your custom 20-scene bundle.
             </p>
 
-            {/* KARTICE ZA SLIKE 16:9 SA "+ MIX" DUGMETOM I NAPREDNIM 150MP LIGHTBOX-OM */}
+            {/* KARTICE ZA SLIKE 16:9 SA "+ MIX" DUGMETOM, ADMIN SAVE I NAPREDNIM 150MP LIGHTBOX-OM */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 w-full mb-20">
               {MOCKUP_CARDS.map((card, index) => {
                 const cardMixMeta = releaseCardsMixMeta[index];
@@ -838,6 +929,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                       <div
                         className="w-full aspect-video border border-amber-500/30 rounded-[10px] bg-[#050505] mb-4 flex items-center justify-center overflow-hidden relative cursor-zoom-in"
                         onClick={() => openReleasesLightbox(index)}
+                        onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
                       >
                         {/* "+ MIX" DUGME NA SVAKOJ KARTICI */}
                         <V10ScenePickButton
@@ -854,8 +946,8 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                           />
                         </div>
 
-                        {/* Oznake NEW i HOT */}
-                        <div className="absolute top-3 right-3 flex gap-2 z-20">
+                        {/* Oznake NEW i HOT + ADMIN SAVE */}
+                        <div className="absolute top-3 right-3 flex items-center gap-2 z-20">
                           {card.isNew && (
                             <span className="bg-amber-500 text-black text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest animate-pulse">
                               NEW
@@ -866,17 +958,24 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
                               HOT
                             </span>
                           )}
+                          <V10AdminDownloadBtn
+                            isAdmin={isVerifiedAdmin}
+                            url={card.image}
+                            filename={`V10_${card.title.replace(/\s+/g, '_')}_150MP`}
+                          />
                         </div>
 
                         {/* Bedž za 150MP alate u donjem desnom uglu */}
-                        <span className="absolute bottom-2.5 right-2.5 z-20 px-2.5 py-1 rounded-lg bg-black/85 border border-amber-500/40 text-[#F3E5AB] text-[9px] font-black uppercase tracking-wider flex items-center gap-1">
+                        <span className="absolute bottom-2.5 right-2.5 z-20 px-2.5 py-1 rounded-lg bg-black/85 border border-amber-500/40 text-[#F3E5AB] text-[9px] font-black uppercase tracking-wider flex items-center gap-1 pointer-events-none">
                           <Search size={11} className="text-amber-400" /> 3x/5x Loupe • Hero • CSS • Scale
                         </span>
 
                         <img
                           src={card.image}
                           alt={card.alt}
-                          className="w-full h-full object-cover animate-img-pulse"
+                          draggable={isVerifiedAdmin}
+                          onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+                          className="w-full h-full object-cover animate-img-pulse select-none"
                           style={{ animationDelay: `${index * 0.5}s` }}
                         />
                       </div>
@@ -927,16 +1026,28 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
         </div>
       </section>
 
-      {/* 🔥 NAPREDNI FULLSCREEN LIGHTBOX (LUPA + WEB HERO + COLOR CSS + JET SCALE + MIX) 🔥 */}
+      {/* 🔥 NAPREDNI FULLSCREEN LIGHTBOX (LUPA + WEB HERO + COLOR CSS + JET SCALE + MIX + ADMIN SAVE) 🔥 */}
       {lightboxState.isOpen && (
-        <FullScreenLightbox
-          images={lightboxState.images}
-          currentIndex={lightboxState.currentIndex}
-          title={lightboxState.title}
-          mixItemsMeta={lightboxState.mixItemsMeta}
-          onSelectIndex={(idx) => setLightboxState((prev) => ({ ...prev, currentIndex: idx }))}
-          onClose={() => setLightboxState((prev) => ({ ...prev, isOpen: false }))}
-        />
+        <>
+          <FullScreenLightbox
+            images={lightboxState.images}
+            currentIndex={lightboxState.currentIndex}
+            title={lightboxState.title}
+            mixItemsMeta={lightboxState.mixItemsMeta}
+            onSelectIndex={(idx) => setLightboxState((prev) => ({ ...prev, currentIndex: idx }))}
+            onClose={() => setLightboxState((prev) => ({ ...prev, isOpen: false }))}
+          />
+          {isVerifiedAdmin && lightboxState.images[lightboxState.currentIndex] && (
+            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[1000001]">
+              <V10AdminDownloadBtn
+                isAdmin={isVerifiedAdmin}
+                url={lightboxState.images[lightboxState.currentIndex]}
+                filename={`${lightboxState.title || 'SaaS_Mockup'}_${lightboxState.currentIndex + 1}`}
+                className="px-4 py-2 text-xs"
+              />
+            </div>
+          )}
+        </>
       )}
 
       {/* 🔥 ZAJEDNIČKA CUSTOM 20-SCENE MIX FIOKA + CLIENT PITCH LINK GENERATOR 🔥 */}

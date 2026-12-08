@@ -1,6 +1,5 @@
 // ============================================================================
 // POČETAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (DEO 1 OD 2)
-// DODATO: VIZUELNI PREGLED SVIH MALIH SLIČICA U ADMIN FORMI + BLOKADA DUPLIKATA!
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -46,6 +45,7 @@ import {
 } from '../dodatno/V10StockSharedUI';
 import { trackV8Action } from '../utils/analytics';
 import V10BeforeAfter150MP from '../dodatno/V10BeforeAfter150MP';
+import { useV10AntiTheftShield, V10AdminDownloadBtn } from '../dodatno/V10AdminMediaGuard';
 
 class V8ErrorGuard extends React.Component {
   constructor(props) {
@@ -297,12 +297,18 @@ const detectIndustry = (paket) => {
   return 'luxury_interiors';
 };
 
+const isPaket45Scenes = (paket) => {
+  const volText = `${paket?.volume || ''} ${paket?.nazivEn || ''} ${paket?.volTitle || ''}`.toUpperCase();
+  const priceNum = parseFloat(paket?.cena || '0');
+  return volText.includes('45X') || volText.includes('AGENCY BUNDLE') || priceNum >= 450;
+};
+
 const getPaketPreviewSlotCount = (paket) => {
   if (paket?.previewSlotCount === 20) return 20;
   if ((paket?.primeri?.length || 0) > 10) return 20;
   const priceNum = parseFloat(paket?.cena || '0');
   const volText = `${paket?.volume || ''} ${paket?.nazivEn || ''} ${paket?.volTitle || ''}`.toUpperCase();
-  if (priceNum >= 349 || volText.includes('45X') || volText.includes('45 ') || volText.includes('80X') || volText.includes('AGENCY BUNDLE') || volText.includes('MASTER BUNDLE')) return 20;
+  if (priceNum >= 349 || volText.includes('45X') || volText.includes('45 ') || volText.includes('80X') || volText.includes('AGENCY BUNDLE') || volText.includes('MASTER BUNDLE') || volText.includes('MASTER PACK')) return 20;
   return 10;
 };
 
@@ -315,9 +321,9 @@ const computeDefaultEnterprisePrice = (standardCena) => {
   const base = parseFloat(standardCena);
   if (isNaN(base) || base <= 0) return '0.00';
   if (Math.round(base) === 149) return '299.00';
+  if (Math.round(base) === 399) return '690.00';
   if (Math.round(base) === 499) return '890.00';
   if (Math.round(base) === 99) return '199.00';
-  if (Math.round(base) === 399) return '690.00';
   return Math.round(base * 1.95).toFixed(2);
 };
 
@@ -337,6 +343,9 @@ const V8StockBerzaBase = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [isMigratingLinks, setIsMigratingLinks] = useState(false);
+
+  // Aktivira blokadu desnog klika i prevlačenja slika za sve koji nisu Admin
+  useV10AntiTheftShield(isAdmin);
 
   const [selectedLicenses, setSelectedLicenses] = useState({});
   const [liveTesterPaket, setLiveTesterPaket] = useState(null);
@@ -511,7 +520,11 @@ const V8StockBerzaBase = () => {
     if (foundTab && activeTab !== 'all') {
       const is45 = paketTier === 'master';
       setNoviFormat(foundTab.formatCode);
-      setNoviVolume(isObsidianFormat(foundTab.formatCode) ? (is45 ? '45x 21:9 + 45x 16:9 + 45x WEBP' : '20x 21:9 + 20x 16:9 + 20x WEBP') : (is45 ? '45x 150MP + 45x 4K + 45x WEBP' : '20x 150MP + 20x 4K + 45x WEBP'.replace('45x WEBP', '20x WEBP')));
+      setNoviVolume(
+        isObsidianFormat(foundTab.formatCode)
+          ? (is45 ? '45x 21:9 + 45x 16:9 + 45x WEBP' : '20x 21:9 + 20x 16:9 + 20x WEBP')
+          : (is45 ? '45x 150MP + 45x 4K + 45x WEBP' : '20x 150MP + 20x 4K + 20x WEBP')
+      );
       setNoviOpisEn(buildUnifiedDescription(foundTab.formatCode, is45));
     }
   }, [activeTab, editingPaketId, paketTier]);
@@ -546,14 +559,31 @@ const V8StockBerzaBase = () => {
   };
 
   const handleSelectTierPreset = (tier) => {
-    setPaketTier(tier); setIsFree(false);
-    const is45 = tier === 'master';
-    setNovaCena(is45 ? '499.00' : '149.00');
-    setNovaEnterpriseCena(is45 ? '890.00' : '299.00');
-    setAdminSlotLimit(is45 ? 20 : 10);
-    setNoviVolNaslov(is45 ? 'AGENCY BUNDLE' : 'VOL. 01');
-    setNoviVolume(isObsidianFormat(noviFormat) ? (is45 ? '45x 21:9 + 45x 16:9 + 45x WEBP' : '20x 21:9 + 20x 16:9 + 20x WEBP') : (is45 ? '45x 150MP + 45x 4K + 45x WEBP' : '20x 150MP + 20x 4K + 20x WEBP'));
-    setNoviOpisEn(buildUnifiedDescription(noviFormat, is45));
+    setPaketTier(tier);
+    setIsFree(false);
+    const obs = isObsidianFormat(noviFormat);
+    if (tier === 'master') {
+      setNovaCena('499.00');
+      setNovaEnterpriseCena('890.00');
+      setAdminSlotLimit(20);
+      setNoviVolNaslov('AGENCY BUNDLE');
+      setNoviVolume(obs ? '45x 21:9 + 45x 16:9 + 45x WEBP' : '45x 150MP + 45x 4K + 45x WEBP');
+      setNoviOpisEn(buildUnifiedDescription(noviFormat, true));
+    } else if (tier === 'bundle399') {
+      setNovaCena('399.00');
+      setNovaEnterpriseCena('690.00');
+      setAdminSlotLimit(20);
+      setNoviVolNaslov('MASTER PACK');
+      setNoviVolume(obs ? '20x 21:9 + 20x 16:9 + 20x WEBP' : '20x 150MP + 20x 4K + 20x WEBP');
+      setNoviOpisEn(buildUnifiedDescription(noviFormat, false));
+    } else {
+      setNovaCena('149.00');
+      setNovaEnterpriseCena('299.00');
+      setAdminSlotLimit(10);
+      if (noviVolNaslov === 'AGENCY BUNDLE' || noviVolNaslov === 'MASTER PACK') setNoviVolNaslov('VOL. 01');
+      setNoviVolume(obs ? '20x 21:9 + 20x 16:9 + 20x WEBP' : '20x 150MP + 20x 4K + 20x WEBP');
+      setNoviOpisEn(buildUnifiedDescription(noviFormat, false));
+    }
   };
 
   const handleFormatRadioChange = (fmt) => {
@@ -648,12 +678,17 @@ const V8StockBerzaBase = () => {
     try {
       const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`, { method: 'POST', body: fd });
       const d = await res.json();
-      setPreviewUrl(d.secure_url);
-      setCoverFileKey(fKey);
+      if (d.secure_url) {
+        setPreviewUrl(d.secure_url);
+        setCoverFileKey(fKey);
+        v8Toast.success('Cover uploaded!');
+      } else {
+        v8Toast.error('Cloudinary cover upload failed!');
+      }
     } catch { v8Toast.error('Upload error!'); } finally { setIsUploading(false); e.target.value = null; }
   };
 
-  // 🔥 AUTOMATSKA BLOKADA DUPLIKATA KOD MALIH SLIČICA!
+  // AUTOMATSKA BLOKADA DUPLIKATA KOD MALIH SLIČICA
   const handleUploadPrimeri = async (e) => {
     const files = Array.from(e.target.files || []);
     const free = adminSlotLimit - primeriUrls.length;
@@ -700,6 +735,9 @@ const V8StockBerzaBase = () => {
       }
       setPrimeriUrls(prev => [...prev, ...addedUrls]);
       setUploadedFileKeys(prev => [...prev, ...addedKeys]);
+      if (addedUrls.length > 0) v8Toast.success(`Uploaded ${addedUrls.length} thumbnail(s)!`);
+    } catch {
+      v8Toast.error('Thumbnail upload error!');
     } finally { setIsUploadingPrimer(false); e.target.value = null; }
   };
 
@@ -732,18 +770,22 @@ const V8StockBerzaBase = () => {
       if (editingPaketId) await updateDoc(doc(db, 'v8_stock_paketi', editingPaketId), { ...data, zipLink: deleteField() });
       else { const r = await addDoc(collection(db, 'v8_stock_paketi'), { ...data, createdAt: serverTimestamp() }); tid = r.id; }
       await setDoc(doc(db, 'v8_stock_vault_links', tid), { zipLink: zipLink.trim(), paketId: tid, nazivEn: data.nazivEn, updatedAt: serverTimestamp() }, { merge: true });
-      v8Toast.success(editingPaketId ? 'Updated & Vault Locked!' : 'Published & Vault Locked!');
+      v8Toast.success(editingPaketId ? 'Vault I Package Updated!' : 'Published to Stock Vault I!');
       stoziEdit();
     } catch (err) { v8Toast.error(err.message); }
   };
 
   const startEditPaket = async (p) => {
     const slots = getPaketPreviewSlotCount(p);
-    setEditingPaketId(p.id); setAdminSlotLimit(slots); setPaketTier(slots === 20 ? 'master' : 'standard');
+    const is45 = isPaket45Scenes(p);
+    const stdNum = Math.round(parseFloat(p.cena || '149'));
+    setEditingPaketId(p.id);
+    setAdminSlotLimit(slots);
+    setPaketTier(is45 ? 'master' : stdNum >= 350 ? 'bundle399' : 'standard');
     setNoviVolNaslov(p.volTitle || 'VOL. 01'); setNoviNazivEn(p.nazivEn || ''); setNoviVolume(p.volume || '20x 150MP + 20x 4K + 20x WEBP');
     setNoviFormat(p.format || 'V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)'); setNovaKategorijaEn(p.kategorijaEn || '');
     setNovaCena(p.cena || '149.00'); setNovaEnterpriseCena(p.cenaEnterprise || computeDefaultEnterprisePrice(p.cena || '149.00'));
-    setNoviOpisEn(p.opisEn || buildUnifiedDescription(p.format || '', slots === 20));
+    setNoviOpisEn(p.opisEn || buildUnifiedDescription(p.format || '', is45));
     setPreviewUrl(p.previewUrl || ''); setIsFree(p.isFree || false); setPrimeriUrls(p.primeri || []); setZipLink(p.zipLink || '');
     setUploadedFileKeys((p.primeri || []).map((u, idx) => `existing_${idx}_${u}`));
     setCoverFileKey('');
@@ -794,7 +836,7 @@ const V8StockBerzaBase = () => {
   const seoDesc = 'License 100% IP-safe, unbranded 150MP Master Print JPG, 4K UHD & WebP commercial photography bundles.';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#090C12] via-[#0E131D] to-[#090C12] text-[#EAE6DF] font-sans relative pb-28">
+    <div className="min-h-screen bg-gradient-to-b from-[#090C12] via-[#0E131D] to-[#090C12] text-[#EAE6DF] font-sans relative pb-28" data-v10-protected="true">
       <Helmet>
         <html lang="en" />
         <title>{seoTitle}</title>
@@ -803,7 +845,7 @@ const V8StockBerzaBase = () => {
 
       <div className="relative z-10 pt-28 px-4 sm:px-6 max-w-[1600px] mx-auto">
 
-        {/* 0. GORNJA TRAKA SA 3 TABA KOJA OTVARAJU PLAVI INFORMATIVNI MODAL */}
+        {/* 0. GORNJA TRAKA SA 3 TABA KOJA OBOSTRANO POVEZUJE VAULT I & VAULT II */}
         <V10TopVaultNavigatorBar
           currentVault="vault1"
           mixCount={mixItems.length}
@@ -824,7 +866,7 @@ const V8StockBerzaBase = () => {
             <button type="button" onClick={() => navigate('/solis-sky-penthouses')} className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-cyan-400/15 hover:bg-cyan-400 text-cyan-300 hover:text-[#0B0E14] border border-cyan-400/40 text-[10px] md:text-[11px] font-black uppercase tracking-[0.18em] transition cursor-pointer">
               <Building2 size={13} /> <span>5 Real Estate React Kits</span> <ArrowUpRight size={13} />
             </button>
-            <button type="button" onClick={() => navigate('/stock-2')} className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-400/15 hover:bg-emerald-400 text-emerald-300 hover:text-[#0B0E14] border border-emerald-400/45 text-[10px] md:text-[11px] font-black uppercase tracking-[0.18em] transition cursor-pointer">
+            <button type="button" onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); navigate('/stock-2'); }} className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-400/15 hover:bg-emerald-400 text-emerald-300 hover:text-[#0B0E14] border border-emerald-400/45 text-[10px] md:text-[11px] font-black uppercase tracking-[0.18em] transition cursor-pointer">
               <Aperture size={13} /> <span>Switch to Stock Vault II</span> <ArrowUpRight size={13} />
             </button>
           </div>
@@ -855,8 +897,9 @@ const V8StockBerzaBase = () => {
               <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
                 {activeTabPreviewItems.map((item, idx) => (
                   <div key={item.uid} onClick={() => openGalleryLightbox(activeTabPreviewUrls, idx, `${currentTabInfo.shortLabel} — PREVIEW`, activeTabPreviewItems)} className="aspect-square rounded-xl overflow-hidden border border-[#C5A059]/40 hover:border-[#F3E5AB] bg-[#0B0E14] cursor-zoom-in group relative">
-                    <img src={toFastWebp(item.url, 320)} loading="lazy" alt={`Preview ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                    <img src={toFastWebp(item.url, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 select-none" />
                     <V10ScenePickButton compact selected={isSceneInMix(item.uid)} onToggle={() => toggleSceneInMix(item)} className="absolute top-1 left-1" />
+                    <V10AdminDownloadBtn isAdmin={isAdmin} compact url={item.url} filename={`${item.paketTitle}_Strip_${idx + 1}`} className="absolute top-1 right-1" />
                     <span className="absolute bottom-0.5 right-1 text-[8px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
                   </div>
                 ))}
@@ -916,7 +959,7 @@ const V8StockBerzaBase = () => {
         {/* 2B. $950 BESPOKE COMMISSION BANNER */}
         <V10BespokeCommissionBanner onCommissionClick={() => prijavaIKupovina({ id: 'bespoke_vault1_950', nazivEn: 'BESPOKE 30-SCENE 150MP EXCLUSIVE VAULT (48H TURNKEY)', cena: '950.00', cenaEnterprise: '950.00', previewUrl: '/v8-secure-blue.webp' }, 'enterprise', null)} />
 
-        {/* 3. ADMIN FORMA SA UŽIVO PREGLEDOM COVERA I SVIH MALIH SLIČICA */}
+        {/* 3. ADMIN FORMA IDENTIČNA KAO U STOCK BERZI 2 (3 PRESETA + DONJI LIVE UPLOAD PREVIEW + BLOKADA DUPLIKATA) */}
         {isAdmin && (
           <form onSubmit={dodajPaket} className="bg-[#121722] border-2 border-[#C5A059]/40 rounded-[2rem] p-6 md:p-8 mb-16 shadow-2xl max-w-5xl mx-auto">
             {nezasticeniPaketi.length > 0 && (
@@ -925,24 +968,46 @@ const V8StockBerzaBase = () => {
                 <button type="button" disabled={isMigratingLinks} onClick={migrirajJavneLinkoveUSef} className="px-5 py-3 rounded-xl bg-[#C5A059] text-[#0B0E14] font-black text-[11px] uppercase cursor-pointer shrink-0">{isMigratingLinks ? 'Zaključavam...' : 'Zaključaj u Sef'}</button>
               </div>
             )}
+
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4 mb-6">
-              <h2 className="text-lg font-black text-[#F7F4EE] uppercase tracking-widest flex items-center gap-2"><Zap className="w-5 h-5 text-[#C5A059]" /> {editingPaketId ? 'EDIT PACKAGE' : 'PUBLISH UNIFIED V10 PACKAGE'}</h2>
-              {editingPaketId && <button type="button" onClick={stoziEdit} className="text-xs font-bold uppercase px-4 py-2 bg-[#1B2232] rounded-lg text-[#F3E5AB] cursor-pointer">Cancel Edit</button>}
+              <h2 className="text-lg font-black text-[#F7F4EE] uppercase tracking-widest flex items-center gap-2">
+                <Zap className="w-5 h-5 text-[#C5A059]" /> {editingPaketId ? 'EDIT VAULT I PACKAGE' : 'PUBLISH PACKAGE TO STOCK VAULT I'}
+              </h2>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); navigate('/stock-2'); }}
+                  className="text-[11px] font-black uppercase px-4 py-2 bg-emerald-500/15 hover:bg-emerald-400 text-emerald-300 hover:text-[#0B0E14] border border-emerald-400/40 rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <span>Go to Stock Vault II</span> <ArrowRight size={13} />
+                </button>
+                {editingPaketId && (
+                  <button type="button" onClick={stoziEdit} className="text-xs font-bold uppercase px-4 py-2 bg-[#1B2232] rounded-lg text-[#F3E5AB] cursor-pointer">
+                    Cancel Edit
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 p-3.5 bg-[#0B0E14] rounded-2xl border border-[#C5A059]/30">
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6 p-3.5 bg-[#0B0E14] rounded-2xl border border-[#C5A059]/30">
               <button type="button" onClick={() => handleSelectTierPreset('standard')} className={`p-3.5 rounded-xl border text-left cursor-pointer flex items-center justify-between ${paketTier === 'standard' ? 'bg-[#C5A059] text-[#0B0E14] border-[#F3E5AB]' : 'bg-[#121722] text-slate-300 border-white/10'}`}>
                 <div><div className="text-xs font-black uppercase">1. Standard Pack (20 Scenes)</div><div className="text-[10px] font-bold opacity-80">Std: $149 • Ent: $299 • 10 Slots</div></div><span className="text-xs font-black">$149</span>
               </button>
+              <button type="button" onClick={() => handleSelectTierPreset('bundle399')} className={`p-3.5 rounded-xl border text-left cursor-pointer flex items-center justify-between ${paketTier === 'bundle399' ? 'bg-[#C5A059] text-[#0B0E14] border-[#F3E5AB]' : 'bg-[#121722] text-slate-300 border-white/10'}`}>
+                <div><div className="text-xs font-black uppercase">2. Master Pack ($399)</div><div className="text-[10px] font-bold opacity-80">Std: $399 • Ent: $690 • 20 Slots</div></div><span className="text-xs font-black">$399</span>
+              </button>
               <button type="button" onClick={() => handleSelectTierPreset('master')} className={`p-3.5 rounded-xl border text-left cursor-pointer flex items-center justify-between ${paketTier === 'master' ? 'bg-[#C5A059] text-[#0B0E14] border-[#F3E5AB]' : 'bg-[#121722] text-slate-300 border-white/10'}`}>
-                <div><div className="text-xs font-black uppercase">2. Agency Bundle (45 Scenes)</div><div className="text-[10px] font-bold opacity-80">Std: $499 • Ent: $890 • 20 Slots</div></div><span className="text-xs font-black">$499</span>
+                <div><div className="text-xs font-black uppercase">3. Agency Bundle (45 Scenes)</div><div className="text-[10px] font-bold opacity-80">Std: $499 • Ent: $890 • 20 Slots</div></div><span className="text-xs font-black">$499</span>
               </button>
             </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-              <input type="text" value={noviVolNaslov} onChange={(e) => setNoviVolNaslov(e.target.value)} placeholder="VOL. 01" className="bg-[#0B0E14] border border-[#C5A059]/50 p-3.5 rounded-xl text-sm font-black uppercase text-[#F3E5AB] outline-none" />
+              <input type="text" value={noviVolNaslov} onChange={(e) => setNoviVolNaslov(e.target.value)} placeholder="VOL. 01 or MASTER PACK" className="bg-[#0B0E14] border border-[#C5A059]/50 p-3.5 rounded-xl text-sm font-black uppercase text-[#F3E5AB] outline-none" />
               <input type="text" value={noviNazivEn} onChange={(e) => setNoviNazivEn(e.target.value)} placeholder="Package Title" className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-sm font-bold text-white outline-none" required />
               <input type="text" value={novaKategorijaEn} onChange={(e) => setNovaKategorijaEn(e.target.value)} placeholder="Sub-Niche Tag" className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-sm font-bold text-white outline-none" required />
               <input type="text" value={noviVolume} onChange={(e) => setNoviVolume(e.target.value)} placeholder="20x 150MP + 20x 4K + 20x WEBP" className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-sm font-bold text-white outline-none" />
             </div>
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
               <textarea value={noviOpisEn} onChange={(e) => setNoviOpisEn(e.target.value)} rows={8} className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-xs text-slate-200 outline-none resize-none" required />
               <div className="md:col-span-2 flex flex-col gap-4">
@@ -964,6 +1029,7 @@ const V8StockBerzaBase = () => {
                 </div>
               </div>
             </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
               <input type="url" value={zipLink} onChange={(e) => setZipLink(e.target.value)} placeholder="Google Drive ZIP Link (Private Vault)..." className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-xs font-bold text-white outline-none" required />
               <button type="button" onClick={() => { const n = !isFree; setIsFree(n); setNovaCena(n ? '0.00' : '149.00'); setNovaEnterpriseCena(n ? '0.00' : '299.00'); }} className={`p-3.5 rounded-xl font-extrabold text-xs uppercase border cursor-pointer ${isFree ? 'bg-emerald-600 text-white' : 'bg-[#0B0E14] border-white/15 text-slate-300'}`}>
@@ -971,93 +1037,158 @@ const V8StockBerzaBase = () => {
               </button>
             </div>
 
-            {/* 🔥 UŽIVO VIZUELNI PREGLED COVERA I SVIH MALIH SLIČICA SA BRISANJEM (BEZ DUPLIKATA!) 🔥 */}
-            <div className="mb-5 p-4 rounded-2xl bg-[#0B0E14] border border-[#C5A059]/40 space-y-4 text-left">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-                <span className="text-[11px] font-black uppercase tracking-wider text-[#F3E5AB]">
-                  👁️ UŽIVO PREGLED SLIKA PRE OBJAVE ({Math.min(primeriUrls.length, adminSlotLimit)}/{adminSlotLimit} SLOTS • DUPLIKATI BLOKIRANI)
-                </span>
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+              <div className="flex flex-wrap gap-3">
+                <button type="button" onClick={() => mainImageRef.current.click()} className="bg-[#182030] hover:bg-[#222d42] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer transition-colors">
+                  <UploadCloud size={16} className="text-[#C5A059]" /> {isUploading ? 'Uploading Cover...' : previewUrl ? 'Change Cover ✓' : 'Upload Cover'}
+                </button>
+                <input type="file" accept="image/*" ref={mainImageRef} onChange={handleUploadPreview} className="hidden" />
+
+                <button type="button" onClick={() => galleryImagesRef.current.click()} className="bg-[#182030] hover:bg-[#222d42] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer transition-colors">
+                  <UploadCloud size={16} className="text-[#C5A059]" /> {isUploadingPrimer ? 'Uploading Thumbnails...' : `Thumbnails (${Math.min(primeriUrls.length, adminSlotLimit)}/${adminSlotLimit})`}
+                </button>
+                <input type="file" accept="image/*" multiple ref={galleryImagesRef} onChange={handleUploadPrimeri} className="hidden" />
+
                 {primeriUrls.length > 0 && (
                   <button
                     type="button"
                     onClick={() => { setPrimeriUrls([]); setUploadedFileKeys([]); }}
-                    className="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-600 text-red-200 hover:text-white text-[10px] font-black uppercase cursor-pointer"
+                    className="bg-red-950/50 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 px-4 py-3 rounded-xl font-extrabold text-[11px] uppercase flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    Obriši sve male sličice
+                    <Trash2 size={14} /> Clear All Thumbnails
                   </button>
                 )}
               </div>
-
-              {previewUrl ? (
-                <div className="flex items-center gap-3">
-                  <div className="relative h-20 aspect-video rounded-xl overflow-hidden border border-[#C5A059]">
-                    <img src={toFastWebp(previewUrl, 400)} alt="Cover Preview" className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => { setPreviewUrl(''); setCoverFileKey(''); }}
-                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center cursor-pointer"
-                      title="Ukloni Cover"
-                    >
-                      <X size={12} />
-                    </button>
-                  </div>
-                  <span className="text-xs font-extrabold uppercase text-emerald-400">✓ Glavna Cover slika spremna</span>
-                </div>
-              ) : (
-                <div className="text-xs font-semibold text-slate-400">Još nije učitana glavna Cover slika.</div>
-              )}
-
-              <div className={`grid ${adminSlotLimit === 20 ? 'grid-cols-5 sm:grid-cols-10' : 'grid-cols-5 sm:grid-cols-10'} gap-2`}>
-                {Array.from({ length: adminSlotLimit }).map((_, idx) => {
-                  const thumbUrl = primeriUrls[idx];
-                  return thumbUrl ? (
-                    <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-[#C5A059] bg-black group">
-                      <img src={toFastWebp(thumbUrl, 240)} alt={`Slot ${idx + 1}`} className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => ukloniJednuSlicicuIzForme(idx)}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-md cursor-pointer"
-                        title="Izbaci ovu sličicu"
-                      >
-                        <X size={11} />
-                      </button>
-                      <span className="absolute bottom-0.5 left-1 text-[8px] font-black text-[#F3E5AB] bg-black/80 px-1 rounded">
-                        #{idx + 1}
-                      </span>
-                    </div>
-                  ) : (
-                    <div
-                      key={idx}
-                      onClick={() => galleryImagesRef.current && galleryImagesRef.current.click()}
-                      className="aspect-square rounded-xl border border-dashed border-white/15 hover:border-[#C5A059]/60 bg-[#121722]/60 flex flex-col items-center justify-center text-slate-500 cursor-pointer"
-                    >
-                      <span className="text-[9px] font-black">#{idx + 1}</span>
-                    </div>
-                  );
-                })}
-              </div>
+              <button type="submit" className="px-8 py-3.5 rounded-xl font-black text-xs uppercase bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] flex items-center gap-2 cursor-pointer shadow-lg">
+                <Zap size={15} /> {editingPaketId ? 'SAVE UPDATES' : 'PUBLISH TO VAULT I'}
+              </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
-              <div className="flex flex-wrap gap-3">
-                <button type="button" onClick={() => mainImageRef.current.click()} className="bg-[#182030] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer"><UploadCloud size={16} className="text-[#C5A059]" /> {isUploading ? 'Uploading...' : previewUrl ? 'Cover Ready ✓' : 'Upload Cover'}</button>
-                <input type="file" accept="image/*" ref={mainImageRef} onChange={handleUploadPreview} className="hidden" />
-                <button type="button" onClick={() => galleryImagesRef.current.click()} className="bg-[#182030] text-white border border-[#C5A059]/40 px-5 py-3 rounded-xl font-extrabold text-xs uppercase flex items-center gap-2 cursor-pointer"><UploadCloud size={16} className="text-[#C5A059]" /> {isUploadingPrimer ? 'Uploading...' : `Thumbnails (${Math.min(primeriUrls.length, adminSlotLimit)}/${adminSlotLimit})`}</button>
-                <input type="file" accept="image/*" multiple ref={galleryImagesRef} onChange={handleUploadPrimeri} className="hidden" />
+            {/* VIZUELNI PREGLED COVER SLIKE I SVIH MALIH SLIKA (THUMBNAILS) IDENTIČAN KAO U STOCK VAULT II */}
+            <div className="mt-5 pt-5 border-t border-white/10 bg-[#0B0E14]/90 rounded-2xl p-4 border border-[#C5A059]/25">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#F3E5AB]">
+                  LIVE UPLOAD PREVIEW — COVER &amp; THUMBNAIL SLOTS ({Math.min(primeriUrls.length, adminSlotLimit)}/{adminSlotLimit})
+                </span>
+                <span className="text-[10px] font-semibold text-slate-400">
+                  Klikni na sliku za uvećanje • Klikni na X da obrišeš pojedinačnu sliku • Klikni zeleno dugme za Admin Save (duplikati blokirani)
+                </span>
               </div>
-              <button type="submit" className="px-8 py-3.5 rounded-xl font-black text-xs uppercase bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] flex items-center gap-2 cursor-pointer"><Zap size={15} /> {editingPaketId ? 'SAVE UPDATES' : 'PUBLISH TO STORE'}</button>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                {/* LEVO: COVER PREVIEW (16:9) */}
+                <div className="lg:col-span-4">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#C5A059] mb-1.5">
+                    Main Cover (16:9)
+                  </div>
+                  {previewUrl ? (
+                    <div className="relative aspect-[16/9] rounded-xl overflow-hidden border-2 border-[#C5A059] bg-[#121722] group">
+                      <img
+                        src={toFastWebp(previewUrl, 640)}
+                        alt="Cover preview"
+                        onClick={() => openGalleryLightbox([previewUrl], 0, 'COVER PREVIEW')}
+                        className="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <span className="absolute bottom-1.5 left-2 bg-black/80 text-[#F3E5AB] text-[9px] font-black uppercase px-2 py-0.5 rounded">
+                        COVER ✓
+                      </span>
+                      <V10AdminDownloadBtn
+                        isAdmin={isAdmin}
+                        compact
+                        url={previewUrl}
+                        filename={`${noviNazivEn || 'Vault1_Cover'}_COVER`}
+                        className="absolute top-1.5 left-1.5"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => { setPreviewUrl(''); setCoverFileKey(''); }}
+                        title="Remove cover"
+                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-lg cursor-pointer z-20"
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => mainImageRef.current.click()}
+                      className="w-full aspect-[16/9] rounded-xl border-2 border-dashed border-[#C5A059]/40 hover:border-[#C5A059] bg-[#121722]/60 flex flex-col items-center justify-center gap-1.5 text-slate-400 hover:text-[#F3E5AB] cursor-pointer transition-colors"
+                    >
+                      <UploadCloud size={22} className="text-[#C5A059]" />
+                      <span className="text-[10px] font-black uppercase tracking-wider">Click to Select Cover</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* DESNO: MREŽA MALIH SLIKA (10 ILI 20 SLOTOVA) */}
+                <div className="lg:col-span-8">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#C5A059] mb-1.5">
+                    Small Gallery Thumbnails ({Math.min(primeriUrls.length, adminSlotLimit)} / {adminSlotLimit} Slots)
+                  </div>
+                  <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                    {Array.from({ length: adminSlotLimit }).map((_, idx) => {
+                      const imgUrl = primeriUrls[idx];
+                      return imgUrl ? (
+                        <div
+                          key={idx}
+                          className="relative aspect-square rounded-xl overflow-hidden border border-[#C5A059]/70 bg-[#121722] group"
+                        >
+                          <img
+                            src={toFastWebp(imgUrl, 260)}
+                            alt={`Thumbnail ${idx + 1}`}
+                            onClick={() => openGalleryLightbox(primeriUrls.slice(0, adminSlotLimit), idx, `THUMBNAIL #${idx + 1}`)}
+                            className="w-full h-full object-cover cursor-zoom-in group-hover:scale-110 transition-transform duration-300"
+                          />
+                          <V10AdminDownloadBtn
+                            isAdmin={isAdmin}
+                            compact
+                            url={imgUrl}
+                            filename={`${noviNazivEn || 'Vault1_Thumb'}_${idx + 1}`}
+                            className="absolute top-1 left-1"
+                          />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              ukloniJednuSlicicuIzForme(idx);
+                            }}
+                            title={`Remove thumbnail #${idx + 1}`}
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/95 hover:bg-red-500 text-white flex items-center justify-center shadow-md cursor-pointer z-20"
+                          >
+                            <X size={11} />
+                          </button>
+                          <span className="absolute bottom-0.5 left-1 bg-black/80 text-[#F3E5AB] text-[8px] font-black px-1 rounded pointer-events-none">
+                            #{idx + 1}
+                          </span>
+                        </div>
+                      ) : (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => galleryImagesRef.current && galleryImagesRef.current.click()}
+                          title={`Add image to slot #${idx + 1}`}
+                          className="aspect-square rounded-xl border border-dashed border-white/15 hover:border-[#C5A059]/70 bg-[#121722]/50 flex flex-col items-center justify-center text-slate-500 hover:text-[#F3E5AB] cursor-pointer transition-colors"
+                        >
+                          <span className="text-[10px] font-black leading-none">+</span>
+                          <span className="text-[8px] font-bold mt-0.5">#{idx + 1}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             </div>
           </form>
         )}
 
-        {/* 4. KARTICE PROIZVODA SA "+ MIX" DUGMIĆIMA NA SVAKOJ SLIČICI + U LIGHTBOX-U */}
+        {/* 4. KARTICE PROIZVODA SA "+ MIX" DUGMIĆIMA, 3X/5X LUPOM I ADMIN SAVE DUGMETOM */}
         {filtriraniPaketi.length === 0 ? (
           <div className="text-center py-20 bg-[#121722] border border-white/10 rounded-3xl mb-16 shadow-xl">
             <Aperture className="w-11 h-11 text-[#C5A059] mx-auto mb-3" />
             <h3 className="text-lg font-black uppercase tracking-widest text-[#F7F4EE]">New 150MP + 4K + WebP Vaults Arriving in {currentTabInfo.shortLabel}</h3>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               {activeTab !== 'all' && <button type="button" onClick={() => setActiveTab('all')} className="px-6 py-3.5 bg-[#C5A059] text-[#0B0E14] font-black text-xs uppercase rounded-xl cursor-pointer">Show All ({paketi.length})</button>}
-              <button type="button" onClick={() => navigate('/stock-2')} className="px-6 py-3.5 bg-emerald-500 text-slate-950 font-black text-xs uppercase rounded-xl cursor-pointer flex items-center gap-2"><Sparkles size={15} /> Explore Stock Vault II →</button>
+              <button type="button" onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); navigate('/stock-2'); }} className="px-6 py-3.5 bg-emerald-500 text-slate-950 font-black text-xs uppercase rounded-xl cursor-pointer flex items-center gap-2"><Sparkles size={15} /> Explore Stock Vault II →</button>
             </div>
           </div>
         ) : (
@@ -1125,12 +1256,17 @@ const V8StockBerzaBase = () => {
                       {paket.volTitle && <span className="bg-gradient-to-r from-[#C5A059] to-[#E2C383] text-[#0B0E14] text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full">{paket.volTitle}</span>}
                       <span className="bg-[#0B0E14]/90 border border-white/15 text-[#F7F4EE] text-[10px] font-extrabold uppercase px-3 py-1.5 rounded-full">{paket.volume || '20x 150MP + 4K + WEBP'}</span>
                     </div>
-                    <div className="absolute top-7 right-7 z-20">
+                    <div className="absolute top-7 right-7 z-20 flex items-center gap-1.5">
                       <span className="bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[#F3E5AB] text-[10px] font-black uppercase px-3 py-1.5 rounded-full">{isObsidianHero ? '21:9 + 16:9 + WEBP' : '150MP + 4K + WEBP'}</span>
+                      <V10AdminDownloadBtn
+                        isAdmin={isAdmin}
+                        url={paket.previewUrl}
+                        filename={`${paket.nazivEn || 'Vault1_Package'}_COVER`}
+                      />
                     </div>
 
                     <div onClick={openCardFullGallery} className="w-full aspect-[16/9] rounded-2xl overflow-hidden cursor-zoom-in relative group border border-white/10 bg-[#080A0F]">
-                      <img src={toFastWebp(paket.previewUrl, 1200)} loading="lazy" alt={formatPaketDisplayTitle(paket)} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700" />
+                      <img src={toFastWebp(paket.previewUrl, 1200)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={formatPaketDisplayTitle(paket)} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 select-none" />
                       <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4 pointer-events-none">
                         <span className="px-3.5 py-1.5 rounded-full bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[10px] font-black uppercase tracking-widest text-[#F3E5AB] flex items-center gap-1.5"><Search size={13} className="text-[#C5A059]" /> Inspect + 3x/5x Loupe + Mix</span>
                       </div>
@@ -1164,8 +1300,15 @@ const V8StockBerzaBase = () => {
                             }}
                             className="aspect-square rounded-xl overflow-hidden cursor-zoom-in border border-white/15 hover:border-[#C5A059] bg-[#080A0F] relative group"
                           >
-                            <img src={toFastWebp(thumb, 320)} loading="lazy" alt={`Asset ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            <img src={toFastWebp(thumb, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Asset ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" />
                             <V10ScenePickButton compact selected={isSceneInMix(slotMixUid)} onToggle={() => toggleSceneInMix(slotMixObj)} className="absolute top-1 left-1" />
+                            <V10AdminDownloadBtn
+                              isAdmin={isAdmin}
+                              compact
+                              url={thumb}
+                              filename={`${paket.nazivEn || 'Vault1_Scene'}_${idx + 1}`}
+                              className="absolute top-1 right-1"
+                            />
                             <span className="absolute bottom-0.5 right-1 text-[8px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
                           </div>
                         ) : (
@@ -1191,7 +1334,7 @@ const V8StockBerzaBase = () => {
                       <div className="bg-emerald-950/40 border border-emerald-500/35 rounded-xl px-3.5 py-3 flex items-center gap-2.5"><ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" /><span className="text-[11px] font-extrabold uppercase text-emerald-300">Zero Logos • 100% IP-Safe</span></div>
                     </div>
 
-                    <FormattedVaultDescription rawText={paket.opisEn || buildUnifiedDescription(paket.format || '', cardSlotCount === 20)} />
+                    <FormattedVaultDescription rawText={paket.opisEn || buildUnifiedDescription(paket.format || '', isPaket45Scenes(paket))} />
 
                     <div className="mt-auto">
                       {!isFreePkg && (
@@ -1286,14 +1429,26 @@ const V8StockBerzaBase = () => {
       <LoginRequiredModal isOpen={loginRequiredData.isOpen} onClose={() => setLoginRequiredData({ isOpen: false, paket: null, licenseTier: 'standard', name: '', price: 0, customPriceOverride: null })} packageName={loginRequiredData.name} price={loginRequiredData.price} onLoginSuccess={async (user) => { if (loginRequiredData.paket) await otvoriCheckoutIliPaddle(user, loginRequiredData.paket, loginRequiredData.licenseTier, loginRequiredData.customPriceOverride); setLoginRequiredData({ isOpen: false, paket: null, licenseTier: 'standard', name: '', price: 0, customPriceOverride: null }); }} />
 
       {lightboxState.isOpen && (
-        <FullScreenLightbox
-          images={lightboxState.images}
-          currentIndex={lightboxState.currentIndex}
-          title={lightboxState.title}
-          mixItemsMeta={lightboxState.mixItemsMeta}
-          onSelectIndex={(newIdx) => setLightboxState(prev => ({ ...prev, currentIndex: newIdx }))}
-          onClose={() => setLightboxState({ isOpen: false, images: [], currentIndex: 0, title: '', mixItemsMeta: [] })}
-        />
+        <>
+          <FullScreenLightbox
+            images={lightboxState.images}
+            currentIndex={lightboxState.currentIndex}
+            title={lightboxState.title}
+            mixItemsMeta={lightboxState.mixItemsMeta}
+            onSelectIndex={(newIdx) => setLightboxState(prev => ({ ...prev, currentIndex: newIdx }))}
+            onClose={() => setLightboxState({ isOpen: false, images: [], currentIndex: 0, title: '', mixItemsMeta: [] })}
+          />
+          {isAdmin && lightboxState.images[lightboxState.currentIndex] && (
+            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[1000001]">
+              <V10AdminDownloadBtn
+                isAdmin={isAdmin}
+                url={lightboxState.images[lightboxState.currentIndex]}
+                filename={`${lightboxState.title || 'Vault1_Scene'}_${lightboxState.currentIndex + 1}`}
+                className="px-4 py-2 text-xs"
+              />
+            </div>
+          )}
+        </>
       )}
 
       <AnimatePresence>
