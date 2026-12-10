@@ -1,0 +1,884 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Sparkles, Watch, Diamond, Building2, Anchor, Plane,
+  ArrowUpRight, Layers, ShieldCheck, Mail, ArrowLeft, Lock,
+  Check, Cpu, Zap, Crown, Globe, FileText, Image as ImageIcon,
+  LayoutGrid, Briefcase, X, ChevronDown
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+// ============================================================================
+// 1. KATALOG 60FPS STANDALONE SAJTOVA
+// ============================================================================
+const SHOWCASES = [
+  {
+    id: 'watches',
+    badge: '60FPS BOOMERANG ENGINE • LIVE',
+    category: 'HAUTE HORLOGERIE',
+    title: 'Swiss Chronograph 60fps Exploded Portal',
+    startingPrice: '$490',
+    description:
+      'Interactive scroll-scrubbed mechanical disassembly & precision reassembly across 3 flagship calibres, synchronized engineering HUD callouts, and watermark-free macro horology galleries.',
+    url: '/web/watches/index.html',
+    previewImg: '/web/watches/preview.webp',
+    icon: Watch,
+    accent: 'from-amber-400/25 via-orange-500/10 to-transparent',
+    borderAccent: 'hover:border-amber-400/80',
+    pillColor: 'bg-emerald-400 text-black',
+    specs: ['603 WebP Frames', '3 Calibre Routes', '60fps Canvas Scrub', '18 Macro Visuals'],
+    status: 'LIVE'
+  },
+  {
+    id: 'villas',
+    badge: 'ARCHITECTURAL PORTAL • LIVE',
+    category: 'ULTRA-PRIME REAL ESTATE',
+    title: 'Signature Estates & Architectural Villa Sanctuaries',
+    startingPrice: '$490',
+    description:
+      'Bespoke real estate flagship experience tailored for private brokerages, Mediterranean cliffside residences, and alpine sanctuaries with private viewing concierge flows.',
+    url: '/web/villas/index.html',
+    previewImg: '/web/villas/preview.webp',
+    icon: Building2,
+    accent: 'from-cyan-400/25 via-emerald-500/10 to-transparent',
+    borderAccent: 'hover:border-emerald-400/80',
+    pillColor: 'bg-emerald-400 text-black',
+    specs: ['Multi-Estate Architecture', 'VIP Viewing Modal', '4K & 150MP Ready', 'Zero Server Cost'],
+    status: 'LIVE'
+  },
+  {
+    id: 'jewelry',
+    badge: '60FPS BOOMERANG ENGINE • LIVE',
+    category: 'HAUTE JOAILLERIE',
+    title: 'Maison Lumière — Levitating High Jewelry Portal',
+    startingPrice: '$490',
+    description:
+      'Standalone 60fps luxury jewelry showcase featuring scroll-controlled gemstone levitation, Platinum 950 / Muzo Emerald / Fancy Pink Diamond studies, and macro lightbox vault.',
+    url: '/web/jewelry/index.html',
+    previewImg: '/web/jewelry/preview.webp',
+    icon: Diamond,
+    accent: 'from-rose-400/20 via-fuchsia-500/10 to-transparent',
+    borderAccent: 'hover:border-fuchsia-400/80',
+    pillColor: 'bg-emerald-400 text-black',
+    specs: ['603 WebP Frames', '3 Maison Collections', '18 Curated Visuals'],
+    status: 'LIVE'
+  },
+  {
+    id: 'yachts',
+    badge: 'IN 150MP PRODUCTION',
+    category: 'SUPERYACHTS & NAVAL ARCHITECTURE',
+    title: 'Mega-Yacht Charter & Hull Exploded Showcase',
+    startingPrice: '$490',
+    description:
+      'Upcoming standalone 60fps flagship portal engineered for superyacht shipyards, bespoke deck engineering, and Mediterranean / Monaco charter brokerages.',
+    url: '#',
+    previewImg: '',
+    icon: Anchor,
+    accent: 'from-blue-500/15 via-slate-500/5 to-transparent',
+    borderAccent: 'border-white/10',
+    pillColor: 'bg-amber-500/20 text-amber-300 border border-amber-400/30',
+    specs: ['3 Vessel Classes', '60fps Deck Scrub', 'Charter Concierge'],
+    status: 'SOON'
+  },
+  {
+    id: 'aviation',
+    badge: 'IN 150MP PRODUCTION',
+    category: 'PRIVATE AVIATION',
+    title: 'Ultra-Long-Range Jet & Cabin Engineering Portal',
+    startingPrice: '$490',
+    description:
+      'Upcoming standalone 60fps flagship portal showcasing cabin cross-sections, avionics HUD telemetry, and private terminal charter booking architecture.',
+    url: '#',
+    previewImg: '',
+    icon: Plane,
+    accent: 'from-indigo-500/15 via-slate-500/5 to-transparent',
+    borderAccent: 'border-white/10',
+    pillColor: 'bg-amber-500/20 text-amber-300 border border-amber-400/30',
+    specs: ['3 Jet Categories', 'Cabin HUD Callouts', 'Flight Concierge'],
+    status: 'SOON'
+  }
+];
+
+// ============================================================================
+// 2. ŠTA KUPAC TAČNO DOBIJA UZ SAJT (DELIVERABLES)
+// ============================================================================
+const DELIVERABLES = [
+  {
+    num: '01',
+    icon: FileText,
+    title: 'Full Source Code + Ready-to-Upload Build',
+    desc: 'You receive both the clean editable React + Vite + Tailwind source project AND the compiled static production folder (`dist/`) ready to drop onto Netlify, Vercel, cPanel, AWS, or Hostinger in 60 seconds.'
+  },
+  {
+    num: '02',
+    icon: Cpu,
+    title: '60fps HTML5 Canvas Boomerang Engine',
+    desc: 'Hardware-accelerated `requestAnimationFrame` scroll engine with 600+ optimized WebP frames per portal, Retina HiDPI scaling, smooth Lerp damping, and automatic mobile viewport adaptation.'
+  },
+  {
+    num: '03',
+    icon: LayoutGrid,
+    title: 'Multi-Page Routes & VIP Booking Concierge',
+    desc: 'Complete 3-collection standalone routing architecture, synchronized engineering HUD specification callouts, interactive Lightbox zoom gallery, and private client inquiry/viewing modal.'
+  },
+  {
+    num: '04',
+    icon: ImageIcon,
+    title: '4K UHD + 150MP Master Visual Vault',
+    desc: 'Includes all high-resolution gallery visuals processed through the V10 Master Engine (LANCZOS, UnsharpMask micro-contrast, sRGB ICC profile) — 100% free of third-party text, logos, or watermarks.'
+  },
+  {
+    num: '05',
+    icon: Globe,
+    title: '$0/Month Static Hosting Architecture',
+    desc: 'Engineered with zero heavy backend dependencies or database maintenance. Runs at instant CDN edge speeds on free or standard static hosting with 99.99% uptime.'
+  },
+  {
+    num: '06',
+    icon: ShieldCheck,
+    title: 'Full Commercial & Agency Client Rights',
+    desc: '100% IP-safe cleaned metadata and commercial license included. Deploy for your own luxury brand or customize and resell as a high-ticket deliverable to your agency clients.'
+  }
+];
+
+// ============================================================================
+// 3. TRI JASNA CENOVNA PAKETA
+// ============================================================================
+const PRICING_TIERS = [
+  {
+    id: 'agency-source',
+    name: 'Agency Source License',
+    tag: 'INSTANT DIGITAL CODE PACKAGE',
+    price: '$490',
+    numericPrice: 490,
+    delivery: 'Instant / Same-Day Vault Delivery',
+    idealFor: 'For developers, web agencies & in-house teams who want to swap text & logo themselves.',
+    highlight: false,
+    features: [
+      '1 Selected 60fps Standalone Portal (Full React + Vite Source)',
+      'Pre-Compiled Static Build (`dist/`) for Instant Hosting Upload',
+      'All 600+ High-Speed WebP Animation Frames Included',
+      'Complete 4K UHD & 150MP Master Gallery Visuals (No Watermarks)',
+      'Clean Brand Config File (Change Brand Name, Copy, Colors & Links)',
+      'Full Commercial & Agency Client Resale License'
+    ]
+  },
+  {
+    id: 'turnkey-brand',
+    name: 'Turnkey Brand Setup',
+    tag: 'MOST POPULAR • DONE FOR YOU',
+    price: '$990',
+    numericPrice: 990,
+    delivery: '3–5 Business Days Turnaround',
+    idealFor: 'For luxury brands & founders who want a finished website deployed live on their domain.',
+    highlight: true,
+    features: [
+      'Everything in Agency Source License ($490 Value)',
+      'Full Custom Rebranding (Your Logo, Typography & Color Palette)',
+      'Insertion of Your Product Copy, Pricing & Technical Specs',
+      'VIP Booking / Inquiry Form Connected Directly to Your Email or CRM',
+      'Custom Domain, SSL & Ultra-Fast CDN Deployment Included',
+      ' Desktop, Tablet & Mobile QA Verification + 14 Days Priority Support'
+    ]
+  },
+  {
+    id: 'bespoke-buyout',
+    name: 'Bespoke 3D + Exclusive Buyout',
+    tag: '100% CUSTOM PRODUCT & OWNERSHIP',
+    price: '$1,990',
+    numericPrice: 1990,
+    delivery: '7–10 Business Days Turnaround',
+    idealFor: 'For flagship maisons needing their exact watch, jewel, villa, jet or yacht animated in 60fps.',
+    highlight: false,
+    features: [
+      'Everything in Turnkey Brand Setup ($990 Value)',
+      'Custom 60fps Scroll-Exploded Animation Built Around YOUR Product',
+      '50× Bespoke 150MP Master + 4K UHD Commercial Product Visuals',
+      'Up to 5 Custom Collection Sub-Pages & Interactive Spec Callouts',
+      'Exclusive Visual Vault Ownership (Never Resold to Competitors)',
+      '1-on-1 Creative Direction & Direct White-Glove Launch'
+    ]
+  }
+];
+
+// ============================================================================
+// 4. KAKO FUNKCIONIŠE NARUČIVANJE (4 KORAKA) + FAQ
+// ============================================================================
+const ORDER_STEPS = [
+  {
+    step: 'STEP 01',
+    title: 'Test the Live 60fps Portal',
+    text: 'Click "Live Demo" on any showcase card above to inspect the real scroll physics, multi-page navigation, and macro galleries in a separate tab.'
+  },
+  {
+    step: 'STEP 02',
+    title: 'Select Portal & Package Tier',
+    text: 'Click "Order / Pricing" and choose between Agency Source ($490), Turnkey Brand Setup ($990), or Bespoke Custom Build ($1,990).'
+  },
+  {
+    step: 'STEP 03',
+    title: 'Checkout or Request B2B Invoice',
+    text: 'Complete your order online or submit your company details in the order modal for an official B2B commercial invoice.'
+  },
+  {
+    step: 'STEP 04',
+    title: 'Download ZIP or Start Onboarding',
+    text: 'Receive your complete Source + Assets ZIP download link immediately, or kick off custom brand setup within 2 hours of confirmation.'
+  }
+];
+
+const FAQS = [
+  {
+    q: 'Do I need expensive servers or monthly subscriptions to run this website?',
+    a: 'No. Every showcase compiles into a pure, ultra-fast static build (`HTML5 + JS + WebP`). You can host it for $0/month on Netlify, Vercel, or Cloudflare Pages, or upload it via FTP/cPanel to any existing hosting plan.'
+  },
+  {
+    q: 'Are all images and 3D frames 100% free of third-party logos and watermarks?',
+    a: 'Yes. Every single frame and high-resolution visual is generated and processed under strict Visionary Factory V10 commercial standards: zero third-party brand markings, zero text overlays, cleaned EXIF/IP metadata, and embedded sRGB ICC color profiles.'
+  },
+  {
+    q: 'Can my web developer easily change texts, prices, and links in the $490 package?',
+    a: 'Yes. All collection titles, engineering callouts, prices, and contact links are cleanly structured inside modular React configuration files (`src/`), allowing any React/HTML developer to rebrand the portal in under an hour.'
+  },
+  {
+    q: 'What if I want a custom portal for Jewelry, Yachts, Aviation, Perfumery, or Supercars?',
+    a: 'Select the Turnkey ($990) or Bespoke ($1,990) tier in the Order Modal and specify your niche. We engineer custom 60fps scroll-exploded portals tailored to your exact product line.'
+  }
+];
+
+const LuxuryShowcasesHub = ({ openCheckout }) => {
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [selectedPortal, setSelectedPortal] = useState(SHOWCASES[0].title);
+  const [selectedTierId, setSelectedTierId] = useState('turnkey-brand');
+  const [brandName, setBrandName] = useState('');
+  const [clientDomain, setClientDomain] = useState('');
+  const [clientNotes, setClientNotes] = useState('');
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
+
+  const activeTier = PRICING_TIERS.find((t) => t.id === selectedTierId) || PRICING_TIERS[1];
+
+  const handleOpenOrderModal = (portalTitle, tierId = 'turnkey-brand') => {
+    if (portalTitle) setSelectedPortal(portalTitle);
+    if (tierId) setSelectedTierId(tierId);
+    setOrderModalOpen(true);
+  };
+
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleDirectCheckout = () => {
+    if (typeof openCheckout === 'function') {
+      openCheckout({
+        id: `v10-60fps-${selectedTierId}`,
+        title: `${selectedPortal} — ${activeTier.name}`,
+        name: `${selectedPortal} (${activeTier.name})`,
+        price: activeTier.numericPrice,
+        displayPrice: activeTier.price,
+        category: '60FPS LUXURY WEB PORTAL'
+      });
+      setOrderModalOpen(false);
+      return;
+    }
+    handleEmailOrder();
+  };
+
+  const handleEmailOrder = () => {
+    const subject = `ORDER: ${activeTier.name} (${activeTier.price}) — ${selectedPortal}`;
+    const body = [
+      `Hello Visionary Factory V10 Team,`,
+      ``,
+      `I would like to order the following 60fps Luxury Web Portal package:`,
+      `• Selected Portal: ${selectedPortal}`,
+      `• Selected Package: ${activeTier.name} (${activeTier.price})`,
+      `• Estimated Delivery: ${activeTier.delivery}`,
+      `• Brand / Company Name: ${brandName || 'To be provided'}`,
+      `• Target Domain: ${clientDomain || 'To be provided'}`,
+      `• Custom Notes / Payment Preference (Card Link or B2B Invoice):`,
+      `${clientNotes || 'Please send payment / checkout link and onboarding instructions.'}`,
+      ``,
+      `Best regards`
+    ].join('\n');
+
+    window.location.href = `mailto:info@aitoolsprosmart.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  return (
+    <div className="min-h-screen bg-[#050507] text-white pt-28 md:pt-36 pb-28 px-4 sm:px-6 lg:px-10 relative overflow-hidden">
+      {/* Ambient background glow */}
+      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[960px] h-[440px] bg-gradient-to-r from-orange-600/15 via-amber-500/15 to-fuchsia-600/15 blur-[135px] rounded-full" />
+
+      <div className="max-w-[1440px] mx-auto relative z-10">
+        {/* Top Breadcrumb */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <Link
+            to="/ui-ux/vault"
+            className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-zinc-400 hover:text-orange-400 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to UI/UX Engineering
+          </Link>
+
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-[10px] font-black uppercase tracking-[0.2em]">
+            <Sparkles className="w-3.5 h-3.5" />
+            Standalone 60fps Portals • Source Code + Turnkey Setup ($490 – $1,990)
+          </div>
+        </div>
+
+        {/* HERO HEADER */}
+        <div className="max-w-4xl mb-12">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[1.05] text-white">
+            60FPS <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-amber-200">Scroll-Exploded</span> Luxury Web Portals
+          </h1>
+          <p className="mt-5 text-sm sm:text-base text-zinc-300 leading-relaxed max-w-3xl">
+            Complete, standalone luxury websites engineered with HiDPI HTML5 Canvas 3D frame scrubbing, multi-collection routing, VIP booking modals, and 100% watermark-free 4K/150MP commercial visuals. Buy the ready-to-deploy source code or let our team launch it fully branded on your domain.
+          </p>
+
+          {/* Quick Navigation Anchor Pills */}
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => scrollToSection('what-you-get')}
+              className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-[11px] font-black uppercase tracking-widest text-zinc-200 transition-all cursor-pointer"
+            >
+              What&apos;s Included in Package
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('pricing-packages')}
+              className="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-[11px] font-black uppercase tracking-widest text-amber-300 transition-all cursor-pointer"
+            >
+              View Pricing ($490 / $990 / $1,990)
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('how-to-order')}
+              className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-[11px] font-black uppercase tracking-widest text-zinc-200 transition-all cursor-pointer"
+            >
+              How Ordering &amp; Delivery Works
+            </button>
+          </div>
+        </div>
+
+        {/* ==================================================================== */}
+        {/* SEKCIJA 1: GRID SA LIVE DEMO SAJTOVIMA                               */}
+        {/* ==================================================================== */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7 mb-24">
+          {SHOWCASES.map((item, idx) => {
+            const Icon = item.icon;
+            const isLive = item.status === 'LIVE';
+
+            return (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: idx * 0.06 }}
+                className={`group relative rounded-3xl bg-[#0B0B10] border border-white/10 ${item.borderAccent} transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-[0_25px_60px_rgba(0,0,0,0.75)]`}
+              >
+                <div>
+                  <div className={`relative h-56 w-full overflow-hidden bg-gradient-to-br ${item.accent} border-b border-white/10`}>
+                    {item.previewImg && (
+                      <img
+                        src={item.previewImg}
+                        alt={item.title}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                        className="absolute inset-0 w-full h-full object-cover object-center opacity-85 group-hover:scale-105 group-hover:opacity-100 transition-all duration-700"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B10] via-[#0B0B10]/35 to-transparent" />
+
+                    <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                      <div className="bg-black/80 backdrop-blur-md border border-white/15 p-2.5 rounded-2xl text-amber-300">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className={`inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${item.pillColor}`}>
+                        {!isLive && <Lock className="w-3 h-3" />}
+                        {item.badge}
+                      </span>
+                    </div>
+
+                    <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-300">
+                        {item.category}
+                      </span>
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-black/80 border border-amber-400/40 text-white">
+                        From {item.startingPrice}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-6">
+                    <h2 className="text-xl font-black uppercase tracking-wide text-white group-hover:text-amber-200 transition-colors leading-snug">
+                      {item.title}
+                    </h2>
+                    <p className="mt-3 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                      {item.description}
+                    </p>
+
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {item.specs.map((spec, i) => (
+                        <span
+                          key={i}
+                          className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-300"
+                        >
+                          {spec}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-between text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                      <span>Includes: React Source + Static Build + 150MP Visuals</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Footer Buttons */}
+                <div className="px-6 pb-6 pt-1 flex items-center gap-2.5">
+                  {isLive ? (
+                    <>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black font-black text-[11px] uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_0_25px_rgba(249,115,22,0.35)]"
+                      >
+                        <span>Live Demo</span>
+                        <ArrowUpRight className="w-4 h-4 shrink-0" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenOrderModal(item.title, 'turnkey-brand')}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-amber-400/50 text-amber-200 hover:text-white font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer"
+                      >
+                        <span>Order / Pricing</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenOrderModal(item.title, 'bespoke-buyout')}
+                      className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-zinc-300 hover:text-amber-200 font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer"
+                    >
+                      <Lock className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Pre-Order Custom Build ({item.startingPrice}+)</span>
+                    </button>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* ==================================================================== */}
+        {/* SEKCIJA 2: ŠTA SVE KUPAC DOBIJA UZ SAJT (DELIVERABLES)               */}
+        {/* ==================================================================== */}
+        <div id="what-you-get" className="mb-24 scroll-mt-32">
+          <div className="max-w-3xl mb-10">
+            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-orange-400">
+              Complete Deliverable Breakdown
+            </span>
+            <h2 className="mt-2 text-2xl sm:text-4xl font-black uppercase tracking-tight text-white">
+              What Exactly You Receive With Every Portal
+            </h2>
+            <p className="mt-3 text-sm text-zinc-400 leading-relaxed">
+              No hidden recurring fees, no locked proprietary builders, and zero watermarked placeholder stock. Every order delivers a self-contained commercial asset ready for immediate production deployment.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {DELIVERABLES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.num}
+                  className="rounded-3xl bg-[#0B0B10] border border-white/10 hover:border-orange-500/40 p-6 transition-all"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="p-3 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-orange-400">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs font-black tracking-[0.2em] text-zinc-600">
+                      {item.num}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-black uppercase tracking-wide text-white mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ==================================================================== */}
+        {/* SEKCIJA 3: CENOVNI PAKETI ($490 / $990 / $1,990)                     */}
+        {/* ==================================================================== */}
+        <div id="pricing-packages" className="mb-24 scroll-mt-32">
+          <div className="max-w-3xl mb-10">
+            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-amber-400">
+              Transparent One-Time Licensing
+            </span>
+            <h2 className="mt-2 text-2xl sm:text-4xl font-black uppercase tracking-tight text-white">
+              Choose Your Licensing &amp; Setup Package
+            </h2>
+            <p className="mt-3 text-sm text-zinc-400 leading-relaxed">
+              Pay once — own your portal forever. Choose instant source code download if you have a developer, or select Turnkey / Bespoke setup and let our team deliver your finished luxury site live on your domain.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch">
+            {PRICING_TIERS.map((tier) => (
+              <div
+                key={tier.id}
+                className={`relative rounded-3xl p-7 flex flex-col justify-between transition-all ${
+                  tier.highlight
+                    ? 'bg-gradient-to-b from-amber-500/[0.12] via-[#0E0E14] to-[#0B0B10] border-2 border-amber-400 shadow-[0_0_50px_rgba(245,158,11,0.18)]'
+                    : 'bg-[#0B0B10] border border-white/10'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <span
+                      className={`text-[9px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full ${
+                        tier.highlight
+                          ? 'bg-amber-400 text-black'
+                          : 'bg-white/[0.06] text-zinc-300 border border-white/10'
+                      }`}
+                    >
+                      {tier.tag}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-black uppercase tracking-wide text-white">
+                    {tier.name}
+                  </h3>
+
+                  <div className="mt-4 flex items-baseline gap-2">
+                    <span className="text-4xl sm:text-5xl font-black text-white tracking-tight">
+                      {tier.price}
+                    </span>
+                    <span className="text-xs font-bold uppercase tracking-widest text-zinc-400">
+                      One-Time Payment
+                    </span>
+                  </div>
+
+                  <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-emerald-400">
+                    <Zap className="w-3.5 h-3.5" />
+                    {tier.delivery}
+                  </div>
+
+                  <p className="mt-4 text-xs text-zinc-400 leading-relaxed pb-5 border-b border-white/10">
+                    {tier.idealFor}
+                  </p>
+
+                  <ul className="mt-5 space-y-3">
+                    {tier.features.map((feat, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-zinc-200 leading-snug">
+                        <Check className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenOrderModal(SHOWCASES[0].title, tier.id)}
+                  className={`mt-8 w-full py-4 px-5 rounded-2xl font-black text-xs uppercase tracking-[0.18em] transition-all cursor-pointer ${
+                    tier.highlight
+                      ? 'bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black hover:brightness-110 shadow-[0_0_25px_rgba(249,115,22,0.4)]'
+                      : 'bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-white'
+                  }`}
+                >
+                  Select {tier.name} ({tier.price})
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ==================================================================== */}
+        {/* SEKCIJA 4: KAKO SE NARUČUJE (4 KORAKA) + ČESTA PITANJA KUPACA        */}
+        {/* ==================================================================== */}
+        <div id="how-to-order" className="grid grid-cols-1 lg:grid-cols-12 gap-10 scroll-mt-32">
+          {/* Left: 4 Steps */}
+          <div className="lg:col-span-6">
+            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-emerald-400">
+              Simple 4-Step Acquisition
+            </span>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-black uppercase tracking-tight text-white mb-6">
+              How Ordering &amp; Delivery Works
+            </h2>
+
+            <div className="space-y-4">
+              {ORDER_STEPS.map((s) => (
+                <div
+                  key={s.step}
+                  className="rounded-2xl bg-[#0B0B10] border border-white/10 p-5 flex items-start gap-4"
+                >
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-black uppercase tracking-widest shrink-0 mt-0.5">
+                    {s.step}
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-black uppercase tracking-wide text-white">
+                      {s.title}
+                    </h4>
+                    <p className="mt-1 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                      {s.text}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right: Buyer FAQ */}
+          <div className="lg:col-span-6">
+            <span className="text-[11px] font-black uppercase tracking-[0.25em] text-orange-400">
+              Zero Ambiguity Guarantee
+            </span>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-black uppercase tracking-tight text-white mb-6">
+              Buyer Questions &amp; Technical Specs
+            </h2>
+
+            <div className="space-y-3">
+              {FAQS.map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-2xl bg-[#0B0B10] border border-white/10 overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                      className="w-full p-5 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-white/[0.02] transition-colors"
+                    >
+                      <span className="text-xs sm:text-sm font-black uppercase tracking-wide text-white">
+                        {faq.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-amber-400 shrink-0 transition-transform duration-300 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-5 text-xs sm:text-sm text-zinc-400 leading-relaxed border-t border-white/5 pt-3">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-transparent border border-amber-400/30 p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-widest text-amber-300">
+                  Need a Free Sample Frame or Agency Quote?
+                </h4>
+                <p className="text-xs text-zinc-300 mt-1">
+                  Direct engineering desk: <span className="font-bold text-white">info@aitoolsprosmart.com</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleOpenOrderModal(SHOWCASES[0].title, 'turnkey-brand')}
+                className="px-4 py-2.5 rounded-xl bg-amber-400 text-black font-black text-[11px] uppercase tracking-widest hover:brightness-110 transition-all cursor-pointer"
+              >
+                Start Order Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ====================================================================== */}
+      {/* INTERAKTIVNI ORDER & BRIEF MODAL                                       */}
+      {/* ====================================================================== */}
+      <AnimatePresence>
+        {orderModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100000] bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="relative w-full max-w-2xl rounded-3xl bg-[#0C0C12] border-2 border-amber-400/60 p-6 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.95)] my-8"
+            >
+              <button
+                type="button"
+                onClick={() => setOrderModalOpen(false)}
+                className="absolute top-5 right-5 p-2 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-black uppercase tracking-widest mb-3">
+                <Crown className="w-3.5 h-3.5" />
+                V10 Portal Order &amp; Configuration
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-black uppercase tracking-wide text-white">
+                Configure Your 60fps Website Package
+              </h3>
+              <p className="text-xs text-zinc-400 mt-1">
+                Select your target portal and licensing tier below. All packages include full commercial rights and 100% watermark-free visuals.
+              </p>
+
+              <div className="mt-6 space-y-4">
+                {/* 1. Choose Portal */}
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1.5">
+                    1. Select Showcase Portal
+                  </label>
+                  <select
+                    value={selectedPortal}
+                    onChange={(e) => setSelectedPortal(e.target.value)}
+                    className="w-full rounded-xl bg-black border border-white/15 px-4 py-3 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400"
+                  >
+                    {SHOWCASES.map((s) => (
+                      <option key={s.id} value={s.title}>
+                        {s.title} ({s.status === 'LIVE' ? 'READY NOW' : 'PRE-ORDER / CUSTOM'})
+                      </option>
+                    ))}
+                    <option value="Custom Luxury Niche (Perfumery / Automotive / Fashion)">
+                      Custom Luxury Niche (Perfumery / Automotive / Fashion)
+                    </option>
+                  </select>
+                </div>
+
+                {/* 2. Choose Tier */}
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1.5">
+                    2. Select Licensing &amp; Setup Tier
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {PRICING_TIERS.map((t) => {
+                      const active = t.id === selectedTierId;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setSelectedTierId(t.id)}
+                          className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                            active
+                              ? 'bg-amber-500/20 border-amber-400 text-white shadow-[0_0_20px_rgba(245,158,11,0.2)]'
+                              : 'bg-black/60 border-white/10 text-zinc-400 hover:border-white/25'
+                          }`}
+                        >
+                          <div className="text-base font-black text-white">{t.price}</div>
+                          <div className="text-[10px] font-black uppercase tracking-wider text-amber-300 mt-0.5">
+                            {t.name}
+                          </div>
+                          <div className="text-[9px] text-zinc-400 mt-1">{t.delivery}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 3. Optional Brand Details */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">
+                      Brand / Company Name (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={brandName}
+                      onChange={(e) => setBrandName(e.target.value)}
+                      placeholder="e.g. Maison Genève / Solis Estates"
+                      className="w-full rounded-xl bg-black border border-white/15 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">
+                      Target Website Domain (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={clientDomain}
+                      onChange={(e) => setClientDomain(e.target.value)}
+                      placeholder="e.g. www.yourbrand.com"
+                      className="w-full rounded-xl bg-black border border-white/15 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">
+                    Project Notes or Invoice Details (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={clientNotes}
+                    onChange={(e) => setClientNotes(e.target.value)}
+                    placeholder="Tell us if you prefer instant checkout link, B2B company invoice, or custom product colors..."
+                    className="w-full rounded-xl bg-black border border-white/15 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                {/* Summary Box */}
+                <div className="rounded-2xl bg-black/80 border border-white/10 p-4">
+                  <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-amber-300 mb-2">
+                    <span>Included in {activeTier.name}:</span>
+                    <span className="text-base text-white">{activeTier.price}</span>
+                  </div>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {activeTier.features.slice(0, 4).map((f, i) => (
+                      <li key={i} className="flex items-center gap-1.5 text-[11px] text-zinc-300">
+                        <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span className="truncate">{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                  {typeof openCheckout === 'function' && (
+                    <button
+                      type="button"
+                      onClick={handleDirectCheckout}
+                      className="w-full sm:flex-1 py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black font-black text-xs uppercase tracking-widest hover:brightness-110 transition-all shadow-[0_0_25px_rgba(249,115,22,0.4)] cursor-pointer"
+                    >
+                      Proceed to Checkout ({activeTier.price})
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleEmailOrder}
+                    className={`w-full sm:flex-1 py-4 px-5 rounded-2xl font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                      typeof openCheckout === 'function'
+                        ? 'bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-white'
+                        : 'bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black hover:brightness-110 shadow-[0_0_25px_rgba(249,115,22,0.4)]'
+                    }`}
+                  >
+                    <Mail className="w-4 h-4 shrink-0" />
+                    <span>Submit Order &amp; Request Invoice ({activeTier.price})</span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default LuxuryShowcasesHub;

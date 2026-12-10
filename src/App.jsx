@@ -133,6 +133,9 @@ import V10MotionAdStudio from './video/V10MotionAdStudio';
 //HERMES
 import V10HermesConcierge from "./hermes/V10HermesConcierge";
 
+//novi web
+import LuxuryShowcasesHub from './web/LuxuryShowcasesHub';
+
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
   if (window.location.hash) { window.history.replaceState(null, '', window.location.pathname); }
@@ -644,7 +647,7 @@ function AppContent({ appsData, refreshData }) {
         {!isPublicMenuRoute && <V8AdminLiveNotifier />}
         {!isPublicMenuRoute && <V8UnlockModal />}
         <div className={`flex-1 text-left ${isPublicMenuRoute ? '' : 'pt-20'}`}>
-         <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
+                            <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<V8PageWrapper><HomePage apps={appsData} openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
               <Route path="/goran" element={<V10PromptGenerator />} />
@@ -776,6 +779,7 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/ui-ux" element={<V8PageWrapper><UiUxHub /></V8PageWrapper>} />
               <Route path="/pdf-translator" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />
               <Route path="/ui-ux/vault" element={<V8PageWrapper><VaultGrid /></V8PageWrapper>} />
+              <Route path="/ui-ux/showcases" element={<V8PageWrapper><LuxuryShowcasesHub openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
               <Route path="/ui-ux/commercial" element={<V8PageWrapper><CommercialOps /></V8PageWrapper>} /> 
               <Route path="/ui-ux/project/:projectId" element={<V8PageWrapper><V10SplitScreen /></V8PageWrapper>} />
               
@@ -784,6 +788,7 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/ui-ux/my-vault" element={<V8PageWrapper><V10MyVault /></V8PageWrapper>} />
             </Routes>
           </AnimatePresence>
+
         </div>
         {!isPublicMenuRoute && <SmartScrollButton />}
         {!isPublicMenuRoute && <V8ContactWidget />}

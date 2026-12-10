@@ -10,6 +10,7 @@ import { Film, ArrowUpRight, Layers, Sparkles } from 'lucide-react';
 // AKTIVNI POSTOJEĆI V10 B2B BLOKOVI IZ ISTOG src/ FOLDERA
 import HeroBanner from './HeroBanner';
 import TechSlant from './TechSlant';
+import HomeShowcaseSpotlight from './web/HomeShowcaseSpotlight';
 import VerticalCardsBox from './VerticalCardsBox';
 import V10PipelineMatrix from './V10PipelineMatrix';
 import B2BProtocols from './B2BProtocols';
@@ -267,6 +268,9 @@ export default function HomePage({ apps = [] }) {
 
       {/* 2. TEHNIČKA TRAKA */}
       <TechSlant />
+
+      {/* 2.5 NOVO NA VRHU: ANIMIRANI 60FPS PORTALI (SATOVI, VILE, NAKIT) */}
+      <HomeShowcaseSpotlight />
 
       {/* 3. CENTRALNI B2B PANELI (#121822) */}
       <div className="max-w-7xl mx-auto px-6 py-16 text-left relative space-y-24">

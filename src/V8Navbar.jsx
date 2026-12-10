@@ -116,6 +116,7 @@ const V8Navbar = ({ handleHomeClick }) => {
   const [isVIPInDB, setIsVIPInDB] = useState(false);
   
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileUiUxOpen, setIsMobileUiUxOpen] = useState(false);
   const [userCredits, setUserCredits] = useState({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
 
   const currentUserEmail = user?.email?.toLowerCase() || "";
@@ -173,7 +174,11 @@ const V8Navbar = ({ handleHomeClick }) => {
     return () => { html.style.overflow = previousHtmlOverflow; body.style.overflow = previousBodyOverflow; };
   }, [isMobileMenuOpen]);
 
-  useEffect(() => { setIsMobileMenuOpen(false); }, [location.pathname, location.hash]);
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setIsMobileUiUxOpen(false);
+  }, [location.pathname, location.hash]);
+
   useEffect(() => {
     if (!isMobileMenuOpen) return undefined;
     const handleKeyDown = (event) => { if (event.key === 'Escape') setIsMobileMenuOpen(false); };
@@ -233,6 +238,7 @@ const V8Navbar = ({ handleHomeClick }) => {
 
   const handleMobileLinkClick = () => {
     setIsMobileMenuOpen(false);
+    setIsMobileUiUxOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -478,14 +484,65 @@ const V8Navbar = ({ handleHomeClick }) => {
               <span className="text-[9px] 2xl:text-[10px] uppercase tracking-widest">SaaS MOCKUPS</span>
             </Link>
 
-            <Link 
-              to={isAdmin ? "/ui-ux" : "/ui-ux/vault"} 
-              onClick={() => window.scrollTo(0,0)} 
-              className="flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-black border-2 border-orange-500 text-orange-500 font-black hover:bg-orange-500 hover:text-black transition-colors duration-150 shadow-[0_0_15px_rgba(249,115,22,0.4)] hover:shadow-[0_0_25px_rgba(249,115,22,0.8)] whitespace-nowrap cursor-pointer"
-            >
-              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[9px] 2xl:text-[10px] uppercase tracking-widest">UI/UX</span>
-            </Link>
+            {/* UI/UX DUGME SA PADAJUĆIM MENIJEM */}
+            <div className="relative group">
+              <Link 
+                to={isAdmin ? "/ui-ux" : "/ui-ux/vault"} 
+                onClick={() => window.scrollTo(0,0)} 
+                className="flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-black border-2 border-orange-500 text-orange-500 font-black hover:bg-orange-500 hover:text-black transition-colors duration-150 shadow-[0_0_15px_rgba(249,115,22,0.4)] hover:shadow-[0_0_25px_rgba(249,115,22,0.8)] whitespace-nowrap cursor-pointer"
+              >
+                <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-[9px] 2xl:text-[10px] uppercase tracking-widest">UI/UX</span>
+                <ChevronDown className="w-3 h-3 shrink-0 group-hover:rotate-180 transition-transform duration-300" />
+              </Link>
+
+              <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full right-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
+                <div className="bg-black/95 backdrop-blur-2xl border border-white/10 border-t-2 border-t-orange-500 border-b-amber-500/40 rounded-2xl p-2.5 w-72 shadow-[0_30px_60px_rgba(0,0,0,0.9)] flex flex-col gap-1.5 relative overflow-hidden">
+                  <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/20 rounded-full blur-[40px] pointer-events-none z-0"></div>
+
+                  <Link
+                    to={isAdmin ? "/ui-ux" : "/ui-ux/vault"}
+                    onClick={() => window.scrollTo(0, 0)}
+                    className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-white/5 text-zinc-300 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-orange-500/40"
+                  >
+                    <div className="bg-orange-500/15 p-2 rounded-lg group-hover/item:bg-orange-500/30 transition-colors shrink-0">
+                      <LayoutGrid className="w-5 h-5 text-orange-400 transition-transform group-hover/item:scale-110" />
+                    </div>
+                    <div className="flex flex-col text-left overflow-hidden">
+                      <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:text-orange-400 transition-all truncate">
+                        UI/UX DESIGN KITS
+                      </span>
+                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">
+                        Storytelling &amp; Web Systems
+                      </span>
+                    </div>
+                  </Link>
+
+                  <Link
+                    to="/ui-ux/showcases"
+                    onClick={() => window.scrollTo(0, 0)}
+                    className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-transparent hover:from-amber-500/25 hover:via-orange-500/20 text-zinc-200 hover:text-white transition-all group/item relative z-10 border border-amber-500/30 hover:border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)]"
+                  >
+                    <div className="bg-gradient-to-br from-amber-400 to-orange-500 p-2 rounded-lg text-black shadow-[0_0_12px_rgba(251,191,36,0.45)] shrink-0">
+                      <Sparkles className="w-5 h-5 transition-transform group-hover/item:scale-110" />
+                    </div>
+                    <div className="flex flex-col text-left overflow-hidden flex-1">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="text-[11px] font-black uppercase tracking-widest text-amber-200 group-hover/item:text-white transition-all truncate">
+                          60FPS SHOWCASES
+                        </span>
+                        <span className="text-[7px] font-black px-1.5 py-0.5 rounded uppercase bg-emerald-400 text-black shrink-0">
+                          LIVE
+                        </span>
+                      </div>
+                      <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">
+                        Exploded 3D Luxury Portals
+                      </span>
+                    </div>
+                  </Link>
+                </div>
+              </div>
+            </div>
 
             <Link 
               to="/pdf-translator" 
@@ -823,19 +880,70 @@ const V8Navbar = ({ handleHomeClick }) => {
                     </div>
                   </Link>
 
-                  <Link 
-                    to={isAdmin ? "/ui-ux" : "/ui-ux/vault"} 
-                    onClick={handleMobileLinkClick} 
-                    className="flex items-center justify-between bg-black border border-white/5 p-3 sm:p-4 rounded-2xl active:scale-95 transition-transform w-full min-w-0"
-                  >
-                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full">
-                      <div className="bg-orange-500/10 p-2.5 sm:p-3 rounded-xl shrink-0"><LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500" /></div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[12px] sm:text-[14px] font-black uppercase tracking-widest text-white truncate w-full">UI/UX Inženjering</span>
-                        <span className="text-[9px] sm:text-[10px] text-zinc-500 font-bold uppercase truncate w-full">Premium Web Systems</span>
+                  {/* MOBILNI UI/UX PADAJUĆI MENI */}
+                  <div className="flex flex-col gap-2 w-full min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setIsMobileUiUxOpen((prev) => !prev)}
+                      className="flex items-center justify-between bg-black border border-orange-500/40 p-3 sm:p-4 rounded-2xl active:scale-95 transition-all w-full min-w-0 cursor-pointer text-left"
+                    >
+                      <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                        <div className="bg-orange-500/15 p-2.5 sm:p-3 rounded-xl shrink-0">
+                          <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500" />
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-[12px] sm:text-[14px] font-black uppercase tracking-widest text-white truncate w-full">
+                            UI/UX Inženjering
+                          </span>
+                          <span className="text-[9px] sm:text-[10px] text-zinc-400 font-bold uppercase truncate w-full">
+                            Design Kits &amp; 60fps Showcases
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </Link>
+                      <ChevronDown className={`w-5 h-5 text-orange-400 shrink-0 ml-2 transition-transform duration-300 ${isMobileUiUxOpen ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {isMobileUiUxOpen && (
+                      <div className="flex flex-col gap-2 pl-3 border-l-2 border-orange-500/40 ml-2">
+                        <Link
+                          to={isAdmin ? "/ui-ux" : "/ui-ux/vault"}
+                          onClick={handleMobileLinkClick}
+                          className="flex items-center gap-3 bg-zinc-900/70 border border-white/10 p-3 rounded-xl active:scale-95 transition-transform w-full min-w-0"
+                        >
+                          <LayoutGrid className="w-4 h-4 text-orange-400 shrink-0" />
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-[11px] sm:text-[12px] font-black uppercase tracking-wider text-white truncate">
+                              UI/UX Design Kits
+                            </span>
+                            <span className="text-[9px] text-zinc-500 font-bold uppercase truncate">
+                              Premium Web Systems
+                            </span>
+                          </div>
+                        </Link>
+
+                        <Link
+                          to="/ui-ux/showcases"
+                          onClick={handleMobileLinkClick}
+                          className="flex items-center justify-between gap-3 bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-400/50 p-3 rounded-xl active:scale-95 transition-transform w-full min-w-0"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                            <div className="flex flex-col min-w-0">
+                              <span className="text-[11px] sm:text-[12px] font-black uppercase tracking-wider text-amber-200 truncate">
+                                60FPS Luxury Showcases
+                              </span>
+                              <span className="text-[9px] text-zinc-400 font-bold uppercase truncate">
+                                Exploded 3D Standalone Portals
+                              </span>
+                            </div>
+                          </div>
+                          <span className="text-[8px] font-black px-1.5 py-0.5 rounded uppercase bg-emerald-400 text-black shrink-0">
+                            LIVE
+                          </span>
+                        </Link>
+                      </div>
+                    )}
+                  </div>
 
                   <Link 
                     to="/pdf-translator" 
