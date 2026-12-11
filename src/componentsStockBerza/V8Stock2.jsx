@@ -1,5 +1,5 @@
 // ============================================================================
-// POČETAK FAJLA: src/componentsStockBerza/V8Stock2.jsx (DEO 1 OD 2)
+// POČETAK FAJLA: src/componentsStockBerza/V8Stock2.jsx
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -182,6 +182,15 @@ const VAULT2_TABS = [
     icon: Cpu,
     headline: 'V10 150MP FANTASY REALMS & ANCIENT CIVILIZATIONS',
     subheadline: 'MONUMENTAL MULTI-RATIO 150MP PRODUCTION ARCHIVES FOR FANTASY WORLD-BUILDING, HISTORICAL RECONSTRUCTION & KEY ART.'
+  },
+  {
+    id: 'g12_imax_worlds_scifi',
+    label: '11. IMAX WORLDS, SCI-FI & SKIES',
+    shortLabel: 'IMAX WORLDS & SCI-FI',
+    formatCode: 'G12 IMAX WORLDS & SCI-FI (20x 150MP + 4K + WEBP)',
+    icon: Sparkles,
+    headline: '16-BIT ACEScg IMAX WORLDS, SCI-FI REALMS & ATMOSPHERIC SKIES',
+    subheadline: 'HYPER-DETAILED 16:9 IMAX FILM-STILL LANDSCAPES, ALPENGLOW PEAKS, EMERALD WATERFALLS, FANTASY CITADELS, COSMIC EXOPLANETS, ARMORED CREATURES & STYLIZED CUMULUS SKIES FOR FILM, GAMING & WEB HEROES.'
   }
 ];
 
@@ -202,7 +211,8 @@ const buildVault2Description = (formatCode, isAgency45 = false) => {
     G08: { title: 'HIGH-SPEED SPORTS ACTION & UNBRANDED AUTOMOTIVE', bullets: '100% badge-free tracking panning vehicles, polarised twilight supercars, leaning motorcycles, frozen 1/3200s athletic motion, water-burst sports action & off-road dust trails.' },
     G09: { title: 'NIGHT URBANISM, LOW LIGHT & LONG EXPOSURES', bullets: 'Wet nocturnal street reflections, tripod vehicle light trails, clean astrophotography skies, controlled neon portraits, blue-hour skylines, backlit rain & illuminated night bridges.' },
     G10: { title: 'LARGE-FORMAT & ANAMORPHIC CINEMA FRAMES', bullets: 'Authentic cinema-prime depth & 180-degree shutter aesthetics: anamorphic nocturnal frames, wide master spaces, moody thriller interiors, warm 35mm film grain, backlit mist silhouettes & sci-fi corridors.' },
-    G11: { title: 'IMPERIAL RELICS, BLACKENED BRONZE & OBSIDIAN VAULT', bullets: 'Torch-lit Roman-inspired ceremonial helmets, cracked imperial marble busts with antique 24K gold inlay, blackened bronze cuirass & shield relics, gladius artifacts, and laurel crowns resting on fractured obsidian & Nero Marquina marble plinths (Zero SPQR, zero readable text).' }
+    G11: { title: 'IMPERIAL RELICS, BLACKENED BRONZE & OBSIDIAN VAULT', bullets: 'Torch-lit Roman-inspired ceremonial helmets, cracked imperial marble busts with antique 24K gold inlay, blackened bronze cuirass & shield relics, gladius artifacts, and laurel crowns resting on fractured obsidian & Nero Marquina marble plinths (Zero SPQR, zero readable text).' },
+    G12: { title: '16-BIT ACEScg IMAX WORLDS, SCI-FI REALMS & ATMOSPHERIC SKIES', bullets: 'Hyper-detailed 16:9 IMAX film-still nature vistas, alpenglow peaks, emerald forest waterfalls, monumental fantasy citadels, cosmic exoplanets, magma leviathans, armored creature portraits & stylized cumulus skies engineered in 16-bit ACEScg tonal latitude.' }
   };
 
   const prefix = code.slice(0, 3);
@@ -217,6 +227,7 @@ const detectVault2Industry = (paket) => {
   const fmt = (paket.format || '').toUpperCase();
   const text = `${paket.format || ''} ${paket.kategorijaEn || ''} ${paket.nazivEn || ''} ${paket.opisEn || ''}`.toUpperCase();
 
+  if (fmt.startsWith('G12') || fmt.includes('IMAX WORLDS') || text.includes('IMAX WORLDS & SCI-FI') || text.includes('ACESCG')) return 'g12_imax_worlds_scifi';
   if (fmt.includes('V10 CINEMATIC & WORLD') || fmt.includes('CINEMATIC & LEGACY') || fmt.includes('CINEMA & LEGACY') || text.includes('CINEMATIC & LEGACY') || text.includes('CINEMA & LEGACY') || text.includes('KEY-ART') || text.includes('STEAMPUNK') || text.includes('SUBMERGED') || text.includes('AEROGEL')) return 'cinematic_legacy';
   if (fmt.startsWith('G11') || text.includes('IMPERIAL RELIC') || text.includes('RELICS & OBSIDIAN') || text.includes('ROMAN HELMET') || text.includes('GLADIUS') || text.includes('CUIRASS')) return 'g11_imperial_relics';
   if (fmt.startsWith('G01') || text.includes('PERFUME') || text.includes('PACKAGING') || text.includes('PRODUCT')) return 'g1_products';
@@ -271,10 +282,7 @@ const resolveStockLicenseMeta = (licenseTier = 'standard') => {
   const licensePdf = isEnt ? '/PREMIUM ENTERPRISE LICENSE.pdf' : '/V8_COMMERCIAL_LICENSE.pdf';
   return { isEnt, licenseTitle, licensePdf };
 };
-// === KRAJ 1. DELA ZA V8Stock2.jsx — ODMAH ISPOD ZALEPI DEO 2 ===
-// ============================================================================
-// NASTAVAK FAJLA: src/componentsStockBerza/V8Stock2.jsx (DEO 2 OD 2)
-// ============================================================================
+
 const V8Stock2Base = () => {
   const navigate = useNavigate();
   const [vault2Paketi, setVault2Paketi] = useState([]);
@@ -699,7 +707,7 @@ const V8Stock2Base = () => {
   const activeTabPreviewUrls = activeTabPreviewItems.map(it => it.url);
 
   const seoTitle = activeTab === 'all' ? 'Optical Camera Archive II — 150MP & 4K Commercial Stock Vaults | Visionary Factory V10' : `${currentTabInfo.shortLabel} — 150MP & 4K IP-Safe Commercial Vault II`;
-  const seoDesc = 'License 100% IP-safe, unbranded 150MP Master Print JPG, 4K UHD & WebP commercial photography bundles across Optical, Cinema, Macro & Imperial Relics.';
+  const seoDesc = 'License 100% IP-safe, unbranded 150MP Master Print JPG, 4K UHD & WebP commercial photography bundles across Optical, Cinema, Macro, IMAX Worlds & Imperial Relics.';
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#090C12] via-[#0E131D] to-[#090C12] text-[#EAE6DF] font-sans relative pb-28" data-v10-protected="true">
