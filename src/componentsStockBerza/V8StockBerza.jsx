@@ -1,5 +1,5 @@
 // ============================================================================
-// POČETAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (DEO 1 OD 2)
+// POČETAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (KOMPLETAN FAJL)
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -136,6 +136,15 @@ const INDUSTRY_TABS = [
     subheadline: '100% IP-SAFE UNBRANDED AUTOMOTIVE BODY CURVES, FORGED CARBON WEAVES, FLUSH ALLOY RIMS, CERAMIC BRAKES, SMOKED HEADLIGHT OPTICS & STITCHED LEATHER INTERIORS.'
   },
   {
+    id: 'g8_action_sport_auto',
+    label: 'ACTION, SPORT & AUTOMOTIVE',
+    shortLabel: 'ACTION, SPORT & AUTO',
+    formatCode: 'G08 ACTION SPORT & AUTOMOTIVE (20x 150MP + 4K + WEBP)',
+    icon: Car,
+    headline: 'HIGH-SPEED SPORTS ACTION, PANNING MOTION & SUPERCAR CAMPAIGNS',
+    subheadline: '100% BADGE-FREE TRACKING PANNING AUTOMOBILES, TWILIGHT SUPERCARS, LEANING MOTORCYCLES, ATHLETES IN MOTION, FROZEN WATER BURSTS, NIGHT RUNNERS & OFF-ROAD DUST.'
+  },
+  {
     id: 'beverage_cocktail',
     label: 'BEVERAGE / ENERGY DRINK / COCKTAIL BAR',
     shortLabel: 'BEVERAGE, ENERGY & COCKTAIL',
@@ -229,6 +238,17 @@ const isMovedToVault2 = (paket) => {
   );
 };
 
+const isMovedFromVault2ActionAuto = (paket) => {
+  const fmt = (paket?.format || '').toUpperCase();
+  const titleAndCat = `${paket?.kategorijaEn || ''} ${paket?.nazivEn || ''}`.toUpperCase();
+  return (
+    fmt.startsWith('G08') ||
+    fmt.includes('ACTION SPORT') ||
+    titleAndCat.includes('ACTION, SPORT') ||
+    titleAndCat.includes('ACTION SPORT')
+  );
+};
+
 const buildUnifiedDescription = (formatCode, isAgency45 = false) => {
   const count = isAgency45 ? 45 : 20;
   const totalFiles = count * 3;
@@ -248,6 +268,9 @@ const buildUnifiedDescription = (formatCode, isAgency45 = false) => {
   }
   if (code.includes('OBSIDIAN RUBY')) {
     return `OBSIDIAN RUBY (CRIMSON RUBY & ROSE-COPPER) WEB HERO DELIVERY:\n- ${count}x 150MP Master + ${count}x 21:9/16:9 4K UHD + ${count}x WebP (${totalFiles} production files).\n- Calm, low-contrast dark Left Third engineered specifically for Exotic Supercars, Sovereign Horology, Haute Perfumery & Executive Landing Pages.\n- Glossy liquid-obsidian waves intersected by ruby-dichroic optical glass fins with cardinal crimson & warm rose-copper reflections (cleaned EXIF).`;
+  }
+  if (code.startsWith('G08') || code.includes('ACTION SPORT')) {
+    return `V10 HIGH-SPEED SPORTS ACTION & UNBRANDED AUTOMOTIVE DELIVERY:\n- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).\n- 100% badge-free tracking panning vehicles, polarised twilight supercars, leaning motorcycles, frozen 1/3200s athletic motion, water-burst sports action & off-road dust trails.\n- 100% IP-Safe, Unbranded & Textless Commercial Assets (Zero logos, zero trademarks, zero watermarks, sRGB ICC profile, stripped EXIF).`;
   }
   if (code.includes('EXOTIC AUTO')) {
     return `V10 EXOTIC AUTO & CARBON DELIVERY:\n- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).\n- 100% IP-Safe, Unbranded Luxury Automotive Photography: Forged Carbon Weaves, Ceramic Brakes, Flush Unembossed Alloy Rims, Smoked Headlight Optics & Stitched Leather Interiors.\n- Phase One XF IQ4 150MP Macro optical physics with polarizer-controlled reflections, sRGB ICC profile, and stripped EXIF metadata.`;
@@ -286,6 +309,7 @@ const detectIndustry = (paket) => {
   if (fmt.includes('OBSIDIAN RUBY') || (text.includes('OBSIDIAN') && (text.includes('RUBY') || text.includes('ROSE-COPPER') || text.includes('CRIMSON')))) return 'obsidian_ruby';
   if (fmt.includes('LUXURY GOODS') || titleAndCat.includes('JOAILLERIE') || titleAndCat.includes('GEMSTONE') || titleAndCat.includes('JEWEL') || titleAndCat.includes('DIAMOND') || titleAndCat.includes('PERFUME') || titleAndCat.includes('FRAGRANCE') || titleAndCat.includes('HANDBAG')) return 'luxury_goods';
   if (fmt.includes('REAL ESTATE') || titleAndCat.includes('REAL ESTATE') || titleAndCat.includes('SKY PENTHOUSE') || titleAndCat.includes('CLIFFSIDE') || titleAndCat.includes('EXTERIOR VILLA') || titleAndCat.includes('TROPHY ESTATE') || titleAndCat.includes('ARCHITECTURAL VILLA')) return 'real_estate';
+  if (fmt.startsWith('G08') || fmt.includes('ACTION SPORT') || titleAndCat.includes('ACTION, SPORT') || titleAndCat.includes('ACTION SPORT') || titleAndCat.includes('MOTORCYCLE') || titleAndCat.includes('PANNING') || titleAndCat.includes('DRIFT') || titleAndCat.includes('MOTORSPORT') || titleAndCat.includes('OFF-ROAD') || (titleAndCat.includes('SPORT') && !fmt.includes('EXOTIC AUTO'))) return 'g8_action_sport_auto';
   if (fmt.includes('EXOTIC AUTO') || titleAndCat.includes('EXOTIC AUTO') || titleAndCat.includes('AUTOMOTIVE') || titleAndCat.includes('FORGED CARBON') || titleAndCat.includes('CERAMIC BRAKE')) return 'exotic_auto';
   if (fmt.includes('BEVERAGE') || titleAndCat.includes('BEVERAGE') || titleAndCat.includes('ENERGY DRINK') || titleAndCat.includes('COCKTAIL')) return 'beverage_cocktail';
   if (fmt.includes('LUXURY TECH') || titleAndCat.includes('TECH PRODUCT') || titleAndCat.includes('AI HARDWARE') || titleAndCat.includes('AI CORE') || titleAndCat.includes('CYBERSECURITY')) return 'luxury_tech';
@@ -333,13 +357,10 @@ const resolveStockLicenseMeta = (licenseTier = 'standard') => {
   const licensePdf = isEnt ? '/PREMIUM ENTERPRISE LICENSE.pdf' : '/V8_COMMERCIAL_LICENSE.pdf';
   return { isEnt, licenseTitle, licensePdf };
 };
-// === KRAJ 1. DELA — ODMAH ISPOD NALEPI DEO 2 ===
-// ============================================================================
-// NASTAVAK FAJLA: src/componentsStockBerza/V8StockBerza.jsx (DEO 2 OD 2)
-// ============================================================================
 const V8StockBerzaBase = () => {
   const navigate = useNavigate();
-  const [paketi, setPaketi] = useState([]);
+  const [vault1Paketi, setVault1Paketi] = useState([]);
+  const [movedVault2Paketi, setMovedVault2Paketi] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [isMigratingLinks, setIsMigratingLinks] = useState(false);
@@ -372,6 +393,7 @@ const V8StockBerzaBase = () => {
   const [coverFileKey, setCoverFileKey] = useState('');
 
   const [editingPaketId, setEditingPaketId] = useState(null);
+  const [editingSourceCol, setEditingSourceCol] = useState('v8_stock_paketi');
   const [lightboxState, setLightboxState] = useState({ isOpen: false, images: [], currentIndex: 0, title: '', mixItemsMeta: [] });
 
   const openGalleryLightbox = (imagesArray, startIndex = 0, title = '', mixMetaArray = []) => {
@@ -440,14 +462,20 @@ const V8StockBerzaBase = () => {
       }
     });
 
+    const sortByDateDesc = (arr) => {
+      const getMs = (dt) => (!dt ? 0 : dt.toMillis ? dt.toMillis() : dt.seconds ? dt.seconds * 1000 : new Date(dt).getTime() || 0);
+      return [...arr].sort((a, b) => (getMs(b.createdAt) || getMs(b.updatedAt)) - (getMs(a.createdAt) || getMs(a.updatedAt)));
+    };
+
     const unsubPaketi = onSnapshot(query(collection(db, 'v8_stock_paketi')), (snap) => {
-      const ucitani = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => !isMovedToVault2(p));
-      ucitani.sort((a, b) => {
-        const getMs = (dt) => (!dt ? 0 : dt.toMillis ? dt.toMillis() : dt.seconds ? dt.seconds * 1000 : new Date(dt).getTime() || 0);
-        return (getMs(b.createdAt) || getMs(b.updatedAt)) - (getMs(a.createdAt) || getMs(a.updatedAt));
-      });
-      setPaketi(ucitani);
+      const ucitani = snap.docs.map(d => ({ id: d.id, _sourceCol: 'v8_stock_paketi', ...d.data() })).filter(p => !isMovedToVault2(p));
+      setVault1Paketi(sortByDateDesc(ucitani));
     });
+
+    const unsubMovedFromVault2 = onSnapshot(query(collection(db, 'v8_stock2_paketi')), (snap) => {
+      const prebaceni = snap.docs.map(d => ({ id: d.id, _sourceCol: 'v8_stock2_paketi', ...d.data() })).filter(isMovedFromVault2ActionAuto);
+      setMovedVault2Paketi(sortByDateDesc(prebaceni));
+    }, () => {});
 
     getDoc(doc(db, 'v8_settings', 'free_sample_config')).then((snap) => {
       if (snap.exists() && snap.data().sampleZipUrl) {
@@ -456,8 +484,10 @@ const V8StockBerzaBase = () => {
       }
     }).catch(() => {});
 
-    return () => { unsubAuth(); unsubPaketi(); };
+    return () => { unsubAuth(); unsubPaketi(); unsubMovedFromVault2(); };
   }, []);
+
+  const paketi = [...vault1Paketi, ...movedVault2Paketi.filter(mp => !vault1Paketi.some(vp => vp.id === mp.id))];
 
   useEffect(() => {
     if (!currentUser) { setPaidPayoneer([]); setPaidCrypto([]); setPaidPaypal([]); return; }
@@ -552,7 +582,7 @@ const V8StockBerzaBase = () => {
     try {
       for (const p of nezasticeniPaketi) {
         await setDoc(doc(db, 'v8_stock_vault_links', p.id), { zipLink: p.zipLink.trim(), paketId: p.id, nazivEn: p.nazivEn || '', migratedAt: serverTimestamp() }, { merge: true });
-        await updateDoc(doc(db, 'v8_stock_paketi', p.id), { zipLink: deleteField() });
+        await updateDoc(doc(db, p._sourceCol || 'v8_stock_paketi', p.id), { zipLink: deleteField() });
       }
       v8Toast.success(`🔒 Zaštićeno ${nezasticeniPaketi.length} paketa u tajni sef!`);
     } catch (err) { alert(err.message); } finally { setIsMigratingLinks(false); }
@@ -747,7 +777,7 @@ const V8StockBerzaBase = () => {
   };
 
   const stoziEdit = () => {
-    setEditingPaketId(null); setPaketTier('standard'); setAdminSlotLimit(10); setNoviVolNaslov('VOL. 01');
+    setEditingPaketId(null); setEditingSourceCol('v8_stock_paketi'); setPaketTier('standard'); setAdminSlotLimit(10); setNoviVolNaslov('VOL. 01');
     setNoviNazivEn(''); setNoviVolume('20x 150MP + 20x 4K + 20x WEBP'); setNoviFormat('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)');
     setNovaKategorijaEn(''); setNovaCena('149.00'); setNovaEnterpriseCena('299.00');
     setNoviOpisEn(buildUnifiedDescription('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)', false));
@@ -767,7 +797,7 @@ const V8StockBerzaBase = () => {
     };
     try {
       let tid = editingPaketId;
-      if (editingPaketId) await updateDoc(doc(db, 'v8_stock_paketi', editingPaketId), { ...data, zipLink: deleteField() });
+      if (editingPaketId) await updateDoc(doc(db, editingSourceCol || 'v8_stock_paketi', editingPaketId), { ...data, zipLink: deleteField() });
       else { const r = await addDoc(collection(db, 'v8_stock_paketi'), { ...data, createdAt: serverTimestamp() }); tid = r.id; }
       await setDoc(doc(db, 'v8_stock_vault_links', tid), { zipLink: zipLink.trim(), paketId: tid, nazivEn: data.nazivEn, updatedAt: serverTimestamp() }, { merge: true });
       v8Toast.success(editingPaketId ? 'Vault I Package Updated!' : 'Published to Stock Vault I!');
@@ -780,6 +810,7 @@ const V8StockBerzaBase = () => {
     const is45 = isPaket45Scenes(p);
     const stdNum = Math.round(parseFloat(p.cena || '149'));
     setEditingPaketId(p.id);
+    setEditingSourceCol(p._sourceCol || 'v8_stock_paketi');
     setAdminSlotLimit(slots);
     setPaketTier(is45 ? 'master' : stdNum >= 350 ? 'bundle399' : 'standard');
     setNoviVolNaslov(p.volTitle || 'VOL. 01'); setNoviNazivEn(p.nazivEn || ''); setNoviVolume(p.volume || '20x 150MP + 20x 4K + 20x WEBP');
@@ -795,7 +826,8 @@ const V8StockBerzaBase = () => {
 
   const obrisiPaket = async (id) => {
     if (window.confirm('Remove this package permanently?')) {
-      await deleteDoc(doc(db, 'v8_stock_paketi', id));
+      const targetPkt = paketi.find(x => x.id === id);
+      await deleteDoc(doc(db, targetPkt?._sourceCol || 'v8_stock_paketi', id));
       await deleteDoc(doc(db, 'v8_stock_vault_links', id)).catch(() => {});
     }
   };

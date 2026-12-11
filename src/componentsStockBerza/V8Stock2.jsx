@@ -7,7 +7,7 @@ import { CLOUDINARY_UPLOAD_PRESET, CLOUDINARY_CLOUD_NAME } from '../data';
 import {
   Zap, X, UploadCloud, DownloadCloud, Crown, AlertCircle,
   Layers, FileText, Diamond, RefreshCcw, Aperture, Shield,
-  ShieldCheck, Edit, Trash2, Sparkles, Compass, Car, Mail,
+  ShieldCheck, Edit, Trash2, Sparkles, Compass, Mail,
   CheckCircle2, ChevronDown, Cpu, Home, Snowflake, Gem, Flame,
   Lock, ArrowLeft, Search
 } from 'lucide-react';
@@ -130,17 +130,8 @@ const VAULT2_TABS = [
     subheadline: 'LEAF DEWDROPS, RAW MINERAL STONE, ANISOTROPIC BRUSHED METAL, TIMBER RINGS, WOVEN TEXTILE FIBERS, TRANSLUCENT CRYSTALS, EXPOSED WATCH GEARS & GLASS REFRACTION.'
   },
   {
-    id: 'g8_action_sport_auto',
-    label: '5. ACTION, SPORT & AUTOMOTIVE',
-    shortLabel: 'ACTION, SPORT & AUTO',
-    formatCode: 'G08 ACTION SPORT & AUTOMOTIVE (20x 150MP + 4K + WEBP)',
-    icon: Car,
-    headline: 'HIGH-SPEED SPORTS ACTION, PANNING MOTION & SUPERCAR CAMPAIGNS',
-    subheadline: '100% BADGE-FREE TRACKING PANNING AUTOMOBILES, TWILIGHT SUPERCARS, LEANING MOTORCYCLES, ATHLETES IN MOTION, FROZEN WATER BURSTS, NIGHT RUNNERS & OFF-ROAD DUST.'
-  },
-  {
     id: 'g9_night_lowlight',
-    label: '6. NIGHT, LOW LIGHT & LONG EXPOSURE',
+    label: '5. NIGHT, LOW LIGHT & LONG EXPOSURE',
     shortLabel: 'NIGHT & LOW LIGHT',
     formatCode: 'G09 NIGHT & LONG EXPOSURE (20x 150MP + 4K + WEBP)',
     icon: Snowflake,
@@ -149,7 +140,7 @@ const VAULT2_TABS = [
   },
   {
     id: 'g10_cinema_frames',
-    label: '7. CINEMA FRAMES & STORYTELLING',
+    label: '6. CINEMA FRAMES & STORYTELLING',
     shortLabel: 'CINEMA & STORYTELLING',
     formatCode: 'G10 CINEMA & STORYTELLING (20x 150MP + 4K + WEBP)',
     icon: Flame,
@@ -158,7 +149,7 @@ const VAULT2_TABS = [
   },
   {
     id: 'g11_imperial_relics',
-    label: '8. IMPERIAL RELICS & OBSIDIAN',
+    label: '7. IMPERIAL RELICS & OBSIDIAN',
     shortLabel: 'IMPERIAL RELICS & OBSIDIAN',
     formatCode: 'G11 IMPERIAL RELICS & OBSIDIAN (20x 150MP + 4K + WEBP)',
     icon: Shield,
@@ -167,7 +158,7 @@ const VAULT2_TABS = [
   },
   {
     id: 'cinematic_legacy',
-    label: '9. CINEMA & LEGACY',
+    label: '8. CINEMA & LEGACY',
     shortLabel: 'CINEMA & LEGACY',
     formatCode: 'V10 CINEMATIC & WORLD (20x 150MP + 4K + WEBP)',
     icon: Crown,
@@ -176,7 +167,7 @@ const VAULT2_TABS = [
   },
   {
     id: 'legacy_mystic_ancient',
-    label: '10. MYSTIC & ANCIENT ARCHIVE',
+    label: '9. MYSTIC & ANCIENT ARCHIVE',
     shortLabel: 'MYSTIC & ANCIENT',
     formatCode: '150MP ULTRA MYSTIC BUNDLE',
     icon: Cpu,
@@ -185,7 +176,7 @@ const VAULT2_TABS = [
   },
   {
     id: 'g12_imax_worlds_scifi',
-    label: '11. IMAX WORLDS, SCI-FI & SKIES',
+    label: '10. IMAX WORLDS, SCI-FI & SKIES',
     shortLabel: 'IMAX WORLDS & SCI-FI',
     formatCode: 'G12 IMAX WORLDS & SCI-FI (20x 150MP + 4K + WEBP)',
     icon: Sparkles,
@@ -208,7 +199,6 @@ const buildVault2Description = (formatCode, isAgency45 = false) => {
     G05: { title: 'TILT-SHIFT ARCHITECTURE, LUXURY INTERIORS & REAL ESTATE', bullets: 'Rectilinear 24mm tilt-shift facades, twilight exterior-interior balance, designer living rooms, luxury hotel lobbies, minimalist marble kitchens, spa bathrooms & executive workspaces.' },
     G06: { title: 'LANDSCAPES, MISTY VALLEYS & TRAVEL EXPEDITIONS', bullets: 'Focus-stacked mountain ranges, misty layered valleys, golden-hour landscapes, silky long-exposure waterfalls, desert dune shadows, mirror-reflection alpine lakes & dramatic coastal cliffs.' },
     G07: { title: '1:1 EXTREME MACRO, SURFACE TEXTURES & MATERIALS', bullets: '100mm 1:1 macro water droplets, raw stone micro-relief, anisotropic brushed metal, timber grain, textile weave fibers, backlit mineral crystals, exposed mechanical watch gears & glass caustics.' },
-    G08: { title: 'HIGH-SPEED SPORTS ACTION & UNBRANDED AUTOMOTIVE', bullets: '100% badge-free tracking panning vehicles, polarised twilight supercars, leaning motorcycles, frozen 1/3200s athletic motion, water-burst sports action & off-road dust trails.' },
     G09: { title: 'NIGHT URBANISM, LOW LIGHT & LONG EXPOSURES', bullets: 'Wet nocturnal street reflections, tripod vehicle light trails, clean astrophotography skies, controlled neon portraits, blue-hour skylines, backlit rain & illuminated night bridges.' },
     G10: { title: 'LARGE-FORMAT & ANAMORPHIC CINEMA FRAMES', bullets: 'Authentic cinema-prime depth & 180-degree shutter aesthetics: anamorphic nocturnal frames, wide master spaces, moody thriller interiors, warm 35mm film grain, backlit mist silhouettes & sci-fi corridors.' },
     G11: { title: 'IMPERIAL RELICS, BLACKENED BRONZE & OBSIDIAN VAULT', bullets: 'Torch-lit Roman-inspired ceremonial helmets, cracked imperial marble busts with antique 24K gold inlay, blackened bronze cuirass & shield relics, gladius artifacts, and laurel crowns resting on fractured obsidian & Nero Marquina marble plinths (Zero SPQR, zero readable text).' },
@@ -234,7 +224,6 @@ const detectVault2Industry = (paket) => {
   if (fmt.startsWith('G05') || text.includes('ARCHITECT') || text.includes('INTERIOR') || text.includes('REAL ESTATE') || text.includes('LOBBY') || text.includes('KITCHEN')) return 'g5_architecture_interiors';
   if (fmt.startsWith('G06') || text.includes('LANDSCAPE') || text.includes('TRAVEL') || text.includes('MOUNTAIN') || text.includes('DUNE') || text.includes('COAST')) return 'g6_landscapes_travel';
   if (fmt.startsWith('G07') || text.includes('MACRO') || text.includes('TEXTURE') || text.includes('CRYSTAL') || text.includes('MATERIAL')) return 'g7_macro_textures';
-  if (fmt.startsWith('G08') || text.includes('SPORT') || text.includes('ACTION') || text.includes('SUPERCAR') || text.includes('MOTORCYCLE') || text.includes('PANNING') || text.includes('DRIFT') || text.includes('MOTORSPORT')) return 'g8_action_sport_auto';
   if (fmt.startsWith('G09') || text.includes('NIGHT') || text.includes('LOW LIGHT') || text.includes('NEON') || text.includes('MILKY WAY') || text.includes('LONG EXPOSURE')) return 'g9_night_lowlight';
   if (fmt.startsWith('G10') || text.includes('ANAMORPHIC') || text.includes('STORYTELLING') || text.includes('SCI-FI')) return 'g10_cinema_frames';
   if (fmt.includes('MYSTIC') || fmt.includes('ANCIENT') || text.includes('MYSTIC') || text.includes('ANCIENT')) return 'legacy_mystic_ancient';
@@ -247,8 +236,17 @@ const isLegacyOrMovedCinematic = (paket) => {
 };
 
 const isRemovedVault2Category = (paket) => {
-  const fmt = (paket.format || '').toUpperCase();
-  return fmt.startsWith('G02') || fmt.startsWith('G03') || fmt.startsWith('G04');
+  const fmt = (paket?.format || '').toUpperCase();
+  const titleAndCat = `${paket?.kategorijaEn || ''} ${paket?.nazivEn || ''}`.toUpperCase();
+  return (
+    fmt.startsWith('G02') ||
+    fmt.startsWith('G03') ||
+    fmt.startsWith('G04') ||
+    fmt.startsWith('G08') ||
+    fmt.includes('ACTION SPORT') ||
+    titleAndCat.includes('ACTION, SPORT') ||
+    titleAndCat.includes('ACTION SPORT')
+  );
 };
 
 const isPaket45Scenes = (paket) => {
