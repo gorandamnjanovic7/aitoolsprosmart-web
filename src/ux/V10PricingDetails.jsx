@@ -187,17 +187,17 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
         <div className="fixed inset-0 z-[80000] bg-[#121722]/40 pointer-events-auto cursor-not-allowed" />
       )}
 
-      <div className="relative w-full max-w-7xl mx-auto mt-8 mb-16 px-4 z-[90000]">
+      <div className="relative w-full max-w-7xl 2xl:max-w-[1440px] mx-auto mt-6 sm:mt-8 mb-10 lg:mb-16 px-4 sm:px-6 lg:px-8 z-[90000]">
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="text-center mb-12"
+          className="text-center mb-8 sm:mb-12"
         >
-          <h2 className="text-3xl md:text-4xl font-black text-white tracking-widest uppercase mb-2 drop-shadow-md">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight sm:tracking-wide uppercase mb-2 drop-shadow-md">
             V10 <span className="text-amber-400">Vault</span> Access
           </h2>
-          <p className="text-slate-400 text-xs font-bold tracking-[0.2em] uppercase">
+          <p className="text-slate-300 text-sm leading-relaxed font-semibold tracking-wide uppercase">
             Choose your B2B production tier pre-checkout
           </p>
         </motion.div>
@@ -206,7 +206,7 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
           variants={containerVariants}
           initial="hidden"
           animate="show" 
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch mb-16"
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 xl:gap-8 items-stretch mb-10 lg:mb-16 [&_button]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-[44px]"
         >
           {TIER_CARDS.map((card) => (
             <V10PackageCard
@@ -226,12 +226,12 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
           className="flex items-center justify-center w-full max-w-5xl mx-auto"
         >
           <div className="bg-gradient-to-br from-[#171e2c] to-[#0d121b] border border-white/10 border-t-4 border-t-red-500 w-full rounded-[2rem] shadow-[0_25px_80px_rgba(0,0,0,0.65)] flex flex-col md:flex-row overflow-hidden">
-            <div className="flex-1 p-10 md:p-12 border-b md:border-b-0 md:border-r border-white/10 bg-[#121722]/40 text-left">
+            <div className="flex-1 p-5 sm:p-7 lg:p-10 xl:p-12 border-b md:border-b-0 md:border-r border-white/10 bg-[#121722]/40 text-left">
               <div className="flex items-center gap-4 mb-8">
                 <div className="w-14 h-14 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(239,68,68,0.2)]">
                   <AlertTriangle className="w-7 h-7 text-red-500" />
                 </div>
-                <h2 className="text-3xl font-black text-red-500 uppercase tracking-[0.2em] drop-shadow-md">Warning</h2>
+                <h2 className="text-xl sm:text-3xl font-black text-red-400 uppercase tracking-wide drop-shadow-md">Warning</h2>
               </div>
               
               <p className="text-slate-300 text-base font-medium leading-relaxed mb-6">
@@ -252,13 +252,13 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
               </div>
             </div>
 
-            <div className="w-full md:w-2/5 p-10 md:p-12 flex flex-col items-center justify-center text-center bg-[#0d121b]/80 relative">
+            <div className="w-full md:w-2/5 p-5 sm:p-7 lg:p-10 xl:p-12 flex flex-col items-center justify-center text-center bg-[#0d121b]/80 relative">
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(245,158,11,0.08)_0%,_transparent_70%)] pointer-events-none"></div>
               <div className="relative mb-8">
                 <div className="absolute inset-0 bg-amber-400 blur-[40px] opacity-25 animate-pulse"></div>
                 <Lock className="w-20 h-20 text-amber-400 relative z-10 drop-shadow-[0_0_20px_rgba(245,158,11,0.6)]" />
               </div>
-              <h3 className="text-4xl font-black text-white uppercase tracking-widest mb-3 relative z-10">Vault Locked</h3>
+              <h3 className="text-2xl lg:text-3xl font-black text-white uppercase tracking-wide mb-3 relative z-10">Vault Locked</h3>
               <p className="text-amber-400 font-black text-xs uppercase tracking-[0.3em] mb-8 relative z-10">
                 Secured V10 Environment
               </p>

@@ -104,7 +104,7 @@ const HeroBanner = ({ setIsBannerHovered }) => {
   return (
     <div 
       id="home-banner" 
-      className="relative w-full h-[70vh] md:h-[88vh] lg:h-[95vh] flex items-center justify-center overflow-hidden bg-black text-white border-b border-orange-500/40 shadow-[0_20px_50px_rgba(234,88,12,0.15)]"
+      className="relative w-full h-[70vh] md:h-[88vh] lg:h-[95vh] flex items-center justify-center overflow-hidden bg-black text-white border-b border-orange-500/30 isolate after:absolute after:inset-0 after:z-30 after:pointer-events-none after:shadow-[inset_0_0_40px_rgba(234,88,12,0.10)]"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -137,40 +137,40 @@ const HeroBanner = ({ setIsBannerHovered }) => {
       <button 
         type="button" 
         onClick={() => setIsMuted(!isMuted)} 
-        className="absolute top-6 right-6 z-50 bg-black/60 hover:bg-orange-500 text-white p-3 rounded-full transition-all border border-white/20 backdrop-blur-md cursor-pointer"
+        className="absolute top-6 right-6 z-50 bg-black/60 hover:bg-orange-500 text-white p-3 rounded-full min-h-[44px] min-w-[44px] transition-colors duration-300 ease-out border border-white/20 backdrop-blur-md cursor-pointer"
       >
         {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5 text-orange-400" />}
       </button>
 
       {/* Navigacione strelice */}
-      <button type="button" onClick={prevSlide} className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 text-white/80 hover:text-orange-500 transition-all p-3 bg-black/40 rounded-full backdrop-blur-sm cursor-pointer">
+      <button type="button" onClick={prevSlide} className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-40 text-white/80 hover:text-orange-500 min-h-[44px] min-w-[44px] transition-colors duration-300 ease-out p-3 bg-black/40 rounded-full backdrop-blur-sm cursor-pointer">
         <ChevronLeft className="w-6 h-6 md:w-8 md:h-8" strokeWidth={3} />
       </button>
-      <button type="button" onClick={nextSlide} className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 text-white/80 hover:text-orange-500 transition-all p-3 bg-black/40 rounded-full backdrop-blur-sm cursor-pointer">
+      <button type="button" onClick={nextSlide} className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-40 text-white/80 hover:text-orange-500 min-h-[44px] min-w-[44px] transition-colors duration-300 ease-out p-3 bg-black/40 rounded-full backdrop-blur-sm cursor-pointer">
         <ChevronRight className="w-6 h-6 md:w-8 md:h-8" strokeWidth={3} />
       </button>
       
       {/* Indikatori (tačkice) dole */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-40">
+      <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex z-50">
         {(BANNER_DATA || []).map((_, i) => (
           <button 
             key={i} 
             type="button" 
             onClick={() => setActiveSlide(i)} 
-            className={`h-[3px] transition-all duration-500 rounded-full cursor-pointer ${i === activeSlide ? 'w-8 bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.8)]' : 'w-2 bg-white/30 hover:bg-white/60'}`} 
+            className={`flex h-[44px] w-[44px] items-center justify-center cursor-pointer after:h-[3px] after:rounded-full after:transition-[width,background-color,box-shadow] after:duration-300 after:ease-out ${i === activeSlide ? 'after:w-8 after:bg-orange-500 after:shadow-[0_0_10px_rgba(249,115,22,0.8)]' : 'after:w-2 after:bg-white/30 hover:after:bg-white/60'}`} 
           />
         ))}
       </div>
       
       {/* Glavni tekst i badge */}
-      <div className="relative z-40 max-w-7xl mx-auto px-6 w-full text-left mt-auto pb-16 md:pb-24">
-        <div className="inline-block px-3.5 py-1.5 rounded-full bg-orange-600/90 text-[7px] md:text-[9px] font-black uppercase mb-3 tracking-widest shadow-lg">
+      <div className="relative z-40 max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 w-full text-left mt-auto pb-14 sm:pb-16 md:pb-24">
+        <div className="inline-block px-3.5 py-1.5 rounded-full bg-orange-600/90 text-[11px] leading-4 text-white drop-shadow-sm font-black uppercase mb-3 tracking-widest shadow-lg">
           {BANNER_DATA?.[activeSlide]?.badge}
         </div>
         <h1 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase mb-2 tracking-tighter drop-shadow-2xl">
           {BANNER_DATA?.[activeSlide]?.title}
         </h1>
-        <p className="text-zinc-300 text-xs md:text-sm max-w-2xl font-medium opacity-95 leading-relaxed">
+        <p className="text-zinc-100 text-[13px] md:text-sm max-w-2xl font-medium drop-shadow-md leading-relaxed">
           {BANNER_DATA?.[activeSlide]?.subtitle}
         </p>
       </div>

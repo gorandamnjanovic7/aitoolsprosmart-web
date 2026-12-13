@@ -115,7 +115,7 @@ function UiUxCinemaReel() {
   const infiniteFrames = [...CINEMA_REEL_FRAMES, ...CINEMA_REEL_FRAMES];
 
   return (
-    <section className="w-full pt-8 pb-16 relative z-10 overflow-hidden select-none">
+    <section className="w-full pt-5 pb-8 sm:pt-6 sm:pb-12 lg:pt-8 lg:pb-16 relative z-10 overflow-hidden select-none">
       <style>{`
         @keyframes v10CinemaScroll {
           0% { transform: translate3d(0, 0, 0); }
@@ -133,14 +133,14 @@ function UiUxCinemaReel() {
 
       <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[280px] bg-orange-500/12 rounded-full blur-[130px]" />
 
-      <div className="max-w-7xl mx-auto px-6 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 relative z-10">
+      <div className="max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 mb-6 sm:mb-8 lg:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 relative z-10">
         <div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#121822] border border-orange-500/40 text-orange-400 text-[11px] font-extrabold uppercase tracking-[0.2em] mb-3 shadow-inner">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#121822] border border-orange-500/40 text-orange-400 text-[11px] font-extrabold uppercase tracking-widest mb-3">
             <Film size={13} className="text-orange-400" />
             70MM COMMERCIAL SHOWCASE REEL
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl leading-tight font-black uppercase tracking-tight text-white">
             V10{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500">
               Master Cinema Vault
@@ -152,7 +152,7 @@ function UiUxCinemaReel() {
           <button
             type="button"
             onClick={() => navigate('/standard-mocup')}
-            className="px-6 py-3.5 rounded-xl bg-[#121822] hover:bg-orange-500 text-white hover:text-slate-950 border border-orange-500/45 font-black uppercase tracking-widest text-[11px] transition-all flex items-center gap-2 cursor-pointer shadow-lg"
+            className="min-h-[44px] px-4 sm:px-6 py-3 rounded-xl bg-[#121822] hover:bg-orange-500 text-white hover:text-slate-950 border border-orange-500/45 font-bold uppercase tracking-wide text-xs transition-colors duration-300 ease-out flex items-center justify-center gap-2 cursor-pointer shadow-sm"
           >
             <Layers size={14} /> OOH &amp; Plaque Mockups
           </button>
@@ -160,14 +160,14 @@ function UiUxCinemaReel() {
           <button
             type="button"
             onClick={() => navigate('/ui-ux/vault')}
-            className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black uppercase tracking-widest text-[11px] transition-all flex items-center gap-2 cursor-pointer shadow-[0_10px_28px_rgba(249,115,22,0.32)]"
+            className="min-h-[44px] px-4 sm:px-6 py-3 rounded-xl bg-orange-400 hover:bg-orange-300 border border-orange-300/60 text-slate-950 font-bold uppercase tracking-wide text-xs transition-colors duration-300 ease-out flex items-center justify-center gap-2 cursor-pointer shadow-sm"
           >
             <Sparkles size={14} /> Open B2B Vault <ArrowUpRight size={15} strokeWidth={2.8} />
           </button>
         </div>
       </div>
 
-      <div className="v10-cinema-wrapper relative w-full bg-[#121822] border-y-2 border-orange-500/45 shadow-[0_30px_90px_rgba(0,0,0,0.9)]">
+      <div className="v10-cinema-wrapper relative w-full bg-[#121822] border-y border-orange-500/30 shadow-[0_16px_40px_rgba(0,0,0,0.22)]">
         <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#050505] via-[#050505]/70 to-transparent z-20" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#050505] via-[#050505]/70 to-transparent z-20" />
 
@@ -179,7 +179,7 @@ function UiUxCinemaReel() {
               <div
                 key={`${frame.code}-${index}`}
                 onClick={() => navigate(frame.route)}
-                className="group/frame relative w-[320px] sm:w-[420px] h-[250px] sm:h-[280px] shrink-0 rounded-2xl bg-[#121822] border border-slate-700/80 hover:border-orange-400 transition-all duration-300 overflow-hidden cursor-pointer shadow-[0_12px_35px_rgba(0,0,0,0.75)] hover:shadow-[0_0_35px_rgba(249,115,22,0.28)] flex flex-col"
+                className="group/frame relative w-[320px] sm:w-[420px] h-[250px] sm:h-[280px] shrink-0 rounded-2xl bg-[#121822] border border-white/15 hover:border-orange-400/70 transition-colors duration-300 ease-out overflow-hidden cursor-pointer shadow-[0_8px_24px_rgba(0,0,0,0.25)] flex flex-col"
               >
                 <div className="h-8 px-3.5 bg-[#090d14] border-b border-white/10 flex items-center justify-between text-[10px] font-mono">
                   <div className="flex items-center gap-1.5">
@@ -190,7 +190,7 @@ function UiUxCinemaReel() {
                       {frame.code}
                     </span>
                   </div>
-                  <span className="text-slate-400 uppercase tracking-widest text-[9px] font-bold">
+                  <span className="text-slate-300 uppercase tracking-wide text-[11px] font-bold">
                     {frame.spec}
                   </span>
                 </div>
@@ -199,11 +199,11 @@ function UiUxCinemaReel() {
                   <ReelFrameImage sources={frame.images} alt={frame.title} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#090d14] via-[#090d14]/35 to-transparent pointer-events-none" />
 
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#121822]/90 backdrop-blur-md border border-orange-500/35 text-orange-300 font-mono text-[9px] font-extrabold uppercase tracking-widest">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#121822]/90 backdrop-blur-md border border-orange-500/35 text-orange-300 font-mono text-[11px] font-extrabold uppercase tracking-widest">
                     {frame.niche}
                   </span>
 
-                  <span className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-orange-500 text-slate-950 flex items-center justify-center opacity-0 group-hover/frame:opacity-100 translate-y-1 group-hover/frame:translate-y-0 transition-all duration-200 shadow-lg">
+                  <span className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-orange-500 text-slate-950 flex items-center justify-center opacity-0 group-hover/frame:opacity-100 translate-y-1 group-hover/frame:translate-y-0 transition-all duration-300 ease-out shadow-sm">
                     <ArrowUpRight size={16} strokeWidth={2.8} />
                   </span>
 
@@ -211,7 +211,7 @@ function UiUxCinemaReel() {
                     <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white group-hover/frame:text-amber-300 transition-colors leading-tight">
                       {frame.title}
                     </h3>
-                    <p className="text-[11px] text-slate-300 font-medium truncate mt-0.5">
+                    <p className="text-xs text-slate-300 font-medium truncate mt-0.5">
                       {frame.subtitle}
                     </p>
                   </div>
@@ -273,7 +273,7 @@ export default function HomePage({ apps = [] }) {
       <HomeShowcaseSpotlight />
 
       {/* 3. CENTRALNI B2B PANELI (#121822) */}
-      <div className="max-w-7xl mx-auto px-6 py-16 text-left relative space-y-24">
+      <div className="max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 text-left relative space-y-14 sm:space-y-20 lg:space-y-24">
         <div className="absolute top-32 left-1/4 w-[500px] h-[500px] bg-[#ff5500]/10 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute bottom-1/3 right-1/4 w-[400px] h-[400px] bg-[#ff5500]/10 rounded-full blur-[100px] pointer-events-none" />
 

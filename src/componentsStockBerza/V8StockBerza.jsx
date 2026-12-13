@@ -928,11 +928,11 @@ const V8StockBerzaBase = () => {
               </div>
               <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
                 {activeTabPreviewItems.map((item, idx) => (
-                  <div key={item.uid} onClick={() => openGalleryLightbox(activeTabPreviewUrls, idx, `${currentTabInfo.shortLabel} — PREVIEW`, activeTabPreviewItems)} className="aspect-square rounded-xl overflow-hidden border border-[#C5A059]/40 hover:border-[#F3E5AB] bg-[#0B0E14] cursor-zoom-in group relative">
-                    <img src={toFastWebp(item.url, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 select-none" />
+                  <div key={item.uid} onClick={() => openGalleryLightbox(activeTabPreviewUrls, idx, `${currentTabInfo.shortLabel} — PREVIEW`, activeTabPreviewItems)} className="aspect-square rounded-xl overflow-hidden border border-[#C5A059]/40 hover:border-[#F3E5AB] transition-colors duration-300 bg-[#0B0E14] cursor-zoom-in group relative">
+                    <img src={toFastWebp(item.url, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out select-none" />
                     <V10ScenePickButton compact selected={isSceneInMix(item.uid)} onToggle={() => toggleSceneInMix(item)} className="absolute top-1 left-1" />
                     <V10AdminDownloadBtn isAdmin={isAdmin} compact url={item.url} filename={`${item.paketTitle}_Strip_${idx + 1}`} className="absolute top-1 right-1" />
-                    <span className="absolute bottom-0.5 right-1 text-[8px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
+                    <span className="absolute bottom-0.5 right-1 text-[9px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
                   </div>
                 ))}
               </div>
@@ -1282,14 +1282,14 @@ const V8StockBerzaBase = () => {
               };
 
               return (
-                <div key={paket.id} className={`bg-[#121722] border ${isCardEnt || cardSlotCount === 20 ? 'border-[#C5A059]/60' : 'border-white/12'} hover:border-[#C5A059]/90 rounded-[2rem] overflow-hidden shadow-2xl transition-all flex flex-col h-full`}>
-                  <div className="p-4 sm:p-5 relative bg-[#0D111A] border-b border-white/10">
-                    <div className="absolute top-7 left-7 z-20 flex flex-wrap gap-2">
-                      {paket.volTitle && <span className="bg-gradient-to-r from-[#C5A059] to-[#E2C383] text-[#0B0E14] text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full">{paket.volTitle}</span>}
-                      <span className="bg-[#0B0E14]/90 border border-white/15 text-[#F7F4EE] text-[10px] font-extrabold uppercase px-3 py-1.5 rounded-full">{paket.volume || '20x 150MP + 4K + WEBP'}</span>
+                <div key={paket.id} className={`bg-[#121722] border ${isCardEnt || cardSlotCount === 20 ? 'border-[#C5A059]/40' : 'border-white/10'} hover:border-[#C5A059]/90 rounded-[2rem] overflow-hidden shadow-[0_18px_48px_-18px_rgba(0,0,0,0.45)] transition-colors duration-300 ease-out flex flex-col h-full`}>
+                  <div className="p-4 sm:p-5 relative grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr_auto] bg-[#0D111A] border-b border-white/10">
+                    <div className="col-span-2 sm:col-span-1 row-start-1 self-start z-20 flex flex-wrap gap-1 mx-2 mt-2 sm:ml-3 sm:mt-3 sm:gap-2">
+                      {paket.volTitle && <span className="bg-gradient-to-r from-[#C5A059] to-[#E2C383] text-[#0B0E14] text-[10px] font-black uppercase tracking-widest inline-flex items-center min-h-6 sm:min-h-7 px-2 sm:px-3 py-1 leading-3 rounded-full backdrop-blur-md">{paket.volTitle}</span>}
+                      <span className="bg-[#0B0E14]/90 border border-white/15 text-[#F7F4EE] text-[10px] font-extrabold uppercase inline-flex items-center min-h-6 sm:min-h-7 px-2 sm:px-3 py-1 leading-3 rounded-full backdrop-blur-md">{paket.volume || '20x 150MP + 4K + WEBP'}</span>
                     </div>
-                    <div className="absolute top-7 right-7 z-20 flex items-center gap-1.5">
-                      <span className="bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[#F3E5AB] text-[10px] font-black uppercase px-3 py-1.5 rounded-full">{isObsidianHero ? '21:9 + 16:9 + WEBP' : '150MP + 4K + WEBP'}</span>
+                    <div className="col-span-2 row-start-2 sm:col-start-2 sm:col-span-1 sm:row-start-1 self-start justify-self-end z-20 flex items-center gap-1.5 mr-2 mt-1 sm:mr-3 sm:mt-3">
+                      <span className="bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[#F3E5AB] text-[10px] font-black uppercase inline-flex items-center min-h-6 sm:min-h-7 px-2 sm:px-3 py-1 leading-3 rounded-full backdrop-blur-md">{isObsidianHero ? '21:9 + 16:9 + WEBP' : '150MP + 4K + WEBP'}</span>
                       <V10AdminDownloadBtn
                         isAdmin={isAdmin}
                         url={paket.previewUrl}
@@ -1297,8 +1297,8 @@ const V8StockBerzaBase = () => {
                       />
                     </div>
 
-                    <div onClick={openCardFullGallery} className="w-full aspect-[16/9] rounded-2xl overflow-hidden cursor-zoom-in relative group border border-white/10 bg-[#080A0F]">
-                      <img src={toFastWebp(paket.previewUrl, 1200)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={formatPaketDisplayTitle(paket)} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 select-none" />
+                    <div onClick={openCardFullGallery} className="col-span-2 col-start-1 row-start-1 row-span-3 w-full aspect-[16/9] rounded-2xl overflow-hidden cursor-zoom-in relative group border border-white/10 bg-[#080A0F]">
+                      <img src={toFastWebp(paket.previewUrl, 1200)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={formatPaketDisplayTitle(paket)} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out select-none" />
                       <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4 pointer-events-none">
                         <span className="px-3.5 py-1.5 rounded-full bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[10px] font-black uppercase tracking-widest text-[#F3E5AB] flex items-center gap-1.5"><Search size={13} className="text-[#C5A059]" /> Inspect + 3x/5x Loupe + Mix</span>
                       </div>
@@ -1308,7 +1308,7 @@ const V8StockBerzaBase = () => {
                       </button>
                     </div>
 
-                    <div className={`grid ${cardSlotCount === 20 ? 'grid-cols-5 sm:grid-cols-10' : 'grid-cols-5'} gap-2 mt-3`}>
+                    <div className={`col-span-2 row-start-4 grid ${cardSlotCount === 20 ? 'grid-cols-5 sm:grid-cols-10' : 'grid-cols-5'} gap-2 mt-3`}>
                       {Array.from({ length: cardSlotCount }).map((_, idx) => {
                         const thumb = paket.primeri && paket.primeri[idx];
                         const slotMixUid = `stock1_${paket.id}_SLOT_${idx + 1}`;
@@ -1330,9 +1330,9 @@ const V8StockBerzaBase = () => {
                               const clickedIdx = validThumbItems.findIndex(it => it.meta.uid === slotMixUid);
                               openGalleryLightbox(vpUrls, clickedIdx >= 0 ? clickedIdx : 0, `${formatPaketDisplayTitle(paket)} — THUMBNAILS`, vpMetas);
                             }}
-                            className="aspect-square rounded-xl overflow-hidden cursor-zoom-in border border-white/15 hover:border-[#C5A059] bg-[#080A0F] relative group"
+                            className="aspect-square rounded-xl overflow-hidden cursor-zoom-in border border-white/15 hover:border-[#F3E5AB] transition-colors duration-300 bg-[#080A0F] relative group"
                           >
-                            <img src={toFastWebp(thumb, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Asset ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 select-none" />
+                            <img src={toFastWebp(thumb, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Asset ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out select-none" />
                             <V10ScenePickButton compact selected={isSceneInMix(slotMixUid)} onToggle={() => toggleSceneInMix(slotMixObj)} className="absolute top-1 left-1" />
                             <V10AdminDownloadBtn
                               isAdmin={isAdmin}
@@ -1341,10 +1341,10 @@ const V8StockBerzaBase = () => {
                               filename={`${paket.nazivEn || 'Vault1_Scene'}_${idx + 1}`}
                               className="absolute top-1 right-1"
                             />
-                            <span className="absolute bottom-0.5 right-1 text-[8px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
+                            <span className="absolute bottom-0.5 right-1 text-[9px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
                           </div>
                         ) : (
-                          <div key={idx} onClick={() => isAdmin && startEditPaket(paket)} className="aspect-square rounded-xl border border-dashed border-white/10 bg-[#080A0F]/60 flex items-center justify-center text-slate-600"><span className="text-[8px] font-bold">#{idx + 1}</span></div>
+                          <div key={idx} onClick={() => isAdmin && startEditPaket(paket)} className="aspect-square rounded-xl border border-dashed border-white/10 bg-[#080A0F]/60 flex items-center justify-center text-slate-600"><span className="text-[9px] font-bold">#{idx + 1}</span></div>
                         );
                       })}
                     </div>

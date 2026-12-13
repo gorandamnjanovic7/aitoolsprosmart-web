@@ -251,25 +251,25 @@ export default function SingleProductPage({ apps = [] }) {
     <div className="bg-[#050505] pt-32 pb-32 px-6 font-sans text-white text-left relative">
       <Helmet><title>{app.name} | V8 FACTORY</title></Helmet>
       
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl 2xl:max-w-[1480px] mx-auto">
         <button onClick={() => navigate('/')} className="text-zinc-400 hover:text-white flex items-center gap-2 mb-10 uppercase text-[10px] font-black tracking-widest transition-all"><ChevronLeft className="w-4 h-4" /> Go Back</button>
-        <div className="flex flex-col lg:flex-row gap-12 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 xl:gap-12 items-start">
           
-          <div className="w-full lg:w-[65%]">
+          <div className="w-full min-w-0 lg:flex-1">
             <V8Reveal delay={0.1} direction="up">
               {app.type && <div className={`mb-6 px-6 py-2.5 rounded-full inline-block text-white text-[13px] font-black uppercase tracking-[0.2em] shadow-xl ${ribbonClass}`}>{app.type}</div>}
               
-              <div className="relative mb-6 aspect-video rounded-[2.5rem] overflow-hidden border-2 border-orange-500/50 bg-black shadow-2xl group">
-                {!isVideo ? <><img src={currentMedia.url} onClick={() => setFullScreenImage(currentMedia.url)} className="w-full h-full object-cover cursor-pointer" alt="" /><button onClick={(e) => { e.stopPropagation(); setFullScreenImage(currentMedia.url); }} className="absolute top-6 right-6 p-3 bg-black/60 rounded-xl opacity-0 group-hover:opacity-100 transition-all z-20 hover:bg-orange-600"><Maximize className="w-5 h-5 text-white" /></button></> : <video ref={mainVideoRef} src={currentMedia.url} className="w-full h-full object-cover" controls controlsList="nodownload" autoPlay muted loop playsInline />}
-                {app.media?.length > 1 && <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between px-6 pointer-events-none z-20"><button onClick={(e) => {e.stopPropagation(); setActiveMedia((activeMedia - 1 + app.media.length) % app.media.length);}} className="p-3 text-white pointer-events-auto opacity-0 group-hover:opacity-100 hover:text-orange-500 transition-all"><ChevronLeft className="w-8 h-8" /></button><button onClick={(e) => {e.stopPropagation(); setActiveMedia((activeMedia + 1) % app.media.length);}} className="p-3 text-white pointer-events-auto opacity-0 group-hover:opacity-100 hover:text-orange-500 transition-all"><ChevronRight className="w-8 h-8" /></button></div>}
+              <div className="relative mb-6 aspect-video rounded-2xl sm:rounded-3xl overflow-hidden border border-orange-500/30 bg-black shadow-[0_16px_40px_-16px_rgba(0,0,0,0.45)] group">
+                {!isVideo ? <><img src={currentMedia.url} onClick={() => setFullScreenImage(currentMedia.url)} className="w-full h-full object-cover cursor-pointer" alt="" /><button onClick={(e) => { e.stopPropagation(); setFullScreenImage(currentMedia.url); }} className="absolute top-1.5 right-1.5 sm:top-4 sm:right-4 rounded-xl z-20 flex items-center justify-center w-11 h-11 bg-black/60 backdrop-blur-md border border-white/25 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 [@media(any-pointer:coarse)]:!opacity-100 focus-visible:!opacity-100 focus-visible:ring-2 focus-visible:ring-orange-300 transition-colors duration-200 hover:bg-black/80"><Maximize className="w-5 h-5 text-white" /></button></> : <video ref={mainVideoRef} src={currentMedia.url} className="w-full h-full object-cover" controls controlsList="nodownload" autoPlay muted loop playsInline />}
+                {app.media?.length > 1 && <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between px-1.5 sm:px-4 pointer-events-none z-20"><button onClick={(e) => {e.stopPropagation(); setActiveMedia((activeMedia - 1 + app.media.length) % app.media.length);}} className="rounded-full text-white pointer-events-auto hover:text-orange-300 flex items-center justify-center w-11 h-11 bg-black/60 backdrop-blur-md border border-white/25 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 [@media(any-pointer:coarse)]:!opacity-100 focus-visible:!opacity-100 focus-visible:ring-2 focus-visible:ring-orange-300 transition-colors duration-200 hover:bg-black/80"><ChevronLeft className="w-8 h-8" /></button><button onClick={(e) => {e.stopPropagation(); setActiveMedia((activeMedia + 1) % app.media.length);}} className="rounded-full text-white pointer-events-auto hover:text-orange-300 flex items-center justify-center w-11 h-11 bg-black/60 backdrop-blur-md border border-white/25 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 [@media(any-pointer:coarse)]:!opacity-100 focus-visible:!opacity-100 focus-visible:ring-2 focus-visible:ring-orange-300 transition-colors duration-200 hover:bg-black/80"><ChevronRight className="w-8 h-8" /></button></div>}
               </div>
               
-              <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar scroll-smooth">{app.media?.map((m, idx) => <button type="button" key={idx} onClick={() => setActiveMedia(idx)} className={`relative w-28 h-16 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-all ${activeMedia === idx ? 'border-orange-500 scale-105 shadow-lg' : 'border-white/5 opacity-50 hover:opacity-100'}`}>{(m.type === 'video' || m.url?.match(/\.(mp4|webm|ogg|mov)$/i)) ? <><video src={`${m.url}#t=0.001`} className="w-full h-full object-cover" controlsList="nodownload" /><div className="absolute inset-0 flex items-center justify-center bg-black/40"><PlayCircle className="w-6 h-6 text-white" /></div></> : <img src={m.url} className="w-full h-full object-cover" />}</button>)}</div>
+              <div className="flex gap-4 overflow-x-auto px-1 pt-1 pb-4 custom-scrollbar scroll-smooth">{app.media?.map((m, idx) => <button type="button" key={idx} onClick={() => setActiveMedia(idx)} className={`relative w-28 h-16 flex-shrink-0 rounded-xl overflow-hidden border transition-[border-color,box-shadow,opacity] duration-300 ease-out ${activeMedia === idx ? 'border-orange-400 ring-2 ring-orange-400/30' : 'border-white/15 opacity-70 hover:border-orange-300/60 hover:opacity-100'}`}>{(m.type === 'video' || m.url?.match(/\.(mp4|webm|ogg|mov)$/i)) ? <><video src={`${m.url}#t=0.001`} className="w-full h-full object-cover" controlsList="nodownload" /><div className="absolute inset-0 flex items-center justify-center bg-black/40"><PlayCircle className="w-6 h-6 text-white" /></div></> : <img src={m.url} className="w-full h-full object-cover" />}</button>)}</div>
             </V8Reveal>
 
             <V8Reveal delay={0.2} direction="up">
-              <h1 className="text-[24px] md:text-[28px] font-black uppercase tracking-tighter mt-8 mb-4 border-l-[5px] border-orange-500 pl-5 italic leading-tight">{app.name}</h1>
-              <div className="flex mb-6"><div className="px-4 py-1.5 rounded-full bg-blue-600 text-white text-[8px] font-black uppercase tracking-[0.2em] shadow-xl">{app.category || 'AI ASSET'}</div></div>
+              <h1 className="text-2xl sm:text-3xl xl:text-[34px] 2xl:text-4xl break-words font-black uppercase tracking-tight mt-8 mb-4 border-l-[5px] border-orange-500 pl-5 italic leading-tight">{app.name}</h1>
+              <div className="flex mb-6"><div className="px-4 py-1.5 rounded-full bg-blue-600 text-white text-[11px] font-black uppercase tracking-[0.2em] shadow-xl">{app.category || 'AI ASSET'}</div></div>
               {app.headline && <p className="text-[18px] md:text-[22px] text-white font-black mb-10 border-l-[5px] border-orange-500 pl-5 italic leading-relaxed">{app.headline}</p>}
             </V8Reveal>
             
@@ -291,7 +291,7 @@ export default function SingleProductPage({ apps = [] }) {
             </V8Reveal>
           </div>
 
-          <div className="w-full lg:w-[35%] lg:sticky lg:top-40">
+          <div className="w-full lg:w-[38%] xl:w-[36%] lg:shrink-0 lg:sticky lg:top-40">
             <V8Reveal delay={0.2} direction="left">
               <div className="bg-[#0a0a0a] border border-white/10 rounded-[2.5rem] p-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
                 <img src={mojBaner} alt="Banner" className="w-full h-40 object-cover rounded-2xl mb-8 border border-white/5" />
@@ -335,19 +335,19 @@ export default function SingleProductPage({ apps = [] }) {
                     <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
 
                     <div className="absolute top-0 right-0 bg-orange-600 text-white text-[8px] font-black uppercase tracking-widest px-4 py-1.5 rounded-bl-xl z-20 shadow-lg">ONE-TIME PURCHASE 🌐</div>
-                    <p className="relative z-20 text-[10px] text-zinc-400 font-bold uppercase tracking-widest mb-4 mt-2 flex items-center justify-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shadow-[0_0_10px_rgba(34,197,94,0.8)]"></span> Secure Digital Checkout</p>
+                    <p className="relative z-20 text-[11px] text-zinc-300 font-bold uppercase tracking-widest mb-4 mt-2 flex items-center justify-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shadow-[0_0_10px_rgba(34,197,94,0.8)]"></span> Secure Digital Checkout</p>
                     
-                    <div className="relative z-20 flex justify-center gap-2 mb-6">
-                        <span className="bg-white/5 border border-white/10 text-zinc-400 text-[9px] px-2 py-1 rounded uppercase font-black tracking-widest">16:9</span>
-                        <span className="bg-white/5 border border-white/10 text-zinc-400 text-[9px] px-2 py-1 rounded uppercase font-black tracking-widest">9:16</span>
-                        <span className="bg-white/5 border border-white/10 text-zinc-400 text-[9px] px-2 py-1 rounded uppercase font-black tracking-widest">21:9</span>
+                    <div className="relative z-20 flex flex-wrap justify-center gap-2 mb-6">
+                        <span className="bg-white/5 border border-white/10 text-zinc-200 text-[11px] px-2 py-1 rounded uppercase font-black tracking-widest">16:9</span>
+                        <span className="bg-white/5 border border-white/10 text-zinc-200 text-[11px] px-2 py-1 rounded uppercase font-black tracking-widest">9:16</span>
+                        <span className="bg-white/5 border border-white/10 text-zinc-200 text-[11px] px-2 py-1 rounded uppercase font-black tracking-widest">21:9</span>
                     </div>
 
                     <div className="relative z-20 flex flex-col gap-3">
                       <button onClick={(e) => { e.preventDefault(); handlePaymentGlobal(`Standard Download - ${app.name}`, cenaStandard); }} className="w-full py-4 rounded-xl flex items-center justify-between px-5 bg-white/5 border border-white/10 hover:border-orange-500/50 hover:bg-orange-500/10 text-white font-black text-[11px] md:text-[12px] uppercase tracking-widest transition-all"><span className="flex items-center gap-2"><DownloadCloud className="w-4 h-4 text-orange-500" /> Standard Download</span><span className="text-orange-400">${cenaStandard}</span></button>
                       <button onClick={(e) => { e.preventDefault(); handlePaymentGlobal(`Premium Bundle - ${app.name}`, cenaPremium); }} className="w-full py-4 rounded-xl flex items-center justify-between px-5 bg-gradient-to-r from-orange-600/20 to-amber-600/20 border border-orange-500/40 hover:from-orange-600 hover:to-amber-600 text-white font-black text-[11px] md:text-[12px] uppercase tracking-widest transition-all shadow-[0_0_15px_rgba(234,88,12,0.2)] hover:shadow-[0_0_25px_rgba(234,88,12,0.6)]"><span className="flex items-center gap-2"><Award className="w-4 h-4 text-amber-400" /> Premium Bundle</span><span className="text-white drop-shadow-md">${cenaPremium}</span></button>
                     </div>
-                    <p className="relative z-20 text-[9px] text-zinc-500 uppercase tracking-widest mt-6 text-center leading-relaxed font-bold px-2">After checkout, the system will automatically unlock your instant digital download access here.</p>
+                    <p className="relative z-20 text-[11px] text-zinc-300 uppercase tracking-widest mt-6 text-center leading-relaxed font-bold px-2">After checkout, the system will automatically unlock your instant digital download access here.</p>
                   </div>
                 )}
               </div>
