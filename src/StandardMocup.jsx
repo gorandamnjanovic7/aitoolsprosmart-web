@@ -37,6 +37,7 @@ import {
   FullScreenLightbox,
   V10BuyerToolkitSection
 } from './dodatno/V10StockSharedUI';
+import { isV10AdminUser, useV10AntiTheftShield, V10AdminDownloadBtn } from './dodatno/V10AdminMediaGuard';
 import { trackV8Action } from './utils/analytics';
 import V10BeforeAfter150MP from './dodatno/V10BeforeAfter150MP';
 
@@ -229,6 +230,9 @@ export default function StandardMocup() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [isMigratingLinks, setIsMigratingLinks] = useState(false);
+
+  const isVerifiedAdmin = Boolean(isAdmin || isV10AdminUser(currentUser));
+  useV10AntiTheftShield(isVerifiedAdmin);
 
   const [checkoutData, setCheckoutData] = useState({ isOpen: false, id: '', name: '', price: 0, desc: '', previewUrl: '' });
   const [loginRequiredData, setLoginRequiredData] = useState({ isOpen: false, paket: null, name: '', price: 0, customPriceOverride: null });
@@ -742,7 +746,9 @@ export default function StandardMocup() {
                   <motion.img
                     src={paket.previewUrl}
                     alt={paket.nazivEn}
-                    className="w-full h-full object-cover transform-gpu will-change-transform"
+                    draggable={isVerifiedAdmin}
+                    onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+                    className="w-full h-full object-cover transform-gpu will-change-transform select-none"
                     animate={{ scale: [1, 1.05, 1] }}
                     transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
                   />
@@ -782,11 +788,22 @@ export default function StandardMocup() {
                         <motion.img
                           src={item.url}
                           alt={`Preview ${idx + 1}`}
-                          className="w-full h-full object-cover transform-gpu will-change-transform"
+                          draggable={isVerifiedAdmin}
+                          onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+                          className="w-full h-full object-cover transform-gpu will-change-transform select-none"
                           animate={{ scale: [1, 1.15, 1] }}
                           transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut', delay: (idx % 3) * 0.4 }}
                         />
                         <V10ScenePickButton compact selected={isSceneInMix(item.meta.uid)} onToggle={() => toggleSceneInMix(item.meta)} className="absolute top-1 left-1" />
+                        {isVerifiedAdmin && (
+                          <V10AdminDownloadBtn
+                            isAdmin={isVerifiedAdmin}
+                            url={item.url}
+                            filename={`V10_${(paket.nazivEn || 'Mockup').replace(/[^a-zA-Z0-9]+/g, '_')}_Thumb_${idx + 1}`}
+                            compact
+                            className="absolute top-1 right-1 z-30"
+                          />
+                        )}
                         <span className="absolute bottom-0.5 right-1 text-[8px] font-black text-amber-300 bg-black/80 px-1 rounded z-20">{item.meta.slotLabel}</span>
                       </div>
                     ))}
@@ -853,7 +870,11 @@ export default function StandardMocup() {
   else if (activeTab === 'uiux') seoTitle = '150MP Commercial Images Bundles | V10 Master Engine';
 
   return (
-    <div className="min-h-screen bg-[#121722] font-sans text-white relative transition-all duration-1000 ease-in-out">
+    <div
+      data-v10-protected="true"
+      onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+      className="min-h-screen bg-[#121722] font-sans text-white relative transition-all duration-1000 ease-in-out"
+    >
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDesc} />
@@ -891,6 +912,17 @@ export default function StandardMocup() {
             onSelectIndex={(newIdx) => setLightboxState(prev => ({ ...prev, currentIndex: newIdx }))}
             onClose={() => setLightboxState({ isOpen: false, images: [], currentIndex: 0, title: '', mixItemsMeta: [] })}
           />
+        )}
+        {lightboxState.isOpen && isVerifiedAdmin && lightboxState.images[lightboxState.currentIndex] && createPortal(
+          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[1000001]">
+            <V10AdminDownloadBtn
+              isAdmin={isVerifiedAdmin}
+              url={lightboxState.images[lightboxState.currentIndex]}
+              filename={`${lightboxState.title || 'Mockup'}_${lightboxState.currentIndex + 1}`}
+              className="px-4 py-2 text-xs"
+            />
+          </div>,
+          document.body
         )}
 
         <V10LiveBrandTesterModal
@@ -1015,7 +1047,11 @@ export default function StandardMocup() {
                   <div key={img.uid} onClick={() => openGalleryLightbox(showcase.map(x => x.src), idx, '150MP Billboard Showcase', metas)} className="relative rounded-3xl overflow-hidden border border-white/15 hover:border-emerald-400/60 transition-all cursor-zoom-in group shadow-2xl bg-[#171e2c]">
                     <div className={`absolute top-4 left-4 z-20 bg-[#121722]/85 backdrop-blur-md border px-3 py-1.5 rounded-lg ${img.colorClass}`}><span className="text-[9px] font-black uppercase tracking-widest">{img.badge}</span></div>
                     <V10ScenePickButton selected={isSceneInMix(img.uid)} onToggle={() => toggleSceneInMix(metas[idx])} className="absolute bottom-3 left-3" />
-                    <img src={img.src} alt={img.alt} className="w-full aspect-[16/9] object-cover group-hover:scale-105 transition-transform duration-700" />
+                    <img src={img.src} alt={img.alt}
+                      draggable={isVerifiedAdmin}
+                      onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+                      className="w-full aspect-[16/9] object-cover group-hover:scale-105 transition-transform duration-700 select-none"
+                    />
                   </div>
                 ))}
               </div>
@@ -1035,7 +1071,11 @@ export default function StandardMocup() {
                   <div key={img.uid} onClick={() => openGalleryLightbox(showcase.map(x => x.src), idx, '150MP Wall Mockup Showcase', metas)} className="relative rounded-3xl overflow-hidden border border-white/15 hover:border-blue-400/60 transition-all cursor-zoom-in group shadow-2xl bg-[#171e2c]">
                     <div className={`absolute top-4 left-4 z-20 bg-[#121722]/85 backdrop-blur-md border px-3 py-1.5 rounded-lg ${img.colorClass}`}><span className="text-[9px] font-black uppercase tracking-widest">{img.badge}</span></div>
                     <V10ScenePickButton selected={isSceneInMix(img.uid)} onToggle={() => toggleSceneInMix(metas[idx])} className="absolute bottom-3 left-3" />
-                    <img src={img.src} alt={img.alt} className="w-full aspect-[16/9] object-cover group-hover:scale-105 transition-transform duration-700" />
+                    <img src={img.src} alt={img.alt}
+                      draggable={isVerifiedAdmin}
+                      onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+                      className="w-full aspect-[16/9] object-cover group-hover:scale-105 transition-transform duration-700 select-none"
+                    />
                   </div>
                 ))}
               </div>
@@ -1089,13 +1129,21 @@ export default function StandardMocup() {
                       <div className="relative w-20 h-20 rounded-lg overflow-hidden border-2 border-[#ff6a00] group">
                         <span className="absolute top-0 left-0 bg-[#ff6a00] text-[#121722] text-[9px] font-black px-2 py-0.5 z-10">MAIN</span>
                         <button type="button" onClick={removeMainImage} className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 z-20 cursor-pointer"><X size={12} /></button>
-                        <img src={previewUrl} alt="Main" className="w-full h-full object-cover" />
+                        <img src={previewUrl} alt="Main"
+                          draggable={isVerifiedAdmin}
+                          onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+                          className="w-full h-full object-cover select-none"
+                        />
                       </div>
                     )}
                     {primeriUrls.map((url, idx) => (
                       <div key={idx} className="w-20 h-20 rounded-lg overflow-hidden border border-white/20 relative group">
                         <button type="button" onClick={() => removeThumbnail(idx)} className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 z-20 cursor-pointer"><X size={12} /></button>
-                        <img src={url} alt={`Preview ${idx}`} className="w-full h-full object-cover" />
+                        <img src={url} alt={`Preview ${idx}`}
+                          draggable={isVerifiedAdmin}
+                          onContextMenu={(e) => !isVerifiedAdmin && e.preventDefault()}
+                          className="w-full h-full object-cover select-none"
+                        />
                       </div>
                     ))}
                   </div>

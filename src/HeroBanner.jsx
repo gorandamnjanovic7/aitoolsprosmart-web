@@ -32,6 +32,7 @@ export const BANNER_DATA = [
   },
   { 
     video: "/videos/coffe.webm", 
+    poster: "/videos/coffe-poster.jpg",
     badge: "3D BEVERAGE & PRODUCT CINEMATOGRAPHY", 
     title: "OBSIDIAN BREW — LUXURY PACKAGING", 
     subtitle: "Hyper-realistic liquid splash dynamics, crystal ice refraction, and dark marble studio aesthetics engineered for high-converting commercial beverage campaigns.",
@@ -63,6 +64,8 @@ const HeroBanner = ({ setIsBannerHovered }) => {
   // Zvuk je odmah uključen (false)
   const [isMuted, setIsMuted] = useState(false); 
   const videoRefs = useRef([]);
+  const retriedVideos = useRef(new WeakSet());
+  const [retryCount, setRetryCount] = useState(0);
 
   const nextSlide = useCallback(() => {
     setActiveSlide(s => (s + 1) % (BANNER_DATA?.length || 1));
@@ -72,24 +75,75 @@ const HeroBanner = ({ setIsBannerHovered }) => {
     setActiveSlide(s => (s - 1 + (BANNER_DATA?.length || 1)) % (BANNER_DATA?.length || 1));
   }, []);
   
-  // Sinhronizacija videa
+  // Promena zvuka ne vraća video na početak.
   useEffect(() => {
-    videoRefs.current.forEach((vid, idx) => {
-      if (vid) {
-        if (idx === activeSlide) {
-          vid.currentTime = 0;
-          const playPromise = vid.play();
-          if (playPromise !== undefined) {
-             playPromise.catch(error => {
-                console.log("Pretraživač blokira autoplay sa zvukom. Čeka se interakcija korisnika.", error);
-             });
-          }
-        } else {
-          vid.pause();
-        }
-      }
-    });
+    const vid = videoRefs.current[activeSlide];
+    if (!vid) return;
+    if (vid.currentTime > 0) vid.currentTime = 0;
+    return () => vid.pause();
   }, [activeSlide]);
+
+  useEffect(() => {
+    const vid = videoRefs.current[activeSlide];
+    if (!vid) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const reportFailure = error => {
+      if (!signal.aborted && error.name !== 'AbortError') {
+        console.warn('HeroBanner: reprodukcija nije uspela', vid.currentSrc || vid.src, error);
+      }
+    };
+
+    const play = async () => {
+      vid.muted = isMuted;
+      try {
+        await vid.play();
+      } catch (error) {
+        if (signal.aborted) return;
+        if (error.name !== 'NotAllowedError') throw error;
+
+        // Privremeno utišaj samo ovaj video, bez promene korisničkog izbora.
+        vid.muted = true;
+        if (!isMuted) {
+          const restoreSound = () => {
+            controller.abort();
+            vid.muted = false;
+            if (vid.paused && !vid.ended) {
+              vid.play().catch(err => console.warn('HeroBanner: nastavak reprodukcije nije uspeo', err));
+            }
+          };
+          window.addEventListener('pointerdown', restoreSound, { once: true, signal });
+          window.addEventListener('keydown', restoreSound, { once: true, signal });
+        }
+        await vid.play();
+      }
+    };
+
+    play().catch(reportFailure);
+    return () => controller.abort();
+  }, [activeSlide, isMuted, retryCount]);
+
+  const handleVideoError = event => {
+    const vid = event.currentTarget;
+    const active = vid === videoRefs.current[activeSlide];
+    const stalled = event.type === 'stalled';
+    if (stalled && (!active || vid.networkState !== vid.NETWORK_LOADING ||
+        vid.readyState >= vid.HAVE_FUTURE_DATA)) return;
+
+    const { error, networkState, readyState } = vid;
+    const retry = (stalled || error?.code === 2) && !retriedVideos.current.has(vid);
+    console.warn('HeroBanner: problem sa učitavanjem videa', {
+      src: vid.currentSrc || vid.src, event: event.type, code: error?.code,
+      message: error?.message, networkState, readyState, retry,
+    });
+
+    if (retry) {
+      retriedVideos.current.add(vid);
+      vid.load();
+      if (active) setRetryCount(count => count + 1);
+    }
+  };
 
   const handleMouseEnter = () => { 
     setIsHovered(true); 
@@ -114,9 +168,12 @@ const HeroBanner = ({ setIsBannerHovered }) => {
           <div key={idx} className={`absolute inset-0 transition-opacity duration-1000 ${idx === activeSlide ? 'opacity-100' : 'opacity-0'} z-0 flex items-center justify-center`}>
             {item.video && (
               <video 
-                ref={el => videoRefs.current[idx] = el}
-                src={item.video} 
-                autoPlay 
+                ref={el => { videoRefs.current[idx] = el; }}
+                src={item.video}
+                poster={item.poster || undefined}
+                preload={idx === activeSlide ? 'auto' : 'metadata'}
+                onError={handleVideoError}
+                onStalled={handleVideoError}
                 playsInline
                 muted={isMuted}
                 onEnded={nextSlide}
