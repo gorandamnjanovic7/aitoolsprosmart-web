@@ -61,8 +61,7 @@ const HeroBanner = ({ setIsBannerHovered }) => {
   const [activeSlide, setActiveSlide] = useState(0); 
   const [isHovered, setIsHovered] = useState(false);
   
-  // Zvuk je odmah uključen (false)
-  const [isMuted, setIsMuted] = useState(false); 
+  const [isMuted, setIsMuted] = useState(true);
   const videoRefs = useRef([]);
   const retriedVideos = useRef(new WeakSet());
   const [retryCount, setRetryCount] = useState(0);
@@ -95,32 +94,8 @@ const HeroBanner = ({ setIsBannerHovered }) => {
       }
     };
 
-    const play = async () => {
-      vid.muted = isMuted;
-      try {
-        await vid.play();
-      } catch (error) {
-        if (signal.aborted) return;
-        if (error.name !== 'NotAllowedError') throw error;
-
-        // Privremeno utišaj samo ovaj video, bez promene korisničkog izbora.
-        vid.muted = true;
-        if (!isMuted) {
-          const restoreSound = () => {
-            controller.abort();
-            vid.muted = false;
-            if (vid.paused && !vid.ended) {
-              vid.play().catch(err => console.warn('HeroBanner: nastavak reprodukcije nije uspeo', err));
-            }
-          };
-          window.addEventListener('pointerdown', restoreSound, { once: true, signal });
-          window.addEventListener('keydown', restoreSound, { once: true, signal });
-        }
-        await vid.play();
-      }
-    };
-
-    play().catch(reportFailure);
+    vid.muted = isMuted;
+    vid.play().catch(reportFailure);
     return () => controller.abort();
   }, [activeSlide, isMuted, retryCount]);
 
