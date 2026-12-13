@@ -243,24 +243,24 @@ export default function HomePage({ apps = [] }) {
     <div className="min-h-screen bg-[#050505] text-white">
       <Helmet>
         <title>Visionary Factory V10 | 150MP Commercial Visuals, OOH Mockups &amp; Enterprise UI Systems</title>
-        <meta
-          name="description"
-          content="100% IP-safe 150MP Ultra-Print commercial visual archives, executive billboard and architectural wall mockups, and bespoke React UI/UX design systems for agencies and studios."
-        />
+        <meta name="description" content="100% IP-safe 150MP Ultra-Print commercial visual archives, executive billboard and architectural wall mockups, and bespoke React UI/UX design systems for agencies and studios." />
         <meta name="thumbnail" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-        <meta
-          property="og:title"
-          content="Visionary Factory V10 | 150MP Commercial Stock, OOH Mockups &amp; UI/UX Systems"
-        />
-        <meta
-          property="og:description"
-          content="Unmarked, 100% IP-safe 150MP Master Print &amp; 4K commercial visual vaults, architectural &amp; billboard mockups, and turnkey B2B digital interfaces."
-        />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-        <meta property="og:url" content="https://aitoolsprosmart.com/" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
         <link rel="canonical" href="https://aitoolsprosmart.com/" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Visionary Factory V10" />
+        <meta property="og:title" content="Visionary Factory V10 | 150MP Commercial Stock, OOH Mockups &amp; UI/UX Systems" />
+        <meta property="og:description" content="Unmarked, 100% IP-safe 150MP Master Print &amp; 4K commercial visual vaults, architectural &amp; billboard mockups, and turnkey B2B digital interfaces." />
+        <meta property="og:url" content="https://aitoolsprosmart.com/" />
+        <meta property="og:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
+        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Visionary Factory V10 commercial visuals and UI design systems" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Visionary Factory V10 | 150MP Commercial Stock, OOH Mockups &amp; UI/UX Systems" />
+        <meta name="twitter:description" content="Unmarked, 100% IP-safe 150MP Master Print &amp; 4K commercial visual vaults, architectural &amp; billboard mockups, and turnkey B2B digital interfaces." />
+        <meta name="twitter:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
       </Helmet>
 
       {/* 1. GLAVNI 150MP B2B HERO */}

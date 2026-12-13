@@ -249,7 +249,54 @@ export default function SingleProductPage({ apps = [] }) {
   };  
   return (
     <div className="bg-[#050505] pt-32 pb-32 px-6 font-sans text-white text-left relative">
-      <Helmet><title>{app.name} | V8 FACTORY</title></Helmet>
+      <Helmet>
+        {(() => {
+          const name = (typeof app?.name === 'string' && app.name.trim()) || 'Commercial Design Assets';
+          const title = name + ' | V8 FACTORY';
+          const description = [app?.description, app?.headline]
+            .find(value => typeof value === 'string' && value.trim())
+            ?.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180)
+            || 'Explore ' + name + ' and review product details and licensing options from Visionary Factory V10.';
+          const origin = 'https://aitoolsprosmart.com';
+          const key = id ?? app?.id;
+          const url = key != null && String(key).trim() ? origin + '/app/' + encodeURIComponent(String(key)) : origin + '/';
+          const fallback = origin + '/og-cover-v10.jpg';
+          const media = Array.isArray(app?.media) ? app.media : [];
+          let preview = fallback;
+          for (const item of media) {
+            if (item?.type === 'video' || typeof item?.url !== 'string' || !item.url.trim()) continue;
+            try {
+              const candidate = new URL(item.url.trim(), origin);
+              if (candidate.origin !== origin || candidate.username || candidate.password ||
+                  candidate.pathname === '/' || /\.(mp4|webm|ogg|mov|m4v)$/i.test(candidate.pathname)) continue;
+              preview = candidate.href;
+              break;
+            } catch {
+              continue;
+            }
+          }
+          return [
+            <title key="title">{title}</title>,
+            <meta key="description" name="description" content={description} />,
+            <link key="canonical" rel="canonical" href={url} />,
+            <meta key="og:type" property="og:type" content="website" />,
+            <meta key="og:site_name" property="og:site_name" content="Visionary Factory V10" />,
+            <meta key="og:title" property="og:title" content={title} />,
+            <meta key="og:description" property="og:description" content={description} />,
+            <meta key="og:url" property="og:url" content={url} />,
+            <meta key="og:image" property="og:image" content={preview} />,
+            <meta key="og:image:secure_url" property="og:image:secure_url" content={preview} />,
+            preview === fallback && <meta key="og:image:type" property="og:image:type" content="image/jpeg" />,
+            preview === fallback && <meta key="og:image:width" property="og:image:width" content="1200" />,
+            preview === fallback && <meta key="og:image:height" property="og:image:height" content="630" />,
+            <meta key="og:image:alt" property="og:image:alt" content={preview === fallback ? 'Visionary Factory V10' : name} />,
+            <meta key="twitter:card" name="twitter:card" content="summary_large_image" />,
+            <meta key="twitter:title" name="twitter:title" content={title} />,
+            <meta key="twitter:description" name="twitter:description" content={description} />,
+            <meta key="twitter:image" name="twitter:image" content={preview} />,
+          ];
+        })()}
+      </Helmet>
       
       <div className="max-w-7xl 2xl:max-w-[1480px] mx-auto">
         <button onClick={() => navigate('/')} className="text-zinc-400 hover:text-white flex items-center gap-2 mb-10 uppercase text-[10px] font-black tracking-widest transition-all"><ChevronLeft className="w-4 h-4" /> Go Back</button>

@@ -17,6 +17,23 @@ export default function Portfolio() {
     <div className="min-h-screen font-sans text-white relative pt-28 pb-24 px-6 overflow-hidden bg-black">
       <Helmet>
         <title>Corporate Portfolio & Documents | V8 Smart</title>
+        <meta name="description" content="Explore the V8 Smart corporate portfolio, browse selected projects on Behance and review company documents for your next creative partnership." />
+        <link rel="canonical" href="https://aitoolsprosmart.com/portfolio" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Visionary Factory V10" />
+        <meta property="og:title" content="Corporate Portfolio & Documents | V8 Smart" />
+        <meta property="og:description" content="Explore the V8 Smart corporate portfolio, browse selected projects on Behance and review company documents for your next creative partnership." />
+        <meta property="og:url" content="https://aitoolsprosmart.com/portfolio" />
+        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-portfolio.jpg" />
+        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-portfolio.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="675" />
+        <meta property="og:image:alt" content="Jewelry photography from the corporate portfolio" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Corporate Portfolio & Documents | V8 Smart" />
+        <meta name="twitter:description" content="Explore the V8 Smart corporate portfolio, browse selected projects on Behance and review company documents for your next creative partnership." />
+        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-portfolio.jpg" />
       </Helmet>
 
       {/* 🔥 GLOBALNA VERTIKALNA VIDEO POZADINA (SADA U BOJI) 🔥 */}

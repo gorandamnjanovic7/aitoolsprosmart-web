@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { FileText, Download, ShieldCheck, Globe, Loader2, Play, Layers, Cpu, Zap, LayoutTemplate, Image as ImageIcon, PenTool, CreditCard, RotateCcw } from 'lucide-react';
 import LoginRequiredModal from './LoginRequiredModal'; 
@@ -396,6 +397,26 @@ const V10PdfTranslator = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#02040a] via-[#050914] to-[#02040a] pt-12 pb-24 px-4 sm:px-6 relative overflow-hidden">
+      <Helmet>
+        <title>AI PDF Translation for Publishers and Engineering Teams | Visionary Factory V10</title>
+        <meta name="description" content="Translate PDF documents of up to 1,000 pages with AI while preserving page layouts, technical illustrations and graphics." />
+        <link rel="canonical" href="https://aitoolsprosmart.com/pdf-translator" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Visionary Factory V10" />
+        <meta property="og:title" content="AI PDF Translation for Publishers and Engineering Teams | Visionary Factory V10" />
+        <meta property="og:description" content="Translate PDF documents of up to 1,000 pages with AI while preserving page layouts, technical illustrations and graphics." />
+        <meta property="og:url" content="https://aitoolsprosmart.com/pdf-translator" />
+        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-pdf-translator.jpg" />
+        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-pdf-translator.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="675" />
+        <meta property="og:image:alt" content="Abstract fluid artwork for AI PDF Translator" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="AI PDF Translation for Publishers and Engineering Teams | Visionary Factory V10" />
+        <meta name="twitter:description" content="Translate PDF documents of up to 1,000 pages with AI while preserving page layouts, technical illustrations and graphics." />
+        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-pdf-translator.jpg" />
+      </Helmet>
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none"></div>
 
       <div className="max-w-[1600px] mx-auto relative z-10">

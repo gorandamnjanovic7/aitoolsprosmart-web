@@ -858,6 +858,21 @@ export default function StandardMocup() {
         <title>{seoTitle}</title>
         <meta name="description" content={seoDesc} />
         <link rel="canonical" href="https://aitoolsprosmart.com/standard-mockup" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Visionary Factory V10" />
+        <meta property="og:title" content={seoTitle} />
+        <meta property="og:description" content={seoDesc} />
+        <meta property="og:url" content="https://aitoolsprosmart.com/standard-mockup" />
+        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-stock-vault-1.jpg" />
+        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-stock-vault-1.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="675" />
+        <meta property="og:image:alt" content="Diamond imagery for commercial mockups" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={seoTitle} />
+        <meta name="twitter:description" content={seoDesc} />
+        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-stock-vault-1.jpg" />
       </Helmet>
 
       {activeTab === 'ultra3' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 opacity-35" src="/vertical_trece_dugme.mp4" />)}

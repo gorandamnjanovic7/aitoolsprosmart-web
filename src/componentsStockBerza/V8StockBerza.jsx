@@ -873,6 +873,22 @@ const V8StockBerzaBase = () => {
         <html lang="en" />
         <title>{seoTitle}</title>
         <meta name="description" content={seoDesc} />
+        <link rel="canonical" href="https://aitoolsprosmart.com/stock" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Visionary Factory V10" />
+        <meta property="og:title" content={seoTitle} />
+        <meta property="og:description" content={seoDesc} />
+        <meta property="og:url" content="https://aitoolsprosmart.com/stock" />
+        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-stock-vault-1.jpg" />
+        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-stock-vault-1.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="675" />
+        <meta property="og:image:alt" content="Diamond photography from Stock Vault I" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={seoTitle} />
+        <meta name="twitter:description" content={seoDesc} />
+        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-stock-vault-1.jpg" />
       </Helmet>
 
       <div className="relative z-10 pt-28 px-4 sm:px-6 max-w-[1600px] mx-auto">
