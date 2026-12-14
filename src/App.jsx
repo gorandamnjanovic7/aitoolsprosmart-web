@@ -55,7 +55,7 @@ import V8NeuralForge from './V8NeuralForge';
 import V8RawRealityEngine from './V8RawRealityEngine';
 import SaaSProtocolPage from './SaaSProtocolPage';
 import StandardMocup from './StandardMocup';
-import V10PdfTranslator from './pdf/V10PdfTranslator';
+import V10PdfTranslator from './apps/pdf/V10PdfTranslator';
 
 // 🔥 SHOWCASE (aiagents folder) 🔥
 import AIAgentsShowcase from './aiagents/AIAgentsShowcase';
@@ -135,6 +135,8 @@ import V10HermesConcierge from "./hermes/V10HermesConcierge";
 
 //novi web
 import LuxuryShowcasesHub from './web/LuxuryShowcasesHub';
+
+const ClientVault = React.lazy(() => import('./apps/v10-client-vault/App'));
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
@@ -530,8 +532,8 @@ function AppContent({ appsData, refreshData }) {
   const entryTime = useRef(Date.now());
   const [authVersion, setAuthVersion] = useState(0); 
   const [notification, setNotification] = useState(null);
-  const [checkoutData, setCheckoutData] = useState({ isOpen: false, name: '', price: '', zipLink: '' });
-  const [loginRequiredData, setLoginRequiredData] = useState({ isOpen: false, name: '', price: '', zipLink: '' });
+  const [checkoutData, setCheckoutData] = useState({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
+  const [loginRequiredData, setLoginRequiredData] = useState({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
   const [isDesktop, setIsDesktop] = useState(true);
   const isPublicMenuRoute = location.pathname.startsWith('/m/');
 
@@ -542,26 +544,45 @@ function AppContent({ appsData, refreshData }) {
     return () => window.removeEventListener('resize', checkScreen);
   }, []);
 
-  const openSecureCheckout = useCallback((productName, price, zipLink = '') => {
-    playV8Sound('checkout'); 
-    setCheckoutData({ isOpen: true, name: productName, price, zipLink });
+  const normalizeCheckoutArgs = useCallback((productOrObj, price, zipLink = '', paketId = null) => {
+    if (productOrObj && typeof productOrObj === 'object') {
+      return {
+        name: productOrObj.name || productOrObj.title || 'V10 Package',
+        price: productOrObj.price ?? price ?? '',
+        zipLink: productOrObj.zipLink || zipLink || '',
+        paketId: productOrObj.paketId || productOrObj.id || paketId || null
+      };
+    }
+    return {
+      name: productOrObj || 'V10 Package',
+      price: price ?? '',
+      zipLink: zipLink || '',
+      paketId: paketId || null
+    };
   }, []);
 
-  const handleOpenCheckout = useCallback((productName, price, zipLink = '') => {
+  const openSecureCheckout = useCallback((productName, price, zipLink = '', paketId = null) => {
+    playV8Sound('checkout');
+    const normalized = normalizeCheckoutArgs(productName, price, zipLink, paketId);
+    setCheckoutData({ isOpen: true, ...normalized });
+  }, [normalizeCheckoutArgs]);
+
+  const handleOpenCheckout = useCallback((productName, price, zipLink = '', paketId = null) => {
+    const normalized = normalizeCheckoutArgs(productName, price, zipLink, paketId);
     const userNow = auth.currentUser;
     if (!userNow) {
-      setLoginRequiredData({ isOpen: true, name: productName, price, zipLink });
+      setLoginRequiredData({ isOpen: true, ...normalized });
       return;
     }
-    openSecureCheckout(productName, price, zipLink);
-  }, [openSecureCheckout]);
+    openSecureCheckout(normalized);
+  }, [normalizeCheckoutArgs, openSecureCheckout]);
 
   const handleCloseCheckout = useCallback(() => {
-    setCheckoutData({ isOpen: false, name: '', price: '', zipLink: '' });
+    setCheckoutData({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
   }, []);
 
   const handleCloseLoginRequired = useCallback(() => {
-    setLoginRequiredData({ isOpen: false, name: '', price: '', zipLink: '' });
+    setLoginRequiredData({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
   }, []);
 
   useEffect(() => {
@@ -778,6 +799,7 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/ai-agents" element={<V8PageWrapper><AIAgentsShowcase /></V8PageWrapper>} />
               <Route path="/ui-ux" element={<V8PageWrapper><UiUxHub /></V8PageWrapper>} />
               <Route path="/pdf-translator" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />
+              <Route path="/apps/pdf" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />
               <Route path="/ui-ux/vault" element={<V8PageWrapper><VaultGrid /></V8PageWrapper>} />
               <Route path="/ui-ux/showcases" element={<V8PageWrapper><LuxuryShowcasesHub openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
               <Route path="/ui-ux/commercial" element={<V8PageWrapper><CommercialOps /></V8PageWrapper>} /> 
@@ -805,13 +827,19 @@ function AppContent({ appsData, refreshData }) {
           packageName={loginRequiredData.name}
           price={loginRequiredData.price}
           onLoginSuccess={() => {
-            openSecureCheckout(loginRequiredData.name, loginRequiredData.price, loginRequiredData.zipLink);
+            openSecureCheckout(
+              loginRequiredData.name,
+              loginRequiredData.price,
+              loginRequiredData.zipLink,
+              loginRequiredData.paketId
+            );
           }}
         />
         <AnimatePresence>
           {checkoutData.isOpen && (
             <V8SecureCheckout 
               isOpen={checkoutData.isOpen}
+              paketId={checkoutData.paketId}
               productName={checkoutData.name} 
               price={checkoutData.price} 
               zipLink={checkoutData.zipLink}
@@ -829,7 +857,7 @@ function AppContent({ appsData, refreshData }) {
   );
 }
 
-export default function App() {
+function Platform() {
   const [appsData, setAppsData] = useState([]);
   const refreshData = useCallback(async () => {
     try {
@@ -842,10 +870,24 @@ export default function App() {
     }
   }, []);
   useEffect(() => { refreshData(); }, [refreshData]);
+  return <AppContent appsData={appsData} refreshData={refreshData} />;
+}
+
+export default function App() {
+  // Keep proofing and client links independent of platform overlays and auth remounts.
+  const vault = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#070a10] text-white !cursor-default">Loading Client Vault…</div>}>
+      <ClientVault />
+    </React.Suspense>
+  );
   return (
     <HelmetProvider>
       <Router>
-        <AppContent appsData={appsData} refreshData={refreshData} />
+        <Routes>
+          <Route path="/apps/client-vault" element={vault} />
+          <Route path="/client-vault" element={vault} />
+          <Route path="*" element={<Platform />} />
+        </Routes>
       </Router>
     </HelmetProvider>
   );

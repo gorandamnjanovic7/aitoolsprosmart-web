@@ -9,6 +9,7 @@ import {
   Watch,
   Building2,
   Diamond,
+  Anchor,
   ArrowUpRight,
   Sparkles,
   Layers,
@@ -79,6 +80,27 @@ const SPOTLIGHT_PORTALS = [
     borderHover: 'hover:border-fuchsia-400',
     badgeClass: 'bg-emerald-400 text-slate-950',
     accentText: 'text-fuchsia-300'
+  },
+  {
+    id: 'superyachts',
+    code: 'PORTAL 04 // 60FPS LIVE',
+    category: 'SUPERYACHTS • 5 PORTALS',
+    title: 'Superyachts 60FPS Fleet (5 Portals)',
+    subtitle: '1,205 WebP 60fps Frames • 67 High-Res Visuals • 5 Scroll-Exploded Vessels',
+    price: 'From $490',
+    isExternalLive: true,
+    directUrl: '/web/superyachts/index.html',
+    btnLabel: 'Launch 60FPS Live Demo',
+    images: [
+      '/web/superyachts/preview.webp',
+      '/web/superyachts/preview-2.webp',
+      '/web/superyachts/gallery/aura-twilight/img_08.webp'
+    ],
+    icon: Anchor,
+    glow: 'from-sky-500/30 via-blue-500/15 to-transparent',
+    borderHover: 'hover:border-sky-400',
+    badgeClass: 'bg-emerald-400 text-slate-950',
+    accentText: 'text-sky-300'
   }
 ];
 
@@ -175,7 +197,7 @@ export default function HomeShowcaseSpotlight() {
             </h2>
 
             <p className="mt-3 text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-              Launch our standalone multi-page luxury websites directly below. Includes full React + Vite source code, static zero-server build, 600+ WebP scroll frames, and 100% watermark-free 4K/150MP visuals — ready for your brand or agency clients.
+              Launch our standalone multi-page luxury websites directly below. Includes full React + Vite source code, static zero-server build, 600–1,205+ WebP scroll frames, and 100% watermark-free 4K/150MP visuals — ready for your brand or agency clients.
             </p>
           </div>
 
@@ -191,8 +213,8 @@ export default function HomeShowcaseSpotlight() {
           </div>
         </div>
 
-        {/* 3 ANIMIRANE KARTICE: SATOVI, VILE, NAKIT */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* 4 ANIMIRANE KARTICE: SATOVI, VILE, NAKIT, SUPERJAHTE */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           {SPOTLIGHT_PORTALS.map((portal, index) => {
             const Icon = portal.icon;
 

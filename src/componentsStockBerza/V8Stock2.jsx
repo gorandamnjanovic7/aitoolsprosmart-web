@@ -772,17 +772,17 @@ const V8Stock2Base = () => {
           </div>
 
           {activeTabPreviewItems.length > 0 && (
-            <div className="mt-8 pt-6 border-t border-white/10 max-w-5xl mx-auto">
+            <div className="mt-8 pt-6 border-t border-white/10 w-full">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C5A059]">{currentTabInfo.shortLabel} — {activeTabPreviewItems.length}-IMAGE INSTANT WEBP PREVIEW STRIP</span>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1"><Search size={12} className="text-[#C5A059]" /> Click image for 3x/5x Loupe • Click &quot;+ Mix&quot; to add to Custom Vault</span>
               </div>
-              <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+              <div className={`w-full grid ${activeTabPreviewItems.length <= 10 ? 'grid-cols-5' : 'grid-cols-5 sm:grid-cols-10'} gap-2.5`} style={{ width: '100%' }}>
                 {activeTabPreviewItems.map((item, idx) => (
-                  <div key={item.uid} onClick={() => openGalleryLightbox(activeTabPreviewUrls, idx, `${currentTabInfo.shortLabel} — PREVIEW`)} className="aspect-square rounded-xl overflow-hidden border border-[#C5A059]/40 hover:border-[#F3E5AB] transition-colors duration-300 bg-[#0B0E14] cursor-zoom-in group relative">
-                    <img src={toFastWebp(item.url, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out select-none" />
+                  <div key={item.uid} onClick={() => openGalleryLightbox(activeTabPreviewUrls, idx, `${currentTabInfo.shortLabel} — PREVIEW`)} className="w-full aspect-square rounded-xl overflow-hidden border border-[#C5A059]/40 hover:border-[#F3E5AB] transition-colors duration-300 bg-[#0B0E14] cursor-zoom-in group relative">
+                    <img src={toFastWebp(item.url, 420)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out select-none" />
                     <V10ScenePickButton compact selected={isSceneInMix(item.uid)} onToggle={() => toggleSceneInMix({ uid: item.uid, storeSection: `STOCK II • ${currentTabInfo.shortLabel}`, paketId: item.paketId, paketTitle: item.paketTitle, volTitle: item.volTitle, slotLabel: item.slotLabel, imageUrl: toFastWebp(item.url, 500) })} className="absolute top-1 left-1" />
-                    <V10AdminDownloadBtn isAdmin={isAdmin} compact url={item.url} filename={`${item.paketTitle}_Strip_${idx + 1}`} className="absolute top-1 right-1" />
+                    <V10AdminDownloadBtn isAdmin={isAdmin} compact url={item.url} filename={`${item.paketTitle}_Strip_${idx + 1}`} className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity" />
                     <span className="absolute bottom-0.5 right-1 text-[9px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
                   </div>
                 ))}
@@ -992,7 +992,7 @@ const V8Stock2Base = () => {
                   <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#C5A059] mb-1.5">
                     Small Gallery Thumbnails ({Math.min(primeriUrls.length, adminSlotLimit)} / {adminSlotLimit} Slots)
                   </div>
-                  <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                  <div className={`w-full grid ${adminSlotLimit <= 10 ? 'grid-cols-5' : 'grid-cols-5 sm:grid-cols-10'} gap-2`} style={{ width: '100%' }}>
                     {Array.from({ length: adminSlotLimit }).map((_, idx) => {
                       const imgUrl = primeriUrls[idx];
                       return imgUrl ? (
@@ -1080,22 +1080,24 @@ const V8Stock2Base = () => {
 
               return (
                 <div key={paket.id} className={`bg-[#121722] border ${isCardEnt || cardSlotCount === 20 ? 'border-[#C5A059]/40' : 'border-white/10'} hover:border-[#C5A059]/90 rounded-[2rem] overflow-hidden shadow-[0_18px_48px_-18px_rgba(0,0,0,0.45)] transition-colors duration-300 ease-out flex flex-col h-full`}>
-                  <div className="p-4 sm:p-5 relative grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto_1fr_auto] bg-[#0D111A] border-b border-white/10">
-                    <div className="col-span-2 sm:col-span-1 row-start-1 self-start z-20 flex flex-wrap gap-1 mx-2 mt-2 sm:ml-3 sm:mt-3 sm:gap-2">
-                      {paket.volTitle && <span className="bg-gradient-to-r from-[#C5A059] to-[#E2C383] text-[#0B0E14] text-[10px] font-black uppercase tracking-widest inline-flex items-center min-h-6 sm:min-h-7 px-2 sm:px-3 py-1 leading-3 rounded-full backdrop-blur-md">{paket.volTitle}</span>}
-                      <span className="bg-[#0B0E14]/90 border border-white/15 text-[#F7F4EE] text-[10px] font-extrabold uppercase inline-flex items-center min-h-6 sm:min-h-7 px-2 sm:px-3 py-1 leading-3 rounded-full backdrop-blur-md">{paket.volume || '20x 150MP + 4K + WEBP'}</span>
-                    </div>
-                    <div className="col-span-2 row-start-2 sm:col-start-2 sm:col-span-1 sm:row-start-1 self-start justify-self-end z-20 flex items-center gap-1.5 mr-2 mt-1 sm:mr-3 sm:mt-3">
-                      <span className="bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[#F3E5AB] text-[10px] font-black uppercase inline-flex items-center min-h-6 sm:min-h-7 px-2 sm:px-3 py-1 leading-3 rounded-full backdrop-blur-md">150MP + 4K + WEBP</span>
-                      <V10AdminDownloadBtn
-                        isAdmin={isAdmin}
-                        url={paket.previewUrl}
-                        filename={`${paket.nazivEn || 'Vault2_Package'}_COVER`}
-                      />
-                    </div>
-
-                    <div onClick={() => { const vp = (paket.primeri || []).slice(0, cardSlotCount).filter(Boolean); openGalleryLightbox([paket.previewUrl, ...vp.filter(u => u !== paket.previewUrl)].filter(Boolean), 0, formatPaketDisplayTitle(paket)); }} className="col-span-2 col-start-1 row-start-1 row-span-3 w-full aspect-[16/9] rounded-2xl overflow-hidden cursor-zoom-in relative group border border-white/10 bg-[#080A0F]">
+                  <div className="p-4 sm:p-5 w-full bg-[#0D111A] border-b border-white/10" style={{ width: '100%' }}>
+                    <div onClick={() => { const vp = (paket.primeri || []).slice(0, cardSlotCount).filter(Boolean); openGalleryLightbox([paket.previewUrl, ...vp.filter(u => u !== paket.previewUrl)].filter(Boolean), 0, formatPaketDisplayTitle(paket)); }} className="w-full aspect-[16/9] rounded-2xl overflow-hidden cursor-zoom-in relative group border border-white/10 bg-[#080A0F]" style={{ width: '100%' }}>
                       <img src={toFastWebp(paket.previewUrl, 1200)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={formatPaketDisplayTitle(paket)} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out select-none" />
+
+                      <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 flex flex-wrap items-center gap-1.5 max-w-[68%] pointer-events-none">
+                        {paket.volTitle && <span className="bg-gradient-to-r from-[#C5A059] to-[#E2C383] text-[#0B0E14] text-[10px] font-black uppercase tracking-widest inline-flex items-center min-h-6 sm:min-h-7 px-2.5 sm:px-3 py-1 leading-3 rounded-full backdrop-blur-md shadow-md">{paket.volTitle}</span>}
+                        <span className="bg-[#0B0E14]/90 border border-white/15 text-[#F7F4EE] text-[10px] font-extrabold uppercase inline-flex items-center min-h-6 sm:min-h-7 px-2.5 sm:px-3 py-1 leading-3 rounded-full backdrop-blur-md shadow-md">{paket.volume || '20x 150MP + 4K + WEBP'}</span>
+                      </div>
+
+                      <div onClick={(e) => e.stopPropagation()} className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-30 flex items-center gap-1.5">
+                        <span className="hidden sm:inline-flex bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[#F3E5AB] text-[10px] font-black uppercase items-center min-h-7 px-3 py-1 leading-3 rounded-full backdrop-blur-md shadow-md pointer-events-none">150MP + 4K + WEBP</span>
+                        <V10AdminDownloadBtn
+                          isAdmin={isAdmin}
+                          url={paket.previewUrl}
+                          filename={`${paket.nazivEn || 'Vault2_Package'}_COVER`}
+                        />
+                      </div>
+
                       <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4 pointer-events-none">
                         <span className="px-3.5 py-1.5 rounded-full bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[10px] font-black uppercase tracking-widest text-[#F3E5AB] flex items-center gap-1.5"><Search size={13} className="text-[#C5A059]" /> Inspect + 3x/5x 150MP Loupe</span>
                       </div>
@@ -1105,25 +1107,25 @@ const V8Stock2Base = () => {
                       </button>
                     </div>
 
-                    <div className={`col-span-2 row-start-4 grid ${cardSlotCount === 20 ? 'grid-cols-5 sm:grid-cols-10' : 'grid-cols-5'} gap-2 mt-3`}>
+                    <div className={`w-full grid ${cardSlotCount === 20 ? 'grid-cols-5 sm:grid-cols-10' : 'grid-cols-5'} gap-2 mt-3.5`} style={{ width: '100%' }}>
                       {Array.from({ length: cardSlotCount }).map((_, idx) => {
                         const thumb = paket.primeri && paket.primeri[idx];
                         const slotMixUid = `stock2_${paket.id}_SLOT_${idx + 1}`;
                         return thumb ? (
-                          <div key={idx} onClick={() => { const vp = (paket.primeri || []).slice(0, cardSlotCount).filter(Boolean); openGalleryLightbox(vp, Math.max(0, vp.indexOf(thumb)), `${formatPaketDisplayTitle(paket)} — THUMBNAILS`); }} className="aspect-square rounded-xl overflow-hidden cursor-zoom-in border border-white/15 hover:border-[#F3E5AB] transition-colors duration-300 bg-[#080A0F] relative group">
-                            <img src={toFastWebp(thumb, 320)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Asset ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out select-none" />
+                          <div key={idx} onClick={() => { const vp = (paket.primeri || []).slice(0, cardSlotCount).filter(Boolean); openGalleryLightbox(vp, Math.max(0, vp.indexOf(thumb)), `${formatPaketDisplayTitle(paket)} — THUMBNAILS`); }} className="w-full aspect-square rounded-xl overflow-hidden cursor-zoom-in border border-white/15 hover:border-[#F3E5AB] transition-colors duration-300 bg-[#080A0F] relative group">
+                            <img src={toFastWebp(thumb, 420)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Asset ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out select-none" />
                             <V10ScenePickButton compact selected={isSceneInMix(slotMixUid)} onToggle={() => toggleSceneInMix({ uid: slotMixUid, storeSection: `STOCK II • ${matchedTab.shortLabel}`, paketId: paket.id, paketTitle: paket.nazivEn || 'Optical Campaign Vault', volTitle: paket.volTitle || '', slotLabel: `#${idx + 1}`, imageUrl: toFastWebp(thumb, 500) })} className="absolute top-1 left-1" />
                             <V10AdminDownloadBtn
                               isAdmin={isAdmin}
                               compact
                               url={thumb}
                               filename={`${paket.nazivEn || 'Vault2_Scene'}_${idx + 1}`}
-                              className="absolute top-1 right-1"
+                              className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
                             />
-                            <span className="absolute bottom-0.5 right-1 text-[9px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20">#{idx + 1}</span>
+                            <span className="absolute bottom-0.5 right-1 text-[9px] font-black text-[#F3E5AB] bg-black/75 px-1 rounded z-20 pointer-events-none">#{idx + 1}</span>
                           </div>
                         ) : (
-                          <div key={idx} onClick={() => isAdmin && startEditPaket(paket)} className="aspect-square rounded-xl border border-dashed border-white/10 bg-[#080A0F]/60 flex items-center justify-center text-slate-600"><span className="text-[9px] font-bold">#{idx + 1}</span></div>
+                          <div key={idx} onClick={() => isAdmin && startEditPaket(paket)} className="w-full aspect-square rounded-xl border border-dashed border-white/10 bg-[#080A0F]/60 flex items-center justify-center text-slate-600"><span className="text-[9px] font-bold">#{idx + 1}</span></div>
                         );
                       })}
                     </div>

@@ -73,6 +73,7 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
     groupTitle: 'NEW • 60fps Scroll-Exploded Luxury Web Portals',
     links: [
       { label: 'All 60fps Luxury Portals, Specs & Pricing ($490 / $990 / $1,990)', route: '/ui-ux/showcases', price: '$490 – $1,990' },
+      { label: 'LIVE DEMO: Superyachts 60FPS Fleet (5 Portals)', route: '/web/superyachts/index.html', price: 'LIVE • 60FPS' },
       { label: 'LIVE DEMO: Swiss Chronograph 60fps Watch Portal', route: '/web/watches/index.html', price: '60fps Live' },
       { label: 'LIVE DEMO: Signature Architectural Villas Portal', route: '/web/villas/index.html', price: '60fps Live' },
       { label: 'LIVE DEMO: Maison Lumière Levitating High Jewelry', route: '/web/jewelry/index.html', price: '60fps Live' }
@@ -234,6 +235,17 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
     keywords: '60fps jewelry nakit dijamanti diamond levitating maison lumiere'
   },
   {
+    id: 'showcase_60fps_superyachts',
+    categoryGroup: 'showcases',
+    type: '60FPS LIVE • 5-YACHT FLEET',
+    title: 'Superyachts 60FPS Fleet (5 Portals) — 1,205 WebP Frames',
+    price: '490.00 / $990 Turnkey',
+    route: '/ui-ux/showcases',
+    demoUrl: '/web/superyachts/index.html',
+    image: '/web/superyachts/preview.webp',
+    keywords: '60fps superyacht superyachts yacht yachts jahte fleet portals aura twilight nocturne royale solaris horizon azurea coast champagne sovereign'
+  },
+  {
     id: 'stock_berza_1',
     categoryGroup: 'stock',
     type: 'STOCK VAULT I • 150MP',
@@ -337,7 +349,7 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
 
 const QUICK_STARTER_CHIPS = [
   { label: '✨ 60fps Luxury Websites', prompt: 'Can you walk me through the new 60fps scroll-exploded luxury websites on /ui-ux/showcases?' },
-  { label: '⌚ Live Watch & Villa Demos', prompt: 'Show me the live 60fps demos for Watches, Villas, and High Jewelry and how customization works.' },
+  { label: '⚓ Live 60fps Yacht & Watch Demos', prompt: 'Show me the live 60fps demos for Superyachts 60FPS Fleet (5 Portals), Watches, Villas, and High Jewelry.' },
   { label: '🏙️ 150MP Mockups & Stock', prompt: 'I need ultra-sharp visuals and mockups for a brand campaign — what would you suggest?' },
   { label: '🤖 Custom AI Concierge', prompt: 'How does getting a custom AI assistant or automation agent on /ai-agents work?' }
 ];
@@ -365,6 +377,7 @@ function enrichCardThumbnail(asset) {
 
 function fallbackUnsplashForBrokenLocalWebp(asset) {
   const hay = `${asset.title || ''} ${asset.type || ''} ${asset.demoUrl || ''}`.toLowerCase();
+  if (hay.includes('yacht') || hay.includes('fleet')) return VISUAL_THUMBS.yachts;
   if (hay.includes('villa') || hay.includes('estate')) return VISUAL_THUMBS.villas;
   if (hay.includes('jewel') || hay.includes('diamond')) return VISUAL_THUMBS.diamonds;
   if (hay.includes('watch') || hay.includes('chronograph')) return VISUAL_THUMBS.watches;
@@ -373,7 +386,7 @@ function fallbackUnsplashForBrokenLocalWebp(asset) {
 
 function renderInteractiveMessageText(text, onNavigateAndClose) {
   if (!text) return null;
-  const routeRegex = /(https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_.-]+|\/(?:web\/(?:watches|villas|jewelry)\/index\.html|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux|stock-2|stock|standard-mockup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|enxance|neural-forge|raw-reality|master-60mp|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)\b)/gi;
+  const routeRegex = /(https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_.-]+|\/(?:web\/(?:watches|villas|jewelry|superyachts)\/index\.html|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux|stock-2|stock|standard-mockup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|enxance|neural-forge|raw-reality|master-60mp|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)\b)/gi;
 
   const parts = String(text).split(routeRegex);
 
@@ -425,18 +438,20 @@ function buildSmartConversationalResponse(userText) {
     };
   }
 
+  const byId = (id) => FULL_V10_ECOSYSTEM_INDEX.find((item) => item.id === id);
+
   // 2. Nova stranica /ui-ux/showcases i 60fps Scroll-Exploded luksuzni portali
-  if (/showcase|60fps|exploded|boomerang|portal|antigravity|sajt|website|watch|sat|satov|villa|vile|nekretnin|jewel|nakit|dijamant|diamond/i.test(lower)) {
+  if (/showcase|60fps|exploded|boomerang|portal|antigravity|sajt|website|watch|sat|satov|villa|vile|nekretnin|jewel|nakit|dijamant|diamond|superyacht|yacht|jaht|fleet|aura twilight|nocturne royale|solaris horizon|azurea coast|champagne sovereign/i.test(lower)) {
     return {
       reply: isSr
-        ? `Za to će ti se posebno svidjeti naši novi 60fps Scroll-Exploded luksuzni sajtovi na /ui-ux/showcases! Umjesto klasične statične stranice, dok posjetilac skroluje pokreće se glatka 3D animacija od 600+ frejmova (bez ikakvog mjesečnog troška za server).\n\nMožeš odmah uživo isprobati sva tri portala: satove na /web/watches/index.html, luksuzne vile na /web/villas/index.html i visoki nakit na /web/jewelry/index.html. Ako imaš svog programera, kompletan izvorni kod je $490, a ako želiš da naš tim sve brendira i postavi na tvoj domen po sistemu „ključ u ruke“, to je $990. Koja od ovih niša ti je najbliža?`
-        : `You should definitely check out our new 60fps Scroll-Exploded Luxury Portals on /ui-ux/showcases! Instead of a flat template, scrolling smoothly drives a 600+ frame interactive 3D product animation with $0/month static hosting.\n\nYou can test all three live right now: Swiss Watches at /web/watches/index.html, Architectural Villas at /web/villas/index.html, and High Jewelry at /web/jewelry/index.html. If your dev team wants the full React source code, it's $490 — or we can completely rebrand and launch it live on your domain for $990. Which style fits your brand best?`,
+        ? `Za to će ti se posebno svidjeti naši novi 60fps Scroll-Exploded luksuzni sajtovi na /ui-ux/showcases! Umjesto klasične statične stranice, dok posjetilac skroluje pokreće se glatka 3D animacija od 600–1,205+ WebP frejmova (bez ikakvog mjesečnog troška za server).\n\nMožeš odmah uživo isprobati sva četiri portala: Superyachts 60FPS Fleet (5 Portals) na /web/superyachts/index.html, satove na /web/watches/index.html, luksuzne vile na /web/villas/index.html i visoki nakit na /web/jewelry/index.html. Ako imaš svog programera, kompletan izvorni kod je $490, a ako želiš da naš tim sve brendira i postavi na tvoj domen po sistemu „ključ u ruke“, to je $990. Koja od ovih niša ti je najbliža?`
+        : `You should definitely check out our 60fps Scroll-Exploded Luxury Portals on /ui-ux/showcases! Instead of a flat template, scrolling smoothly drives a 600–1,205+ WebP frame interactive 3D showcase with $0/month static hosting.\n\nYou can launch all four live right now: Superyachts 60FPS Fleet (5 Portals) at /web/superyachts/index.html, Swiss Watches at /web/watches/index.html, Architectural Villas at /web/villas/index.html, and High Jewelry at /web/jewelry/index.html. Full React/Vite source + static build starts at $490, or we can completely rebrand and deploy it turnkey on your domain for $990. Which portal fits your brand best?`,
       assets: [
-        FULL_V10_ECOSYSTEM_INDEX[0],
-        FULL_V10_ECOSYSTEM_INDEX[1],
-        FULL_V10_ECOSYSTEM_INDEX[2],
-        FULL_V10_ECOSYSTEM_INDEX[3]
-      ].slice(0, 3),
+        byId('showcase_60fps_superyachts'),
+        byId('showcase_60fps_watches'),
+        byId('showcase_60fps_villas'),
+        byId('showcase_60fps_jewelry')
+      ].filter(Boolean),
       showQuoteButton: wantsQuote
     };
   }
@@ -447,7 +462,7 @@ function buildSmartConversationalResponse(userText) {
       reply: isSr
         ? `Ako želiš da vizuali izgledaju zaista skupo i čisto (bez tuđih vodenih žigova), na /standard-mockup imamo tri 150MP linije koje klijenti najviše vole — Wall & Signage mockupe za enterijere, ulične Billboarde i 3D Glass Plaque staklene plakete, dok su na /stock i /stock-2 kompletne 150MP kolekcije fotografija. Za kakvu kampanju ili prezentaciju ih spremaš?`
         : `If you want ultra-clean, high-impact visuals with zero watermarks, take a look at /standard-mockup for our 150MP Executive Wall, Urban Billboard, and 3D Glass Plaque mockups, paired with our 150MP photography vaults on /stock and /stock-2. What kind of brand or campaign are you styling?`,
-      assets: [FULL_V10_ECOSYSTEM_INDEX[6], FULL_V10_ECOSYSTEM_INDEX[8], FULL_V10_ECOSYSTEM_INDEX[4]],
+      assets: [byId('mockup_wall'), byId('mockup_glass_plaque'), byId('stock_berza_1')].filter(Boolean),
       showQuoteButton: wantsQuote
     };
   }
@@ -458,7 +473,7 @@ function buildSmartConversationalResponse(userText) {
       reply: isSr
         ? `Za video kampanje na /video-ads možeš ići na dvije varijante: ako ti treba nešto odmah danas, imamo gotove 4K pakete bez logotipa (od $79 za jedan video do $189 za Trio paket). A ako imaš konkretan svoj proizvod, samo nam pošalješ jednu sliku i kratak opis i režiramo custom 4K reklamu za 48–72h. Da li ti treba brzi sadržaj za društvene mreže ili spot baš za tvoj proizvod?`
         : `For motion campaigns on /video-ads, you have two easy paths: grab ready-to-use 4K unbranded packs right away ($79 single up to $189 Trio), or send us a photo of your actual product and we'll direct a bespoke 4K commercial in 48–72h. Are you planning social reels or a hero product launch?`,
-      assets: [FULL_V10_ECOSYSTEM_INDEX[9], FULL_V10_ECOSYSTEM_INDEX[10]],
+      assets: [byId('video_packs_trio_duo'), byId('video_bespoke_custom')].filter(Boolean),
       showQuoteButton: wantsQuote
     };
   }
@@ -469,7 +484,7 @@ function buildSmartConversationalResponse(userText) {
       reply: isSr
         ? `Na /ai-agents radimo kompletne White-Label AI sisteme sa izvornim kodom (uključujući i ovakvog AI savjetnika brendiranog za tvoj sajt, kao i autonomne B2B Lead Hunter agente), a na /pdf-translator možeš prevesti PDF kataloge i ugovore do 1.000 strana uz potpuno očuvan dizajn (prvih 5 strana možeš testirati besplatno). Šta bi ti najviše uštedjelo vrijeme u poslu?`
         : `Over on /ai-agents we build full source-code White-Label AI systems (including a custom-branded AI concierge just like me for your own domain, plus autonomous B2B lead hunters), while /pdf-translator translates up to 1,000-page PDFs keeping 100% of the original layout intact. Which side of automation are you exploring?`,
-      assets: [FULL_V10_ECOSYSTEM_INDEX[12], FULL_V10_ECOSYSTEM_INDEX[13]],
+      assets: [byId('ai_aurelia_leadhunter'), byId('ai_pdf_translator')].filter(Boolean),
       showQuoteButton: wantsQuote
     };
   }
@@ -478,7 +493,7 @@ function buildSmartConversationalResponse(userText) {
     reply: isSr
       ? `Tu sam da ti olakšam izbor — bilo da gledaš nove 60fps luksuzne sajtove na /ui-ux/showcases, 150MP fotografije i mockupe (/stock i /standard-mockup), 4K video spotove (/video-ads) ili AI agente (/ai-agents). Napiši mi u kojoj si industriji i šta ti je trenutno prioritet, pa ti odmah dajem konkretan savjet.`
       : `I'd love to help narrow things down for you — whether you're exploring our new 60fps scroll-exploded websites on /ui-ux/showcases, 150MP visuals & mockups (/stock, /standard-mockup), 4K motion ads (/video-ads), or custom AI systems (/ai-agents). What industry is your project in?`,
-    assets: [FULL_V10_ECOSYSTEM_INDEX[0], FULL_V10_ECOSYSTEM_INDEX[4]],
+    assets: [byId('showcases_60fps_hub'), byId('showcase_60fps_superyachts')].filter(Boolean),
     showQuoteButton: wantsQuote
   };
 }
@@ -962,7 +977,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                     type="text"
                     value={linkFilter}
                     onChange={(e) => setLinkFilter(e.target.value)}
-                    placeholder="Search 46+ pages (60fps, showcases, watch, villa, stock, pdf...)"
+                    placeholder="Search 47+ pages (60fps, superyachts, showcases, watch, villa, stock...)"
                     className="w-full bg-white/[0.04] border border-white/[0.1] focus:border-amber-300/60 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
                   />
                 </div>

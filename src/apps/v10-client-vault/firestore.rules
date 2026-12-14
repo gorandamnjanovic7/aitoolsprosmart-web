@@ -1,0 +1,283 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Merge the functions and matches below INSIDE the existing documents match.
+    // Do not replace the site's rules. Overlapping allow clauses are additive.
+    // Payment status and license grants must be maintained by trusted writers.
+    // The existing payment collections get no new read or write permissions here.
+
+    function cvStudio() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function cvGuest() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function cvOwns(room) {
+      return cvStudio() && room.ownerUid == request.auth.uid;
+    }
+
+    function cvRoomPath(id) {
+      return /databases/$(database)/documents/v10_vault_rooms/$(id);
+    }
+
+    function cvTrialPath(uid) {
+      return /databases/$(database)/documents/v10_vault_licenses/$(uid)/usage/trial;
+    }
+
+    function cvText(value, limit) {
+      return value is string && value.size() <= limit && value.trim().size() > 0;
+    }
+
+    function cvHttps(url) {
+      return url is string && url.size() <= 2048
+        && url.matches('https://[^/@?#\\s]+([/?#][^\\s]*)?');
+    }
+
+    function cvPaid(record) {
+      return record.get('isPaid', false) == true
+        || record.get('status', '') in ['PAID', 'ACTIVE', 'COMPLETED', 'PLAĆENO', 'PLACENO'];
+    }
+
+    function cvLicense(record) {
+      return record.get('active', true) != false && record.get('revoked', false) != true
+        && !(record.get('status', '') in ['REVOKED', 'CANCELED', 'CANCELLED', 'EXPIRED', 'REFUNDED'])
+        && (record.get('active', false) == true || record.get('pro', false) == true || cvPaid(record));
+    }
+
+    function cvOrder(source, orderId) {
+      let record = get(/databases/$(database)/documents/$(source)/$(orderId)).data;
+      return record.uid == request.auth.uid && cvPaid(record)
+        && record.paketId in ['v10-client-vault-studio', 'v10-client-vault-whitelabel'];
+    }
+
+    function cvPro(access) {
+      return (access.source == 'admin' && access.orderId == ''
+          && request.auth.token.email_verified == true
+          && request.auth.token.email.lower() in ['damnjanovicgoran7@gmail.com', 'aitoolsprosmart@gmail.com'])
+        || (access.source == 'license' && access.orderId == ''
+          && cvLicense(get(/databases/$(database)/documents/v10_vault_licenses/$(request.auth.uid)).data))
+        || (access.source in ['v8_paypal_requests', 'v8_payoneer_requests',
+              'v8_crypto_requests', 'v8_paypal_subscriptions']
+          && access.orderId is string && access.orderId.matches('[^/]{1,256}')
+          && cvOrder(access.source, access.orderId));
+    }
+
+    function cvPlan(id, pro) {
+      let access = getAfter(/databases/$(database)/documents/v10_vault_rooms/$(id)/private/access).data;
+      return pro ? cvPro(access) : (access.source == 'trial' && access.orderId == ''
+        && getAfter(cvTrialPath(request.auth.uid)).data.roomId == id);
+    }
+
+    function cvSession(id) {
+      let visit = get(/databases/$(database)/documents/v10_vault_rooms/$(id)/sessions/$(request.auth.uid)).data;
+      return visit.openedAt <= request.time && request.time < visit.openedAt + duration.value(12, 'h')
+        && visit.proof == get(/databases/$(database)/documents/v10_vault_rooms/$(id)/private/access).data.pinHash;
+    }
+
+    function cvClient(id, room) {
+      return cvGuest() && room.stage == 'live' && cvSession(id);
+    }
+
+    function cvCanRead(id, room) {
+      return cvOwns(room) || cvClient(id, room);
+    }
+
+    match /v10_vault_licenses/{uid} {
+      allow get: if cvStudio() && request.auth.uid == uid;
+      // Only a trusted service can grant a license. The user can reserve one trial slot.
+      match /usage/trial {
+        function cvReserve(slot) {
+          let room = getAfter(cvRoomPath(slot.roomId)).data;
+          return cvOwns(room) && !room.pro && room.stage == 'live' && room.createdAt == request.time;
+        }
+        function cvRelease(slot) {
+          let room = getAfter(cvRoomPath(slot.roomId)).data;
+          return cvOwns(room) && room.stage == 'archived';
+        }
+        allow get: if cvStudio() && request.auth.uid == uid;
+        allow create: if cvStudio() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['roomId'])
+          && request.resource.data.roomId.matches('[A-Za-z0-9]{20}')
+          && cvReserve(request.resource.data);
+        allow delete: if cvStudio() && request.auth.uid == uid && cvRelease(resource.data);
+      }
+    }
+
+    match /v10_vault_rooms/{roomId} {
+      function cvRoomData(r) {
+        return r.keys().hasOnly([
+            'agencyName', 'clientName', 'projectTitle', 'brandAccent', 'pro', 'ownerUid',
+            'amount', 'currency', 'paymentUrl', 'instructions', 'invoiceStatus', 'approval',
+            'assetCount', 'stage', 'revision', 'uploading', 'createdAt', 'updatedAt'
+          ])
+          && cvText(r.agencyName, 120) && cvText(r.clientName, 120) && cvText(r.projectTitle, 120)
+          && r.pro is bool && r.brandAccent.matches('#[0-9a-fA-F]{6}')
+          && (r.pro || r.brandAccent == '#e3bd7b')
+          && r.amount is number && r.amount >= 0 && r.amount <= 999999999
+          && r.currency in ['USD', 'EUR', 'GBP'] && (r.paymentUrl == '' || cvHttps(r.paymentUrl))
+          && r.instructions is string && r.instructions.size() <= 2000
+          && (r.amount == 0 || r.paymentUrl != '' || r.instructions.trim().size() > 0)
+          && r.assetCount is int && r.assetCount > 0 && r.assetCount <= (r.pro ? 25 : 3)
+          && r.uploading is bool && (!r.uploading || (r.pro && r.approval == null))
+          && (r.stage == 'live' || (r.pro && r.stage == 'draft'))
+          && r.revision is int && r.updatedAt == request.time;
+      }
+
+      function cvSlot(n) {
+        return ['', '1','2','3','4','5','6','7','8','9','10','11','12','13','14','15',
+          '16','17','18','19','20','21','22','23','24','25'][n];
+      }
+
+      function cvProofExists(n) {
+        let slot = cvSlot(n);
+        return existsAfter(/databases/$(database)/documents/v10_vault_rooms/$(roomId)/assets/$(slot));
+      }
+
+      // saveRoom appends up to six immutable proofs per transaction. Check only
+      // the new range, leaving room for the access document and license lookup.
+      function cvAppended(before, count) {
+        let added = count - before;
+        return added >= 0 && added <= 6
+          && (added < 1 || cvProofExists(before + 1))
+          && (added < 2 || cvProofExists(before + 2))
+          && (added < 3 || cvProofExists(before + 3))
+          && (added < 4 || cvProofExists(before + 4))
+          && (added < 5 || cvProofExists(before + 5))
+          && (added < 6 || cvProofExists(before + 6));
+      }
+
+      function cvArchive(changed, next) {
+        let slot = getAfter(cvTrialPath(request.auth.uid));
+        return changed.hasOnly(['stage', 'revision', 'updatedAt']) && next.stage == 'archived'
+          && (slot == null || slot.data.roomId != roomId)
+          && !existsAfter(/databases/$(database)/documents/v10_vault_rooms/$(roomId)/public/gate);
+      }
+
+      function cvPay(changed, prev, next) {
+        return changed.hasOnly(['invoiceStatus', 'revision', 'updatedAt'])
+          && prev.stage == 'live' && !prev.uploading && prev.invoiceStatus == 'UNPAID' && next.invoiceStatus == 'PAID'
+          && cvHttps(getAfter(/databases/$(database)/documents/v10_vault_room_secrets/$(roomId)).data.masterUrl);
+      }
+
+      function cvEdit(changed, prev, next) {
+        return changed.hasOnly(['agencyName', 'clientName', 'projectTitle', 'brandAccent', 'pro',
+            'amount', 'currency', 'paymentUrl', 'instructions', 'assetCount', 'stage', 'revision', 'uploading', 'updatedAt'])
+          && (prev.approval == null || !changed.hasAny(['clientName', 'projectTitle', 'assetCount']))
+          && (!prev.pro || next.pro) && (prev.stage == 'draft' || next.stage == 'live')
+          && cvRoomData(next) && cvPlan(roomId, next.pro) && cvAppended(prev.assetCount, next.assetCount);
+      }
+
+      function cvOwnerUpdate(prev, next) {
+        let changed = next.diff(prev).affectedKeys();
+        return cvOwns(prev) && prev.stage != 'archived'
+          && next.revision is int && next.revision == prev.revision + 1 && next.updatedAt == request.time
+          && (next.stage == 'archived' ? cvArchive(changed, next)
+            : (next.invoiceStatus != prev.invoiceStatus ? cvPay(changed, prev, next)
+              : cvEdit(changed, prev, next)));
+      }
+
+      function cvSign(prev, next) {
+        return cvClient(roomId, prev) && !prev.uploading && prev.approval == null && next.updatedAt == request.time
+          && next.diff(prev).affectedKeys().hasOnly(['approval', 'updatedAt'])
+          && next.approval.keys().hasOnly(['name', 'signedAt', 'revision'])
+          && cvText(next.approval.name, 120) && next.approval.signedAt == request.time
+          && next.approval.revision is int && next.approval.revision == prev.revision;
+      }
+
+      allow get: if cvCanRead(roomId, resource.data);
+      allow list: if cvOwns(resource.data);
+      allow create: if cvOwns(request.resource.data) && roomId.matches('[A-Za-z0-9]{20}')
+        && cvRoomData(request.resource.data) && request.resource.data.createdAt == request.time
+        && request.resource.data.revision == 1 && request.resource.data.invoiceStatus == 'UNPAID'
+        && request.resource.data.approval == null && cvPlan(roomId, request.resource.data.pro)
+        && cvAppended(0, request.resource.data.assetCount);
+      allow update: if cvOwnerUpdate(resource.data, request.resource.data)
+        || cvSign(resource.data, request.resource.data);
+
+      match /public/gate {
+        function cvGate(room, gate) {
+          return cvOwns(room) && room.stage == 'live' && room.updatedAt == request.time
+            && gate.keys().hasOnly(['agencyName', 'brandAccent'])
+            && gate.agencyName == room.agencyName && gate.brandAccent == room.brandAccent;
+        }
+        function cvRemoveGate(room) {
+          return cvOwns(room) && room.stage == 'archived';
+        }
+        allow get: if get(cvRoomPath(roomId)).data.stage == 'live';
+        allow create, update: if cvGate(getAfter(cvRoomPath(roomId)).data, request.resource.data);
+        allow delete: if cvRemoveGate(getAfter(cvRoomPath(roomId)).data);
+      }
+
+      match /private/access {
+        function cvAccess(room, data) {
+          return cvOwns(room) && room.stage != 'archived' && room.updatedAt == request.time
+            && data.keys().hasOnly(['pinHash', 'source', 'orderId'])
+            && data.pinHash.matches('[0-9a-f]{64}')
+            && (room.pro ? cvPro(data) : (data.source == 'trial' && data.orderId == ''));
+        }
+        allow get: if cvOwns(get(cvRoomPath(roomId)).data);
+        allow create, update: if cvAccess(getAfter(cvRoomPath(roomId)).data, request.resource.data);
+      }
+
+      match /sessions/{uid} {
+        allow create, update: if cvGuest() && request.auth.uid == uid
+          && get(cvRoomPath(roomId)).data.stage == 'live'
+          && request.resource.data.keys().hasOnly(['openedAt', 'proof'])
+          && request.resource.data.openedAt == request.time
+          && request.resource.data.proof == get(/databases/$(database)/documents/v10_vault_rooms/$(roomId)/private/access).data.pinHash;
+        allow delete: if cvGuest() && request.auth.uid == uid;
+      }
+
+      match /assets/{assetId} {
+        function cvProof(room, data) {
+          return cvOwns(room) && room.stage != 'archived' && room.approval == null
+            && room.updatedAt == request.time && data.slot is int && data.slot >= 1
+            && data.slot <= room.assetCount && assetId == cvSlot(data.slot)
+            && cvText(data.name, 120)
+            && ((data.keys().hasOnly(['slot', 'name', 'url']) && cvHttps(data.url))
+              || (data.keys().hasOnly(['slot', 'name', 'image']) && data.image is bytes
+                && data.image.size() > 0 && data.image.size() <= 650000));
+        }
+        allow read: if cvCanRead(roomId, get(cvRoomPath(roomId)).data);
+        allow create: if cvProof(getAfter(cvRoomPath(roomId)).data, request.resource.data);
+      }
+
+      match /comments/{commentId} {
+        function cvPin(room, data) {
+          return room.stage != 'archived' && room.approval == null
+            && ((cvOwns(room) && data.role == 'studio') || (cvClient(roomId, room) && data.role == 'client'))
+            && data.keys().hasOnly(['assetId', 'x', 'y', 'text', 'role', 'createdAt', 'reply', 'resolved'])
+            && data.assetId.matches('([1-9]|1[0-9]|2[0-5])')
+            && exists(/databases/$(database)/documents/v10_vault_rooms/$(roomId)/assets/$(data.assetId))
+            && data.x is number && data.x >= 0 && data.x <= 100
+            && data.y is number && data.y >= 0 && data.y <= 100
+            && cvText(data.text, 1200) && data.createdAt == request.time
+            && data.reply == '' && data.resolved == false;
+        }
+        function cvAnswer(room, data) {
+          return cvOwns(room) && room.stage != 'archived'
+            && data.diff(resource.data).affectedKeys().hasOnly(['reply', 'resolved'])
+            && data.reply is string && data.reply.size() <= 1200 && data.resolved is bool;
+        }
+        allow read: if cvCanRead(roomId, get(cvRoomPath(roomId)).data);
+        allow create: if cvPin(getAfter(cvRoomPath(roomId)).data, request.resource.data);
+        allow update: if cvAnswer(getAfter(cvRoomPath(roomId)).data, request.resource.data);
+      }
+    }
+
+    match /v10_vault_room_secrets/{roomId} {
+      function cvDelivery(room) {
+        return cvOwns(room) || (room.invoiceStatus == 'PAID' && cvClient(roomId, room));
+      }
+      function cvSaveDelivery(room, data) {
+        return cvOwns(room) && room.stage != 'archived' && room.updatedAt == request.time
+          && data.keys().hasOnly(['masterUrl'])
+          && ((data.masterUrl == '' && room.invoiceStatus == 'UNPAID') || cvHttps(data.masterUrl));
+      }
+      allow get: if cvDelivery(get(cvRoomPath(roomId)).data);
+      allow create, update: if cvSaveDelivery(getAfter(cvRoomPath(roomId)).data, request.resource.data);
+    }
+  }
+}

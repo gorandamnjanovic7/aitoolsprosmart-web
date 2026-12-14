@@ -38,6 +38,7 @@ const isFirebasePaymentConfirmed = (data) => {
 const V8SecureCheckout = ({
   isOpen,
   onClose,
+  portalTarget,
   paketId = null,
   productName,
   price,
@@ -308,6 +309,12 @@ const V8SecureCheckout = ({
             >
 
               <div className="w-full md:w-2/3 flex flex-col md:flex-row p-6 sm:p-8 md:p-10 gap-8">
+                {portalTarget && (
+                  <button type="button" aria-label="Close checkout" onClick={onClose}
+                    className="md:hidden self-end -mb-6 p-2 rounded-full bg-slate-100 text-slate-700">
+                    <X size={20} />
+                  </button>
+                )}
 
                 <div className="w-full md:w-1/2 flex flex-col">
                   <h2 className="text-slate-500 text-[11px] font-black uppercase tracking-widest mb-5 flex items-center gap-2">
@@ -718,7 +725,7 @@ const V8SecureCheckout = ({
         )}
       </AnimatePresence>
     </PayPalScriptProvider>,
-    document.body
+    portalTarget || document.body
   );
 };
 

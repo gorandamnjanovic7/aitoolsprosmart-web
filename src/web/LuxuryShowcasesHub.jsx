@@ -12,9 +12,20 @@ import { motion, AnimatePresence } from 'framer-motion';
 // ============================================================================
 // 1. KATALOG 60FPS STANDALONE SAJTOVA
 // ============================================================================
+// CLIENT DELIVERY .ZIP ARCHIVES (DO NOT PLACE LARGE .ZIP FILES IN public/ OR GIT):
+// For each READY NOW portal, V8SecureCheckout unlocks the download URL after verified
+// payment using this lookup priority:
+//   1. Firestore private vault doc: v8_stock_vault_links/{deliveryVaultId} -> { zipLink }
+//      (Recommended — keeps your Google Drive / Storj URL out of the public JS bundle)
+//   2. Fallback direct external cloud URL in `zipLink` below (Storj / Google Drive / R2)
 const SHOWCASES = [
   {
     id: 'watches',
+    deliveryVaultId: 'v10-60fps-watches',
+    // External delivery archive: WATCHES-60FPS-CLIENT-DELIVERY.zip (68.80 MB)
+    // Primary lookup: Firestore doc `v8_stock_vault_links/v10-60fps-watches` -> { zipLink }
+    // Guaranteed fallback below so paid buyers always unlock the download link immediately.
+    zipLink: 'https://drive.google.com/file/d/1qGDVYwVbE8WaMuMtzoPakFknC9Do3bXs/view?usp=sharing',
     badge: '60FPS BOOMERANG ENGINE • LIVE',
     category: 'HAUTE HORLOGERIE',
     title: 'Swiss Chronograph 60fps Exploded Portal',
@@ -32,6 +43,11 @@ const SHOWCASES = [
   },
   {
     id: 'villas',
+    deliveryVaultId: 'v10-60fps-villas',
+    // External delivery archive: VILLAS-60FPS-CLIENT-DELIVERY.zip (223.46 MB)
+    // Primary lookup: Firestore doc `v8_stock_vault_links/v10-60fps-villas` -> { zipLink }
+    // Guaranteed fallback below so paid buyers always unlock the download link immediately.
+    zipLink: 'https://drive.google.com/file/d/1QZwMYGBriviDZxdo9BQ80Gc75KFT4Jy4/view?usp=sharing',
     badge: 'ARCHITECTURAL PORTAL • LIVE',
     category: 'ULTRA-PRIME REAL ESTATE',
     title: 'Signature Estates & Architectural Villa Sanctuaries',
@@ -49,6 +65,11 @@ const SHOWCASES = [
   },
   {
     id: 'jewelry',
+    deliveryVaultId: 'v10-60fps-jewelry',
+    // External delivery archive: JEWELRY-60FPS-CLIENT-DELIVERY.zip (83.96 MB)
+    // Primary lookup: Firestore doc `v8_stock_vault_links/v10-60fps-jewelry` -> { zipLink }
+    // Guaranteed fallback below so paid buyers always unlock the download link immediately.
+    zipLink: 'https://drive.google.com/file/d/1mx4JyhuccfJvBlfUQiPY0zowGxzBBE5W/view?usp=sharing',
     badge: '60FPS BOOMERANG ENGINE • LIVE',
     category: 'HAUTE JOAILLERIE',
     title: 'Maison Lumière — Levitating High Jewelry Portal',
@@ -66,20 +87,39 @@ const SHOWCASES = [
   },
   {
     id: 'yachts',
-    badge: 'IN 150MP PRODUCTION',
+    deliveryVaultId: 'v10-60fps-superyachts-fleet',
+    // External delivery archive: SUPERYACHTS-5-PORTALS-CLIENT-DELIVERY.zip (361 MB)
+    // Primary lookup: Firestore doc `v8_stock_vault_links/v10-60fps-superyachts-fleet` -> { zipLink }
+    // Guaranteed fallback below so paid buyers always unlock the download link immediately.
+    zipLink: 'https://drive.google.com/file/d/1zPRl9GFZ42VEDUimdIxlv49tIhjmQS1r/view?usp=sharing',
+    badge: '60FPS LIVE • 5 PORTALS',
     category: 'SUPERYACHTS & NAVAL ARCHITECTURE',
-    title: 'Mega-Yacht Charter & Hull Exploded Showcase',
+    title: 'Superyachts 60FPS Fleet (5 Portals)',
     startingPrice: '$490',
     description:
-      'Upcoming standalone 60fps flagship portal engineered for superyacht shipyards, bespoke deck engineering, and Mediterranean / Monaco charter brokerages.',
-    url: '#',
-    previewImg: '',
+      'Standalone 60FPS superyacht fleet hub & 5 scroll-exploded vessel portals — Aura Twilight 52M, Nocturne Royale 58M, Solaris Horizon 48M, Azurea Coast 50M, and Champagne Sovereign 55M — featuring synchronized naval HUD callouts, macro lightbox galleries, and private charter/acquisition concierge.',
+    url: '/web/superyachts/index.html',
+    previewImg: '/web/superyachts/preview.webp',
     icon: Anchor,
-    accent: 'from-blue-500/15 via-slate-500/5 to-transparent',
-    borderAccent: 'border-white/10',
-    pillColor: 'bg-amber-500/20 text-amber-300 border border-amber-400/30',
-    specs: ['3 Vessel Classes', '60fps Deck Scrub', 'Charter Concierge'],
-    status: 'SOON'
+    accent: 'from-sky-400/25 via-blue-500/10 to-transparent',
+    borderAccent: 'hover:border-sky-400/80',
+    pillColor: 'bg-emerald-400 text-black',
+    specs: [
+      '1,205 WebP 60FPS Frames',
+      '67 High-Res Yacht Visuals',
+      '5 Scroll-Exploded Portals',
+      'React/Vite Source + Static Build'
+    ],
+    vessels: [
+      { name: 'Aura Twilight 52M', href: '/web/superyachts/index.html#/aura-twilight' },
+      { name: 'Nocturne Royale 58M', href: '/web/superyachts/index.html#/nocturne-royale' },
+      { name: 'Solaris Horizon 48M', href: '/web/superyachts/index.html#/solaris-horizon' },
+      { name: 'Azurea Coast 50M', href: '/web/superyachts/index.html#/azurea-coast' },
+      { name: 'Champagne Sovereign 55M', href: '/web/superyachts/index.html#/champagne-sovereign' }
+    ],
+    ctaLabel: 'Launch 60FPS Live Demo',
+    includesSummary: 'Includes: 1,205 WebP Frames + 67 High-Res Visuals + React/Vite Source + Static Build',
+    status: 'LIVE'
   },
   {
     id: 'aviation',
@@ -114,13 +154,13 @@ const DELIVERABLES = [
     num: '02',
     icon: Cpu,
     title: '60fps HTML5 Canvas Boomerang Engine',
-    desc: 'Hardware-accelerated `requestAnimationFrame` scroll engine with 600+ optimized WebP frames per portal, Retina HiDPI scaling, smooth Lerp damping, and automatic mobile viewport adaptation.'
+    desc: 'Hardware-accelerated `requestAnimationFrame` scroll engine with 600–1,205+ optimized WebP frames per portal, Retina HiDPI scaling, smooth Lerp damping, and automatic mobile viewport adaptation.'
   },
   {
     num: '03',
     icon: LayoutGrid,
     title: 'Multi-Page Routes & VIP Booking Concierge',
-    desc: 'Complete 3-collection standalone routing architecture, synchronized engineering HUD specification callouts, interactive Lightbox zoom gallery, and private client inquiry/viewing modal.'
+    desc: 'Complete 3- to 5-collection standalone routing architecture, synchronized engineering HUD specification callouts, interactive Lightbox zoom gallery, and private client inquiry/viewing modal.'
   },
   {
     num: '04',
@@ -158,7 +198,7 @@ const PRICING_TIERS = [
     features: [
       '1 Selected 60fps Standalone Portal (Full React + Vite Source)',
       'Pre-Compiled Static Build (`dist/`) for Instant Hosting Upload',
-      'All 600+ High-Speed WebP Animation Frames Included',
+      'All 600–1,205+ High-Speed WebP Animation Frames Included',
       'Complete 4K UHD & 150MP Master Gallery Visuals (No Watermarks)',
       'Clean Brand Config File (Change Brand Name, Copy, Colors & Links)',
       'Full Commercial & Agency Client Resale License'
@@ -242,7 +282,7 @@ const FAQS = [
     a: 'Yes. All collection titles, engineering callouts, prices, and contact links are cleanly structured inside modular React configuration files (`src/`), allowing any React/HTML developer to rebrand the portal in under an hour.'
   },
   {
-    q: 'What if I want a custom portal for Jewelry, Yachts, Aviation, Perfumery, or Supercars?',
+    q: 'What if I want a custom portal for Private Aviation, Perfumery, Supercars, or my own luxury product line?',
     a: 'Select the Turnkey ($990) or Bespoke ($1,990) tier in the Order Modal and specify your niche. We engineer custom 60fps scroll-exploded portals tailored to your exact product line.'
   }
 ];
@@ -271,14 +311,12 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
 
   const handleDirectCheckout = () => {
     if (typeof openCheckout === 'function') {
-      openCheckout({
-        id: `v10-60fps-${selectedTierId}`,
-        title: `${selectedPortal} — ${activeTier.name}`,
-        name: `${selectedPortal} (${activeTier.name})`,
-        price: activeTier.numericPrice,
-        displayPrice: activeTier.price,
-        category: '60FPS LUXURY WEB PORTAL'
-      });
+      const selectedShowcase = SHOWCASES.find((s) => s.title === selectedPortal);
+      const paketId = selectedShowcase?.deliveryVaultId || `v10-60fps-${selectedTierId}`;
+      const deliveryZipLink = selectedShowcase?.zipLink || '';
+      const checkoutProductName = `${selectedPortal} — ${activeTier.name}`;
+
+      openCheckout(checkoutProductName, activeTier.numericPrice, deliveryZipLink, paketId);
       setOrderModalOpen(false);
       return;
     }
@@ -451,8 +489,30 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                       ))}
                     </div>
 
+                    {item.vessels && item.vessels.length > 0 && (
+                      <div className="mt-4 pt-3 border-t border-white/5">
+                        <div className="text-[9px] font-black uppercase tracking-[0.18em] text-sky-300/90 mb-2">
+                          5 Direct Scroll-Exploded Portals:
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.vessels.map((vessel) => (
+                            <a
+                              key={vessel.name}
+                              href={vessel.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[9.5px] font-bold px-2 py-1 rounded-md bg-sky-500/10 hover:bg-sky-400/20 border border-sky-400/30 hover:border-sky-300 text-sky-200 hover:text-white transition-colors"
+                            >
+                              <span>{vessel.name}</span>
+                              <ArrowUpRight className="w-2.5 h-2.5 shrink-0" />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-between text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                      <span>Includes: React Source + Static Build + 150MP Visuals</span>
+                      <span>{item.includesSummary || 'Includes: React Source + Static Build + 150MP Visuals'}</span>
                     </div>
                   </div>
                 </div>
@@ -465,9 +525,9 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                         href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black font-black text-[11px] uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_0_25px_rgba(249,115,22,0.35)]"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black font-black text-[11px] uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_0_25px_rgba(249,115,22,0.35)] text-center"
                       >
-                        <span>Live Demo</span>
+                        <span>{item.ctaLabel || 'Live Demo'}</span>
                         <ArrowUpRight className="w-4 h-4 shrink-0" />
                       </a>
                       <button

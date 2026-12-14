@@ -1,0 +1,237 @@
+.v10-client-vault-app .cv-proof {
+  --proof-height: min(67dvh, 850px);
+  container: cv-proof / inline-size;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+}
+.v10-client-vault-app .cv-proof[data-expanded=true] {
+  --proof-height: calc(100dvh - 176px);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.v10-client-vault-app .cv-proof .cv-proof-tools,
+.v10-client-vault-app .cv-proof .cv-proof-strip,
+.v10-client-vault-app .cv-proof .cv-pin-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.v10-client-vault-app .cv-proof .cv-proof-tools { padding: 12px 16px }
+.v10-client-vault-app .cv-proof .cv-proof-tools strong {
+  display: block;
+  margin-right: auto;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+}
+.v10-client-vault-app .cv-proof .cv-proof-tools strong svg { display: inline; margin-right: 9px; color: var(--accent) }
+.v10-client-vault-app .cv-proof .cv-tools {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  flex: none;
+  background: #080d15;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.v10-client-vault-app .cv-proof .cv-tools button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.v10-client-vault-app .cv-proof .cv-tools button:hover { color: var(--text) }
+.v10-client-vault-app .cv-proof .cv-tools button[aria-pressed=true] {
+  color: var(--accent);
+  border-color: #e3bd7b44;
+  background: #e3bd7b18;
+}
+.v10-client-vault-app .cv-proof .cv-proof-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #040609;
+  border-block: 1px solid var(--edge);
+}
+.v10-client-vault-app .cv-proof .cv-proof-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  min-height: min(250px, 55cqw);
+  user-select: none;
+}
+.v10-client-vault-app .cv-proof .cv-image {
+  position: relative;
+  width: min(100%, calc(var(--ratio) * var(--proof-height)));
+  aspect-ratio: var(--ratio);
+  --lens-radius: clamp(64px, 14cqw, 126px);
+  --lens-x: 50%;
+  --lens-y: 50%;
+}
+.v10-client-vault-app .cv-proof .cv-original { display: block; width: 100%; height: 100% }
+.v10-client-vault-app .cv-proof .cv-image[data-tool=pin],
+.v10-client-vault-app .cv-proof .cv-image[data-tool=pin] .cv-original { cursor: crosshair !important }
+.v10-client-vault-app .cv-proof .cv-image[data-tool=loupe],
+.v10-client-vault-app .cv-proof .cv-image[data-tool=loupe] .cv-original { cursor: zoom-in !important; touch-action: none }
+.v10-client-vault-app .cv-proof .cv-watermark,
+.v10-client-vault-app .cv-proof .cv-loupe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.v10-client-vault-app .cv-proof .cv-watermark { opacity: .22 }
+.v10-client-vault-app .cv-proof .cv-loupe {
+  clip-path: circle(var(--lens-radius) at var(--lens-x) var(--lens-y));
+  background: #040609;
+}
+/* Tripling the image moves a point twice its original distance from the pointer. */
+.v10-client-vault-app .cv-proof .cv-loupe img {
+  position: absolute;
+  width: 300%;
+  max-width: none;
+  height: 300%;
+  top: calc(-2 * var(--lens-y));
+  left: calc(-2 * var(--lens-x));
+}
+.v10-client-vault-app .cv-proof .cv-lens-ring {
+  pointer-events: none;
+  position: absolute;
+  left: var(--lens-x);
+  top: var(--lens-y);
+  transform: translate(-50%, -50%);
+  width: calc(2 * var(--lens-radius));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #ffe3b1;
+  box-shadow: inset 0 0 0 2px #090d14a0, inset 0 0 22px #0005;
+}
+.v10-client-vault-app .cv-proof .cv-point {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  color: #241805;
+  font-size: 12px;
+  font-weight: 700 !important;
+  background: linear-gradient(145deg, #ffefd0, var(--accent));
+  border: 1px solid #fff7da;
+  box-shadow: 0 0 0 4px #090d1466, 0 4px 12px #0006;
+}
+.v10-client-vault-app .cv-proof .cv-point[data-resolved=true] { background: #71ddb8; border-color: #c5ffe9 }
+.v10-client-vault-app .cv-proof .cv-point:hover,
+.v10-client-vault-app .cv-proof .cv-point[aria-pressed=true] { outline: 2px solid white; outline-offset: 3px; z-index: 1 }
+.v10-client-vault-app .cv-proof .cv-pin-note {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 288px;
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  padding: 10px 14px 14px;
+  border-radius: 12px;
+  border: 1px solid #3e495c;
+  background: #101722;
+  box-shadow: 0 12px 38px #0009;
+  font-size: 13px;
+}
+.v10-client-vault-app .cv-proof .cv-pin-note[data-side=left] { left: 15px }
+.v10-client-vault-app .cv-proof .cv-pin-note[data-side=right] { right: 15px }
+.v10-client-vault-app .cv-proof .cv-pin-head { margin-bottom: 8px }
+.v10-client-vault-app .cv-proof .cv-pin-head strong { color: var(--accent); margin-right: auto }
+.v10-client-vault-app .cv-proof .cv-pin-head span,
+.v10-client-vault-app .cv-proof .cv-pin-note small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums }
+.v10-client-vault-app .cv-proof .cv-pin-note p { margin-bottom: 8px; overflow-wrap: anywhere; white-space: pre-wrap }
+.v10-client-vault-app .cv-proof .cv-pin-note .cv-btn { width: 100%; margin-top: 9px }
+.v10-client-vault-app .cv-proof .cv-proof-strip { padding: 10px 16px }
+.v10-client-vault-app .cv-proof .cv-proof-strip>span { font-size: 12px; white-space: nowrap; color: var(--muted) }
+.v10-client-vault-app .cv-proof .cv-thumbs {
+  display: flex;
+  position: relative;
+  overflow: auto;
+  min-width: 0;
+  margin-right: auto;
+  gap: 11px;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+.v10-client-vault-app .cv-proof .cv-thumbs button {
+  position: relative;
+  width: clamp(64px, 12cqw, 105px);
+  aspect-ratio: 1.7;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #070b11;
+  flex: none;
+}
+.v10-client-vault-app .cv-proof .cv-thumbs img { width: 100%; height: 100%; object-fit: cover; opacity: .7 }
+.v10-client-vault-app .cv-proof .cv-thumbs button[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 1px }
+.v10-client-vault-app .cv-proof .cv-thumbs button[aria-pressed=true] img,
+.v10-client-vault-app .cv-proof .cv-thumbs button:hover img { opacity: 1 }
+.v10-client-vault-app .cv-proof .cv-thumbs span {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: white;
+  background: #040609c9;
+}
+.v10-client-vault-app .cv-proof .cv-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 240px;
+  color: var(--muted);
+}
+@container cv-proof (max-width: 660px) {
+  .v10-client-vault-app .cv-proof .cv-pin-note {
+    position: static;
+    transform: none;
+    width: auto;
+    margin: 10px;
+    max-height: 45dvh;
+  }
+  .v10-client-vault-app .cv-proof .cv-image { --proof-height: 60dvh }
+  .v10-client-vault-app .cv-proof .cv-proof-tools { gap: 6px; padding: 10px }
+  .v10-client-vault-app .cv-proof .cv-proof-strip { gap: 6px; padding: 8px }
+  .v10-client-vault-app .cv-proof .cv-tools button { padding-inline: 8px }
+  .v10-client-vault-app .cv-proof .cv-thumbs { gap: 8px }
+  .v10-client-vault-app .cv-proof .cv-point { width: 25px; height: 25px; font-size: 11px }
+}
+@container cv-proof (max-width: 450px) {
+  .v10-client-vault-app .cv-proof .cv-proof-tools { flex-wrap: wrap }
+  .v10-client-vault-app .cv-proof .cv-proof-tools strong { flex-basis: 100%; font-size: 13px }
+  .v10-client-vault-app .cv-proof .cv-tools { flex: 1 }
+  .v10-client-vault-app .cv-proof .cv-tools button { flex: 1; white-space: nowrap; font-size: 11px; gap: 4px; padding-inline: 4px }
+  .v10-client-vault-app .cv-proof .cv-proof-strip>span { display: none }
+}

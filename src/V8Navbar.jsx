@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Globe, ChevronDown, Layers, Image as ImageIcon, Zap, Settings,
-  ShieldAlert, Lock, LogOut, User, MonitorPlay, FileText, ShieldCheck,
+  ShieldAlert, Lock, LogOut, User, MonitorPlay, Grid3X3, ShieldCheck,
   LayoutGrid, Cpu, Gift, Menu, X, Briefcase, Sparkles, Bot, Clapperboard,
   Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2
 } from 'lucide-react';
@@ -17,6 +17,7 @@ import * as data from './data';
 import navBg from './navbar-bg.webp';
 
 import { trackV8Action } from './utils/analytics';
+import { APPS_MENU_ITEMS } from './apps/appsRegistry';
 
 // ============================================================================
 // 10 RAZDVOJENIH HIGH-TICKET TURNKEY BRAND PAKETA (6 LIVE + 4 SOON VAULTS)
@@ -28,6 +29,16 @@ const TURNKEY_KITS_MENU = [
     price: '$349 / $1,490',
     path: '/aviation-charter-kit',
     icon: Plane,
+    status: 'LIVE'
+  },
+  {
+    title: 'Superyachts 60FPS Fleet (5 Portals)',
+    subtitle: '1,205 WebP 60FPS Frames • 67 Visuals • 5 Yachts',
+    price: '$490 Source / $990 Turnkey',
+    path: '/web/superyachts/index.html',
+    external: true,
+    badge: 'LIVE • 60FPS',
+    icon: Anchor,
     status: 'LIVE'
   },
   {
@@ -106,6 +117,90 @@ const TURNKEY_KITS_MENU = [
 
 const LIVE_KITS_COUNT = TURNKEY_KITS_MENU.filter((k) => k.status === 'LIVE').length;
 const SOON_KITS_COUNT = TURNKEY_KITS_MENU.filter((k) => k.status !== 'LIVE').length;
+
+const AppsDropdown = ({ mobile = false, onNavigate }) => {
+  const [openBy, setOpenBy] = useState(null);
+  const trigger = React.useRef(null);
+  const isOpen = openBy !== null;
+  const menuId = mobile ? 'mobile-apps-menu' : 'desktop-apps-menu';
+
+  const handleSelect = () => {
+    setOpenBy(null);
+    onNavigate();
+  };
+
+  return (
+    <div
+      className={mobile ? 'flex flex-col gap-2 w-full min-w-0' : 'relative'}
+      onPointerEnter={(event) => {
+        if (!mobile && event.pointerType === 'mouse') setOpenBy('hover');
+      }}
+      onPointerLeave={(event) => {
+        if (!mobile && event.pointerType === 'mouse') setOpenBy(null);
+      }}
+      onBlur={(event) => {
+        if (!mobile && !event.currentTarget.contains(event.relatedTarget)) setOpenBy(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && isOpen) {
+          event.stopPropagation();
+          setOpenBy(null);
+          trigger.current.focus();
+        }
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={menuId}
+        onClick={() => setOpenBy((prev) => prev === 'click' ? null : 'click')}
+        className={mobile
+          ? 'flex items-center gap-3 sm:gap-4 bg-emerald-950/20 border border-emerald-500/40 p-3 sm:p-4 rounded-2xl active:scale-95 transition-all w-full min-w-0 cursor-pointer text-emerald-400 font-black text-[12px] sm:text-[14px]'
+          : 'flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-emerald-950/50 border-2 border-emerald-500 text-emerald-400 font-black text-[9px] 2xl:text-[10px] hover:bg-emerald-500 hover:text-white transition-colors duration-150 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.6)] whitespace-nowrap cursor-pointer'}
+      >
+        <span className={mobile ? 'bg-emerald-500/15 p-2.5 sm:p-3 rounded-xl shrink-0' : 'shrink-0'}>
+          <Grid3X3 className={mobile ? 'w-5 h-5 sm:w-6 sm:h-6' : 'w-3.5 h-3.5'} />
+        </span>
+        <span className="tracking-widest">APPS</span>
+        <ChevronDown className={`shrink-0 transition-transform duration-300 ${mobile ? 'w-5 h-5 ml-auto' : 'w-3 h-3'} ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+
+      <div
+        id={menuId}
+        className={mobile
+          ? (isOpen ? 'pl-3 border-l-2 border-emerald-500/40 ml-2' : 'hidden')
+          : `absolute top-full right-0 pt-4 transition-all duration-300 z-[9999] ${isOpen ? 'pointer-events-auto opacity-100 translate-y-0 visible' : 'pointer-events-none opacity-0 translate-y-4 invisible'}`}
+      >
+        <div className={mobile
+          ? 'flex flex-col gap-2'
+          : 'bg-black/95 backdrop-blur-2xl border border-white/10 border-t-2 border-t-emerald-500 border-b-emerald-500/40 rounded-2xl p-2.5 w-[22rem] shadow-[0_30px_60px_rgba(0,0,0,0.9)] flex flex-col gap-1.5 relative overflow-hidden'}
+        >
+          {!mobile && <div className="absolute -top-12 -right-12 w-32 h-32 bg-emerald-500/20 rounded-full blur-[40px] pointer-events-none" />}
+          {APPS_MENU_ITEMS.map(({ title, subtitle, path, icon: Icon, badge }) => (
+            <Link
+              key={path}
+              to={path}
+              onClick={handleSelect}
+              className={mobile
+                ? 'flex items-center gap-3 bg-zinc-900/70 border border-white/10 p-3 rounded-xl active:scale-95 transition-transform w-full min-w-0'
+                : 'flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-white/5 transition-all group/item relative z-10 border border-transparent hover:border-emerald-500/40'}
+            >
+              <span className={mobile ? 'shrink-0' : 'bg-emerald-500/15 p-2 rounded-lg group-hover/item:bg-emerald-500/30 transition-colors shrink-0'}>
+                <Icon className={mobile ? 'w-4 h-4 text-emerald-400' : 'w-5 h-5 text-emerald-400 transition-transform group-hover/item:scale-110'} />
+              </span>
+              <span className="flex flex-col text-left min-w-0 flex-1">
+                <span className="text-[11px] sm:text-[12px] xl:text-[11px] font-black uppercase tracking-wider xl:tracking-widest text-white group-hover/item:text-emerald-400 transition-all">{title}</span>
+                {subtitle && <span className="text-[9px] font-bold text-zinc-500 uppercase xl:normal-case xl:tracking-wider truncate">{subtitle}</span>}
+              </span>
+              {badge && <span className="shrink-0 rounded bg-emerald-400 px-1.5 py-0.5 text-[9px] font-black tracking-wider text-black">{badge}</span>}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const V8Navbar = ({ handleHomeClick }) => {
   const location = useLocation();
@@ -371,6 +466,38 @@ const V8Navbar = ({ handleHomeClick }) => {
                         );
                       }
 
+                      if (kit.external) {
+                        return (
+                          <a
+                            key={idx}
+                            href={kit.path}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-start gap-3 px-3.5 py-3 rounded-xl bg-gradient-to-r from-sky-500/15 via-amber-500/10 to-white/[0.04] hover:from-sky-500/25 hover:via-amber-500/20 border border-sky-400/50 hover:border-amber-400 transition-all group/kit shadow-sm"
+                          >
+                            <div className="bg-gradient-to-br from-amber-400 to-yellow-500 text-black p-2.5 rounded-xl shrink-0 mt-0.5 shadow-[0_0_12px_rgba(251,191,36,0.4)] group-hover/kit:scale-110 transition-transform">
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <div className="flex flex-col text-left min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="text-[10px] font-black uppercase tracking-wider text-amber-200 group-hover/kit:text-white truncate">
+                                  {kit.title}
+                                </span>
+                                <span className="text-[7px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 bg-emerald-400 text-black font-extrabold shadow-[0_0_8px_rgba(52,211,153,0.5)]">
+                                  {kit.badge || kit.status}
+                                </span>
+                              </div>
+                              <span className="text-[9px] font-medium text-zinc-300 normal-case tracking-normal leading-snug mt-0.5 truncate">
+                                {kit.subtitle}
+                              </span>
+                              <span className="text-[9px] font-black text-amber-400 mt-1 tracking-wider drop-shadow-[0_0_5px_rgba(251,191,36,0.3)]">
+                                {kit.price}
+                              </span>
+                            </div>
+                          </a>
+                        );
+                      }
+
                       return (
                         <Link
                           key={idx}
@@ -387,7 +514,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                                 {kit.title}
                               </span>
                               <span className="text-[7px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 bg-emerald-400 text-black font-extrabold shadow-[0_0_8px_rgba(52,211,153,0.5)]">
-                                {kit.status}
+                                {kit.badge || kit.status}
                               </span>
                             </div>
                             <span className="text-[9px] font-medium text-zinc-300 normal-case tracking-normal leading-snug mt-0.5 truncate">
@@ -536,7 +663,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                         </span>
                       </div>
                       <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">
-                        Exploded 3D Luxury Portals
+                        Watches, Villas, Jewelry &amp; 5-Yacht Fleet
                       </span>
                     </div>
                   </Link>
@@ -544,14 +671,7 @@ const V8Navbar = ({ handleHomeClick }) => {
               </div>
             </div>
 
-            <Link 
-              to="/pdf-translator" 
-              onClick={() => window.scrollTo(0,0)} 
-              className="flex items-center gap-1 px-2 2xl:px-2.5 py-2 rounded-full bg-emerald-950/50 border-2 border-emerald-500 text-emerald-400 font-black hover:bg-emerald-500 hover:text-white transition-colors duration-150 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.6)] whitespace-nowrap cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[9px] 2xl:text-[10px] uppercase tracking-widest">PDF TRANS</span>
-            </Link>
+            <AppsDropdown onNavigate={() => window.scrollTo(0, 0)} />
           </div>
 
           {/* AUTH SYSTEM */}
@@ -803,6 +923,41 @@ const V8Navbar = ({ handleHomeClick }) => {
                       );
                     }
 
+                    if (kit.external) {
+                      return (
+                        <a
+                          key={idx}
+                          href={kit.path}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={handleMobileLinkClick}
+                          className="flex items-center justify-between p-3.5 rounded-2xl active:scale-95 transition-transform w-full min-w-0 border bg-gradient-to-r from-sky-500/15 to-amber-500/10 border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.2)]"
+                        >
+                          <div className="flex items-center gap-3 min-w-0 w-full">
+                            <div className="bg-amber-500/20 p-2.5 rounded-xl shrink-0">
+                              <Icon className="w-5 h-5 text-amber-400" />
+                            </div>
+                            <div className="flex flex-col min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[12px] sm:text-[13px] font-black uppercase tracking-wider text-white truncate">
+                                  {kit.title}
+                                </span>
+                                <span className="text-[8px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 bg-emerald-400 text-black">
+                                  {kit.badge || kit.status}
+                                </span>
+                              </div>
+                              <span className="text-[9px] text-zinc-300 font-bold truncate w-full mt-0.5">
+                                {kit.subtitle}
+                              </span>
+                              <span className="text-[9px] text-amber-400 font-black uppercase mt-0.5">
+                                {kit.price}
+                              </span>
+                            </div>
+                          </div>
+                        </a>
+                      );
+                    }
+
                     return (
                       <Link
                         key={idx}
@@ -820,7 +975,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                                 {kit.title}
                               </span>
                               <span className="text-[8px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                                {kit.status}
+                                {kit.badge || kit.status}
                               </span>
                             </div>
                             <span className="text-[9px] text-zinc-400 font-bold truncate w-full mt-0.5">
@@ -945,19 +1100,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                     )}
                   </div>
 
-                  <Link 
-                    to="/pdf-translator" 
-                    onClick={handleMobileLinkClick} 
-                    className="flex items-center justify-between bg-emerald-950/20 border border-emerald-500/30 p-3 sm:p-4 rounded-2xl active:scale-95 transition-transform w-full min-w-0"
-                  >
-                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full">
-                      <div className="bg-emerald-500/10 p-2.5 sm:p-3 rounded-xl shrink-0"><FileText className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-500" /></div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[12px] sm:text-[14px] font-black uppercase tracking-widest text-emerald-400 truncate w-full">PDF Translator</span>
-                        <span className="text-[9px] sm:text-[10px] text-emerald-500/60 font-bold uppercase truncate w-full">Enterprise AI Prevodi</span>
-                      </div>
-                    </div>
-                  </Link>
+                  <AppsDropdown mobile onNavigate={handleMobileLinkClick} />
                   
                 </div>
 
