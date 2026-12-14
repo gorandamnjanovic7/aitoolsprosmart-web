@@ -241,7 +241,8 @@ const V8MasterEngine60MP = () => {
 
       setIsAdmin(
         email === "damnjanovicgoran7@gmail.com" ||
-        email === "aitoolsprosmart@gmail.com"
+        email === "aitoolsprosmart@gmail.com" ||
+        email === "info@aitoolsprosmart.com"
       );
 
       let cryptoDocs = [];

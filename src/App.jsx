@@ -204,7 +204,7 @@ fetchUserIp();
 export const logAnalyticsEvent = async (type, details) => {
   const currentUser = auth.currentUser;
   if (!currentUser) return; 
-  const isAdmin = currentUser.email === "damnjanovicgoran7@gmail.com" || currentUser.email === "aitoolsprosmart@gmail.com";
+  const isAdmin = ["damnjanovicgoran7@gmail.com", "aitoolsprosmart@gmail.com", "info@aitoolsprosmart.com"].includes((currentUser.email || "").toLowerCase().trim());
   if (globalUserIp === MOJA_IP || isAdmin || globalUserIp === "") return; 
 
   try { 
@@ -348,7 +348,7 @@ const AdminLiveSalesTracker = () => {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user && (user.email.toLowerCase() === "damnjanovicgoran7@gmail.com" || user.email.toLowerCase() === "aitoolsprosmart@gmail.com")) {
+      if (user && ["damnjanovicgoran7@gmail.com", "aitoolsprosmart@gmail.com", "info@aitoolsprosmart.com"].includes((user.email || "").toLowerCase().trim())) {
         setIsAdmin(true);
       } else {
         setIsAdmin(false);
@@ -597,6 +597,8 @@ function AppContent({ appsData, refreshData }) {
 
   useEffect(() => {
     const handleContextMenu = (e) => { 
+      const email = (auth.currentUser?.email || '').toLowerCase().trim();
+      if (["damnjanovicgoran7@gmail.com", "aitoolsprosmart@gmail.com", "info@aitoolsprosmart.com"].includes(email)) return;
       if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') { e.preventDefault(); } 
     };
     document.addEventListener('contextmenu', handleContextMenu);

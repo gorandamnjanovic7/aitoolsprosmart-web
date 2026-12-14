@@ -17,7 +17,7 @@ export default function TrezorPage({ apps = [] }) {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
         const email = user.email ? user.email.toLowerCase() : "";
-        if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com") { 
+        if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com" || email === "info@aitoolsprosmart.com") { 
           setUnlockedApps(['FULL_ACCESS']); 
         } else {
           try {

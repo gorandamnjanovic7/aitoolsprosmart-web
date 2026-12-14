@@ -143,7 +143,8 @@ const SUPPORTED_LANGUAGES = [
 const ADMIN_EMAILS = [
   'damnjanovicgoran7@gmail.com',
   'historical.stories7972@gmail.com',
-  'aitoolsprosmart@gmail.com'
+  'aitoolsprosmart@gmail.com',
+  'info@aitoolsprosmart.com'
 ];
 
 const V10PdfTranslator = () => {
@@ -180,6 +181,9 @@ const V10PdfTranslator = () => {
       if (user) {
         const isUserAdmin = ADMIN_EMAILS.includes(user.email.toLowerCase());
         setIsAdmin(isUserAdmin);
+        if (isUserAdmin) {
+          setUserQuota({ isPaid: true, used: 0, total: 999999, isUnlimited: true });
+        }
         fetchUserQuota(user);
       } else {
         setIsAdmin(false);
@@ -206,11 +210,12 @@ const V10PdfTranslator = () => {
       });
       if (response.ok) {
         const data = await response.json();
+        const isUserAdmin = Boolean(user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
         setUserQuota({
-          isPaid: data.isPaid || false,
+          isPaid: isUserAdmin || data.isPaid || false,
           used: data.used || 0,
-          total: data.total || 1000,
-          isUnlimited: data.isUnlimited || false
+          total: isUserAdmin ? 999999 : (data.total || 1000),
+          isUnlimited: isUserAdmin || data.isUnlimited || false
         });
       }
     } catch (error) {

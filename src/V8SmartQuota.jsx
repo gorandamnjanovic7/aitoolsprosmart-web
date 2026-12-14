@@ -27,7 +27,7 @@ export default function V8SmartQuota() {
       setUserEmail(email);
 
       // Admin check
-      if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com") {
+      if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com" || email === "info@aitoolsprosmart.com") {
         setIsVIP(true); setPromptLimit(999999); setIsCoolingDown(false);
         return;
       }

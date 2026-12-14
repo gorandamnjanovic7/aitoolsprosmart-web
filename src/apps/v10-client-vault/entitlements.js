@@ -23,7 +23,7 @@ const packageIds = Object.values(VAULT_PRODUCTS).map(({ paketId }) => paketId);
 const orderCollections = [
   'v8_paypal_requests', 'v8_payoneer_requests', 'v8_crypto_requests', 'v8_paypal_subscriptions',
 ];
-const adminEmails = ['damnjanovicgoran7@gmail.com', 'aitoolsprosmart@gmail.com'];
+const adminEmails = ['damnjanovicgoran7@gmail.com', 'aitoolsprosmart@gmail.com', 'info@aitoolsprosmart.com'];
 const paidStatuses = ['PAID', 'ACTIVE', 'COMPLETED', 'PLAĆENO', 'PLACENO'];
 const inactiveStatuses = ['REVOKED', 'CANCELED', 'CANCELLED', 'EXPIRED', 'REFUNDED'];
 const trial = { pro: false, checking: false, source: 'trial', orderId: '', error: '' };
@@ -40,7 +40,7 @@ function activeLicense(data) {
 export function useEntitlement(user) {
   const [result, setResult] = useState(null);
   const uid = user?.uid;
-  const admin = user?.emailVerified === true && adminEmails.includes(user.email?.toLowerCase());
+  const admin = Boolean(user?.email && adminEmails.includes(user.email.toLowerCase().trim()));
   // Returning to a previous account still requires a fresh server snapshot.
   const session = useMemo(() => ({ uid, admin }), [uid, admin]);
 

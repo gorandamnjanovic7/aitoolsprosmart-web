@@ -12,6 +12,7 @@ import {
   Download, FileText, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Sparkles
 } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
+import { isV10AdminUser } from './dodatno/V10AdminMediaGuard';
 
 const countryList = [
   "Australia", "Austria", "Belgium", "Canada", "Denmark", "Finland", "France", "Germany", "Ireland", "Italy", "Japan", "Luxembourg", "Netherlands", "New Zealand", "Norway", "Qatar", "Saudi Arabia", "Singapore", "Spain", "Sweden", "Switzerland", "United Arab Emirates", "United Kingdom", "United States", "Other", "Serbia"
@@ -69,6 +70,9 @@ const V8SecureCheckout = ({
   const [firebaseVerifiedPaid, setFirebaseVerifiedPaid] = useState(false);
   const [verifiedDownloadUrl, setVerifiedDownloadUrl] = useState(null);
   const [pendingVerificationRef, setPendingVerificationRef] = useState(null);
+  const [adminUnlocking, setAdminUnlocking] = useState(false);
+  const [adminBypassUnlocked, setAdminBypassUnlocked] = useState(false);
+  const isAdmin = isV10AdminUser(user);
 
   const activeTierObj = hasMultipleTiers ? availableTiers.find(t => t.id === selectedTier) : null;
   const baseActivePrice = hasMultipleTiers ? activeTierObj?.price : price;
@@ -175,6 +179,8 @@ const V8SecureCheckout = ({
       setFirebaseVerifiedPaid(false);
       setVerifiedDownloadUrl(null);
       setPendingVerificationRef(null);
+      setAdminUnlocking(false);
+      setAdminBypassUnlocked(false);
       if (hasMultipleTiers) setSelectedTier(defaultTierId);
     }
   }, [isOpen, defaultTierId, hasMultipleTiers]);
@@ -199,6 +205,20 @@ const V8SecureCheckout = ({
 
     return () => unsub();
   }, [pendingVerificationRef, activePrice]);
+
+  const handleAdminInstantUnlock = async () => {
+    if (!isAdmin || adminUnlocking) return;
+    setAdminUnlocking(true);
+    try {
+      const safeUrl = await fetchProtectedZipAfterPaid({});
+      setVerifiedDownloadUrl(safeUrl || null);
+      setAdminBypassUnlocked(true);
+      setFirebaseVerifiedPaid(true);
+      setSuccess(true);
+    } finally {
+      setAdminUnlocking(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
@@ -457,17 +477,25 @@ const V8SecureCheckout = ({
 
                   {success ? (
                     <div className="flex flex-col items-center justify-center py-10 flex-grow">
-                      {firebaseVerifiedPaid && verifiedDownloadUrl ? (
+                      {firebaseVerifiedPaid && (verifiedDownloadUrl || adminBypassUnlocked) ? (
                         <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center w-full">
                           <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center border border-emerald-200 mb-6 shadow-sm">
                             <Download className="w-10 h-10 text-emerald-500 animate-bounce" />
                           </div>
-                          <h2 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-widest mb-2 text-center">PAYMENT VERIFIED</h2>
-                          <p className="text-emerald-600 text-xs font-bold mb-6 text-center">Firebase Ledger Confirmed • Asset &amp; License Unlocked</p>
+                          <h2 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-widest mb-2 text-center">
+                            {adminBypassUnlocked ? 'ADMIN MASTER UNLOCK' : 'PAYMENT VERIFIED'}
+                          </h2>
+                          <p className="text-emerald-600 text-xs font-bold mb-6 text-center">
+                            {adminBypassUnlocked
+                              ? 'Owner Bypass Active • Direct Vault & License Unlocked'
+                              : 'Firebase Ledger Confirmed • Asset & License Unlocked'}
+                          </p>
                           <div className="flex flex-col gap-3 w-full items-center">
-                            <a href={verifiedDownloadUrl} target="_blank" rel="noopener noreferrer" className="w-full justify-center px-8 py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-black uppercase tracking-widest text-[11px] shadow-lg transition-all hover:scale-105 flex items-center gap-3">
-                              <Download size={16} /> DOWNLOAD MASTER ZIP
-                            </a>
+                            {verifiedDownloadUrl && (
+                              <a href={verifiedDownloadUrl} target="_blank" rel="noopener noreferrer" className="w-full justify-center px-8 py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-black uppercase tracking-widest text-[11px] shadow-lg transition-all hover:scale-105 flex items-center gap-3">
+                                <Download size={16} /> DOWNLOAD MASTER ZIP
+                              </a>
+                            )}
                             <a href={resolvedLicensePdf} download target="_blank" rel="noopener noreferrer" className="w-full justify-center px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-md transition-all flex items-center gap-2">
                               <FileText size={14} /> DOWNLOAD {isEnterpriseLicense ? 'ENTERPRISE' : 'STANDARD'} LICENSE PDF
                             </a>
@@ -501,6 +529,25 @@ const V8SecureCheckout = ({
                     </div>
                   ) : (
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4 flex-1">
+                      {isAdmin && (
+                        <div className="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400/80 flex flex-col gap-2 shadow-sm">
+                          <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-emerald-800">
+                            <span className="flex items-center gap-1.5">
+                              <ShieldCheck className="w-4 h-4 text-emerald-600" /> Admin Master Access
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px]">$0 OVERRIDE</span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={adminUnlocking}
+                            onClick={handleAdminInstantUnlock}
+                            className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-60"
+                          >
+                            <Download className="w-4 h-4" />
+                            {adminUnlocking ? 'UNLOCKING VAULT...' : 'ADMIN: INSTANT DOWNLOAD (.ZIP) — BYPASS PAYMENT'}
+                          </button>
+                        </div>
+                      )}
                       <div className="grid grid-cols-2 gap-4">
                         <div className="flex flex-col gap-1.5">
                           <label className="text-[10px] font-black uppercase tracking-widest text-slate-700">First Name</label>

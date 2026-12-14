@@ -2,11 +2,12 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom'; 
 import { db, auth } from '../firebase'; 
-import { collection, addDoc, serverTimestamp, doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth'; 
 import { motion, AnimatePresence } from 'framer-motion'; 
 import { ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon, Download, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Building2, UserCircle, Folder, Check } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js"; 
+import { isV10AdminUser } from '../dodatno/V10AdminMediaGuard';
 
 const countryList = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Guatemala", "Guinea", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Mauritania", "Mauritius", "Mexico", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Somalia", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sudan", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Togo", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe", "Other"
@@ -56,6 +57,9 @@ const V10SecureCheckout = ({
   const [downloadUrl, setDownloadUrl] = useState(null);
   const [cryptoOrderId, setCryptoOrderId] = useState(null);
   const [isCryptoPaid, setIsCryptoPaid] = useState(false);
+  const [adminUnlocking, setAdminUnlocking] = useState(false);
+  const [adminResolvedProjects, setAdminResolvedProjects] = useState(null);
+  const isAdmin = isV10AdminUser(user);
 
   const activeTierObj = hasMultipleTiers ? availableTiers.find(t => t.id === selectedTier) : null;
   const activePrice = hasMultipleTiers ? activeTierObj?.price : displayPrice;
@@ -109,6 +113,7 @@ const V10SecureCheckout = ({
     if (!isOpen) {
       setLoading(false); setSuccess(false); setShowPaymentModal(false); 
       setDownloadUrl(null); setCryptoOrderId(null); setIsCryptoPaid(false);
+      setAdminUnlocking(false); setAdminResolvedProjects(null);
       setCompanyName(''); setFirstName(''); setLastName(''); 
       setVatNumber(''); setAddress(''); setCity(''); setZipCode('');
       if (hasMultipleTiers) setSelectedTier(defaultTierId);
@@ -164,6 +169,36 @@ const V10SecureCheckout = ({
       return Boolean(companyName && vatNumber && address && city && zipCode);
     }
     return Boolean(firstName && lastName);
+  };
+
+  const handleAdminInstantUnlock = async () => {
+    if (!isAdmin || adminUnlocking) return;
+    setAdminUnlocking(true);
+    try {
+      if (cleanProjects.length > 0) {
+        const enriched = await Promise.all(
+          cleanProjects.map(async (proj) => {
+            if (proj.driveLink || proj.zipLink) return proj;
+            try {
+              const snap = await getDoc(doc(db, 'v10_project_vault_links', proj.id));
+              if (snap.exists()) {
+                const v = snap.data();
+                return { ...proj, driveLink: v.driveLink || '', zipLink: v.driveLink || v.zipLink || '' };
+              }
+            } catch (err) {
+              console.warn('Admin vault lookup:', err);
+            }
+            return proj;
+          })
+        );
+        setAdminResolvedProjects(enriched);
+      }
+      setDownloadUrl(zipLink || '');
+      setPaymentMethod('card');
+      setSuccess(true);
+    } finally {
+      setAdminUnlocking(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -489,9 +524,9 @@ const V10SecureCheckout = ({
                                   Extract Master Archives:
                                 </p>
 
-                                {cleanProjects && cleanProjects.length > 0 ? (
+                                {(adminResolvedProjects || cleanProjects) && (adminResolvedProjects || cleanProjects).length > 0 ? (
                                   <div className="w-full flex flex-col gap-3 max-h-[260px] overflow-y-auto pr-2 custom-scrollbar">
-                                    {cleanProjects.map((p, idx) => {
+                                    {(adminResolvedProjects || cleanProjects).map((p, idx) => {
                                       const fileHref = p.zipLink || p.driveLink;
                                       return fileHref ? (
                                         <a 
@@ -556,6 +591,25 @@ const V10SecureCheckout = ({
                       </div>
                     ) : (
                       <form onSubmit={handleSubmit} className="flex flex-col flex-1 w-full">
+                        {isAdmin && (
+                          <div className="mb-5 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400/80 flex flex-col gap-2.5 shadow-sm">
+                            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-emerald-800">
+                              <span className="flex items-center gap-1.5">
+                                <ShieldCheck className="w-4 h-4 text-emerald-600" /> Admin Master Access
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px]">$0 OVERRIDE</span>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={adminUnlocking}
+                              onClick={handleAdminInstantUnlock}
+                              className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-60"
+                            >
+                              <Download className="w-4 h-4" />
+                              {adminUnlocking ? 'UNLOCKING VAULT...' : 'ADMIN: INSTANT UNLOCK & DOWNLOAD — BYPASS PAYMENT'}
+                            </button>
+                          </div>
+                        )}
                         <div className="flex gap-2 mb-6 bg-blue-50/50 p-1.5 rounded-xl border-2 border-blue-100 w-full shadow-inner">
                           <button 
                             type="button"

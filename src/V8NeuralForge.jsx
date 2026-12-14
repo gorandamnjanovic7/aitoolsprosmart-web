@@ -92,7 +92,7 @@ export default function V8NeuralForge({ openCheckout }) {
   // 🔥 PROVERA DA LI JE ULOGOVAN GORAN 🔥
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user && (user.email.toLowerCase() === "damnjanovicgoran7@gmail.com" || user.email.toLowerCase() === "aitoolsprosmart@gmail.com")) {
+      if (user && (user.email.toLowerCase() === "damnjanovicgoran7@gmail.com" || user.email.toLowerCase() === "aitoolsprosmart@gmail.com" || user.email.toLowerCase() === "info@aitoolsprosmart.com")) {
         setIsAdmin(true);
       } else {
         setIsAdmin(false);

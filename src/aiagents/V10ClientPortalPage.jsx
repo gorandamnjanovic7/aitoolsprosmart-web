@@ -1,5 +1,8 @@
 // START OF FILE: src/aiagents/V10ClientPortalPage.jsx
 import React, { useState, useEffect } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '../firebase';
+import { isV10AdminUser } from '../dodatno/V10AdminMediaGuard';
 import { Link } from 'react-router-dom';
 import {
   ShieldCheck, Lock, Unlock, CheckCircle, FileText, Download, CreditCard,
@@ -59,6 +62,13 @@ export default function V10ClientPortalPage({ openCheckout }) {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (isV10AdminUser(user)) {
+        setIsInvoicePaid(true);
+        setViewMode('admin');
+      }
+    });
+    return () => unsub();
   }, []);
 
   // Trigger real n8n webhook on Client Approval or Payment

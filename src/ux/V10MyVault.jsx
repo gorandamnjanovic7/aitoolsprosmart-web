@@ -7,11 +7,13 @@ import {
 } from 'lucide-react';
 import { auth, db } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, onSnapshot } from 'firebase/firestore';
 import { openV10DocumentPrint, detectOrderLicenseTier } from '../dodatno/V10LicenseEngine';
+import { isV10AdminUser } from '../dodatno/V10AdminMediaGuard';
 
 const V10MyVault = () => {
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [clientData, setClientData] = useState(null);
   const [resolvedProjects, setResolvedProjects] = useState([]);
 
@@ -21,9 +23,52 @@ const V10MyVault = () => {
   useEffect(() => {
     let unsubDoc = null;
 
-    const unsubAuth = onAuthStateChanged(auth, (user) => {
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
       if (user) {
         const email = user.email.toLowerCase();
+        const adminUser = isV10AdminUser(user);
+        setIsAdmin(adminUser);
+
+        if (adminUser) {
+          try {
+            const [linksSnap, projectsSnap] = await Promise.all([
+              getDocs(collection(db, 'v10_project_vault_links')),
+              getDocs(collection(db, 'v10_projects')).catch(() => null)
+            ]);
+            const titleMap = {};
+            if (projectsSnap) {
+              projectsSnap.forEach((d) => {
+                const pd = d.data();
+                titleMap[d.id] = pd.title || pd.name || d.id;
+              });
+            }
+            const allVaultProjects = linksSnap.docs.map((d) => {
+              const vd = d.data();
+              return {
+                id: d.id,
+                title: vd.title || titleMap[d.id] || d.id,
+                driveLink: vd.driveLink || vd.zipLink || '',
+                psdLink: vd.psdLink || ''
+              };
+            });
+            setClientData({
+              email,
+              company: 'ADMIN MASTER VAULT (FULL OWNER ACCESS)',
+              selectedPackage: 'V10 MASTER VAULT — ADMIN UNLIMITED',
+              productName: 'All V10 Commercial Projects & Source Archives',
+              status: 'paid',
+              price: '0',
+              isPaid: true
+            });
+            setResolvedProjects(allVaultProjects);
+          } catch (err) {
+            console.error('Admin vault load error:', err);
+          } finally {
+            setLoading(false);
+          }
+          return;
+        }
+
         const docRef = doc(db, 'checkout_requests', email);
 
         unsubDoc = onSnapshot(
@@ -72,6 +117,7 @@ const V10MyVault = () => {
           }
         );
       } else {
+        setIsAdmin(false);
         setClientData(null);
         setLoading(false);
       }
@@ -132,7 +178,7 @@ const V10MyVault = () => {
   }
 
   const { company, selectedPackage, productName, status, email, price, scenes } = clientData;
-  const isPaid = status === 'paid' || status === 'completed_verified' || status === 'ACTIVE';
+  const isPaid = isAdmin || status === 'paid' || status === 'completed_verified' || status === 'ACTIVE';
   const hasMultipleFiles = resolvedProjects.filter((p) => p.driveLink).length > 1;
 
   const vaultOrderPayload = {

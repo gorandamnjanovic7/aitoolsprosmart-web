@@ -7,14 +7,16 @@ import { DownloadCloud, Loader2 } from 'lucide-react';
 import { v8Toast } from '../v8Utils';
 
 // Provera da li je korisnik Admin (identična tvojim ostalim stranicama)
+export const V10_ADMIN_EMAILS = [
+  'damnjanovicgoran7@gmail.com',
+  'aitoolsprosmart@gmail.com',
+  'info@aitoolsprosmart.com'
+];
+
 export const isV10AdminUser = (user) => {
   if (!user?.email) return false;
   const email = user.email.toLowerCase().trim();
-  return (
-    email === 'damnjanovicgoran7@gmail.com' ||
-    email === 'aitoolsprosmart@gmail.com' ||
-    email === 'info@aitoolsprosmart.com'
-  );
+  return V10_ADMIN_EMAILS.includes(email);
 };
 
 // Skida Cloudinary transformacije (npr. w_320,f_webp,q_auto) da Admin skine punu originalnu sliku/video

@@ -122,7 +122,7 @@ const VaultGrid = () => {
 
   const isVIPTest = userEmail === 'historical.stories7972@gmail.com';
   const limitReached = packageLimit > 0 && cart.length >= packageLimit;
-  const canCheckout = limitReached || (isVIPTest && cart.length > 0);
+  const canCheckout = limitReached || ((isAdmin || isVIPTest) && cart.length > 0);
 
   const exposedProjects = projects.filter(p => Boolean(p.driveLink || p.psdLink || p.zipLink || (p.phases || []).some(ph => ph.psdLink)));
 

@@ -134,7 +134,7 @@ const V8Promo10xPage = () => {
       if (!user) return;
 
       const email = user.email ? user.email.toLowerCase() : "";
-      const isAdminUser = email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com";
+      const isAdminUser = email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com" || email === "info@aitoolsprosmart.com";
 
       if (!isAdminUser) {
           await snimiKupcaUBazu(user);

@@ -158,7 +158,7 @@ const V8MasterEngine45MP = () => {
         return;
       }
       const email = user.email.toLowerCase();
-      const adminCheck = email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com";
+      const adminCheck = email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com" || email === "info@aitoolsprosmart.com";
       setIsAdmin(adminCheck);
       
       let cryptoDocs = [];

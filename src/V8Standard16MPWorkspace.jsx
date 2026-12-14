@@ -168,7 +168,7 @@ const V8Standard16MPWorkspace = () => {
 
       const email = user.email.toLowerCase();
       setUserEmail(email);
-      const adminCheck = email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com";
+      const adminCheck = email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com" || email === "info@aitoolsprosmart.com";
       setIsAdmin(adminCheck);
 
       unsubTrial = onSnapshot(doc(db, "v8_users", user.uid), snap => {

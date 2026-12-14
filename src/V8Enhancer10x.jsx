@@ -123,7 +123,7 @@ const V8Enhancer10x = () => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
         const email = user.email ? user.email.toLowerCase() : "";
-        if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com") {
+        if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com" || email === "info@aitoolsprosmart.com") {
           setIsVIP(true); v8Toast.success("Welcome back, Master Goran!"); loadHistory(email);
         } else {
           try {
@@ -170,7 +170,7 @@ const V8Enhancer10x = () => {
       const user = result.user;
       const email = user.email ? user.email.toLowerCase() : "";
       
-      if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com") {
+      if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com" || email === "info@aitoolsprosmart.com") {
         setIsVIP(true);
       } else {
         const docRef = doc(db, "vip_users", email);
@@ -207,7 +207,7 @@ const V8Enhancer10x = () => {
 
     const email = currentUser.email ? currentUser.email.toLowerCase() : "";
 
-    if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com") {
+    if (email === "damnjanovicgoran7@gmail.com" || email === "aitoolsprosmart@gmail.com" || email === "info@aitoolsprosmart.com") {
       setIsVIP(true);
       v8Toast.success("Access already unlocked!");
       loadHistory(email);

@@ -1,13 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import {
   Sparkles, Watch, Diamond, Building2, Anchor, Plane,
   ArrowUpRight, Layers, ShieldCheck, Mail, ArrowLeft, Lock,
   Check, Cpu, Zap, Crown, Globe, FileText, Image as ImageIcon,
-  LayoutGrid, Briefcase, X, ChevronDown
+  LayoutGrid, Briefcase, X, ChevronDown, Download, Loader2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { onAuthStateChanged } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '../firebase';
+import { isV10AdminUser } from '../dodatno/V10AdminMediaGuard';
+import { v8Toast } from '../v8Utils';
 
 // ============================================================================
 // 1. KATALOG 60FPS STANDALONE SAJTOVA
@@ -295,8 +300,47 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
   const [clientDomain, setClientDomain] = useState('');
   const [clientNotes, setClientNotes] = useState('');
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminDownloadingId, setAdminDownloadingId] = useState(null);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setIsAdmin(isV10AdminUser(user));
+    });
+    return () => unsub();
+  }, []);
 
   const activeTier = PRICING_TIERS.find((t) => t.id === selectedTierId) || PRICING_TIERS[1];
+  const activeShowcaseObj = SHOWCASES.find((s) => s.title === selectedPortal) || null;
+
+  const handleAdminInstantDownload = async (showcase) => {
+    if (!isAdmin || !showcase) return;
+    setAdminDownloadingId(showcase.id);
+    try {
+      let resolvedUrl = '';
+      if (showcase.deliveryVaultId) {
+        try {
+          const snap = await getDoc(doc(db, 'v8_stock_vault_links', showcase.deliveryVaultId));
+          if (snap.exists() && snap.data()?.zipLink) {
+            resolvedUrl = snap.data().zipLink;
+          }
+        } catch (err) {
+          console.warn('Firestore vault lookup fallback:', err);
+        }
+      }
+      if (!resolvedUrl && showcase.zipLink) {
+        resolvedUrl = showcase.zipLink;
+      }
+      if (!resolvedUrl) {
+        v8Toast?.error?.('No delivery archive URL found for this portal yet.');
+        return;
+      }
+      window.open(resolvedUrl, '_blank', 'noopener,noreferrer');
+      v8Toast?.success?.(`ADMIN UNLOCK: Opening ${showcase.title} (.ZIP)`);
+    } finally {
+      setAdminDownloadingId(null);
+    }
+  };
 
   const handleOpenOrderModal = (portalTitle, tierId = 'turnkey-brand') => {
     if (portalTitle) setSelectedPortal(portalTitle);
@@ -379,9 +423,17 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
             Back to UI/UX Engineering
           </Link>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-[10px] font-black uppercase tracking-[0.2em]">
-            <Sparkles className="w-3.5 h-3.5" />
-            Standalone 60fps Portals • Source Code + Turnkey Setup ($490 – $1,990)
+          <div className="flex flex-wrap items-center gap-2.5">
+            {isAdmin && (
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 text-[10px] font-black uppercase tracking-[0.2em] shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                Admin Master Access Active
+              </div>
+            )}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-[10px] font-black uppercase tracking-[0.2em]">
+              <Sparkles className="w-3.5 h-3.5" />
+              Standalone 60fps Portals • Source Code + Turnkey Setup ($490 – $1,990)
+            </div>
           </div>
         </div>
 
@@ -518,34 +570,52 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                 </div>
 
                 {/* Card Footer Buttons */}
-                <div className="px-6 pb-6 pt-1 flex items-center gap-2.5">
-                  {isLive ? (
-                    <>
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black font-black text-[11px] uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_0_25px_rgba(249,115,22,0.35)] text-center"
-                      >
-                        <span>{item.ctaLabel || 'Live Demo'}</span>
-                        <ArrowUpRight className="w-4 h-4 shrink-0" />
-                      </a>
+                <div className="px-6 pb-6 pt-1 flex flex-col gap-2.5">
+                  <div className="flex items-center gap-2.5">
+                    {isLive ? (
+                      <>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black font-black text-[11px] uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_0_25px_rgba(249,115,22,0.35)] text-center"
+                        >
+                          <span>{item.ctaLabel || 'Live Demo'}</span>
+                          <ArrowUpRight className="w-4 h-4 shrink-0" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenOrderModal(item.title, 'turnkey-brand')}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-amber-400/50 text-amber-200 hover:text-white font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer"
+                        >
+                          <span>Order / Pricing</span>
+                        </button>
+                      </>
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => handleOpenOrderModal(item.title, 'turnkey-brand')}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-amber-400/50 text-amber-200 hover:text-white font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer"
+                        onClick={() => handleOpenOrderModal(item.title, 'bespoke-buyout')}
+                        className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-zinc-300 hover:text-amber-200 font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer"
                       >
-                        <span>Order / Pricing</span>
+                        <Lock className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Pre-Order Custom Build ({item.startingPrice}+)</span>
                       </button>
-                    </>
-                  ) : (
+                    )}
+                  </div>
+
+                  {isAdmin && isLive && (
                     <button
                       type="button"
-                      onClick={() => handleOpenOrderModal(item.title, 'bespoke-buyout')}
-                      className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-zinc-300 hover:text-amber-200 font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer"
+                      disabled={adminDownloadingId === item.id}
+                      onClick={() => handleAdminInstantDownload(item)}
+                      className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 border border-emerald-400/60 text-emerald-300 hover:text-black font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer shadow-[0_0_20px_rgba(16,185,129,0.2)] disabled:opacity-60"
                     >
-                      <Lock className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Pre-Order Custom Build ({item.startingPrice}+)</span>
+                      {adminDownloadingId === item.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      ) : (
+                        <Download className="w-4 h-4 shrink-0" />
+                      )}
+                      <span>ADMIN: INSTANT DOWNLOAD (.ZIP)</span>
                     </button>
                   )}
                 </div>
@@ -927,6 +997,23 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                     ))}
                   </ul>
                 </div>
+
+                {/* Admin Master Direct Download inside Order Modal */}
+                {isAdmin && activeShowcaseObj?.status === 'LIVE' && (
+                  <button
+                    type="button"
+                    disabled={adminDownloadingId === activeShowcaseObj.id}
+                    onClick={() => handleAdminInstantDownload(activeShowcaseObj)}
+                    className="w-full py-3.5 px-5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 border-2 border-emerald-400/70 text-emerald-300 hover:text-black font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_25px_rgba(16,185,129,0.25)] disabled:opacity-60"
+                  >
+                    {adminDownloadingId === activeShowcaseObj.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    ) : (
+                      <Download className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>ADMIN: INSTANT DOWNLOAD (.ZIP) — BYPASS PAYMENT</span>
+                  </button>
+                )}
 
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
