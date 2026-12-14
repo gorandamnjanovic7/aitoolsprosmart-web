@@ -63,10 +63,12 @@ export function createStudio(canvas, callbacks) {
   function frameView(name='Perspective',animated=true) {
     view=name
     callbacks.onView(view)
-    const card=current?.product.id==='card'
-    const facing={Front:[0,.018,1],Right:[1,.018,0],Left:[-1,.018,0],Top:[0,1,.001],Back:[0,.018,-1],Perspective:[.37,.205,1]}[name]
-    const center=vec(0,card ? .99 : 1.31,0)
-    const extent=Math.max(card?4.9:5.9,(card?5.35:4.72)/camera.aspect)
+    const id = current?.product.id
+    const lowWide = ['card','watchbox','creamjar','laptop','candle'].includes(id)
+    const isPhoto = id === 'photo3d'
+    const facing={Front:[0,.018,1],Right:[1,.018,0],Left:[-1,.018,0],Top:[0,1,.001],Back:[0,.018,-1],Perspective:isPhoto?[.22,.14,1]:[.37,.205,1]}[name]
+    const center=vec(0,lowWide ? 1.02 : isPhoto ? 1.52 : 1.31,0)
+    const extent=Math.max(lowWide?5.0:5.9,(lowWide?5.4:4.72)/camera.aspect)
     fitDistance=extent/(2*Math.tan(T.MathUtils.degToRad(camera.fov*.5)))
     const end=vec(...facing).normalize().multiplyScalar(fitDistance).add(center)
     turntable.rotation.y=0
@@ -208,7 +210,11 @@ export function createStudio(canvas, callbacks) {
       request()
     }
     if(current.studio.spin) {
-      turntable.rotation.y+=dt*current.studio.speed*Math.PI/30
+      if (current.product.id === 'photo3d') {
+        turntable.rotation.y = Math.sin(time * 0.00055 * (current.studio.speed / 4)) * (Math.PI * 0.24)
+      } else {
+        turntable.rotation.y+=dt*current.studio.speed*Math.PI/30
+      }
       request()
     }
     controls.update()

@@ -41,6 +41,7 @@ export default function Product3DStudioApp() {
 
       <V10Product3DStudio
         isProUnlocked={plan.pro}
+        isAdmin={plan.source === 'admin'}
         whiteLabelMode={false}
         onRequestCheckout={handleRequestCheckout}
         onNavigatePrevApp={() => navigate('/apps/client-vault')}

@@ -13,6 +13,7 @@ import Inspector from './ui/Inspector'
 import { Library, HUD, Colorways, drawGizmo } from './ui/Docks'
 import { IconButton, Dialog } from './ui/Controls'
 import { ExportHub, Progress, Variants, Storefront, ProductDetails, Licenses } from './ui/Dialogs'
+import { PhotoHeroDialog, AiPhotoToGlbDialog } from './ui/ZeroGlbDialogs'
 import './studio.css'
 import './inspector.css'
 import './overlays.css'
@@ -24,7 +25,7 @@ function Mark(){
 }
 
 export function V10Product3DStudio({
-  isProUnlocked=false,whiteLabelMode=agencyConfig.whiteLabelMode,onRequestCheckout,onNavigatePrevApp,onNavigateHome,
+  isProUnlocked=false,isAdmin=false,whiteLabelMode=agencyConfig.whiteLabelMode,onRequestCheckout,onNavigatePrevApp,onNavigateHome,
 }) {
   const pro=isProUnlocked||whiteLabelMode
   const canvas=useRef(),engine=useRef(),gizmoRef=useRef(),importRef=useRef(),loadRef=useRef(),notifyTimer=useRef(),pending=useRef()
@@ -133,11 +134,25 @@ export function V10Product3DStudio({
     const filename=(p.name||'project').replace(/[\\/:*?"<>|]+/g,'-').trim()||'project'
     saveFile(blob,filename+'.json')
   }
-  async function run(id,preview=false){
+  function applyPhotoHero({ group, spec }) {
+    const model = {
+      id: 'photo3d',
+      name: spec.name || '2D Product Hero',
+      description: 'Client-side 3D beveled silhouette hero with luminance relief lighting.',
+      specs: `Depth ${Number(spec.depth || 0.28).toFixed(2)} · ${spec.rimFinish} rim`,
+      price: '',
+    }
+    replace(newProject(model, group, spec), group)
+    setTab('material')
+    open('')
+    notify('2D Photo extruded into 3D Studio Hero')
+  }
+
+  async function run(id,preview=false,motion='spin'){
     open('')
     if(id==='save') return save()
     if(!pro && (id==='widget'||id==='glb')) return open('license')
-    const title=({png:'Rendering PNG',video:'Recording 360° turntable',glb:'Preparing 3D model',widget:'Building storefront package'})[id]
+    const title=({png:'Rendering PNG',video:motion==='pendulum'?'Recording front-arc showcase':'Recording 360° turntable',glb:'Preparing 3D model',widget:'Building storefront package'})[id]
     const cancel=new AbortController()
     setJob({title,cancel:id==='video'?()=>cancel.abort():null})
     const onProgress=(percent,status)=>setJob(old=>old && {...old,percent,title:status||title})
@@ -145,8 +160,8 @@ export function V10Product3DStudio({
       await new Promise(resolve=>setTimeout(resolve,65))
       if(id==='png'||id==='video') {
         const video=id==='video'
-        const blob=await engine.current.capture({pro:pro||(!video&&preview), video, onProgress,signal:cancel.signal,preview:videoPreview})
-        saveFile(blob,p.product.name+(video?'-360.webm':'.png'))
+        const blob=await engine.current.capture({pro:pro||(!video&&preview), video, motion, onProgress,signal:cancel.signal,preview:videoPreview})
+        saveFile(blob,p.product.name+(video?(motion==='pendulum'?'-showcase.webm':'-360.webm'):'.png'))
       } else {
         const {downloadGLB,downloadWidget}=await import('./exports/index')
         if(id==='glb') {
@@ -233,7 +248,7 @@ export function V10Product3DStudio({
     </div>}
     <main className="v-workspace">
       {mobile&&<button className="v-scrim" title="Close panel" onClick={()=>setMobile('')}/>}
-      <Library {...common} changeModel={changeModel} importFiles={loadFiles} importRef={importRef}/>
+      <Library {...common} changeModel={changeModel} importFiles={loadFiles} importRef={importRef} openPhotoHero={()=>open('photo-hero')} openAiGlb={()=>open('ai-glb')}/>
       <div className="v-center">
         <div className={'v-viewport '+(p.studio.transparent?'v-transparent':'')}>
           <canvas ref={canvas} aria-label="Interactive product viewport" />
@@ -252,7 +267,9 @@ export function V10Product3DStudio({
     </footer>
     {toast&&<div role="status" className="v-toast">{toast}</div>}
     {modal==='license'&&!whiteLabelMode&&<Licenses close={close} checkout={onRequestCheckout ? tier=>{close();onRequestCheckout(tier)}:undefined}/>}
-    {modal==='export'&&<ExportHub {...{close,pro,run,open}}/>}
+    {modal==='export'&&<ExportHub {...{close,pro,run,open}} isPhoto3D={p.product.id==='photo3d'}/>}
+    {modal==='photo-hero'&&<PhotoHeroDialog close={close} initialSource={p.product.id==='photo3d'?p.source:null} onApply={applyPhotoHero}/>}
+    {modal==='ai-glb'&&<AiPhotoToGlbDialog close={close} pro={pro} isAdmin={isAdmin} checkout={onRequestCheckout ? tier=>{close();onRequestCheckout(tier)}:undefined} onLoadGlbFile={async file=>{close();await loadFiles([file])}} onSwitchToPhotoHero={()=>open('photo-hero')}/>}
     {modal==='preview'&&<Storefront {...{p,engine,close,open,pro,run}} variants={liveVariants()}/>}
     {modal==='specs'&&<ProductDetails {...{p,patch,open}}/>}
     {modal==='variants'&&<Variants {...{p,patch,close,saveVariant,activate}}/>}

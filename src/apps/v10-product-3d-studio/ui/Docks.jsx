@@ -1,26 +1,34 @@
 import { useState } from 'react'
 import {
-  Box, Boxes, ChevronDown, ChevronRight, CircleDot, Cylinder, Droplet, Eye, EyeOff, Hand, Image, Layers, MousePointer2,
-  Orbit, Play, Pause, Plus, RotateCcw, Scan, ZoomIn, ZoomOut, Grid2X2, Maximize, Minimize, PanelLeft, PanelRight,
+  Box, Boxes, ChevronDown, ChevronRight, CircleDot, Cylinder, Droplet, Eye, EyeOff, Hand, Image, ImagePlus, Layers, MousePointer2,
+  Orbit, Play, Pause, Plus, RotateCcw, Scan, Wand2, ZoomIn, ZoomOut, Grid2X2, Maximize, Minimize, PanelLeft, PanelRight,
   Palette, Disc3, Ellipsis
 } from 'lucide-react'
 import { Section, IconButton, Drop, Tick } from './Controls'
 import Miniature from './Miniature'
 import { products } from '../project'
 const partIcons={body:Cylinder,hardware:Box,label:Image,trim:CircleDot,liquid:Droplet,bulb:Droplet,pedestal:Disc3}
-export function Library({p,patch,selectPart,changeModel,importFiles,importRef}) {
+export function Library({p,patch,selectPart,changeModel,importFiles,importRef,openPhotoHero,openAiGlb}) {
   const [open,setOpen]=useState(true)
   const toggle=k=>patch({hidden:p.hidden.includes(k)?p.hidden.filter(x=>x!==k):[...p.hidden,k]})
   return <aside className="v-library v-dock">
     <div className="v-scroll">
-      <Section icon={Boxes} title="Product Library" fold className="v-products">
+      <Section icon={Boxes} title={`Product Library (${products.length})`} fold className="v-products">
+        <div className="v-zero-glb-bar">
+          <Drop className={'v-import '+(p.product.id==='custom'?'chosen':'')} onClick={()=>importRef.current.click()} onFiles={importFiles} title="Import .GLB / .GLTF">
+            <Plus size={18}/><span>Import .GLB</span><small>.GLB / .GLTF</small>
+          </Drop>
+          <button type="button" className={'v-import v-photo-hero-btn '+(p.product.id==='photo3d'?'chosen':'')} onClick={openPhotoHero} title="Turn any 2D product photo into a beveled 3D hero ($0 API)">
+            <ImagePlus size={18}/><span>Import 2D Photo</span><small>2D → 3D Hero · $0</small>
+          </button>
+          <button type="button" className="v-import v-ai-glb-btn" onClick={openAiGlb} title="AI Photo to 360° .GLB Generator or B2B Custom 3D Concierge">
+            <Wand2 size={17}/><span>AI Photo → 3D (.GLB)</span><small>Pro AI / B2B Custom</small>
+          </button>
+        </div>
         <div className="v-grid">
           {products.map(({id,title,name})=><button key={id} title={name} className={id===p.product.id?'chosen':''} onClick={()=>changeModel(id)}>
             <Miniature id={id}/><span>{title}</span>{id===p.product.id&&<Tick/>}
           </button>)}
-          <Drop className={'v-import '+(p.source?'chosen':'')} onClick={()=>importRef.current.click()} onFiles={importFiles} title="Import .GLB / .GLTF">
-            <Plus size={22}/><span>Import</span><small>.GLB / .GLTF</small>
-          </Drop>
         </div>
       </Section>
       <Section title="Scene Tree" icon={Layers} fold className="v-scene">

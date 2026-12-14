@@ -14,7 +14,7 @@ const partNames = {
 }
 
 // Batch by editable part. Every built-in has just one draw per physical material.
-function assembly(name) {
+function assembly(name, customPartNames = {}) {
   const group = new THREE.Group()
   group.name = name
   function part(id, ...shapes) {
@@ -24,7 +24,7 @@ function assembly(name) {
     const geometry = shapes.length === 1 ? shapes[0] : mergeGeometries(shapes)
     if (shapes.length > 1) shapes.forEach(shape => shape.dispose())
     const mesh = new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial())
-    mesh.name = partNames[id]
+    mesh.name = customPartNames[id] || partNames[id]
     mesh.userData.part = id
     group.add(mesh)
   }
@@ -38,7 +38,7 @@ function loft(rows, segments, sample, { close = true, caps = true } = {}) {
   const stride = segments + 1
   const heights = rows.map(row => row[0])
   const bottom = Math.min(...heights)
-  const height = Math.max(...heights) - bottom
+  const height = Math.max(...heights) - bottom || 1
   rows.forEach((row, j) => {
     const v = (row[0] - bottom) / height
     for (let i = 0; i <= segments; i++) {
@@ -56,9 +56,8 @@ function loft(rows, segments, sample, { close = true, caps = true } = {}) {
       const center = positions.length / 3
       positions.push(0, rows[end][0], 0)
       uvs.push(0.5, 0.5)
-      const radiusX = Math.abs(positions[(end * stride + segments * 0.75) * 3])
-      const radiusZ = Math.abs(positions[(end * stride + segments * 0.5) * 3 + 2])
-      // A separate perimeter gives the end faces crisp machined edges.
+      const radiusX = Math.abs(positions[(end * stride + Math.floor(segments * 0.75)) * 3]) || 1
+      const radiusZ = Math.abs(positions[(end * stride + Math.floor(segments * 0.5)) * 3 + 2]) || 1
       for (let i = 0; i < segments; i++) {
         const n = (end * stride + i) * 3
         positions.push(positions[n], positions[n + 1], positions[n + 2])
@@ -103,7 +102,6 @@ function ring(r, y0, y1, bevel = 0.008, steps = 128) {
   ], steps)
 }
 
-// Smooth ridges with a short run-out above and below the milled area.
 function fluted(r, y0, y1, count, depth) {
   const b = Math.min(depth * 2, 0.03)
   const rows = [
@@ -116,8 +114,6 @@ function fluted(r, y0, y1, count, depth) {
   })
 }
 
-// One quadrant of a radiused rectangle, moving from the broad front to
-// the narrow side. A shallow crown on the glass bends softbox reflections.
 function quadrant([, w, d, r, crown = 0], t) {
   let x, z
   if (t <= 16) {
@@ -142,41 +138,72 @@ function bottleSection(row, u) {
 
 const bottle = rows => loft(rows, 160, bottleSection)
 
+function roundedRect(width, height, radius) {
+  const w = width / 2, h = height / 2, r = Math.min(radius, w * 0.9, h * 0.9)
+  const path = new THREE.Shape()
+  path.moveTo(w - r, h)
+  path.lineTo(-w + r, h)
+  path.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI)
+  path.lineTo(-w, -h + r)
+  path.absarc(-w + r, -h + r, r, Math.PI, 1.5 * Math.PI)
+  path.lineTo(w - r, -h)
+  path.absarc(w - r, -h + r, r, 1.5 * Math.PI, TAU)
+  path.lineTo(w, h - r)
+  path.absarc(w - r, h - r, r, 0, Math.PI / 2)
+  return path
+}
+
+function press(shape, depth, bevel, curveSegments = 10) {
+  const shape3D = new THREE.ExtrudeGeometry(shape, {
+    depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments,
+  })
+  shape3D.computeBoundingBox()
+  const { min, max } = shape3D.boundingBox
+  const { position, uv } = shape3D.attributes
+  for (let i = 0; i < position.count; i++) {
+    uv.setXY(i, (position.getX(i) - min.x) / (max.x - min.x || 1), (position.getY(i) - min.y) / (max.y - min.y || 1))
+  }
+  return shape3D
+}
+
+function boxPanel(w, h, y, angle, depth) {
+  return new THREE.PlaneGeometry(w, h).translate(0, y, depth).rotateY(angle)
+}
+
+function block(w, d, y0, y1, b, r = 0.036) {
+  const rb = Math.max(0.012, r - 0.01)
+  return bottle([
+    [y0, w - b, d - b, rb], [y0 + b * 0.25, w - b * 0.35, d - b * 0.35, rb + 0.004],
+    [y0 + b, w, d, r], [y0 + 2 * b, w, d, r],
+    [y1 - 2 * b, w, d, r], [y1 - b, w, d, r],
+    [y1 - b * 0.25, w - b * 0.35, d - b * 0.35, rb + 0.004], [y1, w - b, d - b, rb],
+  ])
+}
+
+// ============================================================================
+// ORIGINAL 5 FLAGSHIP PROCEDURAL MODELS
+// ============================================================================
+
 function perfume() {
   const { group, part } = assembly('Haute Perfume Flacon')
   const wall = [1.25, 0.64, 0.234, 0.05]
   part('body', bottle([
-    [0, 1.118, 0.524, 0.19, 0.032],
-    [0.009, 1.154, 0.554, 0.21, 0.035],
-    [0.032, 1.19, 0.585, 0.217, 0.038],
-    [0.067, 1.22, 0.614, 0.22, 0.043],
-    [0.108, 1.242, 0.634, 0.23, 0.046],
-    [0.155, ...wall], [0.19, ...wall], [2.25, ...wall], [2.285, ...wall],
-    [2.332, 1.246, 0.636, 0.238, 0.049],
-    [2.37, 1.232, 0.622, 0.24, 0.047],
-    [2.411, 1.209, 0.601, 0.242, 0.044],
-    [2.457, 1.158, 0.556, 0.243, 0.04],
-    [2.482, 1.11, 0.526, 0.246, 0.033],
-    [2.497, 1.04, 0.498, 0.248, 0.03],
-    [2.503, 0.928, 0.464, 0.28, 0.015],
-    [2.508, 0.58, 0.435, 0.395, 0],
+    [0, 1.118, 0.524, 0.19, 0.032], [0.009, 1.154, 0.554, 0.21, 0.035],
+    [0.032, 1.19, 0.585, 0.217, 0.038], [0.067, 1.22, 0.614, 0.22, 0.043],
+    [0.108, 1.242, 0.634, 0.23, 0.046], [0.155, ...wall], [0.19, ...wall], [2.25, ...wall], [2.285, ...wall],
+    [2.332, 1.246, 0.636, 0.238, 0.049], [2.37, 1.232, 0.622, 0.24, 0.047],
+    [2.411, 1.209, 0.601, 0.242, 0.044], [2.457, 1.158, 0.556, 0.243, 0.04],
+    [2.482, 1.11, 0.526, 0.246, 0.033], [2.497, 1.04, 0.498, 0.248, 0.03],
+    [2.503, 0.928, 0.464, 0.28, 0.015], [2.508, 0.58, 0.435, 0.395, 0],
   ]))
   part('liquid', bottle([
-    [0.202, 0.904, 0.385, 0.193, 0.03],
-    [0.212, 1.026, 0.444, 0.207, 0.033],
-    [0.239, 1.094, 0.481, 0.222, 0.037],
-    [0.28, 1.129, 0.51, 0.218, 0.041],
-    [0.34, 1.144, 0.52, 0.212, 0.045],
-    [0.42, 1.148, 0.524, 0.21, 0.045],
-    [2.176, 1.148, 0.524, 0.21, 0.045],
-    [2.223, 1.143, 0.521, 0.217, 0.045],
-    [2.265, 1.126, 0.511, 0.219, 0.045],
-    [2.284, 1.113, 0.505, 0.219, 0.044],
+    [0.202, 0.904, 0.385, 0.193, 0.03], [0.212, 1.026, 0.444, 0.207, 0.033],
+    [0.239, 1.094, 0.481, 0.222, 0.037], [0.28, 1.129, 0.51, 0.218, 0.041],
+    [0.34, 1.144, 0.52, 0.212, 0.045], [0.42, 1.148, 0.524, 0.21, 0.045],
+    [2.176, 1.148, 0.524, 0.21, 0.045], [2.223, 1.143, 0.521, 0.217, 0.045],
+    [2.265, 1.126, 0.511, 0.219, 0.045], [2.284, 1.113, 0.505, 0.219, 0.044],
     [2.279, 1.103, 0.496, 0.215, 0.042],
   ]))
-
-  // Match the glass tessellation exactly, with a slight surface offset.
-  // Map by length along the face to keep art proportions at the corners.
   const span = 26
   const distance = [0]
   let last = quadrant([0, ...wall], 0)
@@ -195,20 +222,13 @@ function perfume() {
       0.5 + Math.sign(k) * 0.5 * distance[Math.abs(k)] / distance[span],
     ]
   }, { close: false, caps: false }))
-
-  part('hardware',
-    fluted(0.645, 2.825, 3.536, 88, 0.017),
-    ring(0.629, 3.551, 3.6, 0.022),
-    ring(0.436, 2.572, 2.602),
-  )
+  part('hardware', fluted(0.645, 2.825, 3.536, 88, 0.017), ring(0.629, 3.551, 3.6, 0.022), ring(0.436, 2.572, 2.602))
   part('trim',
-    // Rolled neck flange, two-step atomizer collar and turned cap bands.
     ring(0.493, 2.501, 2.577, 0.022),
     turned([[2.593, 0.41], [2.607, 0.438], [2.624, 0.441], [2.718, 0.441],
       [2.731, 0.449], [2.742, 0.505], [2.751, 0.519], [2.775, 0.519]]),
     ring(0.647, 2.759, 2.837, 0.017),
     ring(0.642, 3.53, 3.561, 0.009),
-    // Fine inlay following the bevel of the glass heel.
     loft([[0.144, 1.253, 0.643, 0.232, 0.049], [0.155, 1.254, 0.644, 0.234, 0.05],
       [0.17, 1.254, 0.644, 0.234, 0.05]], 160, bottleSection, { caps: false }),
   )
@@ -237,34 +257,6 @@ function serum() {
   return group
 }
 
-function roundedRect(width, height, radius) {
-  const w = width / 2, h = height / 2, r = radius
-  const path = new THREE.Shape()
-  path.moveTo(w - r, h)
-  path.lineTo(-w + r, h)
-  path.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI)
-  path.lineTo(-w, -h + r)
-  path.absarc(-w + r, -h + r, r, Math.PI, 1.5 * Math.PI)
-  path.lineTo(w - r, -h)
-  path.absarc(w - r, -h + r, r, 1.5 * Math.PI, TAU)
-  path.lineTo(w, h - r)
-  path.absarc(w - r, h - r, r, 0, Math.PI / 2)
-  return path
-}
-
-function press(shape, depth, bevel, curveSegments = 10) {
-  const shape3D = new THREE.ExtrudeGeometry(shape, {
-    depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments,
-  })
-  shape3D.computeBoundingBox()
-  const { min, max } = shape3D.boundingBox
-  const { position, uv } = shape3D.attributes
-  for (let i = 0; i < position.count; i++) {
-    uv.setXY(i, (position.getX(i) - min.x) / (max.x - min.x), (position.getY(i) - min.y) / (max.y - min.y))
-  }
-  return shape3D
-}
-
 function can() {
   const { group, part } = assembly('Craft Beverage Can')
   part('body', turned([
@@ -277,7 +269,6 @@ function can() {
   part('trim',
     turned([[0, 0.671], [0.002, 0.69], [0.014, 0.711], [0.027, 0.719], [0.069, 0.726],
       [0.086, 0.736], [0.099, 0.752]]),
-    // Open rolled seam around a recessed lid.
     loft([[3.51, 0.71], [3.516, 0.742], [3.526, 0.757], [3.543, 0.761], [3.574, 0.761],
       [3.59, 0.754], [3.599, 0.74], [3.6, 0.726], [3.594, 0.712], [3.581, 0.706],
       [3.535, 0.692]], 128, roundSection, { caps: false }),
@@ -291,7 +282,6 @@ function can() {
   const score = new THREE.TorusGeometry(0.218, 0.007, 8, 64)
     .scale(1.12, 1, 1).rotateX(-Math.PI / 2).translate(0, 3.553, 0.332)
   part('hardware',
-    // A stamped annular groove, pull ring, rivet and breakaway score.
     turned([[3.529, 0.685], [3.548, 0.714], [3.556, 0.699], [3.551, 0.676],
       [3.539, 0.651], [3.537, 0.63], [3.543, 0.612], [3.553, 0.59], [3.554, 0.571]]),
     press(tab, 0.013, 0.009).rotateX(-Math.PI / 2).translate(0, 3.565, -0.064),
@@ -300,20 +290,8 @@ function can() {
   return group
 }
 
-function boxPanel(w, h, y, angle, depth) {
-  return new THREE.PlaneGeometry(w, h).translate(0, y, depth).rotateY(angle)
-}
-
 function box() {
   const { group, part } = assembly('Monolith Packaging Box')
-  function block(w, d, y0, y1, b) {
-    return bottle([
-      [y0, w - b, d - b, 0.026], [y0 + b * 0.23, w - b * 0.38, d - b * 0.38, 0.029],
-      [y0 + b, w, d, 0.036], [y0 + 2 * b, w, d, 0.036],
-      [y1 - 2 * b, w, d, 0.036], [y1 - b, w, d, 0.036],
-      [y1 - b * 0.23, w - b * 0.38, d - b * 0.38, 0.029], [y1, w - b, d - b, 0.026],
-    ])
-  }
   part('body', block(1.25, 0.756, 0, 2.936, 0.025))
   part('hardware', block(1.25, 0.756, 2.992, 3.6, 0.026))
   part('trim', block(1.236, 0.742, 2.93, 2.997, 0.009),
@@ -331,7 +309,6 @@ function card() {
   part('body', face.translate(0, h / 2, -0.027))
   part('trim', press(roundedRect(4.188, h - 0.012, 0.148), 0.019, 0.006)
     .translate(0, h / 2, -0.0095))
-  // Preserve the radiused corners while mapping the whole face on both sides.
   const decal = new THREE.ShapeGeometry(roundedRect(4.17, h - 0.03, 0.139))
   const { position, uv } = decal.attributes
   for (let i = 0; i < position.count; i++) {
@@ -356,7 +333,318 @@ function card() {
   return group
 }
 
-const models = { perfume, serum, can, box, card }
+// ============================================================================
+// +10 NEW LUXURY B2B PROCEDURAL 3D MODELS (15 TOTAL)
+// ============================================================================
+
+// 6. Champagne / Wine Bottle
+function champagne() {
+  const { group, part } = assembly('Grand Cru Champagne Bottle')
+  part('body', turned([
+    [0, 0.56], [0.02, 0.62], [0.07, 0.665], [0.16, 0.685], [1.56, 0.685],
+    [1.74, 0.678], [1.94, 0.642], [2.14, 0.568], [2.34, 0.458], [2.56, 0.342],
+    [2.78, 0.268], [3.05, 0.228], [3.34, 0.216], [3.48, 0.218], [3.55, 0.246], [3.6, 0.226],
+  ], 160))
+  part('liquid', turned([
+    [0.14, 0.59], [0.22, 0.625], [1.55, 0.625], [1.9, 0.585],
+    [2.26, 0.45], [2.62, 0.275], [2.95, 0.195],
+  ], 96))
+  // Distortion-free wrap sleeve over the straight barrel
+  part('label', sleeve(0.688, 0.34, 1.52))
+  // Metallic champagne foil capsule covering top neck + crown
+  part('hardware', turned([
+    [2.74, 0.285], [2.95, 0.248], [3.26, 0.226], [3.48, 0.23],
+    [3.56, 0.256], [3.61, 0.244], [3.62, 0.218],
+  ], 128))
+  part('trim',
+    ring(0.289, 2.71, 2.765, 0.012),
+    ring(0.69, 0.14, 0.17, 0.008),
+  )
+  return group
+}
+
+// 7. Crystal Whiskey Decanter
+function decanter() {
+  const { group, part } = assembly('Crystal Whiskey Decanter')
+  const wall = [1.28, 0.72, 0.16, 0.028]
+  part('body', bottle([
+    [0, 1.18, 0.62, 0.14, 0.015], [0.06, 1.24, 0.68, 0.15, 0.022],
+    [0.16, ...wall], [2.12, ...wall],
+    [2.22, 1.25, 0.69, 0.17, 0.026], [2.32, 1.12, 0.6, 0.19, 0.02],
+    [2.42, 0.82, 0.46, 0.21, 0.012], [2.52, 0.48, 0.42, 0.32, 0],
+    [2.74, 0.44, 0.42, 0.36, 0], [2.82, 0.5, 0.48, 0.42, 0],
+  ]))
+  part('liquid', bottle([
+    [0.34, 1.14, 0.58, 0.14, 0.02], [0.42, 1.16, 0.6, 0.14, 0.02],
+    [1.82, 1.16, 0.6, 0.14, 0.02], [1.88, 1.13, 0.57, 0.14, 0.018],
+  ]))
+  part('label', boxPanel(1.94, 1.48, 1.16, 0, 0.752))
+  // Heavy faceted architectural crystal/metal stopper
+  part('hardware',
+    turned([[2.82, 0.34], [2.98, 0.34]], 64),
+    block(0.62, 0.42, 2.98, 3.58, 0.045, 0.08),
+  )
+  part('trim',
+    ring(0.495, 2.75, 2.84, 0.018),
+    loft([[0.28, 1.284, 0.724, 0.16, 0.028], [0.32, 1.284, 0.724, 0.16, 0.028]], 160, bottleSection, { caps: false }),
+  )
+  return group
+}
+
+// 8. Cosmetic Cream Jar
+function creamjar() {
+  const { group, part } = assembly('Haute Cosmetic Cream Jar')
+  part('body', turned([
+    [0, 1.18], [0.02, 1.24], [0.08, 1.3], [0.16, 1.33], [1.24, 1.33],
+    [1.32, 1.31], [1.38, 1.24], [1.42, 1.18],
+  ], 160))
+  part('label', sleeve(1.334, 0.22, 1.18))
+  part('trim',
+    ring(1.345, 1.35, 1.43, 0.014, 160),
+    ring(1.24, 0.0, 0.045, 0.01, 160),
+  )
+  part('hardware', turned([
+    [1.43, 1.32], [1.46, 1.345], [1.9, 1.345], [1.96, 1.32], [2.0, 1.26], [2.02, 1.12],
+  ], 160))
+  return group
+}
+
+// 9. Watch Presentation Box
+function watchbox() {
+  const { group, part } = assembly('Horology Watch Presentation Box')
+  // Wide luxury case with plush angled display stance
+  part('body', block(1.72, 1.22, 0, 1.12, 0.032, 0.065))
+  part('hardware', block(1.72, 1.22, 1.19, 1.88, 0.036, 0.065))
+  // Metallic reveal band + precision push-clasp button
+  const clasp = press(roundedRect(0.36, 0.18, 0.05), 0.06, 0.012).translate(0, 1.155, 1.2)
+  part('trim',
+    block(1.7, 1.2, 1.115, 1.195, 0.01, 0.055),
+    block(1.726, 1.226, 0.09, 0.12, 0.004, 0.065),
+    clasp,
+  )
+  // Front & top crest Label Surfaces
+  const topPanel = new THREE.PlaneGeometry(2.8, 1.9).rotateX(-Math.PI / 2).translate(0, 1.884, 0)
+  part('label',
+    boxPanel(2.96, 0.86, 0.56, 0, 1.224),
+    topPanel,
+  )
+  return group
+}
+
+// 10. Hardcover Art Book
+function artbook() {
+  const { group, part } = assembly('Hardcover Collector Art Monograph')
+  // Standing architectural hardcover monograph (slightly angled for sculptural presence)
+  const coverH = 3.42, coverW = 2.48, spineD = 0.52
+  const frontBoard = block(coverW / 2, 0.032, 0, coverH, 0.008, 0.016).translate(0, 0, spineD / 2)
+  const backBoard = block(coverW / 2, 0.032, 0, coverH, 0.008, 0.016).translate(0, 0, -spineD / 2)
+  const spineWall = block(0.036, spineD / 2 + 0.032, 0, coverH, 0.008, 0.018).translate(-coverW / 2, 0, 0)
+  part('body', frontBoard, backBoard, spineWall)
+  // Recessed gilded page block
+  part('hardware', block(coverW / 2 - 0.06, spineD / 2 - 0.03, 0.06, coverH - 0.06, 0.006, 0.01).translate(0.02, 0, 0))
+  // Metallic spine bands + bookmark ribbon tab
+  part('trim',
+    block(0.044, spineD / 2 + 0.036, 0.42, 0.48, 0.004, 0.012).translate(-coverW / 2, 0, 0),
+    block(0.044, spineD / 2 + 0.036, 2.94, 3.0, 0.004, 0.012).translate(-coverW / 2, 0, 0),
+  )
+  // Distortion-free full front cover + spine Label Surfaces
+  const spineLabel = new THREE.PlaneGeometry(spineD * 0.82, coverH * 0.84).rotateY(-Math.PI / 2).translate(-coverW / 2 - 0.039, coverH / 2, 0)
+  part('label',
+    boxPanel(coverW - 0.14, coverH - 0.14, coverH / 2, 0, spineD / 2 + 0.036),
+    spineLabel,
+  )
+  return group
+}
+
+// 11. Boutique Shopping Bag
+function shoppingbag() {
+  const { group, part } = assembly('Maison Boutique Shopping Bag')
+  // Tapered gusseted luxury carrier silhouette
+  part('body', bottle([
+    [0, 1.48, 0.62, 0.045, 0.01], [0.04, 1.5, 0.64, 0.045, 0.012],
+    [1.6, 1.44, 0.56, 0.045, 0.01], [2.78, 1.38, 0.48, 0.045, 0.008],
+    [2.84, 1.37, 0.47, 0.04, 0.006],
+  ]))
+  // Satin braided arch rope handles (front + back)
+  const makeHandle = (zSign) => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.56, 2.52, zSign * 0.485),
+      new THREE.Vector3(-0.52, 3.16, zSign * 0.51),
+      new THREE.Vector3(0, 3.48, zSign * 0.52),
+      new THREE.Vector3(0.52, 3.16, zSign * 0.51),
+      new THREE.Vector3(0.56, 2.52, zSign * 0.485),
+    ])
+    return new THREE.TubeGeometry(curve, 48, 0.038, 14, false)
+  }
+  part('hardware', makeHandle(1), makeHandle(-1))
+  // Metallic cord eyelets + bottom reinforcement bar
+  const eyelets = []
+  for (const zSign of [-1, 1]) {
+    for (const xSign of [-1, 1]) {
+      eyelets.push(
+        new THREE.TorusGeometry(0.062, 0.016, 10, 28).translate(xSign * 0.56, 2.52, zSign * 0.492)
+      )
+    }
+  }
+  part('trim',
+    ...eyelets,
+    loft([[0.06, 1.505, 0.645, 0.045, 0.012], [0.1, 1.505, 0.645, 0.045, 0.012]], 160, bottleSection, { caps: false }),
+  )
+  // Flat front & back Label Surface panels following the gentle taper
+  const makeBagFace = (zSign) => {
+    const g = new THREE.PlaneGeometry(2.58, 2.16)
+    const pos = g.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i)
+      const t = (y + 1.08) / 2.16
+      const zDepth = 0.635 - t * 0.145
+      pos.setZ(i, zSign * (zDepth + 0.016))
+      if (zSign < 0) pos.setX(i, -pos.getX(i))
+    }
+    g.translate(0, 1.38, 0)
+    g.computeVertexNormals()
+    return g
+  }
+  part('label', makeBagFace(1), makeBagFace(-1))
+  return group
+}
+
+// 12. Stand-Up Coffee / Supplement Pouch
+function pouch() {
+  const { group, part } = assembly('Stand-Up Specialty Pouch')
+  // Soft gusseted stand-up pouch tapering from oval base to crisp heat-sealed top fin
+  part('body', bottle([
+    [0, 1.18, 0.54, 0.28, 0.04], [0.12, 1.24, 0.58, 0.28, 0.06],
+    [0.52, 1.28, 0.56, 0.26, 0.08], [1.35, 1.27, 0.48, 0.24, 0.09],
+    [2.18, 1.24, 0.34, 0.18, 0.07], [2.78, 1.22, 0.18, 0.11, 0.04],
+    [3.12, 1.21, 0.07, 0.05, 0.015], [3.46, 1.21, 0.045, 0.03, 0.005],
+  ]))
+  // Matte heat-seal crimp top bar + degassing aroma valve
+  const valve = ring(0.14, 0, 0.03, 0.008, 48).rotateX(Math.PI / 2).translate(0, 2.55, 0.305)
+  part('hardware', block(1.215, 0.052, 3.16, 3.46, 0.006, 0.012), valve)
+  part('trim', block(1.22, 0.056, 3.09, 3.14, 0.005, 0.012))
+  // Gently curved front Label Surface conforming cleanly to pouch belly
+  const rows = [
+    [0.42, 1.06, 0.585], [1.05, 1.06, 0.56], [1.68, 1.04, 0.485], [2.32, 1.02, 0.355], [2.85, 1.0, 0.2],
+  ]
+  part('label', loft(rows, 44, ([, w, z], u) => {
+    const s = (u - 0.5) * 2
+    const x = s * w
+    const arch = Math.cos(s * Math.PI * 0.42)
+    return [x, z * (0.78 + 0.24 * arch) + 0.014, u]
+  }, { close: false, caps: false }))
+  return group
+}
+
+// 13. Architectural Candle Vessel
+function candle() {
+  const { group, part } = assembly('Architectural Luxury Candle')
+  // Thick sculpted ceramic/glass vessel
+  part('body', turned([
+    [0, 1.04], [0.02, 1.1], [0.09, 1.15], [0.16, 1.165], [2.18, 1.165],
+    [2.26, 1.155], [2.32, 1.12], [2.34, 1.02], [2.12, 1.01], [2.1, 0.99],
+  ], 160))
+  // Smooth soy wax pool recessed inside vessel
+  part('liquid', turned([[2.02, 0.98], [2.1, 1.0], [2.12, 0.99]], 128))
+  // Braided cotton wick + metallic wick base
+  part('hardware',
+    turned([[2.11, 0.028], [2.36, 0.024], [2.42, 0.016]], 24),
+    ring(0.11, 2.1, 2.13, 0.005, 32),
+  )
+  // Brushed brass rim & base collar
+  part('trim',
+    ring(1.175, 2.24, 2.32, 0.014, 160),
+    ring(1.12, 0.0, 0.055, 0.01, 160),
+  )
+  part('label', sleeve(1.169, 0.36, 1.98))
+  return group
+}
+
+// 14. Flagship Smartphone
+function smartphone() {
+  const { group, part } = assembly('Flagship Titanium Smartphone', { label: 'Screen Surface' })
+  const w = 1.66, h = 3.44, d = 0.16, r = 0.24
+  // Machined titanium frame standing cleanly on pedestal
+  part('body', press(roundedRect(w, h, r), d, 0.024, 18).translate(0, h / 2 + 0.024, -d / 2))
+  // Polished edge bezel + side action/power buttons
+  const powerBtn = press(roundedRect(0.032, 0.38, 0.012), 0.04, 0.005, 4).translate(w / 2 + 0.02, 2.25, -0.02)
+  const volUp = press(roundedRect(0.032, 0.26, 0.012), 0.04, 0.005, 4).translate(-w / 2 - 0.02, 2.48, -0.02)
+  const volDn = press(roundedRect(0.032, 0.26, 0.012), 0.04, 0.005, 4).translate(-w / 2 - 0.02, 2.14, -0.02)
+  part('trim',
+    press(roundedRect(w + 0.018, h + 0.018, r + 0.01), d * 0.45, 0.01, 18).translate(0, h / 2 + 0.024, -d * 0.225),
+    powerBtn, volUp, volDn,
+  )
+  // Rear triple-lens Pro camera plateau + sapphire lens barrels
+  const island = press(roundedRect(0.76, 0.78, 0.16), 0.06, 0.014, 10).translate(-0.34, 2.9, -d / 2 - 0.07)
+  const lenses = [
+    [-0.52, 3.08], [-0.52, 2.72], [-0.18, 2.9],
+  ].map(([lx, ly]) => ring(0.145, 0, 0.05, 0.012, 48).rotateX(-Math.PI / 2).translate(lx, ly, -d / 2 - 0.085))
+  const dynamicIsland = press(roundedRect(0.42, 0.11, 0.05), 0.006, 0.002, 8).translate(0, 3.24, d / 2 + 0.029)
+  part('hardware', island, ...lenses, dynamicIsland)
+
+  // Distortion-free edge-to-edge OLED Screen Surface
+  const screen = new THREE.ShapeGeometry(roundedRect(w - 0.12, h - 0.12, r - 0.05), 18)
+  const { position, uv } = screen.attributes
+  for (let i = 0; i < position.count; i++) {
+    uv.setXY(i, 0.5 + position.getX(i) / (w - 0.12), 0.5 + position.getY(i) / (h - 0.12))
+  }
+  screen.translate(0, h / 2 + 0.024, d / 2 + 0.028)
+  part('label', screen)
+  return group
+}
+
+// 15. Executive Laptop
+function laptop() {
+  const { group, part } = assembly('Executive Unibody Laptop', { label: 'Screen Surface' })
+  const baseW = 3.56, baseD = 2.42, baseH = 0.11
+  const lidTilt = -0.26 // ~105 degree executive open angle
+
+  // Precision milled unibody base deck + hinged display lid
+  const deck = block(baseW / 2, baseD / 2, 0, baseH, 0.018, 0.095)
+  const lid = press(roundedRect(baseW - 0.04, 2.26, 0.09), 0.065, 0.012, 12)
+    .translate(0, 1.13, -0.032)
+    .rotateX(lidTilt)
+    .translate(0, baseH + 0.02, -baseD / 2 + 0.08)
+  part('body', deck, lid)
+
+  // Keyboard well + glass haptic trackpad + precision rubber feet
+  const kbWell = block(1.48, 0.58, baseH - 0.002, baseH + 0.018, 0.006, 0.035).translate(0, 0, -0.26)
+  const trackpad = block(0.62, 0.38, baseH - 0.002, baseH + 0.012, 0.004, 0.035).translate(0, 0, 0.68)
+  const hinge = ring(0.052, -1.12, 1.12, 0.012, 32).rotateZ(Math.PI / 2).translate(0, baseH + 0.02, -baseD / 2 + 0.08)
+  // Individual keycap rows for realistic macro studio reflections
+  const keys = []
+  for (let row = 0; row < 5; row++) {
+    const cols = row === 4 ? 7 : 13
+    const kw = (2.82 / cols) - 0.03
+    for (let col = 0; col < cols; col++) {
+      const kx = -1.41 + (col + 0.5) * (2.82 / cols)
+      const kz = -0.74 + row * 0.225
+      keys.push(new THREE.BoxGeometry(kw, 0.022, 0.18).translate(kx, baseH + 0.02, kz))
+    }
+  }
+  part('hardware', kbWell, trackpad, hinge, ...keys)
+
+  // Chamfered thumb-notch & perimeter bezel accent
+  const screenBezel = press(roundedRect(baseW - 0.1, 2.2, 0.075), 0.01, 0.004, 12)
+    .translate(0, 1.13, 0.036)
+    .rotateX(lidTilt)
+    .translate(0, baseH + 0.02, -baseD / 2 + 0.08)
+  part('trim', screenBezel)
+
+  // Distortion-free 16:10 Retina Display Screen Surface
+  const screen = new THREE.PlaneGeometry(baseW - 0.24, 2.02)
+    .translate(0, 1.14, 0.054)
+    .rotateX(lidTilt)
+    .translate(0, baseH + 0.02, -baseD / 2 + 0.08)
+  part('label', screen)
+  return group
+}
+
+const models = {
+  perfume, serum, can, box, card,
+  champagne, decanter, creamjar, watchbox, artbook,
+  shoppingbag, pouch, candle, smartphone, laptop,
+}
 
 export function createProduct(id = 'perfume') {
   if (!Object.hasOwn(models, id)) throw new Error('Unknown product type.')

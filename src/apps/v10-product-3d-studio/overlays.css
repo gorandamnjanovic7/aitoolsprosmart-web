@@ -46,7 +46,56 @@
   & .v-progress.pending i {animation:v10slide 1.6s ease-in-out infinite alternate}
   & .v-toast,& .v-loading {position:absolute;z-index:20;bottom:115px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#17181aee;box-shadow:0 5px 20px #0005;border:1px solid #ffffff20;border-radius:8px;padding:12px 20px;font-size:12px}
   & .v-loading {bottom:50%;text-align:center}
+  & .v-motion-switch {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:8px;background:#202125;border:1px solid #35363c;font-size:11.5px;color:var(--secondary)}
+  & .v-motion-switch>div {display:flex;gap:5px}
+  & .v-motion-switch button {padding:5px 10px;border-radius:6px;background:#141518;border:1px solid #35363c;font-size:11px;color:var(--muted)}
+  & .v-motion-switch button.chosen {background:var(--wash);border-color:var(--gold);color:var(--gold);font-weight:600}
+  & .v-hero-grid {display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start}
+  & .v-hero-drop {min-height:290px;border:1px dashed #52545d;border-radius:12px;background:repeating-conic-gradient(#26272c 0 25%,#1c1d21 0 50%) 0 0/22px 22px;display:flex;align-items:center;justify-content:center;padding:14px;cursor:pointer !important;overflow:hidden;position:relative}
+  & .v-hero-drop:hover {border-color:var(--gold)}
+  & .v-hero-empty {display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--secondary);background:#15161ad8;padding:22px;border-radius:10px}
+  & .v-hero-empty svg {color:var(--gold)}
+  & .v-hero-empty small {color:var(--muted);font-size:11px}
+  & .v-hero-preview {display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+  & .v-hero-preview img {max-width:100%;max-height:255px;object-fit:contain;filter:drop-shadow(0 12px 24px #000a)}
+  & .v-hero-badge {position:absolute;bottom:10px;left:10px;padding:4px 9px;border-radius:99px;background:#111214e6;border:1px solid #ffffff26;color:var(--gold);font-size:10px;font-weight:600}
+  & .v-hero-controls {display:flex;flex-direction:column;gap:12px}
+  & .v-hero-range {display:grid;grid-template-columns:122px 1fr 44px;align-items:center;gap:10px;font-size:11.5px;color:var(--secondary)}
+  & .v-hero-range input {width:100%;accent-color:var(--gold)}
+  & .v-hero-range b {text-align:right;font-size:11px;color:var(--gold)}
+  & .v-rim-pills {display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+  & .v-rim-pills button {padding:8px 10px;border-radius:7px;background:#202125;border:1px solid #35363c;justify-content:flex-start;font-size:11.5px;color:var(--secondary)}
+  & .v-rim-pills button i {width:12px;height:12px;border-radius:50%;border:1px solid #ffffff38;flex:none}
+  & .v-rim-pills button.chosen {border-color:var(--gold);background:var(--wash);color:var(--gold)}
+  & .v-inline-error {margin-top:12px;padding:10px 12px;border-radius:8px;background:#3a181a;border:1px solid #96373c;color:#ffc4c8;font-size:12px}
+  & .v-ai-tabs {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  & .v-ai-tabs button {padding:10px 12px;border-radius:8px;background:#202125;border:1px solid #35363c;font-size:11.5px;font-weight:560;color:var(--secondary);white-space:normal}
+  & .v-ai-tabs button.chosen {background:var(--wash);border-color:var(--gold);color:var(--gold)}
+  & .v-ai-photo-bar {display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#202125;border:1px solid #35363c;margin-bottom:14px;flex-wrap:wrap}
+  & .v-ai-thumb {width:52px;height:52px;border-radius:8px;background:#111214;border:1px dashed #4a4b52;display:grid;place-items:center;overflow:hidden;flex:none;cursor:pointer !important;color:var(--gold)}
+  & .v-ai-thumb img {width:100%;height:100%;object-fit:cover}
+  & .v-ai-photo-info {flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px}
+  & .v-ai-photo-info b {font-size:12.5px}
+  & .v-ai-photo-info small {font-size:11px;color:var(--muted)}
+  & .v-ai-panel {display:flex;flex-direction:column;gap:12px}
+  & .v-ai-banner {display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:9px;font-size:12px;line-height:1.45}
+  & .v-ai-banner.ok {background:#13261f;border:1px solid #2b6b52;color:#b4f3d6}
+  & .v-ai-banner.locked {background:#262015;border:1px solid #6b5328;color:#f5deb2}
+  & .v-ai-form-row {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  & .v-ai-form-row select {padding:10px;border-radius:5px;background:#111214;border:1px solid #35363b;color:white}
+  & .v-key-input {display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:5px;background:#111214;border:1px solid #35363b}
+  & .v-key-input input {flex:1;border:0;padding:10px 0;background:transparent;color:white}
+  & .v-key-input svg {color:var(--gold)}
+  & .v-ai-status {display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;background:#1b2029;border:1px solid #36455e;color:#c2dbff;font-size:12px}
+  & .v-concierge-cards {display:grid;grid-template-columns:1fr;gap:10px}
+  & .v-concierge-card {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border-radius:10px;background:#202125;border:1px solid #3a3b42}
+  & .v-concierge-card b {display:block;font-size:13px;margin-bottom:3px}
+  & .v-concierge-card small {display:block;font-size:11.5px;color:var(--muted);line-height:1.4}
+  & .v-concierge-cta {display:flex;align-items:center;gap:12px;flex:none}
+  & .v-concierge-cta strong {font-size:21px;color:var(--gold);letter-spacing:-.5px}
+  & .v-spin-icon {animation:v10spin 1s linear infinite}
 }
+@keyframes v10spin {to {transform:rotate(360deg)}}
 @keyframes v10slide {to {transform:translateX(187%)}}
 @container (max-width:680px) {
   .v10-3d-studio-app .v-variants-label>span {display:none}
@@ -116,6 +165,8 @@
     & .v-active {display:none}
     & .v-status{padding:0 8px;font-size:9px;gap:8px}
     & .v-tiers {grid-template-columns:1fr}
+    & .v-hero-grid,& .v-ai-tabs,& .v-ai-form-row {grid-template-columns:1fr}
+    & .v-concierge-card {flex-direction:column;align-items:flex-start}
     & .v-dialog>div {padding:17px}
     & .v-colorways{height:61px}
     & .v-modal-actions .v-btn {width:100%}

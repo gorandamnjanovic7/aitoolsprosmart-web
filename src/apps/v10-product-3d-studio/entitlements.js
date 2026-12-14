@@ -18,10 +18,26 @@ export const STUDIO_3D_PRODUCTS = {
     licenseTier: 'enterprise',
     zipLink: '',
   },
+  customGlbSingle: {
+    paketId: 'v10-custom-glb-single',
+    productName: 'Commission Custom 360° .GLB Model (48h Turnkey)',
+    price: 290,
+    licenseTier: 'standard',
+    zipLink: '',
+  },
+  customGlbBundle: {
+    paketId: 'v10-custom-glb-bundle',
+    productName: 'Flagship 3D .GLB + 60FPS Video + Web Embed Bundle',
+    price: 690,
+    licenseTier: 'enterprise',
+    zipLink: '',
+  },
 };
 
 export function resolveStudioProduct(tier) {
   if (tier?.paketId === STUDIO_3D_PRODUCTS.whitelabel.paketId) return STUDIO_3D_PRODUCTS.whitelabel;
+  if (tier?.paketId === STUDIO_3D_PRODUCTS.customGlbSingle.paketId) return STUDIO_3D_PRODUCTS.customGlbSingle;
+  if (tier?.paketId === STUDIO_3D_PRODUCTS.customGlbBundle.paketId) return STUDIO_3D_PRODUCTS.customGlbBundle;
   return STUDIO_3D_PRODUCTS.pro;
 }
 

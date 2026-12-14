@@ -186,7 +186,7 @@ async function recordStream(canvas, draw, onProgress, signal) {
   }
 }
 
-export async function captureFrames({scene,camera,turntable,initial,pro,video,onProgress,signal,preview}) {
+export async function captureFrames({scene,camera,turntable,initial,pro,video,motion='spin',onProgress,signal,preview}) {
   const width=pro?(video?1920:3840):1280
   const height=width*9/16
   const output=document.createElement('canvas')
@@ -207,7 +207,9 @@ export async function captureFrames({scene,camera,turntable,initial,pro,video,on
     scene.environment=env.texture
     render.setSize(Math.floor(width*ratio),Math.floor(height*ratio),false)
     function draw(fraction) {
-      turntable.rotation.y=initial+2*Math.PI*fraction
+      turntable.rotation.y = motion === 'pendulum'
+        ? initial + Math.sin(2 * Math.PI * fraction) * (Math.PI * 0.24)
+        : initial + 2 * Math.PI * fraction
       render.render(scene,lens)
       if(render.getContext().isContextLost()) throw Error('GPU memory limit reached. Close other 3D views and retry.')
       ctx.clearRect(0,0,width,height)

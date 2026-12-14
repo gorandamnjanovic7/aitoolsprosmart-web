@@ -54,6 +54,66 @@ export function getSurfaces(productId, variantIndex = 0) {
     surfaces.hardware = { ...titanium }
   } else if (productId === 'card') {
     surfaces.body = { ...base, metalness: 0.91, grain: 0.58 }
+  } else if (productId === 'champagne') {
+    surfaces.body = [
+      finish('emerald-glass', 'Grand Cru Dark Glass', '#112a1d', 0, 0.06, 0.35, 0, 0.86, 0.55, 1.52, 0.06),
+      { ...crystal, color: '#e6f5ec', thickness: 0.45 },
+      finish('amber-glass', 'Vintage Smoked Glass', '#3a2210', 0, 0.08, 0.32, 0, 0.84, 0.55, 1.52, 0.08),
+    ][i]
+    surfaces.liquid = finish('liquid', 'Champagne Cuvée', ['#e3bc62', '#f7dfa0', '#d8a64e'][i], 0.08, 0.14, 0.35)
+    surfaces.hardware = { ...trim, roughness: 0.22 }
+  } else if (productId === 'decanter') {
+    surfaces.body = [
+      { ...crystal, thickness: 0.9 },
+      finish('smoke', 'Smoked Crystal', '#9a928a', 0, 0.055, 0.26, 0, 0.93, 0.85, 1.54, 0.05),
+      { ...crystal, color: '#ebf6ff', thickness: 0.95 },
+    ][i]
+    surfaces.liquid = finish('liquid', 'Aged Single Malt', ['#9f4a12', '#c86c1e', '#7c3208'][i], 0.05, 0.12, 0.45)
+    surfaces.hardware = [ { ...crystal, thickness: 0.7 }, { ...gold }, { ...titanium } ][i]
+  } else if (productId === 'creamjar') {
+    surfaces.body = [
+      finish('porcelain', 'High-Gloss Porcelain', '#f6f1e8', 0, 0.14, 0.92, 0),
+      finish('frost', 'Frosted Satin Glass', '#dcecef', 0, 0.42, 0.14, 0.2, 0.78, 0.65, 1.48, 0.35),
+      { ...obsidian, clearcoat: 0.72, roughness: 0.18 },
+    ][i]
+    surfaces.hardware = { ...trim, roughness: 0.24 }
+  } else if (productId === 'watchbox') {
+    surfaces.body = { ...obsidian, color: ['#15171c', '#241812', '#0b2b22'][i], roughness: 0.46, clearcoat: 0.42, grain: 0.36 }
+    surfaces.hardware = { ...surfaces.body, clearcoat: 0.58, roughness: 0.34 }
+  } else if (productId === 'artbook') {
+    surfaces.body = { ...carton, color: ['#1b1d23', '#eae4d8', '#0c392e'][i], roughness: 0.74, grain: 0.65 }
+    surfaces.hardware = finish('pages', 'Gilded Paper Block', '#f4eee2', 0.12, 0.72, 0.04, 0.32)
+  } else if (productId === 'shoppingbag') {
+    surfaces.body = { ...carton, color: ['#18191e', '#f1ece2', '#0c3a2f'][i], roughness: 0.78, grain: 0.55 }
+    surfaces.hardware = finish('cord', 'Satin Rope Cord', ['#d5b06b', '#222429', '#e2c180'][i], 0.15, 0.58, 0.12, 0.48)
+  } else if (productId === 'pouch') {
+    surfaces.body = { ...carton, color: ['#1a1c21', '#e8e2d6', '#103b31'][i], metalness: 0.18, roughness: 0.56, clearcoat: 0.14, grain: 0.44 }
+    surfaces.hardware = { ...surfaces.body, roughness: 0.44 }
+  } else if (productId === 'candle') {
+    surfaces.body = [
+      finish('ceramic', 'Architectural Matte Ceramic', '#1d1e22', 0.04, 0.64, 0.08, 0.52),
+      finish('porcelain', 'Alabaster Vessel', '#f4efe6', 0, 0.24, 0.48, 0.18),
+      finish('emerald-vessel', 'Deep Forest Glass', '#0b382d', 0, 0.18, 0.42, 0, 0.72, 0.55, 1.5),
+    ][i]
+    surfaces.liquid = finish('wax', 'Natural Soy Wax', '#f5efe3', 0, 0.52, 0.18, 0.14)
+    surfaces.hardware = finish('wick', 'Charred Wick', '#24201c', 0, 0.9, 0)
+  } else if (productId === 'smartphone') {
+    surfaces.body = [
+      { ...titanium, color: '#2b2d33', roughness: 0.28 },
+      { ...titanium, color: '#d7dce3', roughness: 0.24 },
+      { ...gold, color: '#d8be96', roughness: 0.26 },
+    ][i]
+    surfaces.hardware = { ...obsidian, clearcoat: 0.85, roughness: 0.12 }
+    surfaces.label = finish('decal', 'OLED Screen Surface', '#0a0d14', 0.06, 0.08, 0.95)
+  } else if (productId === 'laptop') {
+    surfaces.body = [
+      { ...titanium, color: '#262930', roughness: 0.29 },
+      { ...titanium, color: '#cfd4dc', roughness: 0.25 },
+      { ...gold, color: '#d9c3a2', roughness: 0.28 },
+    ][i]
+    surfaces.hardware = { ...obsidian, color: '#14161a', roughness: 0.48, metalness: 0.25 }
+    surfaces.trim = { ...obsidian, color: '#0c0d10', clearcoat: 0.85, roughness: 0.1 }
+    surfaces.label = finish('decal', 'Retina Display Surface', '#0a0d14', 0.05, 0.07, 0.95)
   }
   return surfaces
 }

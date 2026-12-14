@@ -21,20 +21,28 @@ export function Licenses({close,checkout}) {
     {!checkout && <p>Contact {agencyConfig.supportEmail} for purchase and activation.</p>}
   </Dialog>
 }
-export function ExportHub({close,pro,run,open}) {
+export function ExportHub({close,pro,run,open,isPhoto3D}) {
   const [preview,setPreview]=useState(false)
+  const [videoMotion,setVideoMotion]=useState(isPhoto3D?'pendulum':'spin')
   const ultra=pro||preview
   const items=[
     [Image,'Export Studio PNG Render',ultra?'3840 × 2160 · 4K Ultra HD · Clean':'1280 × 720 · Demo preview','png'],
-    [Film,'Record 360° Turntable', (pro?'1920 × 1080':'1280 × 720 preview')+' · WebM · 60 fps','video'],
+    [Film,videoMotion==='pendulum'?'Record Front-Arc Showcase Video':'Record 360° Turntable', (pro?'1920 × 1080':'1280 × 720 preview')+' · WebM · 60 fps · 360 frames','video'],
     [Box,'Export 3D Model','Binary GLB · Embedded materials and maps','glb',!pro],
     [Store,'Preview Live Storefront','Interactive 3D product page and colorways','preview'],
     [Monitor,'Export Client Embed Package','Standalone HTML, React component and GLBs','widget',!pro],
     [FileJson,'Save Project','Editable JSON including local assets','save'],
   ]
   return <Dialog title="Export Studio" close={close} description={pro?'Commercial outputs unlocked':'Demo mode · Preview your work before licensing'}>
+    <div className="v-motion-switch">
+      <span>Video Motion Path</span>
+      <div>
+        <button type="button" className={videoMotion==='spin'?'chosen':''} onClick={()=>setVideoMotion('spin')}>360° Full Spin</button>
+        <button type="button" className={videoMotion==='pendulum'?'chosen':''} onClick={()=>setVideoMotion('pendulum')}>Front-Arc Pendulum</button>
+      </div>
+    </div>
     <div className="v-export-list">
-      {items.map(([Icon,label,desc,id,locked])=><button key={id} onClick={()=>locked?open('license'):id==='preview'?open('preview'):run(id,preview)}>
+      {items.map(([Icon,label,desc,id,locked])=><button key={id} onClick={()=>locked?open('license'):id==='preview'?open('preview'):run(id,preview,videoMotion)}>
         <Icon size={20}/><span><b>{label}</b><small>{desc}</small></span>
         {locked?<LockKeyhole size={15}/>:id==='preview'?<ChevronRight size={16}/>:<Download size={16}/>}
       </button>)}
