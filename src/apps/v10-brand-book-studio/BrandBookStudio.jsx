@@ -16,6 +16,14 @@ import {
   wcagBadge,
 } from './brandBookEngine';
 import { triggerDownload } from '../shared/vectorPdf';
+import { V10AssetPicker, V10StockMasterBadge } from '../shared/V10AssetLibrary';
+
+const BRAND_SURFACE_GROUPS = [
+  { id: 'glassPlaques', label: 'Glass Plaques', keys: ['glassPlaques'] },
+  { id: 'walls', label: 'Corporate Walls', keys: ['walls'] },
+  { id: 'hospitalityWalls', label: 'Hospitality', keys: ['hospitalityWalls'] },
+  { id: 'billboards', label: 'Billboards', keys: ['billboards'] },
+];
 
 const DEFAULT_SWATCHES = [
   { id: 's1', name: 'Obsidian Ink', role: 'Primary Ground', hex: '#0B0D12' },
@@ -54,6 +62,8 @@ export default function BrandBookStudio({ isProUnlocked, openLicenseModal }) {
   const [minPrintMm, setMinPrintMm] = useState(18);
   const [minDigitalPx, setMinDigitalPx] = useState(44);
   const [activeTab, setActiveTab] = useState('overview');
+  const [applications, setApplications] = useState(BRAND_APPLICATIONS);
+  const [activeAppIdx, setActiveAppIdx] = useState(0);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -611,13 +621,22 @@ export default function BrandBookStudio({ isProUnlocked, openLicenseModal }) {
 
         {/* Live Brand Application Previews on V10 Glass Plaques & Architectural Walls */}
         {(activeTab === 'overview' || activeTab === 'applications') && (
-          <div className="space-y-3">
-            <div className="text-xs font-black uppercase tracking-wider text-white">
-              Live Brand Applications — V10 Executive Glass Plaques & Architectural Walls
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-black uppercase tracking-wider text-white">
+                Live Brand Applications — V10 Executive Glass Plaques & Architectural Walls
+              </div>
+              <V10StockMasterBadge src={applications[activeAppIdx]?.src} />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {BRAND_APPLICATIONS.map((app) => (
-                <div key={app.id} className="rounded-2xl border border-white/10 bg-[#0d1119] overflow-hidden">
+              {applications.map((app, idx) => (
+                <div
+                  key={`${app.id}-${idx}`}
+                  onClick={() => setActiveAppIdx(idx)}
+                  className={`rounded-2xl border bg-[#0d1119] overflow-hidden cursor-pointer transition-colors ${
+                    activeAppIdx === idx ? 'border-amber-400/70' : 'border-white/10 hover:border-white/25'
+                  }`}
+                >
                   <div className="relative aspect-[16/10] bg-black overflow-hidden">
                     <img src={app.src} alt={app.label} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-black/25" />
@@ -638,12 +657,32 @@ export default function BrandBookStudio({ isProUnlocked, openLicenseModal }) {
                       </span>
                     </div>
                   </div>
-                  <div className="px-4 py-2.5 flex items-center justify-between text-xs">
-                    <span className="font-bold text-white">{app.label}</span>
-                    <span className="text-[10px] text-emerald-400 font-mono">LIVE COMPOSITE</span>
+                  <div className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-white truncate">{app.label}</span>
+                    <span className="text-[10px] text-emerald-400 font-mono shrink-0">SLOT #{idx + 1}</span>
                   </div>
                 </div>
               ))}
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-[#0d1119] p-4">
+              <V10AssetPicker
+                title={`Swap Slot #${activeAppIdx + 1} Surface — Glass Plaques & Corporate Walls`}
+                groups={BRAND_SURFACE_GROUPS}
+                selectedSrc={applications[activeAppIdx]?.src}
+                pageSize={8}
+                columns={4}
+                compact
+                showUpsell={false}
+                onSelect={(item) => {
+                  setApplications((prev) =>
+                    prev.map((a, idx) =>
+                      idx === activeAppIdx ? { ...a, id: item.id, label: item.label, src: item.src } : a
+                    )
+                  );
+                  notify(`Mounted brand identity on "${item.label}" (Slot #${activeAppIdx + 1}).`);
+                }}
+              />
             </div>
           </div>
         )}

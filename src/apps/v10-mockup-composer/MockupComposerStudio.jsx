@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download, FolderOpen, Grid, Image as ImageIcon, Layers, RotateCcw, Save,
-  Sliders, Sparkles, Upload, Eye, EyeOff, CheckCircle2, Crown, ShieldCheck
+  Search, Sliders, Sparkles, Upload, Eye, EyeOff, CheckCircle2, Crown, ShieldCheck
 } from 'lucide-react';
 import {
   DEMO_ARTWORKS,
@@ -13,6 +13,7 @@ import {
   renderMockupComposite,
 } from './perspectiveEngine';
 import { triggerDownload } from '../shared/vectorPdf';
+import { V10StockMasterBadge } from '../shared/V10AssetLibrary';
 
 const BLEND_MODES = [
   { value: 'source-over', label: 'Normal (Direct Print)' },
@@ -32,6 +33,8 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
   const projectInputRef = useRef(null);
 
   const [surfaceCategory, setSurfaceCategory] = useState('All');
+  const [surfaceSearch, setSurfaceSearch] = useState('');
+  const [visibleSurfaceCount, setVisibleSurfaceCount] = useState(14);
   const [surfaceId, setSurfaceId] = useState('billboard');
   const [customBackdropDataUrl, setCustomBackdropDataUrl] = useState('');
   const [backdropImg, setBackdropImg] = useState(null);
@@ -263,14 +266,28 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     }
   };
 
-  const filteredSurfaces =
-    surfaceCategory === 'All'
-      ? SURFACE_PRESETS
-      : SURFACE_PRESETS.filter((s) => s.category === surfaceCategory);
+  const activeSurfacePreset = useMemo(
+    () => SURFACE_PRESETS.find((s) => s.id === surfaceId) || null,
+    [surfaceId]
+  );
+
+  const filteredSurfaces = useMemo(() => {
+    const byCat =
+      surfaceCategory === 'All'
+        ? SURFACE_PRESETS
+        : SURFACE_PRESETS.filter((s) => s.category === surfaceCategory);
+    const q = surfaceSearch.trim().toLowerCase();
+    if (!q) return byCat;
+    return byCat.filter((s) =>
+      `${s.name} ${s.category} ${s.bundle || ''}`.toLowerCase().includes(q)
+    );
+  }, [surfaceCategory, surfaceSearch]);
+
+  const visibleSurfaces = filteredSurfaces.slice(0, visibleSurfaceCount);
 
   return (
     <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
-      {/* Left Rail — 34 Categorized V10 Surfaces & Artwork */}
+      {/* Left Rail — Full Harvested V10 Surfaces & Artwork */}
       <aside className="w-full lg:w-80 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
         <div className="min-w-0">
           <div className="flex items-center justify-between mb-2">
@@ -288,13 +305,31 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
             <input ref={backdropInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUploadBackdrop(e.target.files?.[0])} />
           </div>
 
+          {/* Search Surfaces */}
+          <div className="relative mb-2">
+            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={surfaceSearch}
+              onChange={(e) => {
+                setSurfaceSearch(e.target.value);
+                setVisibleSurfaceCount(14);
+              }}
+              placeholder="Search billboards, walls, glass..."
+              className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-[11px] text-white placeholder:text-zinc-500 focus:border-amber-400 outline-none"
+            />
+          </div>
+
           {/* Category Filter Chips */}
           <div className="flex flex-wrap gap-1 mb-2.5">
             {SURFACE_CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
-                onClick={() => setSurfaceCategory(cat)}
+                onClick={() => {
+                  setSurfaceCategory(cat);
+                  setVisibleSurfaceCount(14);
+                }}
                 className={`px-2 py-1 rounded-md text-[9.5px] font-bold transition-colors cursor-pointer ${
                   surfaceCategory === cat
                     ? 'bg-amber-400 text-black'
@@ -307,29 +342,38 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
           </div>
 
           <div className="grid grid-cols-2 gap-2 max-h-[300px] overflow-y-auto pr-1">
-            {filteredSurfaces.map((preset) => {
+            {visibleSurfaces.map((preset) => {
               const active = surfaceId === preset.id;
               return (
                 <button
                   key={preset.id}
                   type="button"
                   onClick={() => handleSelectSurface(preset)}
-                  title={`${preset.name} (${preset.category})`}
+                  title={`${preset.name} — ${preset.bundle || preset.category}`}
                   className={`flex flex-col rounded-xl border overflow-hidden text-left transition-all cursor-pointer min-w-0 ${
                     active
                       ? 'bg-amber-500/15 border-amber-400 text-white ring-1 ring-amber-400/50'
                       : 'bg-white/[0.02] border-white/10 hover:border-white/30 text-zinc-300'
                   }`}
                 >
-                  <img src={preset.src} alt={preset.name} className="w-full h-16 object-cover bg-black" />
+                  <img src={preset.thumb || preset.src} alt={preset.name} loading="lazy" decoding="async" className="w-full h-16 object-cover bg-black" />
                   <div className="p-1.5 min-w-0">
                     <div className="text-[10px] font-bold truncate">{preset.name}</div>
-                    <div className="text-[8.5px] text-zinc-500 truncate">{preset.category.split(' ')[0]}</div>
+                    <div className="text-[8.5px] text-zinc-500 truncate">{preset.bundle || preset.category.split(' ')[0]}</div>
                   </div>
                 </button>
               );
             })}
           </div>
+          {filteredSurfaces.length > visibleSurfaceCount && (
+            <button
+              type="button"
+              onClick={() => setVisibleSurfaceCount((c) => c + 24)}
+              className="mt-2 w-full py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold text-amber-300 cursor-pointer"
+            >
+              Show More Surfaces ({filteredSurfaces.length - visibleSurfaceCount} remaining)
+            </button>
+          )}
         </div>
 
         {/* Artwork Upload */}
@@ -419,7 +463,8 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
               <span>Reset Quad</span>
             </button>
           </div>
-          <div className="flex items-center gap-2 text-[11px] text-zinc-400">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
+            <V10StockMasterBadge src={activeSurfacePreset?.src} compact />
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span className="truncate">Native: {backdropMeta.w}×{backdropMeta.h} · Clean sRGB</span>
           </div>

@@ -12,6 +12,14 @@ import {
   generateUxAuditProposalPdf,
 } from './uxAuditEngine';
 import { triggerDownload } from '../shared/vectorPdf';
+import { V10AssetPicker } from '../shared/V10AssetLibrary';
+
+const UX_CATALOG_GROUPS = [
+  { id: 'saasMockups', label: 'SaaS & Web UI', keys: ['saasMockups'] },
+  { id: 'urbanDisplays', label: 'Digital Displays', keys: ['urbanDisplays'] },
+  { id: 'architecture', label: 'Luxury Portals', keys: ['architecture'] },
+  { id: 'creativeAndSurreal', label: 'Hero Concepts', keys: ['creativeAndSurreal'] },
+];
 
 export default function UxAuditTeardownStudio({ isProUnlocked, openLicenseModal }) {
   const screenInputRef = useRef(null);
@@ -166,6 +174,24 @@ export default function UxAuditTeardownStudio({ isProUnlocked, openLicenseModal 
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Full V10 SaaS Mockups & Web Screens Picker */}
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+          <V10AssetPicker
+            title="V10 SaaS & Web UI Screens"
+            groups={UX_CATALOG_GROUPS}
+            selectedSrc={screenSrc}
+            pageSize={6}
+            columns={3}
+            compact
+            onSelect={(item) => {
+              setSampleId(item.id);
+              setScreenSrc(item.src);
+              setClientName(item.bundle || item.label);
+              notify(`Loaded "${item.label}" for UX teardown & scorecard audit.`);
+            }}
+          />
         </div>
 
         {/* Upload Screenshot & Client Meta */}

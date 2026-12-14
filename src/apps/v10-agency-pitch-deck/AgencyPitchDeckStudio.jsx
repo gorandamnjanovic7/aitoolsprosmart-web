@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { DEFAULT_PITCH_BRIEF, LICENSE_SCHEDULES, MOODBOARD_PACKS } from './pitchPresets';
 import { VectorPdfBuilder, imageUrlToPdfJpeg, triggerDownload } from '../shared/vectorPdf';
+import { V10AssetPicker, V10StockMasterBadge, V10_TOTAL_IMAGES } from '../shared/V10AssetLibrary';
 
 function fmtMoney(n, cur = '$') {
   const num = Number(n) || 0;
@@ -438,7 +439,9 @@ export default function AgencyPitchDeckStudio({ isProUnlocked, openLicenseModal 
               </button>
               <input ref={moodInputRef} type="file" multiple accept="image/*" className="hidden" onChange={(e) => handleUploadMoodboardFiles(e.target.files)} />
 
-              <div className="text-[10px] font-bold uppercase text-zinc-400 pt-1">1-Click V10 Moodboard Packs (36 Assets)</div>
+              <div className="text-[10px] font-bold uppercase text-zinc-400 pt-1">
+                1-Click V10 Moodboard Packs & Full /stock Vault ({V10_TOTAL_IMAGES} Assets)
+              </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {MOODBOARD_PACKS.map((pack) => (
                   <button
@@ -463,24 +466,24 @@ export default function AgencyPitchDeckStudio({ isProUnlocked, openLicenseModal 
                 ))}
               </div>
 
-              <div className="text-[10px] font-bold uppercase text-zinc-400 pt-1">Individual Vault Tiles</div>
-              <div className="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
-                {MOODBOARD_PACKS.flatMap((p) => p.items).slice(0, 20).map((p) => (
-                  <button
-                    key={p.url}
-                    type="button"
-                    onClick={() =>
-                      setBrief((b) => ({
-                        ...b,
-                        moodboard: [...b.moodboard, { id: `mb-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, url: p.url, caption: p.label }],
-                      }))
-                    }
-                    title={`Add ${p.label}`}
-                    className="aspect-video rounded-lg overflow-hidden border border-white/15 hover:border-amber-400 cursor-pointer"
-                  >
-                    <img src={p.url} alt={p.label} loading="lazy" className="w-full h-full object-cover" />
-                  </button>
-                ))}
+              <div className="pt-2 border-t border-white/10">
+                <V10AssetPicker
+                  title="All V10 /stock Moodboard Strips"
+                  selectedSrc={brief.moodboard[0]?.url || ''}
+                  pageSize={9}
+                  columns={3}
+                  compact
+                  onSelect={(item) => {
+                    setBrief((b) => ({
+                      ...b,
+                      moodboard: [
+                        ...b.moodboard,
+                        { id: `mb-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, url: item.src, caption: item.label },
+                      ],
+                    }));
+                    notify(`Added "${item.label}" to proposal moodboard.`);
+                  }}
+                />
               </div>
 
               <div className="space-y-2 pt-2">

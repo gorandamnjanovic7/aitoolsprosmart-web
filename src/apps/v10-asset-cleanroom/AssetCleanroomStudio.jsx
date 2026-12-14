@@ -13,6 +13,7 @@ import {
   processVideoCleanroom,
 } from './cleanroomProcessor';
 import { triggerDownload } from '../shared/vectorPdf';
+import { V10AssetPicker } from '../shared/V10AssetLibrary';
 
 const SAMPLE_BATCH = [
   { name: 'billboard-ooh.webp', url: '/bilboard.webp', kind: 'image' },
@@ -284,6 +285,37 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
             accept="image/*,video/*"
             className="hidden"
             onChange={(e) => handleFilesAdded(e.target.files)}
+          />
+        </div>
+
+        {/* Full V10 /stock Image Archive Queue Picker */}
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-2.5">
+          <V10AssetPicker
+            title="Queue V10 /stock Scenes"
+            selectedSrc={selectedItem?.url || ''}
+            pageSize={6}
+            columns={3}
+            compact
+            onSelect={(asset) => {
+              const id = `v10-${asset.id}-${Date.now()}`;
+              const cleanName = `${asset.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}.webp`;
+              const entry = {
+                id,
+                name: cleanName,
+                kind: 'image',
+                url: asset.src,
+                revoke: false,
+                status: 'queued',
+                progress: 0,
+                outputBlob: null,
+                outputName: '',
+                outW: 0,
+                outH: 0,
+              };
+              setItems((prev) => [entry, ...prev]);
+              setSelectedId(id);
+              notify(`Queued "${asset.label}" for Cleanroom aspect & metadata strip.`);
+            }}
           />
         </div>
 

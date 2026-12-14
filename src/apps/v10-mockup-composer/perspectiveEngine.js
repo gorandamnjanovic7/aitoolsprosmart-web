@@ -1,3 +1,5 @@
+import catalogData from '../shared/v10AssetCatalog.json';
+
 /**
  * V10 Perspective & Curved-Billboard Homography Compositor Engine
  * Pure HTML5 Canvas 2D projective homography + subdivided triangle mesh warp +
@@ -94,52 +96,83 @@ export const SURFACE_CATEGORIES = [
   'Architectural Billboards',
   'Executive Glass Plaques',
   'Luxury Walls & Galleries',
+  'Hospitality & Lounge Walls',
   'Urban & Digital Displays',
 ];
 
-export const SURFACE_PRESETS = [
+const LOCAL_SURFACE_PRESETS = [
   // Architectural Billboards (8)
-  { id: 'billboard', name: 'Urban Highway Billboard', category: 'Architectural Billboards', src: '/bilboard.webp', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
-  { id: 'bilbord_1', name: 'Metropolitan Flagship OOH', category: 'Architectural Billboards', src: '/bilbord_1.webp', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.03 } },
-  { id: 'bil_1', name: 'Boulevard Skyline Board I', category: 'Architectural Billboards', src: '/bil_1.webp', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
-  { id: 'bil_2', name: 'Downtown Expressway Board II', category: 'Architectural Billboards', src: '/bil_2.webp', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.06 } },
-  { id: 'bil_3', name: 'Night District Illuminated OOH', category: 'Architectural Billboards', src: '/bil_3.webp', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, blendMode: 'screen', glassReflection: 0.26 } },
-  { id: 'mocup_1_bilbord', name: 'Panoramic Plaza Billboard I', category: 'Architectural Billboards', src: '/mocup_1_bilbord.webp', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
-  { id: 'mocup_2_bilbord', name: 'Architectural Overpass Board II', category: 'Architectural Billboards', src: '/mocup_2_bilbord.webp', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
-  { id: 'mocup_3_bilbord', name: 'Curved Corner Tower Board III', category: 'Architectural Billboards', src: '/mocup_3_bilbord.webp', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.12 } },
+  { id: 'billboard', name: 'Urban Highway Billboard', category: 'Architectural Billboards', src: '/bilboard.webp', thumb: '/bilboard.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
+  { id: 'bilbord_1', name: 'Metropolitan Flagship OOH', category: 'Architectural Billboards', src: '/bilbord_1.webp', thumb: '/bilbord_1.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.03 } },
+  { id: 'bil_1', name: 'Boulevard Skyline Board I', category: 'Architectural Billboards', src: '/bil_1.webp', thumb: '/bil_1.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
+  { id: 'bil_2', name: 'Downtown Expressway Board II', category: 'Architectural Billboards', src: '/bil_2.webp', thumb: '/bil_2.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.06 } },
+  { id: 'bil_3', name: 'Night District Illuminated OOH', category: 'Architectural Billboards', src: '/bil_3.webp', thumb: '/bil_3.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, blendMode: 'screen', glassReflection: 0.26 } },
+  { id: 'mocup_1_bilbord', name: 'Panoramic Plaza Billboard I', category: 'Architectural Billboards', src: '/mocup_1_bilbord.webp', thumb: '/mocup_1_bilbord.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
+  { id: 'mocup_2_bilbord', name: 'Architectural Overpass Board II', category: 'Architectural Billboards', src: '/mocup_2_bilbord.webp', thumb: '/mocup_2_bilbord.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
+  { id: 'mocup_3_bilbord', name: 'Curved Corner Tower Board III', category: 'Architectural Billboards', src: '/mocup_3_bilbord.webp', thumb: '/mocup_3_bilbord.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.12 } },
 
   // Executive Glass Plaques (5)
-  { id: 'glass_1', name: '3D Glass Executive Plaque I', category: 'Executive Glass Plaques', src: '/glass_1.webp', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
-  { id: 'glass_2', name: 'Smoked Crystal Award Slab II', category: 'Executive Glass Plaques', src: '/glass_2.png', corners: Q_PLAQUE, defaults: { ...GLASS_DEFAULTS, glassReflection: 0.62 } },
-  { id: 'glass_3', name: 'Beveled Obsidian Glass III', category: 'Executive Glass Plaques', src: '/glass_3.webp', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
-  { id: 'pague', name: 'Architectural Lobby Plaque', category: 'Executive Glass Plaques', src: '/pague.webp', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
-  { id: 'promo_mockup', name: 'Executive Showcase Glass Stand', category: 'Executive Glass Plaques', src: '/promo-mockup.webp', corners: Q_CENTER, defaults: GLASS_DEFAULTS },
+  { id: 'glass_1', name: '3D Glass Executive Plaque I', category: 'Executive Glass Plaques', src: '/glass_1.webp', thumb: '/glass_1.webp', bundle: 'V10 Local Glass Plaques', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
+  { id: 'glass_2', name: 'Smoked Crystal Award Slab II', category: 'Executive Glass Plaques', src: '/glass_2.png', thumb: '/glass_2.png', bundle: 'V10 Local Glass Plaques', corners: Q_PLAQUE, defaults: { ...GLASS_DEFAULTS, glassReflection: 0.62 } },
+  { id: 'glass_3', name: 'Beveled Obsidian Glass III', category: 'Executive Glass Plaques', src: '/glass_3.webp', thumb: '/glass_3.webp', bundle: 'V10 Local Glass Plaques', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
+  { id: 'pague', name: 'Architectural Lobby Plaque', category: 'Executive Glass Plaques', src: '/pague.webp', thumb: '/pague.webp', bundle: 'V10 Local Glass Plaques', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
+  { id: 'promo_mockup', name: 'Executive Showcase Glass Stand', category: 'Executive Glass Plaques', src: '/promo-mockup.webp', thumb: '/promo-mockup.webp', bundle: 'V10 Local Glass Plaques', corners: Q_CENTER, defaults: GLASS_DEFAULTS },
 
   // Luxury Walls & Galleries (11)
-  { id: 'wall_1', name: 'Executive Marble Wall I', category: 'Luxury Walls & Galleries', src: '/wall_1.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'wall', name: 'Architectural Gallery Wall', category: 'Luxury Walls & Galleries', src: '/wall.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'wall1_2', name: 'Atrium Monolith Wall II', category: 'Luxury Walls & Galleries', src: '/wall1_2.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'wall_2', name: 'Minimalist Concrete Facade', category: 'Luxury Walls & Galleries', src: '/wall_2.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'wall_3', name: 'Flagship Boutique Wall III', category: 'Luxury Walls & Galleries', src: '/wall_3.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_1', name: 'Studio Interior Frame I', category: 'Luxury Walls & Galleries', src: '/mocup_1.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_2', name: 'Studio Interior Frame II', category: 'Luxury Walls & Galleries', src: '/mocup_2.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_3', name: 'Studio Interior Frame III', category: 'Luxury Walls & Galleries', src: '/mocup_3.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_11', name: 'Gallery Hallway Signage I', category: 'Luxury Walls & Galleries', src: '/mocup_11.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_22', name: 'Gallery Hallway Signage II', category: 'Luxury Walls & Galleries', src: '/mocup_22.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_33', name: 'Gallery Hallway Signage III', category: 'Luxury Walls & Galleries', src: '/mocup_33.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'wall_1', name: 'Executive Marble Wall I', category: 'Luxury Walls & Galleries', src: '/wall_1.webp', thumb: '/wall_1.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'wall', name: 'Architectural Gallery Wall', category: 'Luxury Walls & Galleries', src: '/wall.webp', thumb: '/wall.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'wall1_2', name: 'Atrium Monolith Wall II', category: 'Luxury Walls & Galleries', src: '/wall1_2.webp', thumb: '/wall1_2.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'wall_2', name: 'Minimalist Concrete Facade', category: 'Luxury Walls & Galleries', src: '/wall_2.webp', thumb: '/wall_2.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'wall_3', name: 'Flagship Boutique Wall III', category: 'Luxury Walls & Galleries', src: '/wall_3.webp', thumb: '/wall_3.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_1', name: 'Studio Interior Frame I', category: 'Luxury Walls & Galleries', src: '/mocup_1.webp', thumb: '/mocup_1.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_2', name: 'Studio Interior Frame II', category: 'Luxury Walls & Galleries', src: '/mocup_2.webp', thumb: '/mocup_2.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_3', name: 'Studio Interior Frame III', category: 'Luxury Walls & Galleries', src: '/mocup_3.webp', thumb: '/mocup_3.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_11', name: 'Gallery Hallway Signage I', category: 'Luxury Walls & Galleries', src: '/mocup_11.webp', thumb: '/mocup_11.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_22', name: 'Gallery Hallway Signage II', category: 'Luxury Walls & Galleries', src: '/mocup_22.webp', thumb: '/mocup_22.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_33', name: 'Gallery Hallway Signage III', category: 'Luxury Walls & Galleries', src: '/mocup_33.webp', thumb: '/mocup_33.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
 
   // Urban & Digital Displays (10)
-  { id: 'red5_mocup_1', name: 'Editorial Urban Display I', category: 'Urban & Digital Displays', src: '/red5_mocup_1.webp', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red5_mocup_2', name: 'Editorial Urban Display II', category: 'Urban & Digital Displays', src: '/red5_mocup_2.webp', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red_2_mocup_1', name: 'City Lightbox Signage I', category: 'Urban & Digital Displays', src: '/red_2_mocup_1.jpeg', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red_3_mocup_1', name: 'Luxury Retail Kiosk I', category: 'Urban & Digital Displays', src: '/red_3_mocup_1.jpeg', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red_3_mocup_2', name: 'Luxury Retail Kiosk II', category: 'Urban & Digital Displays', src: '/red_3_mocup_2.jpeg', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red_4_mocup_2', name: 'High-Street LED Display', category: 'Urban & Digital Displays', src: '/red_4_mocup_2.jpeg', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'vertikal_1', name: 'Vertical Street Totem I', category: 'Urban & Digital Displays', src: '/vertikal_1.webp', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
-  { id: 'vertical_2', name: 'Vertical Mall Monolith II', category: 'Urban & Digital Displays', src: '/vertical_2.webp', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
-  { id: 'vertical_3', name: 'Vertical Airport Totem III', category: 'Urban & Digital Displays', src: '/vertical_3.webp', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
-  { id: 'vertical_4', name: 'Vertical Luxury Display IV', category: 'Urban & Digital Displays', src: '/vertical_4.webp', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
+  { id: 'red5_mocup_1', name: 'Editorial Urban Display I', category: 'Urban & Digital Displays', src: '/red5_mocup_1.webp', thumb: '/red5_mocup_1.webp', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red5_mocup_2', name: 'Editorial Urban Display II', category: 'Urban & Digital Displays', src: '/red5_mocup_2.webp', thumb: '/red5_mocup_2.webp', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red_2_mocup_1', name: 'City Lightbox Signage I', category: 'Urban & Digital Displays', src: '/red_2_mocup_1.jpeg', thumb: '/red_2_mocup_1.jpeg', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red_3_mocup_1', name: 'Luxury Retail Kiosk I', category: 'Urban & Digital Displays', src: '/red_3_mocup_1.jpeg', thumb: '/red_3_mocup_1.jpeg', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red_3_mocup_2', name: 'Luxury Retail Kiosk II', category: 'Urban & Digital Displays', src: '/red_3_mocup_2.jpeg', thumb: '/red_3_mocup_2.jpeg', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red_4_mocup_2', name: 'High-Street LED Display', category: 'Urban & Digital Displays', src: '/red_4_mocup_2.jpeg', thumb: '/red_4_mocup_2.jpeg', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'vertikal_1', name: 'Vertical Street Totem I', category: 'Urban & Digital Displays', src: '/vertikal_1.webp', thumb: '/vertikal_1.webp', bundle: 'V10 Local Urban', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
+  { id: 'vertical_2', name: 'Vertical Mall Monolith II', category: 'Urban & Digital Displays', src: '/vertical_2.webp', thumb: '/vertical_2.webp', bundle: 'V10 Local Urban', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
+  { id: 'vertical_3', name: 'Vertical Airport Totem III', category: 'Urban & Digital Displays', src: '/vertical_3.webp', thumb: '/vertical_3.webp', bundle: 'V10 Local Urban', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
+  { id: 'vertical_4', name: 'Vertical Luxury Display IV', category: 'Urban & Digital Displays', src: '/vertical_4.webp', thumb: '/vertical_4.webp', bundle: 'V10 Local Urban', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
 ];
+
+const CATALOG_SURFACE_MAP = [
+  { key: 'billboards', category: 'Architectural Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
+  { key: 'glassPlaques', category: 'Executive Glass Plaques', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
+  { key: 'walls', category: 'Luxury Walls & Galleries', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { key: 'hospitalityWalls', category: 'Hospitality & Lounge Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { key: 'urbanDisplays', category: 'Urban & Digital Displays', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+];
+
+const _seenSurfaceSrcs = new Set(LOCAL_SURFACE_PRESETS.map((p) => p.src));
+const HARVESTED_SURFACE_PRESETS = CATALOG_SURFACE_MAP.flatMap(({ key, category, corners, defaults }) =>
+  (catalogData?.categories?.[key] || [])
+    .filter((item) => item?.src && !_seenSurfaceSrcs.has(item.src))
+    .map((item) => {
+      _seenSurfaceSrcs.add(item.src);
+      return {
+        id: item.id,
+        name: item.label,
+        category,
+        bundle: item.bundle || category,
+        src: item.src,
+        thumb: item.thumb || item.src,
+        isStockVault: Boolean(item.isStockVault),
+        corners: Array.isArray(item.corners) && item.corners.length === 4 ? item.corners : corners,
+        defaults,
+      };
+    })
+);
+
+export const SURFACE_PRESETS = [...LOCAL_SURFACE_PRESETS, ...HARVESTED_SURFACE_PRESETS];
 
 export const DEMO_ARTWORKS = [
   {

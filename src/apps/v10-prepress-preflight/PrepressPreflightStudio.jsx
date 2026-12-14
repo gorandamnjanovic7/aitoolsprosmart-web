@@ -12,6 +12,17 @@ import {
   renderCropMarkedPrintMasterCanvas,
 } from './prepressEngine';
 import { triggerDownload } from '../shared/vectorPdf';
+import { V10AssetPicker } from '../shared/V10AssetLibrary';
+
+const PREPRESS_CATALOG_GROUPS = [
+  { id: 'billboards', label: 'Billboards', keys: ['billboards', 'urbanDisplays'] },
+  { id: 'walls', label: 'Walls & Plaques', keys: ['walls', 'hospitalityWalls', 'glassPlaques'] },
+  { id: 'watches', label: 'Watches', keys: ['watches'] },
+  { id: 'automotive', label: 'Auto', keys: ['automotive'] },
+  { id: 'yachtsAndJets', label: 'Yachts & Jets', keys: ['yachtsAndJets'] },
+  { id: 'architecture', label: 'Architecture', keys: ['architecture'] },
+  { id: 'cinema', label: 'Cinema & Nature', keys: ['cinemaAndRelics', 'creativeAndSurreal', 'nature'] },
+];
 
 export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModal }) {
   const fileInputRef = useRef(null);
@@ -206,6 +217,24 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Full V10 /stock Archive Preflight Selector */}
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+          <V10AssetPicker
+            title="V10 /stock Print Master Preview"
+            groups={PREPRESS_CATALOG_GROUPS}
+            selectedSrc={imgSrc}
+            pageSize={6}
+            columns={3}
+            compact
+            onSelect={(item) => {
+              setImgSrc(item.src);
+              setJobName(item.label.toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 36));
+              setBinaryAudit(inspectBinaryExifIcc(null));
+              notify(`Running 300 DPI & CMYK TAC preflight on "${item.label}".`);
+            }}
+          />
         </div>
 
         {/* Upload Artwork */}

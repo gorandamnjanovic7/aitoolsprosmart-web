@@ -39,6 +39,7 @@ export function V10Product3DStudio({
   const [focus,setFocus]=useState(false), [menu,setMenu]=useState(false), [help,setHelp]=useState(false)
   const [job,setJob]=useState(), [toast,setToast]=useState(''), [stats,setStats]=useState(), [mobile,setMobile]=useState('')
   const [failure,setFailure]=useState(''), [rendered,setRendered]=useState(false)
+  const [activeCatalogSrc,setActiveCatalogSrc]=useState('')
   const artKey=p.source?(p.target==='pedestal'?Object.keys(p.parts)[0]:p.target):'label'
   function notify(message){
     clearTimeout(notifyTimer.current)
@@ -87,8 +88,32 @@ export function V10Product3DStudio({
     if(!file) return
     try {
       const source=await fileData(file)
+      setActiveCatalogSrc('')
       setArt(artKey,{...artworkDefaults,source,foil:false,emboss:0})
       setTab('art')
+    } catch(e) {error(e)}
+  }
+  async function applyCatalogArt(item) {
+    if(!item?.src) return
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image()
+        el.crossOrigin = 'anonymous'
+        el.onload = () => resolve(el)
+        el.onerror = () => reject(new Error('Could not load V10 texture image'))
+        el.src = item.src
+      })
+      const maxDim = 1024
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1))
+      const c = document.createElement('canvas')
+      c.width = Math.max(64, Math.round((img.naturalWidth || 512) * scale))
+      c.height = Math.max(64, Math.round((img.naturalHeight || 512) * scale))
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+      const dataUrl = c.toDataURL('image/jpeg', 0.92)
+      setActiveCatalogSrc(item.src)
+      setArt(artKey,{...artworkDefaults,source:dataUrl,foil:false,emboss:0.12})
+      setTab('art')
+      notify(`Applied "${item.label}" to 3D product label`)
     } catch(e) {error(e)}
   }
   function replace(project,group) {
@@ -257,7 +282,7 @@ export function V10Product3DStudio({
         </div>
         <Colorways p={{...p,variants:liveVariants()}} {...{activate,saveVariant}} openVariants={()=>open('variants')}/>
       </div>
-      <Inspector {...common} {...{tab,setTab,artKey,setArt,upload,setStudio}} openVariants={()=>open('variants')}/>
+      <Inspector {...common} {...{tab,setTab,artKey,setArt,upload,applyCatalogArt,activeCatalogSrc,setStudio}} openVariants={()=>open('variants')}/>
     </main>
     <footer className="v-status">
       <span className="v-status-live"><i/>{rendered?'Engine ready':'Initializing'}</span>

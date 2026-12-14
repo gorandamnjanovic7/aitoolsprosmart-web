@@ -14,6 +14,14 @@ import {
   VENUE_PRESETS,
 } from './menuPresets';
 import { VectorPdfBuilder, imageUrlToPdfJpeg, triggerDownload } from '../shared/vectorPdf';
+import { V10AssetPicker, V10StockMasterBadge } from '../shared/V10AssetLibrary';
+
+const CULINARY_CATALOG_GROUPS = [
+  { id: 'culinary', label: 'Michelin Culinary', keys: ['culinary'] },
+  { id: 'hospitalityWalls', label: 'Hospitality', keys: ['hospitalityWalls'] },
+  { id: 'yachtsAndJets', label: 'Yachts & Jets', keys: ['yachtsAndJets'] },
+  { id: 'architecture', label: 'Estates & Venues', keys: ['architecture'] },
+];
 
 export default function CulinaryStudio({ isProUnlocked, openLicenseModal }) {
   const projectInputRef = useRef(null);
@@ -597,17 +605,17 @@ export default function CulinaryStudio({ isProUnlocked, openLicenseModal }) {
               <input type="text" value={selectedCourse.wine} onChange={(e) => updateCourse(selectedCourse.id, { wine: e.target.value })} placeholder="Sommelier Wine Pairing" className="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-1.5 text-xs text-emerald-300" />
             </div>
 
-            {/* Dish & Hospitality Media Picker (20 verified local assets) */}
-            <div className="border-t border-white/10 pt-3 space-y-2 min-w-0 max-w-full">
+            {/* Dish & Hospitality Media Picker (Full V10 Culinary & Hospitality Archive) */}
+            <div className="border-t border-white/10 pt-3 space-y-2.5 min-w-0 max-w-full">
               <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                <span className="flex items-center gap-1 truncate"><ImageIcon className="w-3.5 h-3.5 shrink-0" /> Media Picker ({BUILTIN_DISH_PHOTOS.length})</span>
+                <span className="flex items-center gap-1 truncate"><ImageIcon className="w-3.5 h-3.5 shrink-0" /> Quick Picks ({BUILTIN_DISH_PHOTOS.length})</span>
                 <button type="button" onClick={() => dishPhotoInputRef.current?.click()} className="text-amber-300 hover:underline flex items-center gap-1 cursor-pointer shrink-0">
                   <Upload className="w-3 h-3" /> Upload
                 </button>
                 <input ref={dishPhotoInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUploadDishPhoto(e.target.files?.[0])} />
               </div>
-              <div className="grid grid-cols-5 gap-1.5 max-h-36 overflow-y-auto pr-0.5 max-w-full">
-                {BUILTIN_DISH_PHOTOS.map((d) => (
+              <div className="grid grid-cols-5 gap-1.5 max-h-24 overflow-y-auto pr-0.5 max-w-full">
+                {BUILTIN_DISH_PHOTOS.slice(0, 10).map((d) => (
                   <button
                     key={d.url}
                     type="button"
@@ -621,6 +629,18 @@ export default function CulinaryStudio({ isProUnlocked, openLicenseModal }) {
                   </button>
                 ))}
               </div>
+              <V10AssetPicker
+                title="Culinary & Hospitality Strips"
+                groups={CULINARY_CATALOG_GROUPS}
+                selectedSrc={selectedCourse.photo}
+                pageSize={9}
+                columns={3}
+                compact
+                onSelect={(item) => {
+                  updateCourse(selectedCourse.id, { photo: item.src });
+                  notify(`Assigned "${item.label}" to course.`);
+                }}
+              />
             </div>
 
             {/* Allergen Badges — Strictly Wrapped & Unclipped */}

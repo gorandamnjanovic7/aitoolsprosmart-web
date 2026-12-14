@@ -13,8 +13,20 @@ import {
   renderAdFormatToCanvas,
 } from './adFormats';
 import { triggerDownload } from '../shared/vectorPdf';
+import { V10AssetPicker, V10StockMasterBadge } from '../shared/V10AssetLibrary';
 
 const GROUPS = ['All 18', 'Meta & Social', 'Google Display', 'LinkedIn & X', 'Video & CTV', 'DOOH & Billboard'];
+
+const AD_CATALOG_GROUPS = [
+  { id: 'watches', label: 'Watches', keys: ['watches'] },
+  { id: 'automotive', label: 'Automotive', keys: ['automotive'] },
+  { id: 'yachtsAndJets', label: 'Yachts & Jets', keys: ['yachtsAndJets'] },
+  { id: 'culinary', label: 'Culinary', keys: ['culinary'] },
+  { id: 'architecture', label: 'Architecture', keys: ['architecture'] },
+  { id: 'cinemaAndSurreal', label: 'Cinema & Surreal', keys: ['cinemaAndRelics', 'creativeAndSurreal'] },
+  { id: 'nature', label: 'Nature', keys: ['nature'] },
+  { id: 'saasMockups', label: 'SaaS Mockups', keys: ['saasMockups'] },
+];
 
 function AdPreviewCard({ format, heroImg, logoImg, cfg, showSafeZone, onInspect, onDownloadSingle }) {
   const canvasRef = useRef(null);
@@ -297,6 +309,23 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Full V10 /stock Image Strip Picker */}
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+          <V10AssetPicker
+            title="V10 /stock Hero Strips"
+            groups={AD_CATALOG_GROUPS}
+            selectedSrc={heroSrc}
+            pageSize={9}
+            columns={3}
+            compact
+            onSelect={(item) => {
+              setActiveSampleId(item.id);
+              setHeroSrc(item.src);
+              notify(`Loaded "${item.label}" across all 18 ad formats.`);
+            }}
+          />
         </div>
 
         {/* Custom Media Upload */}

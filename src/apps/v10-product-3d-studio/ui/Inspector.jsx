@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import {
   CloudUpload, Image as ImageIcon, Sun, SlidersHorizontal, Sparkles, Scan, X,
   Blend, Aperture, Grid2X2, Layers, Box, Palette
@@ -6,6 +6,16 @@ import {
 import { Section, Toggle, Reset, Slider, Color, Select, Drop, Tick, IconButton } from './Controls'
 import { patterns, patternPreview, artworkDefaults, presets } from '../engine/surfaces'
 import { rigs, defaultStudio } from '../project'
+import { V10_CATEGORIES, V10StockMasterBadge } from '../../shared/V10AssetLibrary'
+
+const STUDIO3D_CATS = [
+  ['watches', 'Watches'],
+  ['automotive', 'Auto'],
+  ['creativeAndSurreal', 'Obsidian & Gold'],
+  ['culinary', 'Culinary'],
+  ['architecture', 'Architecture'],
+  ['glassPlaques', 'Plaques'],
+]
 
 const tabs=[['art','Artwork & UV',ImageIcon],['material','Materials',Blend],['studio','Studio',Sun]]
 export default function Inspector(props) {
@@ -21,8 +31,11 @@ export default function Inspector(props) {
   </aside>
 }
 
-function Artwork({p,artKey,setArt,upload,selectPart}) {
+function Artwork({p,artKey,setArt,upload,applyCatalogArt,activeCatalogSrc,selectPart}) {
   const input=useRef()
+  const [catKey,setCatKey]=useState('creativeAndSurreal')
+  const [shownCount,setShownCount]=useState(6)
+  const catalogList=V10_CATEGORIES[catKey]||[]
   const art=p.artworks[artKey] || {...artworkDefaults,source:null,foil:false}
   const edit=delta=>setArt(artKey,{...art,...delta})
   const custom=art.source?.startsWith('data:')
@@ -48,6 +61,40 @@ function Artwork({p,artKey,setArt,upload,selectPart}) {
         </button>)}
       </div>
     </section>
+    <Section title="V10 /stock Label Archive" icon={Layers}>
+      <div style={{display:'flex',flexWrap:'wrap',gap:'4px',marginBottom:'8px'}}>
+        {STUDIO3D_CATS.map(([k,lbl])=>(
+          <button key={k} type="button" onClick={()=>{setCatKey(k);setShownCount(6)}}
+            style={{padding:'3px 7px',fontSize:'10px',fontWeight:700,borderRadius:'6px',cursor:'pointer',
+              background:catKey===k?'#f59e0b':'rgba(255,255,255,0.06)',
+              color:catKey===k?'#090b10':'#d4d4d8',
+              border:'1px solid rgba(255,255,255,0.12)'}}>
+            {lbl} ({(V10_CATEGORIES[k]||[]).length})
+          </button>
+        ))}
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'6px'}}>
+        {catalogList.slice(0,shownCount).map(item=>(
+          <button key={item.id} type="button" title={`${item.label} — ${item.bundle}`}
+            onClick={()=>applyCatalogArt && applyCatalogArt(item)}
+            style={{padding:0,overflow:'hidden',borderRadius:'6px',cursor:'pointer',background:'#090b10',
+              border:activeCatalogSrc===item.src?'2px solid #f59e0b':'1px solid rgba(255,255,255,0.14)'}}>
+            <img src={item.thumb||item.src} alt={item.label} loading="lazy" style={{width:'100%',height:'46px',objectFit:'cover',display:'block'}}/>
+          </button>
+        ))}
+      </div>
+      {catalogList.length>shownCount && (
+        <button type="button" className="v-btn full" style={{marginTop:'8px',fontSize:'11px'}}
+          onClick={()=>setShownCount(c=>c+12)}>
+          Load More ({catalogList.length-shownCount} more)
+        </button>
+      )}
+      {activeCatalogSrc && (
+        <div style={{marginTop:'8px'}}>
+          <V10StockMasterBadge src={activeCatalogSrc} compact />
+        </div>
+      )}
+    </Section>
     <Section title="UV Transform" icon={Scan} extra={<Reset name="UV transform" onClick={()=>edit(Object.fromEntries(params.map(([,id])=>[id,artworkDefaults[id]])))}/>}>
       {params.map(([label,id,min,max,step,unit])=><Slider key={id} label={label} value={art[id]} min={min} max={max} step={step} unit={unit} percent={min==null} change={v=>edit({[id]:v})}/>)}
     </Section>

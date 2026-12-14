@@ -12,6 +12,17 @@ import {
   renderFilteredToCanvas,
 } from './beforeAfterEngine';
 import { triggerDownload } from '../shared/vectorPdf';
+import { V10AssetPicker } from '../shared/V10AssetLibrary';
+
+const PROOFING_CATALOG_GROUPS = [
+  { id: 'watches', label: 'Watches', keys: ['watches'] },
+  { id: 'automotive', label: 'Auto', keys: ['automotive'] },
+  { id: 'architecture', label: 'Architecture', keys: ['architecture'] },
+  { id: 'culinary', label: 'Culinary', keys: ['culinary'] },
+  { id: 'yachtsAndJets', label: 'Yachts & Jets', keys: ['yachtsAndJets'] },
+  { id: 'cinemaAndRelics', label: 'Cinema & Relics', keys: ['cinemaAndRelics', 'creativeAndSurreal'] },
+  { id: 'billboards', label: 'Mockups', keys: ['billboards', 'walls', 'glassPlaques'] },
+];
 
 const PIN_STATUSES = ['Open', 'Resolved', 'Approved'];
 
@@ -304,6 +315,29 @@ export default function BeforeAfterProofingStudio({ isProUnlocked, openLicenseMo
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Full V10 /stock Retouch Source Picker */}
+        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+          <V10AssetPicker
+            title="V10 /stock Proofing Scenes"
+            groups={PROOFING_CATALOG_GROUPS}
+            selectedSrc={afterSrc}
+            pageSize={6}
+            columns={3}
+            compact
+            onSelect={(item) => {
+              setPresetId(item.id);
+              setProjectTitle(`${item.label} — V10 Grade Proof`);
+              setBeforeLabel('RAW Unretouched Flat');
+              setAfterLabel('V10 150MP Master Grade');
+              setBeforeSrc(item.src);
+              setAfterSrc(item.src);
+              setBeforeFilter('brightness(0.86) contrast(0.84) saturate(0.72)');
+              setAfterFilter('brightness(1.06) contrast(1.14) saturate(1.14)');
+              notify(`Loaded "${item.label}" into Before/After proofing stage.`);
+            }}
+          />
         </div>
 
         {/* Custom Before/After Upload */}
