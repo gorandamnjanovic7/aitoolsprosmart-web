@@ -1,10 +1,21 @@
 // POČETAK FAJLA: V8ContactWidget.jsx
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, Mail, X, Zap } from 'lucide-react'; 
+import { MessageCircle, Mail, X, Zap, Copy, Check } from 'lucide-react'; 
+
+const SUPPORT_EMAIL = 'info@aitoolsprosmart.com';
 
 const V8ContactWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = () => {
+    try {
+      navigator.clipboard?.writeText(SUPPORT_EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (_) {}
+  };
 
   return (
     // 🔥 KLJUČNA PROMENA: bottom-4 left-4 za mobilni, bottom-6 left-6 za desktop 🔥
@@ -23,26 +34,26 @@ const V8ContactWidget = () => {
               <span className="text-white font-black uppercase tracking-widest text-[10px] md:text-[12px] flex items-center gap-2">
                 <Zap className="w-3 h-3 md:w-4 md:h-4 text-orange-500" /> V8 DIRECT CONTACT
               </span>
-              <button onClick={() => setIsOpen(false)} className="text-zinc-500 hover:text-white transition-colors bg-white/5 p-1 rounded-full">
+              <button onClick={() => setIsOpen(false)} className="text-zinc-500 hover:text-white transition-colors bg-white/5 p-1 rounded-full cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* EMAIL DUGME */}
             <a 
-              href="mailto:aitoolsprosmart@gmail.com?subject=V8 Premium Inquiry" 
+              href={`mailto:${SUPPORT_EMAIL}?subject=V10%20B2B%20Premium%20Inquiry`} 
               className="bg-blue-600/10 border border-blue-500/30 hover:bg-blue-600 text-white p-3 md:p-4 rounded-xl flex items-center gap-3 md:gap-4 transition-all group"
             >
               <div className="bg-blue-600 p-2 md:p-3 rounded-lg group-hover:bg-white transition-colors shadow-lg">
                 <Mail className="w-4 h-4 md:w-5 md:h-5 text-white group-hover:text-blue-600" />
               </div>
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0">
                 <span className="text-[11px] md:text-[13px] font-black uppercase tracking-widest">Email Support</span>
-                <span className="text-[9px] md:text-[10px] text-zinc-400 group-hover:text-white/90 truncate max-w-[130px] md:max-w-[160px]">aitoolsprosmart@gmail.com</span>
+                <span className="text-[9px] md:text-[10px] text-zinc-400 group-hover:text-white/90 truncate max-w-[140px] md:max-w-[175px]">{SUPPORT_EMAIL}</span>
               </div>
             </a>
 
-            {/* VIP PREPORUKA ZA EMAIL */}
+            {/* VIP PREPORUKA ZA EMAIL + COPY BUTTON */}
             <div className="mt-1 md:mt-2 border-t border-orange-500/20 pt-3 md:pt-4 text-center bg-orange-500/5 rounded-xl p-3 md:p-4 border border-dashed border-orange-500/30">
               <span className="block text-[9px] md:text-[10px] text-zinc-400 font-bold uppercase tracking-widest mb-1">
                 For the fastest response
@@ -50,9 +61,15 @@ const V8ContactWidget = () => {
               <span className="block text-[12px] md:text-[14px] font-black text-orange-500 uppercase tracking-widest drop-shadow-[0_0_8px_rgba(234,88,12,0.8)]">
                 Send an Email
               </span>
-              <span className="block text-[9px] md:text-[11px] text-white mt-2 font-mono bg-black/50 py-1.5 rounded-lg border border-white/5 truncate px-2">
-                aitoolsprosmart@gmail.com
-              </span>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                title="Click to copy email"
+                className="w-full mt-2 flex items-center justify-center gap-1.5 text-[9px] md:text-[11px] text-white font-mono bg-black/50 hover:bg-black/80 py-1.5 rounded-lg border border-white/10 hover:border-orange-500/50 px-2 transition cursor-pointer"
+              >
+                <span className="truncate">{copied ? 'Copied to clipboard!' : SUPPORT_EMAIL}</span>
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Copy className="w-3.5 h-3.5 text-orange-400 shrink-0" />}
+              </button>
             </div>
 
           </motion.div>
@@ -62,7 +79,7 @@ const V8ContactWidget = () => {
       {/* GLAVNO PLIVAJUĆE DUGME - Smanjeno na telefonu (p-3 i w-6 umesto w-8) */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-gradient-to-r from-orange-600 to-red-600 p-3 md:p-4 rounded-full text-white shadow-[0_0_25px_rgba(234,88,12,0.6)] hover:scale-110 active:scale-95 transition-all flex items-center justify-center group"
+        className="bg-gradient-to-r from-orange-600 to-red-600 p-3 md:p-4 rounded-full text-white shadow-[0_0_25px_rgba(234,88,12,0.6)] hover:scale-110 active:scale-95 transition-all flex items-center justify-center group cursor-pointer"
       >
         {isOpen ? <X className="w-6 h-6 md:w-8 md:h-8" /> : <MessageCircle className="w-6 h-6 md:w-8 md:h-8 group-hover:animate-pulse" />}
       </button>

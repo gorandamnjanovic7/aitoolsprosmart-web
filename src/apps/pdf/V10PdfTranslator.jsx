@@ -763,7 +763,7 @@ const V10PdfTranslator = () => {
               <div className="w-8 h-8 mt-1 rounded-full bg-blue-900/80 border border-blue-400/60 flex items-center justify-center shrink-0 text-blue-200 text-sm font-black shadow-[0_0_10px_rgba(37,99,235,0.3)]">6</div>
               <p className="text-zinc-200 text-sm font-bold leading-relaxed">
                 <strong className="text-blue-200 uppercase tracking-wider text-xs block mb-1.5">Support:</strong> 
-                For inquiries or enterprise custom requests, reach out at <a href="mailto:aitoolsprosmart@gmail.com" className="text-blue-400 hover:text-blue-300 font-black transition-colors underline decoration-blue-500/50 underline-offset-4">aitoolsprosmart@gmail.com</a>.
+                For inquiries or enterprise custom requests, reach out at <a href="mailto:info@aitoolsprosmart.com" className="text-blue-400 hover:text-blue-300 font-black transition-colors underline decoration-blue-500/50 underline-offset-4">info@aitoolsprosmart.com</a>.
               </p>
             </div>
           </div>

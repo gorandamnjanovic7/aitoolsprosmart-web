@@ -234,7 +234,7 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
                   className="text-sm font-mono text-gray-400 select-all cursor-copy group-hover/email:text-white transition-colors"
                   title="Click to select all and copy"
                 >
-                  AITOOLSTPROSMART@GMAIL.COM
+                  info@aitoolsprosmart.com
                 </span>
               </div>
             </div>
@@ -319,7 +319,7 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
                   className="text-sm font-mono text-gray-400 select-all cursor-copy group-hover/email:text-white transition-colors"
                   title="Click to select all and copy"
                 >
-                  AITOOLSTPROSMART@GMAIL.COM
+                  info@aitoolsprosmart.com
                 </span>
               </div>
             </div>
@@ -395,7 +395,7 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
                   className="text-sm font-mono text-gray-400 select-all cursor-copy group-hover/email:text-white transition-colors"
                   title="Click to select all and copy"
                 >
-                  AITOOLSTPROSMART@GMAIL.COM
+                  info@aitoolsprosmart.com
                 </span>
               </div>
             </div>

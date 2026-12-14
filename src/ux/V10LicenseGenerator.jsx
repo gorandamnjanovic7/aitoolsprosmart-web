@@ -76,7 +76,7 @@ const V10LicenseDocument = ({ clientEmail, companyName, packageName, price, date
             <Text style={styles.detailBold}>Visionary Factory V10 — Goran Damnjanovic</Text>
             <Text style={styles.detailText}>Belgrade Region, 11306 Grocka, Serbia</Text>
             <Text style={styles.detailText}>Web: https://aitoolsprosmart.com</Text>
-            <Text style={styles.detailText}>Contact: aitoolsprosmart@gmail.com</Text>
+            <Text style={styles.detailText}>Contact: info@aitoolsprosmart.com</Text>
           </View>
           <View style={[styles.detailsCol, { alignItems: 'flex-end', textAlign: 'right' }]}>
             <Text style={styles.sectionTitle}>BILL TO (CLIENT):</Text>

@@ -34,7 +34,7 @@ export default function AiAgentsHeroBanner() {
               Explore AI Agents <ArrowRight size={18} />
             </Link>
             <a 
-              href="mailto:aitoolsprosmat@gmail.com?subject=Custom%20B2B%20AI%20Agent%20Project%20Inquiry" 
+              href="mailto:info@aitoolsprosmart.com?subject=Custom%20B2B%20AI%20Agent%20Project%20Inquiry" 
               className="bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white font-bold px-7 py-4 rounded-2xl border border-slate-700 transition text-sm shadow-md flex items-center gap-2"
             >
               Request Custom Build 💼

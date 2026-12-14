@@ -109,7 +109,7 @@ const V10PackageCard = ({ data, cardVariants, onSelect }) => {
             className="text-xs lg:text-sm [overflow-wrap:anywhere] font-mono text-slate-300 select-all cursor-copy group-hover/email:text-amber-300 transition-colors"
             title="Click to select all and copy"
           >
-            AITOOLSPROSMART@GMAIL.COM
+            info@aitoolsprosmart.com
           </span>
         </div>
       </div>
