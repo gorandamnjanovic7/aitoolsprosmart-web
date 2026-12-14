@@ -78,6 +78,48 @@ const pages = [
     "description": "Interactive browser-based 3D PBR Product Studio for 4K renders, deterministic 360° 1080p 60FPS turntable videos, .GLB model exports, and white-label storefront configurators.",
     "image": "/og/og-product-3d-studio.jpg",
     "alt": "V10 3D Product Studio interactive PBR viewport"
+  },
+  {
+    "route": "apps",
+    "title": "V10 Enterprise Browser Applications Suite | 8 Zero-Server B2B Studios",
+    "description": "Launch 8 browser-native B2B studios: Billboard Perspective Mockup Studio, 60FPS Scroll-Website Builder, Studio Cleanroom, Michelin Culinary Studio, Executive Proposal & ROI Studio, 3D Product Studio, Client Vault & Neural PDF Translator.",
+    "image": "/og/og-apps-suite.jpg",
+    "alt": "V10 Enterprise Browser Application Suite hub"
+  },
+  {
+    "route": "apps/mockup-composer",
+    "title": "V10 · Billboard & Perspective Mockup Studio | 4-Corner Homography & Curved Warp",
+    "description": "HTML5 Canvas perspective and curved-billboard compositor with subdivided 4-corner homography, glass specular sheen, ambient shadow blend, and clean sRGB PNG/WebP export.",
+    "image": "/og/og-mockup-composer.jpg",
+    "alt": "V10 Billboard and Perspective Mockup Studio compositor"
+  },
+  {
+    "route": "apps/scroll-engine-studio",
+    "title": "V10 · 60FPS Scroll-Website Builder | Video-to-WebP & White-Label HTML/ZIP",
+    "description": "Extract 60-150 WebP frames from video in your browser, author 0-100% scroll timeline callouts in Sunlit Luxury or Obsidian themes, and export standalone white-label HTML/ZIP bundles.",
+    "image": "/og/og-scroll-engine-studio.jpg",
+    "alt": "V10 60FPS Scroll-Website Builder studio"
+  },
+  {
+    "route": "apps/asset-cleanroom",
+    "title": "V10 · Studio Cleanroom & Batch Aspect Converter | 16:9, 21:9, 9:16 & 1:1",
+    "description": "Drag-and-drop batch image and video aspect converter with Smart Center Crop, Frosted Ambient Blur Fill, Studio Matte Frame, EXIF/AI metadata stripping, and batch ZIP download.",
+    "image": "/og/og-asset-cleanroom.jpg",
+    "alt": "V10 Studio Cleanroom and Batch Aspect Converter"
+  },
+  {
+    "route": "apps/culinary-studio",
+    "title": "V10 · Michelin Culinary & Hospitality Menu Studio | 6 Languages, QR & Vector PDF",
+    "description": "Tasting menu and sommelier pairing studio for fine-dining restaurants, hotels, and superyachts with 3 luxury palettes, 6 languages, live QR mobile preview, and print-ready vector PDF export.",
+    "image": "/og/og-culinary-studio.jpg",
+    "alt": "V10 Michelin Culinary and Hospitality Menu Studio"
+  },
+  {
+    "route": "apps/agency-pitch-deck",
+    "title": "V10 · Executive B2B Proposal, ROI & License Studio | Proposals & Moodboards",
+    "description": "Interactive agency proposal, commercial IP license, visual moodboard, and ROI calculator studio with .JSON brief persistence and print-ready executive PDF export.",
+    "image": "/og/og-agency-pitch-deck.jpg",
+    "alt": "V10 Executive B2B Proposal, ROI and License Studio"
   }
 ];
 

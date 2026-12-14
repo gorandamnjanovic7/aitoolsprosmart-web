@@ -184,7 +184,7 @@ const AppsDropdown = ({ mobile = false, onNavigate }) => {
       >
         <div className={mobile
           ? 'flex flex-col gap-2'
-          : 'bg-black/95 backdrop-blur-2xl border border-white/10 border-t-2 border-t-emerald-500 border-b-emerald-500/40 rounded-2xl p-2.5 w-[22rem] shadow-[0_30px_60px_rgba(0,0,0,0.9)] flex flex-col gap-1.5 relative overflow-hidden'}
+          : 'bg-black/95 backdrop-blur-2xl border border-white/10 border-t-2 border-t-emerald-500 border-b-emerald-500/40 rounded-2xl p-2.5 w-[25rem] max-h-[82vh] overflow-y-auto shadow-[0_30px_60px_rgba(0,0,0,0.9)] flex flex-col gap-1.5 relative'}
         >
           {!mobile && <div className="absolute -top-12 -right-12 w-32 h-32 bg-emerald-500/20 rounded-full blur-[40px] pointer-events-none" />}
           {APPS_MENU_ITEMS.map(({ title, subtitle, path, icon: Icon, badge }) => (

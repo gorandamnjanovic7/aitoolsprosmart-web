@@ -65,6 +65,12 @@ export const VISUAL_THUMBS = {
   commercial: '/checkout-bg.webp',
   vault: '/v8-secure-blue.webp',
   studio3d: '/og/og-product-3d-studio.jpg',
+  appsSuite: '/og/og-apps-suite.jpg',
+  mockupComposer: '/og/og-mockup-composer.jpg',
+  scrollEngine: '/og/og-scroll-engine-studio.jpg',
+  assetCleanroom: '/og/og-asset-cleanroom.jpg',
+  culinaryStudio: '/og/og-culinary-studio.jpg',
+  agencyPitch: '/og/og-agency-pitch-deck.jpg',
   agents: '/og/og-ai-agents.jpg',
   pdf: '/og/og-pdf-translator.jpg',
   qrMenu: '/QRMenuPromo.webp',
@@ -135,6 +141,12 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: 'My Vault — Purchased .ZIP Downloads & EULA Licenses', route: '/my-vault', price: 'Client Access' },
       { label: 'V10 Client Proofing Vault & Client Portal', route: '/apps/client-vault', price: 'Client Portal' },
       { label: 'V10 · 3D Product Studio (4K PBR Renders, 360° 60FPS Video & GLB)', route: '/apps/product-3d-studio', price: '$790 / $2,490' },
+      { label: 'V10 Enterprise Browser Apps Suite Hub (8 Live Studios)', route: '/apps', price: '$1,490 Suite' },
+      { label: 'V10 · Billboard & Perspective Mockup Studio (4-Corner Homography)', route: '/apps/mockup-composer', price: '$390 / $1,690' },
+      { label: 'V10 · 60FPS Scroll-Website Builder (Video→WebP & HTML/ZIP)', route: '/apps/scroll-engine-studio', price: '$590 / $2,290' },
+      { label: 'V10 · Studio Cleanroom & Batch Aspect Converter (EXIF/AI Strip)', route: '/apps/asset-cleanroom', price: '$349 / $1,490' },
+      { label: 'V10 · Michelin Culinary & Hospitality Menu Studio (6 Lang · QR · PDF)', route: '/apps/culinary-studio', price: '$390 / $1,690' },
+      { label: 'V10 · Executive B2B Proposal, ROI & License Studio (PDF)', route: '/apps/agency-pitch-deck', price: '$390 / $1,690' },
       { label: 'Trezor Digital Asset Vault', route: '/trezor', price: 'Vault' }
     ]
   },
@@ -555,6 +567,78 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
     keywords: '3d product studio pbr glb gltf turntable 360 video 60fps packaging bottle perfume can box card configurator embed /apps/product-3d-studio'
   },
   {
+    id: 'utility_apps_suite',
+    categoryGroup: 'tools',
+    type: 'ENTERPRISE BROWSER SUITE • 8 LIVE APPS',
+    title: 'V10 Enterprise Browser Application Suite Hub',
+    specs: '8 Zero-Server Studios • Admin Master + White-Label Source Buyouts',
+    price: '$1,490 Suite Pro / $4,900 Source',
+    route: '/apps',
+    kitRoute: '/apps',
+    image: VISUAL_THUMBS.appsSuite,
+    keywords: 'apps suite browser studio hub tools /apps'
+  },
+  {
+    id: 'utility_mockup_composer',
+    categoryGroup: 'tools',
+    type: 'NEW APP • PERSPECTIVE HOMOGAPHY STUDIO',
+    title: 'V10 · Billboard & Perspective Mockup Studio',
+    specs: '4-Corner Homography • Curved Arch Warp • Glass Sheen & sRGB 4K PNG/WebP',
+    price: '$390 Pro / $1,690 White-Label',
+    route: '/apps/mockup-composer',
+    kitRoute: '/apps/mockup-composer',
+    image: VISUAL_THUMBS.mockupComposer,
+    keywords: 'mockup composer billboard perspective homography warp curved arch glass sheen wall plaque /apps/mockup-composer'
+  },
+  {
+    id: 'utility_scroll_engine',
+    categoryGroup: 'tools',
+    type: 'NEW APP • 60FPS SCROLL WEBSITE BUILDER',
+    title: 'V10 · 60FPS Scroll-Website Builder',
+    specs: 'Video→WebP Extractor (60-150f) • Sunlit/Obsidian • Standalone HTML/ZIP',
+    price: '$590 Pro / $2,290 White-Label',
+    route: '/apps/scroll-engine-studio',
+    kitRoute: '/apps/scroll-engine-studio',
+    image: VISUAL_THUMBS.scrollEngine,
+    keywords: 'scroll engine 60fps website builder video webp frame extractor lerp sunlit obsidian html zip /apps/scroll-engine-studio'
+  },
+  {
+    id: 'utility_asset_cleanroom',
+    categoryGroup: 'tools',
+    type: 'NEW APP • STUDIO CLEANROOM & ASPECT BATCH',
+    title: 'V10 · Studio Cleanroom & Batch Aspect Converter',
+    specs: '16:9 / 21:9 / 9:16 / 1:1 • Smart Crop / Blur / Matte • EXIF & AI Strip',
+    price: '$349 Pro / $1,490 White-Label',
+    route: '/apps/asset-cleanroom',
+    kitRoute: '/apps/asset-cleanroom',
+    image: VISUAL_THUMBS.assetCleanroom,
+    keywords: 'cleanroom aspect converter batch crop blur matte exif strip metadata srgb webm zip /apps/asset-cleanroom'
+  },
+  {
+    id: 'utility_culinary_studio',
+    categoryGroup: 'tools',
+    type: 'NEW APP • MICHELIN HOSPITALITY MENU STUDIO',
+    title: 'V10 · Michelin Culinary & Hospitality Menu Studio',
+    specs: 'Tasting Menus • Sommelier Pairings • 6 Languages • QR Mobile & Vector PDF',
+    price: '$390 Pro / $1,690 White-Label',
+    route: '/apps/culinary-studio',
+    kitRoute: '/apps/culinary-studio',
+    image: VISUAL_THUMBS.culinaryStudio,
+    keywords: 'culinary studio michelin tasting menu sommelier wine pairing allergen qr mobile vector pdf /apps/culinary-studio'
+  },
+  {
+    id: 'utility_agency_pitch_deck',
+    categoryGroup: 'tools',
+    type: 'NEW APP • B2B PROPOSAL, ROI & LICENSE STUDIO',
+    title: 'V10 · Executive B2B Proposal, ROI & License Studio',
+    specs: 'Itemized Pricing • Live ROI Model • Moodboard Grid • Proposal + License PDF',
+    price: '$390 Pro / $1,690 White-Label',
+    route: '/apps/agency-pitch-deck',
+    kitRoute: '/apps/agency-pitch-deck',
+    image: VISUAL_THUMBS.agencyPitch,
+    keywords: 'agency pitch deck proposal roi calculator commercial license moodboard quote pdf /apps/agency-pitch-deck'
+  },
+  {
     id: 'utility_client_vault',
     categoryGroup: 'tools',
     type: 'MY VAULT & CLIENT PORTAL',
@@ -620,6 +704,12 @@ function enrichCardThumbnail(asset) {
   if (hay.includes('prompt') || hay.includes('raw') || hay.includes('seedance') || hay.includes('kling')) return VISUAL_THUMBS.prompts;
   if (hay.includes('60mp') || hay.includes('upscal')) return VISUAL_THUMBS.upscaler;
   if (hay.includes('3d-studio') || hay.includes('3d studio') || hay.includes('glb') || hay.includes('turntable')) return VISUAL_THUMBS.studio3d;
+  if (hay.includes('mockup-composer') || hay.includes('homography')) return VISUAL_THUMBS.mockupComposer;
+  if (hay.includes('scroll-engine')) return VISUAL_THUMBS.scrollEngine;
+  if (hay.includes('cleanroom')) return VISUAL_THUMBS.assetCleanroom;
+  if (hay.includes('culinary-studio') || hay.includes('sommelier')) return VISUAL_THUMBS.culinaryStudio;
+  if (hay.includes('pitch-deck') || hay.includes('proposal')) return VISUAL_THUMBS.agencyPitch;
+  if (hay.includes('apps-suite') || hay === '/apps') return VISUAL_THUMBS.appsSuite;
   if (hay.includes('my-vault') || hay.includes('client-vault') || hay.includes('portal')) return VISUAL_THUMBS.vault;
   if (hay.includes('stock-2') || hay.includes('berza 2') || hay.includes('vault ii')) return VISUAL_THUMBS.stock2;
   if (hay.includes('stock') || hay.includes('berza')) return VISUAL_THUMBS.stock1;
@@ -631,7 +721,7 @@ function enrichCardThumbnail(asset) {
 function renderInteractiveMessageText(text, onNavigateAndClose) {
   if (!text) return null;
   const cleaned = sanitizeOfficialEmail(text);
-  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
+  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
 
   const parts = cleaned.split(tokenRegex);
 
@@ -710,7 +800,7 @@ function buildSmartConversationalResponse(userText) {
   const wantsQuote = /quote|invoice|pro-?forma|predračun|predracun|faktur|ponud|angebot|devis|presupuesto/i.test(lower);
   const byId = (id) => FULL_V10_ECOSYSTEM_INDEX.find((item) => item.id === id);
 
-  const hasProductKeywords = /stock|berza|mockup|mokap|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|menu|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout/i.test(lower);
+  const hasProductKeywords = /stock|berza|mockup|mokap|homography|cleanroom|exif|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|roi|apps|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|menu|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout/i.test(lower);
 
   const followUpsByLang = {
     sr: {
@@ -881,6 +971,27 @@ function buildSmartConversationalResponse(userText) {
     return {
       reply: replies[lang] || replies.en,
       assets: [byId('utility_product_3d_studio'), byId('utility_client_vault')].filter(Boolean),
+      followUps: fu.afterTools,
+      showQuoteButton: wantsQuote
+    };
+  }
+
+  // 7c. New V10 Enterprise Browser Apps Suite (/apps + 5 Flagship Studios)
+  if (/cleanroom|exif|aspect.?convert|mockup.?composer|homography|scroll.?engine|culinary.?studio|sommelier|pitch.?deck|proposal|roi|\bapps\b|browser.?studio/i.test(lower)) {
+    const replies = {
+      sr: `Otkrij čitav V10 Enterprise Browser Suite na /apps — 8 samostalnih B2B aplikacija koje rade 100% u browseru bez servera:\n• /apps/mockup-composer — 4-Corner Homography & zakrivljeni Billboard compositor (sRGB PNG/WebP)\n• /apps/scroll-engine-studio — Video→WebP ekstraktor (60–150 frejmova) + white-label HTML/ZIP builder\n• /apps/asset-cleanroom — Batch 16:9 / 21:9 / 9:16 / 1:1 konverter + EXIF/AI skidanje metapodataka\n• /apps/culinary-studio — Michelin tasting meni, 6 jezika, QR mobilni prikaz & vektorski PDF\n• /apps/agency-pitch-deck — B2B ponude, ROI kalkulator, moodboard & komercijalna licenca PDF\n\nZa White-Label otkup koda ili Suite paket piši na info@aitoolsprosmart.com.`,
+      en: `Explore our full V10 Enterprise Browser Suite at /apps — 8 zero-server B2B production studios running natively in your browser:\n• /apps/mockup-composer — Subdivided 4-corner homography & curved billboard studio (sRGB PNG/WebP)\n• /apps/scroll-engine-studio — Video-to-WebP 60–150 frame extractor & white-label HTML/ZIP builder\n• /apps/asset-cleanroom — Batch 16:9 / 21:9 / 9:16 / 1:1 aspect converter + EXIF/AI metadata cleanroom\n• /apps/culinary-studio — Michelin tasting menu & sommelier builder (6 languages, QR & vector PDF)\n• /apps/agency-pitch-deck — Executive B2B proposal, ROI calculator, moodboard & commercial license PDF\n\nAll studios include instant interactive demos and one-time Pro / White-Label buyouts. Reach info@aitoolsprosmart.com for agency onboarding.`
+    };
+    return {
+      reply: replies[lang] || replies.en,
+      assets: [
+        byId('utility_apps_suite'),
+        byId('utility_mockup_composer'),
+        byId('utility_scroll_engine'),
+        byId('utility_asset_cleanroom'),
+        byId('utility_culinary_studio'),
+        byId('utility_agency_pitch_deck')
+      ].filter(Boolean),
       followUps: fu.afterTools,
       showQuoteButton: wantsQuote
     };

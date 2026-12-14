@@ -138,6 +138,12 @@ import LuxuryShowcasesHub from './web/LuxuryShowcasesHub';
 
 const ClientVault = React.lazy(() => import('./apps/v10-client-vault/App'));
 const Product3DStudio = React.lazy(() => import('./apps/v10-product-3d-studio/App'));
+const V10AppsHub = React.lazy(() => import('./apps/V10AppsHub'));
+const MockupComposerStudio = React.lazy(() => import('./apps/v10-mockup-composer/App'));
+const ScrollEngineStudio = React.lazy(() => import('./apps/v10-scroll-engine-studio/App'));
+const AssetCleanroomStudio = React.lazy(() => import('./apps/v10-asset-cleanroom/App'));
+const CulinaryStudio = React.lazy(() => import('./apps/v10-culinary-studio/App'));
+const AgencyPitchDeckStudio = React.lazy(() => import('./apps/v10-agency-pitch-deck/App'));
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
@@ -888,14 +894,55 @@ export default function App() {
       <Product3DStudio />
     </React.Suspense>
   );
+  const appsHub = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading V10 Enterprise Suite…</div>}>
+      <V10AppsHub />
+    </React.Suspense>
+  );
+  const mockupComposer = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Mockup Composer…</div>}>
+      <MockupComposerStudio />
+    </React.Suspense>
+  );
+  const scrollEngineStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading 60FPS Scroll Engine Studio…</div>}>
+      <ScrollEngineStudio />
+    </React.Suspense>
+  );
+  const assetCleanroom = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Studio Cleanroom…</div>}>
+      <AssetCleanroomStudio />
+    </React.Suspense>
+  );
+  const culinaryStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Michelin Culinary Studio…</div>}>
+      <CulinaryStudio />
+    </React.Suspense>
+  );
+  const agencyPitchDeck = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Executive Proposal Studio…</div>}>
+      <AgencyPitchDeckStudio />
+    </React.Suspense>
+  );
   return (
     <HelmetProvider>
       <Router>
         <Routes>
+          <Route path="/apps" element={appsHub} />
           <Route path="/apps/client-vault" element={vault} />
           <Route path="/client-vault" element={vault} />
           <Route path="/apps/product-3d-studio" element={studio3d} />
           <Route path="/product-3d-studio" element={studio3d} />
+          <Route path="/apps/mockup-composer" element={mockupComposer} />
+          <Route path="/mockup-composer" element={mockupComposer} />
+          <Route path="/apps/scroll-engine-studio" element={scrollEngineStudio} />
+          <Route path="/scroll-engine-studio" element={scrollEngineStudio} />
+          <Route path="/apps/asset-cleanroom" element={assetCleanroom} />
+          <Route path="/asset-cleanroom" element={assetCleanroom} />
+          <Route path="/apps/culinary-studio" element={culinaryStudio} />
+          <Route path="/culinary-studio" element={culinaryStudio} />
+          <Route path="/apps/agency-pitch-deck" element={agencyPitchDeck} />
+          <Route path="/agency-pitch-deck" element={agencyPitchDeck} />
           <Route path="*" element={<Platform />} />
         </Routes>
       </Router>

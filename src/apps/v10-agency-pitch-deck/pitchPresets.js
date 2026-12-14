@@ -1,0 +1,115 @@
+export const LICENSE_SCHEDULES = {
+  standard: {
+    id: 'standard',
+    title: 'Standard Commercial License (Single-Client Worldwide)',
+    clauses: [
+      'Perpetual, worldwide, royalty-free commercial license granted to Client upon final settlement.',
+      'Covers web, digital campaigns, OOH print, social advertising, and executive presentations.',
+      'All delivered visual, motion, and web assets are 100% IP-safe and metadata-stripped (clean sRGB).',
+      'Resale or sub-licensing of raw source files to unrelated third parties is excluded.',
+    ],
+  },
+  whitelabel: {
+    id: 'whitelabel',
+    title: 'Agency Multi-Client White-Label & Source License',
+    clauses: [
+      'Full unencumbered white-label rights to rebrand, deploy, and invoice under Agency identity.',
+      'Includes complete React/Vite source code, static zero-fee dist/ build, and unlimited seat access.',
+      'Zero recurring royalties, zero mandatory attribution, and unlimited client deployments.',
+      'All visual & interactive deliverables certified IP-clean for commercial enterprise handoff.',
+    ],
+  },
+  exclusive: {
+    id: 'exclusive',
+    title: 'Global Enterprise Exclusive Buyout & Full IP Transfer',
+    clauses: [
+      'Complete exclusive IP assignment and archival withdrawal of custom deliverables from catalog.',
+      'Unrestricted global broadcast, DOOH billboard, retail flagship, and multi-market commercial rights.',
+      'Includes dedicated onboarding, technical transfer warranty, and executive source-code escrow.',
+      'Governing terms countersigned by authorized representatives of Agency and Client below.',
+    ],
+  },
+};
+
+export const MOODBOARD_VAULT_PRESETS = [
+  { label: 'OOH Urban Billboard', url: '/bilboard.webp' },
+  { label: 'Executive Wall Signage', url: '/wall_1.webp' },
+  { label: '3D Glass Plaque', url: '/glass_1.webp' },
+  { label: 'Private Aviation Jet', url: '/jets/1.webp' },
+  { label: 'Superyacht Charter', url: '/yachts/1.webp' },
+  { label: 'Haute Joaillerie', url: '/dijamnti/1.webp' },
+  { label: 'Architectural Villa', url: '/vile/1.webp' },
+  { label: 'Michelin Gastronomy', url: '/v8_hrana/h_1.webp' },
+];
+
+export const DEFAULT_PITCH_BRIEF = {
+  agencyName: 'VISIONARY FACTORY V10',
+  agencyTagline: 'Flagship Luxury Digital Architecture & Commercial Visual Studio',
+  agencyEmail: 'info@aitoolsprosmart.com',
+  agencyLogo: '',
+  accentColor: '#d9a441',
+  clientCompany: 'Aurelia Global Holdings SA',
+  clientContact: 'Alexander Vance, VP Brand Strategy',
+  projectTitle: 'Q4 Flagship 60FPS Digital Portal & 150MP OOH Launch Suite',
+  proposalRef: 'V10-PROP-2026-084',
+  validUntil: '2026-12-31',
+  currency: '$',
+  paymentTerms: '50% Initiation Deposit · 50% Final White-Label Handoff',
+  discountPct: 0,
+  taxPct: 0,
+  licenseTier: 'whitelabel',
+  executiveSummary:
+    'This executive proposal outlines a turnkey high-conversion digital flagship and commercial visual production suite engineered for rapid market launch, zero recurring SaaS overhead, and full worldwide commercial IP protection.',
+  deliverables: [
+    {
+      id: 'd-1',
+      enabled: true,
+      title: '60FPS Scroll-Exploded Flagship Web Portal',
+      scope: 'Custom Sunlit/Obsidian 60FPS Lerp Canvas site, responsive UI, source code & static dist/ ($0/mo hosting).',
+      qty: 1,
+      unitPrice: 4900,
+      days: 7,
+    },
+    {
+      id: 'd-2',
+      enabled: true,
+      title: '150MP Commercial OOH & Billboard Visual Suite',
+      scope: '12 master sRGB metadata-stripped hero visuals + curved billboard, architectural wall & glass plaque mockups.',
+      qty: 1,
+      unitPrice: 2400,
+      days: 4,
+    },
+    {
+      id: 'd-3',
+      enabled: true,
+      title: 'Interactive 3D Product Studio Configurator Embed',
+      scope: 'Browser-native PBR 3D turntable, 4K transparent cutouts, binary .GLB export & storefront embed.',
+      qty: 1,
+      unitPrice: 1950,
+      days: 3,
+    },
+    {
+      id: 'd-4',
+      enabled: true,
+      title: 'Executive White-Label AI Concierge Integration',
+      scope: 'Multilingual B2B sales concierge trained on client inventory with direct lead capture & instant booking.',
+      qty: 1,
+      unitPrice: 1900,
+      days: 3,
+    },
+  ],
+  roi: {
+    monthlyVisitors: 18000,
+    currentConvPct: 1.4,
+    projectedLiftPct: 38,
+    avgDealValue: 1450,
+    traditionalCost: 34000,
+    traditionalWeeks: 14,
+  },
+  moodboard: [
+    { id: 'mb-1', url: '/bilboard.webp', caption: 'OOH Flagship Billboard Hero' },
+    { id: 'mb-2', url: '/jets/1.webp', caption: 'Sunlit Daylight Luxury Direction' },
+    { id: 'mb-3', url: '/glass_1.webp', caption: 'Architectural Glass Materiality' },
+    { id: 'mb-4', url: '/yachts/1.webp', caption: 'Editorial Flagship Atmosphere' },
+  ],
+};
