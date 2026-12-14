@@ -60,11 +60,34 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
   const [draggingCorner, setDraggingCorner] = useState(-1);
   const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState('');
+  const [bridgedVideoMeta, setBridgedVideoMeta] = useState(null);
 
   const notify = useCallback((msg) => {
     setToast(msg);
     setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3400);
   }, []);
+
+  // Auto-load bridged hero frame from /video-ads 1-Click Hero Frame Grabber
+  useEffect(() => {
+    try {
+      const bridgedDataUrl = window.sessionStorage.getItem('v10_bridge_hero_dataurl');
+      if (bridgedDataUrl && bridgedDataUrl.startsWith('data:image/')) {
+        let meta = null;
+        try {
+          const rawMeta = window.sessionStorage.getItem('v10_bridge_hero_meta');
+          if (rawMeta) meta = JSON.parse(rawMeta);
+        } catch {
+          meta = null;
+        }
+        setCustomArtworkDataUrl(bridgedDataUrl);
+        setArtworkName(meta?.title ? `${meta.title} (Video Frame)` : 'Bridged Video Hero Frame (sRGB)');
+        setBridgedVideoMeta(meta || { title: 'Bridged Video Hero Frame' });
+        notify(`Mounted bridged video frame "${meta?.title || '4K Still'}" onto 3D Billboard Mockup.`);
+      }
+    } catch {
+      // Ignore storage access restrictions gracefully
+    }
+  }, [notify]);
 
   useEffect(() => {
     let active = true;
@@ -289,6 +312,37 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
       {/* Left Rail — Full Harvested V10 Surfaces & Artwork */}
       <aside className="w-full lg:w-80 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
+        {bridgedVideoMeta && customArtworkDataUrl && (
+          <div
+            data-testid="v10-mockup-bridged-banner"
+            className="rounded-xl border border-emerald-400/50 bg-emerald-500/10 p-2.5 flex items-center justify-between gap-2"
+          >
+            <div className="min-w-0">
+              <div className="text-[9.5px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Bridged Video Frame Mounted</span>
+              </div>
+              <div className="text-[10.5px] font-bold text-white truncate mt-0.5">
+                {bridgedVideoMeta.title || 'Captured 4K Video Still'}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  window.sessionStorage.removeItem('v10_bridge_hero_dataurl');
+                  window.sessionStorage.removeItem('v10_bridge_hero_meta');
+                } catch {}
+                setBridgedVideoMeta(null);
+                setCustomArtworkDataUrl('');
+                setArtworkName('Aurelia Horology (Demo)');
+              }}
+              className="px-2 py-1 rounded-md bg-white/10 hover:bg-rose-500 text-[9px] font-black uppercase text-zinc-200 hover:text-white cursor-pointer shrink-0"
+            >
+              Reset
+            </button>
+          </div>
+        )}
         <div className="min-w-0">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">

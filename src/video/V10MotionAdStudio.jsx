@@ -16,7 +16,8 @@ import {
   Film, Sparkles, ShieldCheck, Lock, Info, X, Plus, Trash2, Edit,
   Smartphone, Monitor, FileText, ArrowRight, UploadCloud, DownloadCloud,
   Zap, Volume2, VolumeX, Clapperboard, Check, Loader2, ChevronDown,
-  ChevronUp, ChevronLeft, ChevronRight, Image as ImageIcon, CheckCircle2, RotateCcw, Clock, Cpu
+  ChevronUp, ChevronLeft, ChevronRight, Image as ImageIcon, CheckCircle2, RotateCcw, Clock, Cpu,
+  Search, Play, Pause, SkipBack, SkipForward, Camera, AlertTriangle, Maximize2, SlidersHorizontal
 } from 'lucide-react';
 
 import { db, auth } from '../firebase';
@@ -31,6 +32,13 @@ import { v8Toast } from '../v8Utils';
 import V8SecureCheckout from '../V8SecureCheckout';
 import LoginRequiredModal from '../LoginRequiredModal';
 import { useV10AntiTheftShield, V10AdminDownloadBtn } from '../dodatno/V10AdminMediaGuard';
+import {
+  formatVideoItemForB2B,
+  formatVideoTimecode,
+  canUseAnonymousCors,
+  captureCleanFrameFromVideo
+} from './videoVaultSanitizer';
+import V10HeroFrameGrabberBar, { CapturedFrameBridgeActions } from './V10HeroFrameGrabber';
 
 // PUBLIC STORE IS 100% UNLOCKED
 const PUBLIC_COMING_SOON_LOCK = false;
@@ -360,34 +368,82 @@ function printBuiltInProForma({ brand, email, pkgTitle, price, formats, engine, 
 }
 
 // ============================================================================
-// UNIFORM 16:9 & 9:16 VIDEO STAGE COMPONENT (WITH ANTI-THEFT & ADMIN DOWNLOAD)
+// UNIFORM 16:9 & 9:16 VIDEO STAGE COMPONENT (LIGHTWEIGHT METADATA + HOVER PLAY)
 // ============================================================================
 function UniformShowcaseMediaStage({
   videoUrl,
   posterUrl,
   title,
   aspect = '16:9',
-  controls = true,
+  controls = false,
   isAdmin = false,
-  adminBtnClass = 'top-3 right-3'
+  adminBtnClass = 'top-3 right-3',
+  onOpenCinema
 }) {
   const isVertical = aspect === '9:16' || aspect === '4:5' || aspect === '3:4';
   const targetMediaUrl = videoUrl || posterUrl;
+  const mainVideoRef = useRef(null);
+  const bgVideoRef = useRef(null);
+  const [isHoverPlaying, setIsHoverPlaying] = useState(false);
+
+  const startHoverPlayback = () => {
+    if (!videoUrl) return;
+    setIsHoverPlaying(true);
+    const v = mainVideoRef.current;
+    if (v) {
+      v.muted = true;
+      const p = v.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+    const bg = bgVideoRef.current;
+    if (bg) {
+      bg.muted = true;
+      const bp = bg.play();
+      if (bp && typeof bp.catch === 'function') bp.catch(() => {});
+    }
+  };
+
+  const stopHoverPlayback = () => {
+    setIsHoverPlaying(false);
+    if (mainVideoRef.current) {
+      mainVideoRef.current.pause();
+    }
+    if (bgVideoRef.current) {
+      bgVideoRef.current.pause();
+    }
+  };
+
+  const handleStageTap = (e) => {
+    if (e.target.closest('button') || e.target.closest('a')) return;
+    if (onOpenCinema) {
+      onOpenCinema();
+      return;
+    }
+    if (videoUrl) {
+      if (isHoverPlaying) stopHoverPlayback();
+      else startHoverPlayback();
+    }
+  };
 
   return (
     <div
-      className="relative w-full h-64 sm:h-72 bg-[#05070E] overflow-hidden flex items-center justify-center border-b border-white/10"
+      className="relative w-full h-64 sm:h-72 bg-[#05070E] overflow-hidden flex items-center justify-center border-b border-white/10 group/stage cursor-pointer"
       data-v10-protected="true"
+      onMouseEnter={startHoverPlayback}
+      onMouseLeave={stopHoverPlayback}
+      onClick={handleStageTap}
       onContextMenu={(e) => !isAdmin && e.preventDefault()}
     >
       {videoUrl ? (
         <>
           {isVertical && (
             <video
+              ref={bgVideoRef}
               src={videoUrl}
+              poster={posterUrl || undefined}
+              preload="metadata"
               muted
               loop
-              autoPlay
               playsInline
               draggable={false}
               onContextMenu={(e) => !isAdmin && e.preventDefault()}
@@ -396,8 +452,10 @@ function UniformShowcaseMediaStage({
             />
           )}
           <video
+            ref={mainVideoRef}
             src={videoUrl}
-            autoPlay
+            poster={posterUrl || undefined}
+            preload="metadata"
             muted
             loop
             playsInline
@@ -406,18 +464,42 @@ function UniformShowcaseMediaStage({
             disablePictureInPicture={!isAdmin}
             draggable={isAdmin}
             onContextMenu={(e) => !isAdmin && e.preventDefault()}
-            className={`relative z-10 w-full h-full select-none ${isVertical ? 'object-contain' : 'object-cover'}`}
+            className={`relative z-10 w-full h-full select-none transition-transform duration-500 ${isVertical ? 'object-contain' : 'object-cover group-hover/stage:scale-[1.03]'}`}
           />
         </>
       ) : (
         <img
           src={posterUrl || '/v8-secure-blue.webp'}
           alt={title}
+          loading="lazy"
           draggable={isAdmin}
           onContextMenu={(e) => !isAdmin && e.preventDefault()}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 select-none"
+          className="w-full h-full object-cover group-hover/stage:scale-105 transition-transform duration-700 select-none"
         />
       )}
+
+      {/* Subtle Cinema Hover / Tap Indicator */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/85 via-black/30 to-transparent z-20" />
+      <div className="absolute bottom-2.5 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/80 border border-white/20 text-[9px] font-black uppercase tracking-wider text-white/95 backdrop-blur-md">
+          {isHoverPlaying ? (
+            <>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Playing Preview</span>
+            </>
+          ) : (
+            <>
+              <Play size={10} className="text-[#F3E5AB]" />
+              <span>{videoUrl ? 'Hover Preview • Click Cinema' : 'Click Cinema Preview'}</span>
+            </>
+          )}
+        </span>
+        {onOpenCinema && (
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#C5A059]/90 text-slate-950 text-[9px] font-black uppercase tracking-wider shadow">
+            <Maximize2 size={10} /> Cinema + Grab Frame
+          </span>
+        )}
+      </div>
 
       {isAdmin && targetMediaUrl && (
         <V10AdminDownloadBtn
@@ -857,16 +939,27 @@ function MotionStudioBuyerGuideModal({ isOpen, onClose, onJumpToCustom }) {
 // ============================================================================
 // CONTINUATION OF FILE: src/video/V10MotionAdStudio.jsx (PART 2 OF 2)
 // ============================================================================
-// INTERACTIVE TIKTOK / REELS & WEBSITE HERO SIMULATOR (WITH ANTI-THEFT & ADMIN SAVE)
+// INTERACTIVE CINEMA PLAYER, BRAND AD SIMULATOR & 1-CLICK HERO FRAME GRABBER
 // ============================================================================
 function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePack, onOrderBrandInjection }) {
-  const [simMode, setSimMode] = useState(item?.aspect === '9:16' ? 'reels' : 'web');
+  const b2b = useMemo(() => formatVideoItemForB2B(item), [item]);
+  const [simMode, setSimMode] = useState(b2b?.isVertical ? 'reels' : 'cinema');
   const [brandName, setBrandName] = useState(item?.defaultAdBrand || 'YOUR BRAND NAME');
-  const [hookText, setHookText] = useState(item?.defaultAdHook || item?.title || 'Upgrade Your Visual Standard.');
+  const [hookText, setHookText] = useState(item?.defaultAdHook || b2b?.cleanTitle || 'Upgrade Your Visual Standard.');
   const [ctaText, setCtaText] = useState(item?.defaultAdCta || 'Shop Now');
   const [muted, setMuted] = useState(true);
   const [activeClipIdx, setActiveClipIdx] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [useCors, setUseCors] = useState(true);
+  const [localOverrideUrl, setLocalOverrideUrl] = useState('');
+  const [localOverrideName, setLocalOverrideName] = useState('');
+  const [capturedFrame, setCapturedFrame] = useState(null);
+  const [captureError, setCaptureError] = useState('');
+
   const simVideoRef = useRef(null);
+  const modalLocalFileRef = useRef(null);
 
   const videoPlaylist = useMemo(() => {
     if (!item) return [];
@@ -874,9 +967,28 @@ function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePa
   }, [item]);
 
   const hasMultipleVideos = videoPlaylist.length > 1;
-  const activeVideoUrl = videoPlaylist[activeClipIdx] || '';
+  const activeVideoUrl = localOverrideUrl || videoPlaylist[activeClipIdx] || '';
 
-  useEffect(() => { setActiveClipIdx(0); }, [item?.id]);
+  useEffect(() => {
+    setActiveClipIdx(0);
+    setCapturedFrame(null);
+    setCaptureError('');
+    setLocalOverrideUrl('');
+    setLocalOverrideName('');
+  }, [item?.id]);
+
+  useEffect(() => {
+    setUseCors(canUseAnonymousCors(activeVideoUrl));
+    setDuration(0);
+    setCurrentTime(0);
+    setCaptureError('');
+  }, [activeVideoUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (localOverrideUrl) URL.revokeObjectURL(localOverrideUrl);
+    };
+  }, [localOverrideUrl]);
 
   useEffect(() => {
     const vidEl = simVideoRef.current;
@@ -885,16 +997,66 @@ function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePa
       const playPromise = vidEl.play();
       if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
     }
-  }, [activeClipIdx, activeVideoUrl]);
+  }, [activeClipIdx, activeVideoUrl, useCors]);
 
   const goPrevClip = () => {
     if (!hasMultipleVideos) return;
+    setLocalOverrideUrl('');
     setActiveClipIdx((prev) => (prev - 1 + videoPlaylist.length) % videoPlaylist.length);
   };
 
   const goNextClip = () => {
     if (!hasMultipleVideos) return;
+    setLocalOverrideUrl('');
     setActiveClipIdx((prev) => (prev + 1) % videoPlaylist.length);
+  };
+
+  const togglePlayPause = () => {
+    const v = simVideoRef.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  };
+
+  const stepFrame = (deltaSeconds) => {
+    const v = simVideoRef.current;
+    if (!v) return;
+    v.pause();
+    const next = Math.max(0, Math.min(v.duration || 0, (v.currentTime || 0) + deltaSeconds));
+    v.currentTime = next;
+    setCurrentTime(next);
+  };
+
+  const handleCaptureModalFrame = () => {
+    const v = simVideoRef.current;
+    if (!v) {
+      setCaptureError('This vault item uses a static cover poster. Load a local .MP4 / .WEBM clip below to scrub and capture 4K sRGB frames.');
+      return;
+    }
+    v.pause();
+    const res = captureCleanFrameFromVideo(v);
+    if (!res.ok) {
+      setCaptureError(res.message);
+      if (typeof v8Toast !== 'undefined') v8Toast.error(res.message);
+      return;
+    }
+    setCaptureError('');
+    setCapturedFrame(res);
+    if (typeof v8Toast !== 'undefined') {
+      v8Toast.success(`Captured clean sRGB frame (${res.width}×${res.height} · 0 EXIF)`);
+    }
+  };
+
+  const handleModalLocalVideoSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (localOverrideUrl) URL.revokeObjectURL(localOverrideUrl);
+    const objUrl = URL.createObjectURL(file);
+    setLocalOverrideUrl(objUrl);
+    setLocalOverrideName(file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '));
+    setCapturedFrame(null);
+    setCaptureError('');
+    e.target.value = '';
   };
 
   useEffect(() => {
@@ -914,173 +1076,322 @@ function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePa
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [item, hasMultipleVideos, videoPlaylist.length]);
 
-  if (!item) return null;
-  const isShowcaseOnly = item.forSale === false || item.itemType === 'showcase_only' || item.itemType === 'want_ad_showcase';
+  if (!item || !b2b) return null;
+  const isShowcaseOnly = b2b.isShowcaseOnly;
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999999] bg-[#04070F]/92 backdrop-blur-2xl flex items-center justify-center p-3 sm:p-6 font-sans text-white" onClick={onClose}>
+    <div className="fixed inset-0 z-[9999999] bg-[#04070F]/92 backdrop-blur-2xl flex items-center justify-center p-3 sm:p-5 font-sans text-white" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
         data-v10-protected="true"
+        data-testid="v10-cinema-modal"
         onContextMenu={(e) => !isAdmin && e.preventDefault()}
-        className="w-full max-w-5xl rounded-[2rem] bg-[#0B111E] border-2 border-[#C5A059]/65 shadow-2xl overflow-hidden flex flex-col lg:flex-row max-h-[92vh]"
+        className="w-full max-w-6xl rounded-[2rem] bg-[#0B111E] border-2 border-[#C5A059]/65 shadow-2xl overflow-hidden flex flex-col lg:flex-row max-h-[94vh]"
       >
-        <div className="lg:w-3/5 bg-[#05070C] p-4 sm:p-6 flex flex-col items-center justify-center relative border-b lg:border-b-0 lg:border-r border-white/10">
-          <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div className="inline-flex rounded-xl bg-[#0F172A] border border-white/15 p-1">
-              <button type="button" onClick={() => setSimMode('reels')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition ${simMode === 'reels' ? 'bg-sky-400 text-slate-950' : 'text-slate-300 hover:text-white'}`}>
-                <Smartphone size={13} /> 9:16 Reels / TikTok
+        <input
+          ref={modalLocalFileRef}
+          type="file"
+          accept="video/mp4,video/webm,video/quicktime,video/*"
+          onChange={handleModalLocalVideoSelect}
+          className="hidden"
+        />
+
+        {/* LEFT STAGE: CINEMA PLAYER + FRAME-ACCURATE SCRUBBER + CAPTURE BRIDGE */}
+        <div className="lg:w-3/5 bg-[#05070C] p-4 sm:p-5 flex flex-col gap-3 relative border-b lg:border-b-0 lg:border-r border-white/10 overflow-y-auto">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex flex-wrap rounded-xl bg-[#0F172A] border border-white/15 p-1 gap-1">
+              <button type="button" onClick={() => setSimMode('cinema')} className={`px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition ${simMode === 'cinema' ? 'bg-emerald-400 text-slate-950' : 'text-slate-300 hover:text-white'}`}>
+                <Film size={13} /> Clean Cinema
               </button>
-              <button type="button" onClick={() => setSimMode('web')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition ${simMode === 'web' ? 'bg-[#F3E5AB] text-slate-950' : 'text-slate-300 hover:text-white'}`}>
-                <Monitor size={13} /> 16:9 Web Hero
+              <button type="button" onClick={() => setSimMode('reels')} className={`px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition ${simMode === 'reels' ? 'bg-sky-400 text-slate-950' : 'text-slate-300 hover:text-white'}`}>
+                <Smartphone size={13} /> 9:16 Reels
+              </button>
+              <button type="button" onClick={() => setSimMode('web')} className={`px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition ${simMode === 'web' ? 'bg-[#F3E5AB] text-slate-950' : 'text-slate-300 hover:text-white'}`}>
+                <Monitor size={13} /> 16:9 Hero
               </button>
             </div>
 
             <div className="flex items-center gap-2">
-              {hasMultipleVideos && (
+              {hasMultipleVideos && !localOverrideUrl && (
                 <span className="px-2.5 py-1.5 rounded-lg bg-[#C5A059]/20 border border-[#C5A059]/50 text-[#F3E5AB] text-[10px] font-black uppercase tracking-wider">
-                  Video {activeClipIdx + 1}/{videoPlaylist.length} • Autoplay ON
+                  Clip {activeClipIdx + 1}/{videoPlaylist.length}
                 </span>
               )}
               {activeVideoUrl && (
-                <button type="button" onClick={() => setMuted((m) => !m)} className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                  {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                  <span>{muted ? 'Unmute' : 'Sound On'}</span>
+                <button type="button" onClick={() => setMuted((m) => !m)} className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer">
+                  {muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+                  <span>{muted ? 'Muted' : 'Sound'}</span>
                 </button>
               )}
               {isAdmin && (activeVideoUrl || item.fallbackPoster) && (
                 <V10AdminDownloadBtn
                   isAdmin={isAdmin}
                   url={activeVideoUrl || item.fallbackPoster}
-                  filename={`${item.title || 'V10_Sim_Video'}_Clip_${activeClipIdx + 1}`}
+                  filename={`${b2b.cleanTitle || 'V10_Sim_Video'}_Clip_${activeClipIdx + 1}`}
                 />
               )}
             </div>
           </div>
 
-          <div className={`relative overflow-hidden rounded-2xl border-2 border-white/20 bg-black shadow-2xl flex items-center justify-center group ${simMode === 'reels' ? 'w-[270px] sm:w-[300px] aspect-[9/16]' : 'w-full aspect-video'}`}>
+          <div className="w-full flex items-center justify-center">
+            <div className={`relative overflow-hidden rounded-2xl border-2 border-white/20 bg-black shadow-2xl flex items-center justify-center group ${simMode === 'reels' ? 'w-[240px] sm:w-[270px] aspect-[9/16]' : 'w-full aspect-video'}`}>
+              {activeVideoUrl ? (
+                <video
+                  key={`${activeVideoUrl}_${useCors ? 'cors' : 'nocors'}`}
+                  ref={simVideoRef}
+                  src={activeVideoUrl}
+                  crossOrigin={useCors ? 'anonymous' : undefined}
+                  preload="metadata"
+                  autoPlay
+                  loop={!hasMultipleVideos}
+                  onEnded={() => { if (hasMultipleVideos && !localOverrideUrl) goNextClip(); }}
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+                  onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
+                  onError={() => {
+                    if (useCors) setUseCors(false);
+                  }}
+                  muted={muted}
+                  playsInline
+                  controlsList={isAdmin ? undefined : 'nodownload noplaybackrate'}
+                  disablePictureInPicture={!isAdmin}
+                  draggable={isAdmin}
+                  onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                  className="w-full h-full object-contain bg-black select-none"
+                />
+              ) : item.fallbackPoster ? (
+                <img
+                  src={item.fallbackPoster}
+                  alt={b2b.cleanTitle}
+                  draggable={isAdmin}
+                  onContextMenu={(e) => !isAdmin && e.preventDefault()}
+                  className="w-full h-full object-cover select-none"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-[#13203B] via-[#0B1324] to-[#1E1233] flex flex-col items-center justify-center p-6 text-center">
+                  <Film className="w-12 h-12 text-[#F3E5AB] mb-2 opacity-80" />
+                  <span className="text-[11px] font-black uppercase text-white">{b2b.cleanTitle}</span>
+                </div>
+              )}
+
+              {simMode !== 'cinema' && (
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/35" />
+              )}
+
+              {videoPlaylist.length > 0 && !localOverrideUrl && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (hasMultipleVideos) goPrevClip();
+                      else if (simVideoRef.current) { simVideoRef.current.currentTime = 0; simVideoRef.current.play().catch(() => {}); }
+                    }}
+                    title={hasMultipleVideos ? 'Previous Clip' : 'Replay Clip'}
+                    className={`absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-[#F3E5AB] text-white hover:text-slate-950 border border-[#F3E5AB]/60 flex items-center justify-center shadow-lg transition cursor-pointer ${!hasMultipleVideos ? 'opacity-45 hover:opacity-100' : ''}`}
+                  >
+                    <ChevronLeft size={20} strokeWidth={2.8} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (hasMultipleVideos) goNextClip();
+                      else if (simVideoRef.current) { simVideoRef.current.currentTime = 0; simVideoRef.current.play().catch(() => {}); }
+                    }}
+                    title={hasMultipleVideos ? 'Next Clip' : 'Replay Clip'}
+                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-[#F3E5AB] text-white hover:text-slate-950 border border-[#F3E5AB]/60 flex items-center justify-center shadow-lg transition cursor-pointer ${!hasMultipleVideos ? 'opacity-45 hover:opacity-100' : ''}`}
+                  >
+                    <ChevronRight size={20} strokeWidth={2.8} />
+                  </button>
+                </>
+              )}
+
+              {simMode === 'reels' && (
+                <div className="absolute inset-0 p-4 flex flex-col justify-between pointer-events-none text-left">
+                  <span className="self-start px-2 py-0.5 rounded bg-black/60 border border-white/20 text-[9px] font-black uppercase text-amber-300">
+                    {isShowcaseOnly ? 'Unofficial Spec Concept' : 'Sponsored • Reel Ad'}
+                  </span>
+                  <div className="space-y-2">
+                    <div className="inline-block px-2.5 py-1 rounded-md bg-white/15 backdrop-blur-md text-[10px] font-black uppercase text-[#F3E5AB]">{brandName}</div>
+                    <h4 className="text-sm font-black text-white leading-snug">{hookText}</h4>
+                    <div className="w-full py-2 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 font-black text-xs uppercase text-center">{ctaText} →</div>
+                  </div>
+                </div>
+              )}
+
+              {simMode === 'web' && (
+                <div className="absolute inset-0 p-5 sm:p-7 flex flex-col justify-between pointer-events-none text-left">
+                  <div className="flex items-center justify-between border-b border-white/15 pb-2">
+                    <span className="text-xs font-black uppercase tracking-[0.22em] text-[#F3E5AB]">{brandName}</span>
+                    <span className="px-2.5 py-1 rounded bg-[#C5A059] text-slate-950 text-[9px] font-black uppercase">{ctaText}</span>
+                  </div>
+                  <div className="max-w-md space-y-2">
+                    <h4 className="text-base sm:text-xl font-black uppercase text-white leading-tight">{hookText}</h4>
+                    <div className="inline-block px-4 py-2 rounded-xl bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-[#C5A059] text-slate-950 font-black text-[10px] uppercase">{ctaText}</div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* FRAME-ACCURATE SCRUBBER & 1-CLICK HERO FRAME GRABBER BAR */}
+          <div className="rounded-2xl bg-[#0A101E] border border-white/15 p-3 space-y-2.5">
             {activeVideoUrl ? (
-              <video
-                key={activeVideoUrl}
-                ref={simVideoRef}
-                src={activeVideoUrl}
-                autoPlay
-                loop={!hasMultipleVideos}
-                onEnded={() => { if (hasMultipleVideos) goNextClip(); }}
-                muted={muted}
-                playsInline
-                controlsList={isAdmin ? undefined : 'nodownload noplaybackrate'}
-                disablePictureInPicture={!isAdmin}
-                draggable={isAdmin}
-                onContextMenu={(e) => !isAdmin && e.preventDefault()}
-                className="w-full h-full object-cover select-none"
-              />
-            ) : item.fallbackPoster ? (
-              <img
-                src={item.fallbackPoster}
-                alt={item.title}
-                draggable={isAdmin}
-                onContextMenu={(e) => !isAdmin && e.preventDefault()}
-                className="w-full h-full object-cover select-none"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-[#13203B] via-[#0B1324] to-[#1E1233] flex flex-col items-center justify-center p-6 text-center">
-                <Film className="w-12 h-12 text-[#F3E5AB] mb-2 opacity-80" />
-                <span className="text-[11px] font-black uppercase text-white">{item.title}</span>
-              </div>
-            )}
-
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/35" />
-
-            {videoPlaylist.length > 0 && (
-              <>
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (hasMultipleVideos) goPrevClip();
-                    else if (simVideoRef.current) { simVideoRef.current.currentTime = 0; simVideoRef.current.play().catch(() => {}); }
-                  }}
-                  title={hasMultipleVideos ? 'Previous Clip' : 'Replay Clip'}
-                  className={`absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/70 hover:bg-[#F3E5AB] text-white hover:text-slate-950 border border-[#F3E5AB]/60 flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.8)] transition cursor-pointer ${!hasMultipleVideos ? 'opacity-50 hover:opacity-100' : ''}`}
+                  onClick={togglePlayPause}
+                  className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-black uppercase flex items-center gap-1 cursor-pointer"
                 >
-                  <ChevronLeft size={22} strokeWidth={2.8} />
+                  {isPlaying ? <Pause size={12} /> : <Play size={12} />}
+                  <span>{isPlaying ? 'Pause' : 'Play'}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (hasMultipleVideos) goNextClip();
-                    else if (simVideoRef.current) { simVideoRef.current.currentTime = 0; simVideoRef.current.play().catch(() => {}); }
-                  }}
-                  title={hasMultipleVideos ? 'Next Clip' : 'Replay Clip'}
-                  className={`absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/70 hover:bg-[#F3E5AB] text-white hover:text-slate-950 border border-[#F3E5AB]/60 flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.8)] transition cursor-pointer ${!hasMultipleVideos ? 'opacity-50 hover:opacity-100' : ''}`}
+                  onClick={() => stepFrame(-1 / 30)}
+                  className="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 text-[10px] font-black flex items-center gap-0.5 cursor-pointer"
+                  title="Previous Frame"
                 >
-                  <ChevronRight size={22} strokeWidth={2.8} />
+                  <SkipBack size={11} /> -1F
                 </button>
-              </>
+                <button
+                  type="button"
+                  onClick={() => stepFrame(1 / 30)}
+                  className="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 text-[10px] font-black flex items-center gap-0.5 cursor-pointer"
+                  title="Next Frame"
+                >
+                  +1F <SkipForward size={11} />
+                </button>
+                <div className="flex-1 min-w-[140px] flex items-center gap-2">
+                  <input
+                    type="range"
+                    min={0}
+                    max={duration || 1}
+                    step={0.01}
+                    value={Math.min(currentTime, duration || 1)}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      if (simVideoRef.current) {
+                        simVideoRef.current.pause();
+                        simVideoRef.current.currentTime = next;
+                      }
+                      setCurrentTime(next);
+                    }}
+                    aria-label="Cinema modal frame scrubber"
+                    className="w-full accent-[#F3E5AB] cursor-pointer"
+                  />
+                  <span className="font-mono text-[10px] font-bold text-[#F3E5AB] shrink-0">
+                    {formatVideoTimecode(currentTime)} / {formatVideoTimecode(duration)}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handleCaptureModalFrame}
+                data-testid="v10-modal-capture-frame-btn"
+                className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 hover:brightness-110 text-slate-950 font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
+              >
+                <Camera size={13} />
+                <span>Capture Clean sRGB Frame (0 EXIF)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => modalLocalFileRef.current?.click()}
+                className="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-[#C5A059]/25 border border-white/15 hover:border-[#F3E5AB]/50 text-slate-200 hover:text-[#F3E5AB] font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+              >
+                <UploadCloud size={13} />
+                <span>{localOverrideUrl ? 'Swap Local Video' : 'Load Local .MP4/.WEBM'}</span>
+              </button>
+            </div>
+
+            {captureError && (
+              <div className="rounded-xl bg-amber-500/15 border border-amber-400/50 p-3 flex items-start gap-2 text-[11px] text-amber-100 text-left">
+                <AlertTriangle size={14} className="text-amber-300 shrink-0 mt-0.5" />
+                <div className="space-y-1.5">
+                  <p>{captureError}</p>
+                  <button
+                    type="button"
+                    onClick={() => modalLocalFileRef.current?.click()}
+                    className="px-2.5 py-1 rounded-lg bg-[#F3E5AB] text-slate-950 font-black text-[9px] uppercase cursor-pointer"
+                  >
+                    Select Local .MP4 / .WEBM (100% Private)
+                  </button>
+                </div>
+              </div>
             )}
 
-            {simMode === 'reels' ? (
-              <div className="absolute inset-0 p-4 flex flex-col justify-between pointer-events-none text-left">
-                <span className="self-start px-2 py-0.5 rounded bg-black/60 border border-white/20 text-[9px] font-black uppercase text-amber-300">
-                  {isShowcaseOnly ? 'Unofficial Spec Concept' : 'Sponsored • Reel Ad'}
-                </span>
-                <div className="space-y-2.5">
-                  <div className="inline-block px-2.5 py-1 rounded-md bg-white/15 backdrop-blur-md text-[10px] font-black uppercase text-[#F3E5AB]">{brandName}</div>
-                  <h4 className="text-base font-black text-white leading-snug">{hookText}</h4>
-                  <div className="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 font-black text-xs uppercase text-center">{ctaText} →</div>
-                </div>
-              </div>
-            ) : (
-              <div className="absolute inset-0 p-5 sm:p-8 flex flex-col justify-between pointer-events-none text-left">
-                <div className="flex items-center justify-between border-b border-white/15 pb-2.5">
-                  <span className="text-xs font-black uppercase tracking-[0.22em] text-[#F3E5AB]">{brandName}</span>
-                  <span className="px-2.5 py-1 rounded bg-[#C5A059] text-slate-950 text-[9px] font-black uppercase">{ctaText}</span>
-                </div>
-                <div className="max-w-md space-y-2.5">
-                  <h4 className="text-lg sm:text-2xl font-black uppercase text-white leading-tight">{hookText}</h4>
-                  <div className="inline-block px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-[#C5A059] text-slate-950 font-black text-[10px] uppercase">{ctaText}</div>
-                </div>
-              </div>
+            {capturedFrame && (
+              <CapturedFrameBridgeActions
+                compact
+                capturedFrame={capturedFrame}
+                sourceTitle={localOverrideName || b2b.cleanTitle}
+                onBeforeNavigate={onClose}
+              />
             )}
           </div>
 
-          {hasMultipleVideos && (
-            <div className="w-full flex flex-wrap items-center justify-center gap-2 mt-3">
+          {hasMultipleVideos && !localOverrideUrl && (
+            <div className="w-full flex flex-wrap items-center justify-center gap-1.5">
               {videoPlaylist.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setActiveClipIdx(idx)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer border ${idx === activeClipIdx ? 'bg-[#F3E5AB] text-slate-950 border-[#F3E5AB] shadow-md' : 'bg-[#0F172A] text-slate-300 border-white/15 hover:border-[#F3E5AB]/60 hover:text-white'}`}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition cursor-pointer border ${idx === activeClipIdx ? 'bg-[#F3E5AB] text-slate-950 border-[#F3E5AB] shadow-md' : 'bg-[#0F172A] text-slate-300 border-white/15 hover:border-[#F3E5AB]/60 hover:text-white'}`}
                 >
-                  Video #{idx + 1}
+                  Clip #{idx + 1}
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        <div className="lg:w-2/5 p-5 sm:p-7 flex flex-col justify-between overflow-y-auto text-left space-y-5">
+        {/* RIGHT PANEL: B2B METADATA + BRAND SIMULATOR + LICENSE ACTIONS */}
+        <div className="lg:w-2/5 p-5 sm:p-6 flex flex-col justify-between overflow-y-auto text-left space-y-4">
           <div className="space-y-3.5">
             <div className="flex items-start justify-between gap-2">
-              <h3 className="text-lg font-black uppercase text-white">Live Brand Simulator</h3>
-              <button type="button" onClick={onClose} className="p-2 rounded-full bg-white/10 hover:bg-[#C5A059] text-white hover:text-slate-950 cursor-pointer">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span className="px-2 py-0.5 rounded bg-[#C5A059]/20 border border-[#C5A059]/50 text-[#F3E5AB] text-[9px] font-black uppercase">
+                    {b2b.industryBadge}
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[9px] font-black uppercase">
+                    {b2b.aspectPill}
+                  </span>
+                </div>
+                <h3 className="text-base sm:text-lg font-black uppercase text-white leading-snug">{b2b.cleanTitle}</h3>
+                <p className="text-[10px] font-bold text-emerald-300 mt-0.5">{b2b.resolutionBadge}</p>
+              </div>
+              <button type="button" onClick={onClose} aria-label="Close cinema modal" className="p-2 rounded-full bg-white/10 hover:bg-[#C5A059] text-white hover:text-slate-950 cursor-pointer shrink-0">
                 <X size={17} />
               </button>
             </div>
-            <div>
-              <label className="block text-[10px] font-black uppercase text-[#F3E5AB] mb-1">Your Brand Name</label>
-              <input type="text" value={brandName} onChange={(e) => setBrandName(e.target.value)} className="w-full bg-[#060A12] border border-white/20 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
+
+            <div className="rounded-xl bg-[#070B14] border border-white/10 p-3 text-[11px] text-slate-300 leading-relaxed">
+              <strong className="text-[#F3E5AB] uppercase block text-[9px] tracking-wider mb-0.5">Commercial License Summary</strong>
+              {b2b.licenseSummary}
             </div>
-            <div>
-              <label className="block text-[10px] font-black uppercase text-[#F3E5AB] mb-1">Headline / Offer</label>
-              <input type="text" value={hookText} onChange={(e) => setHookText(e.target.value)} className="w-full bg-[#060A12] border border-white/20 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
-            </div>
-            <div>
-              <label className="block text-[10px] font-black uppercase text-[#F3E5AB] mb-1">CTA Button</label>
-              <input type="text" value={ctaText} onChange={(e) => setCtaText(e.target.value)} className="w-full bg-[#060A12] border border-white/20 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
+
+            <div className="space-y-2.5 pt-1 border-t border-white/10">
+              <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Live Brand Overlay Simulator</div>
+              <div>
+                <label className="block text-[10px] font-black uppercase text-[#F3E5AB] mb-1">Your Brand Name</label>
+                <input type="text" value={brandName} onChange={(e) => setBrandName(e.target.value)} className="w-full bg-[#060A12] border border-white/20 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
+              </div>
+              <div>
+                <label className="block text-[10px] font-black uppercase text-[#F3E5AB] mb-1">Headline / Offer</label>
+                <input type="text" value={hookText} onChange={(e) => setHookText(e.target.value)} className="w-full bg-[#060A12] border border-white/20 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
+              </div>
+              <div>
+                <label className="block text-[10px] font-black uppercase text-[#F3E5AB] mb-1">CTA Button</label>
+                <input type="text" value={ctaText} onChange={(e) => setCtaText(e.target.value)} className="w-full bg-[#060A12] border border-white/20 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
+              </div>
             </div>
 
             {isShowcaseOnly && (
@@ -1091,7 +1402,7 @@ function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePa
             )}
           </div>
 
-          <div className="pt-4 border-t border-white/10 space-y-2.5">
+          <div className="pt-3 border-t border-white/10 space-y-2.5">
             {!isShowcaseOnly && (
               <button
                 type="button"
@@ -1107,7 +1418,7 @@ function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePa
               onClick={() => {
                 onClose();
                 if (onOrderBrandInjection) {
-                  onOrderBrandInjection({ isShowcaseReference: isShowcaseOnly, referenceClip: item.title, brandName, hookText, ctaText });
+                  onOrderBrandInjection({ isShowcaseReference: isShowcaseOnly, referenceClip: b2b.cleanTitle, brandName, hookText, ctaText });
                 }
               }}
               className="w-full py-3.5 px-4 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-400 text-fuchsia-200 hover:text-slate-950 border border-fuchsia-400/60 font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
@@ -1143,6 +1454,12 @@ export default function V10MotionAdStudio() {
   const [quickPlusModal, setQuickPlusModal] = useState({ isOpen: false, mode: 'showcase_only' });
   const [showAdminBuilderForm, setShowAdminBuilderForm] = useState(true);
   const [tierSelectionMap, setTierSelectionMap] = useState({});
+
+  // EXECUTIVE B2B VAULT FILTER & SEARCH STATE
+  const [activeCategoryTab, setActiveCategoryTab] = useState('all');
+  const [activeAspectFilter, setActiveAspectFilter] = useState('all');
+  const [activeIndustryFilter, setActiveIndustryFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // ADMIN PANEL PACKAGE BUILDER STATE (DEFAULTS TO 5-VIDEO PACK READY FOR VAULTS)
   const [editingItemId, setEditingItemId] = useState(null);
@@ -1637,6 +1954,75 @@ export default function V10MotionAdStudio() {
 
   const activeCustomPkg = useMemo(() => CUSTOM_AD_PACKAGES.find((p) => p.id === selectedCustomPkgId) || CUSTOM_AD_PACKAGES[1], [selectedCustomPkgId]);
 
+  const availableIndustries = useMemo(() => {
+    const map = new Map();
+    [...showcaseOnlyAds, ...allBundleVaults, ...singleForSaleClips, ...wantCommercialLikeThisAds].forEach((item) => {
+      const b2b = formatVideoItemForB2B(item);
+      if (b2b) map.set(b2b.industryKey, b2b.industryBadge);
+    });
+    return Array.from(map.entries()).map(([key, label]) => ({ key, label }));
+  }, [showcaseOnlyAds, allBundleVaults, singleForSaleClips, wantCommercialLikeThisAds]);
+
+  const matchesVaultFilters = (item) => {
+    const b2b = formatVideoItemForB2B(item);
+    if (!b2b) return false;
+    if (activeAspectFilter !== 'all' && b2b.aspectCode !== activeAspectFilter) return false;
+    if (activeIndustryFilter !== 'all' && b2b.industryKey !== activeIndustryFilter) return false;
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      const blob = [
+        b2b.cleanTitle,
+        b2b.cleanDesc,
+        b2b.industryBadge,
+        b2b.aspectPill,
+        b2b.licenseSummary,
+        item.title,
+        item.badge,
+        item.formats,
+        item.desc
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  };
+
+  const filteredShowcaseAds = useMemo(
+    () => (activeCategoryTab === 'all' || activeCategoryTab === 'showcase' ? showcaseOnlyAds.filter(matchesVaultFilters) : []),
+    [showcaseOnlyAds, activeCategoryTab, activeAspectFilter, activeIndustryFilter, searchQuery]
+  );
+
+  const filteredBundleVaults = useMemo(
+    () => (activeCategoryTab === 'all' || activeCategoryTab === 'vaults' ? allBundleVaults.filter(matchesVaultFilters) : []),
+    [allBundleVaults, activeCategoryTab, activeAspectFilter, activeIndustryFilter, searchQuery]
+  );
+
+  const filteredSingleClips = useMemo(
+    () => (activeCategoryTab === 'all' || activeCategoryTab === 'single' ? singleForSaleClips.filter(matchesVaultFilters) : []),
+    [singleForSaleClips, activeCategoryTab, activeAspectFilter, activeIndustryFilter, searchQuery]
+  );
+
+  const filteredWantAds = useMemo(
+    () => (activeCategoryTab === 'all' || activeCategoryTab === 'showcase' ? wantCommercialLikeThisAds.filter(matchesVaultFilters) : []),
+    [wantCommercialLikeThisAds, activeCategoryTab, activeAspectFilter, activeIndustryFilter, searchQuery]
+  );
+
+  const totalCatalogCount =
+    showcaseOnlyAds.length + allBundleVaults.length + singleForSaleClips.length + wantCommercialLikeThisAds.length;
+  const totalFilteredCount =
+    filteredShowcaseAds.length + filteredBundleVaults.length + filteredSingleClips.length + filteredWantAds.length;
+  const hasActiveFilter =
+    activeCategoryTab !== 'all' || activeAspectFilter !== 'all' || activeIndustryFilter !== 'all' || searchQuery.trim().length > 0;
+
+  const resetAllVaultFilters = () => {
+    setActiveCategoryTab('all');
+    setActiveAspectFilter('all');
+    setActiveIndustryFilter('all');
+    setSearchQuery('');
+  };
+
   const scrollToCustomBuilder = () => {
     const el = document.getElementById('v10-bespoke-ad-builder');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -1736,7 +2122,7 @@ export default function V10MotionAdStudio() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-b from-[#070A10] via-[#0C1322] to-[#070A10] text-white font-sans pt-28 pb-24 px-4 sm:px-6 relative"
+      className="min-h-screen bg-gradient-to-b from-[#070A10] via-[#0C1322] to-[#070A10] text-white font-sans pt-28 sm:pt-32 md:pt-36 pb-24 px-4 sm:px-6 relative overflow-x-clip"
       data-v10-protected="true"
     >
       {/* ADMIN CONTROL PANEL + PACKAGE BUILDER FORM */}
@@ -1990,10 +2376,10 @@ export default function V10MotionAdStudio() {
         </div>
       )}
 
-      {/* MAIN PUBLIC STORE CONTENT (100% UNTOUCHED CARDS & "+" MODALS) */}
-      <div className="max-w-7xl mx-auto space-y-16">
+      {/* MAIN PUBLIC STORE CONTENT */}
+      <div className="max-w-7xl mx-auto space-y-12 sm:space-y-14">
         {/* HERO SECTION */}
-        <div className="rounded-[2.5rem] bg-gradient-to-br from-[#0F1D38] via-[#0D1528] to-[#170F29] border-2 border-[#C5A059]/60 p-7 sm:p-12 shadow-[0_25px_80px_rgba(0,0,0,0.75)] relative overflow-hidden">
+        <div className="scroll-mt-36 rounded-[2.5rem] bg-gradient-to-br from-[#0F1D38] via-[#0D1528] to-[#170F29] border-2 border-[#C5A059]/60 p-7 sm:p-12 shadow-[0_25px_80px_rgba(0,0,0,0.75)] relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-400 via-[#F3E5AB] to-fuchsia-400" />
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-3xl space-y-4 text-left">
@@ -2028,8 +2414,168 @@ export default function V10MotionAdStudio() {
           </div>
         </div>
 
+        {/* COLLAPSIBLE 1-CLICK HERO FRAME GRABBER & V10 STUDIO BRIDGE ($0 SERVER COST) */}
+        <V10HeroFrameGrabberBar defaultOpen={false} />
+
+        {/* EXECUTIVE B2B CATEGORY FILTER TABS & SEARCH BAR */}
+        <div
+          id="v10-video-vault-filters"
+          className="scroll-mt-36 rounded-3xl bg-[#0B1221]/95 border border-white/15 p-4 sm:p-5 shadow-xl space-y-4"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            {/* Primary Category Tabs */}
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Commercial Video Categories">
+              {[
+                { id: 'all', label: 'All Vaults', count: totalCatalogCount },
+                { id: 'vaults', label: 'Motion Vault Packs', count: allBundleVaults.length },
+                { id: 'single', label: 'Single 4K Clips', count: singleForSaleClips.length },
+                { id: 'showcase', label: 'Spec Showcases', count: showcaseOnlyAds.length + wantCommercialLikeThisAds.length }
+              ].map((tab) => {
+                const active = activeCategoryTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    data-testid={`v10-video-tab-${tab.id}`}
+                    onClick={() => setActiveCategoryTab(tab.id)}
+                    className={`px-3.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider flex items-center gap-2 border transition cursor-pointer ${
+                      active
+                        ? 'bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-[#C5A059] text-slate-950 border-[#F3E5AB] shadow-md'
+                        : 'bg-[#070B14] text-slate-300 border-white/15 hover:border-[#C5A059]/60 hover:text-white'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-black ${active ? 'bg-black/15 text-slate-950' : 'bg-white/10 text-slate-300'}`}>
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Instant Search Bar */}
+            <div className="relative w-full lg:w-80">
+              <Search size={15} className="text-[#C5A059] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                data-testid="v10-video-search-input"
+                placeholder="Search luxury, 9:16, watch, shark, SaaS..."
+                className="w-full bg-[#060912] border border-white/20 focus:border-[#F3E5AB] rounded-xl pl-10 pr-9 py-2.5 text-xs font-semibold text-white placeholder:text-slate-400 outline-none transition"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Aspect-Ratio & Industry Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/10">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1 mr-1">
+                <SlidersHorizontal size={12} className="text-[#C5A059]" /> Format:
+              </span>
+              {[
+                { id: 'all', label: 'All Ratios' },
+                { id: '16:9', label: '16:9 Widescreen' },
+                { id: '9:16', label: '9:16 Vertical Reels/TikTok' },
+                { id: '1:1', label: '1:1 Feed' }
+              ].map((asp) => (
+                <button
+                  key={asp.id}
+                  type="button"
+                  data-testid={`v10-aspect-filter-${asp.id.replace(':', '-')}`}
+                  onClick={() => setActiveAspectFilter(asp.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border transition cursor-pointer ${
+                    activeAspectFilter === asp.id
+                      ? 'bg-sky-400 text-slate-950 border-sky-300'
+                      : 'bg-white/5 text-slate-300 border-white/10 hover:border-sky-400/50 hover:text-white'
+                  }`}
+                >
+                  {asp.label}
+                </button>
+              ))}
+
+              {availableIndustries.length > 0 && (
+                <>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 mx-1">|</span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveIndustryFilter('all')}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border transition cursor-pointer ${
+                      activeIndustryFilter === 'all'
+                        ? 'bg-fuchsia-400 text-slate-950 border-fuchsia-300'
+                        : 'bg-white/5 text-slate-300 border-white/10 hover:border-fuchsia-400/50 hover:text-white'
+                    }`}
+                  >
+                    All Sectors
+                  </button>
+                  {availableIndustries.map((ind) => (
+                    <button
+                      key={ind.key}
+                      type="button"
+                      onClick={() => setActiveIndustryFilter(ind.key)}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border transition cursor-pointer ${
+                        activeIndustryFilter === ind.key
+                          ? 'bg-fuchsia-400 text-slate-950 border-fuchsia-300'
+                          : 'bg-white/5 text-slate-300 border-white/10 hover:border-fuchsia-400/50 hover:text-white'
+                      }`}
+                    >
+                      {ind.label}
+                    </button>
+                  ))}
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span data-testid="v10-video-results-count" className="text-[11px] font-extrabold text-emerald-300">
+                Showing {totalFilteredCount} Commercial Asset{totalFilteredCount === 1 ? '' : 's'}
+              </span>
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={resetAllVaultFilters}
+                  className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white text-[10px] font-black uppercase cursor-pointer"
+                >
+                  Reset Filters
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* EMPTY SEARCH STATE */}
+        {totalFilteredCount === 0 && hasActiveFilter && (
+          <div className="rounded-3xl bg-[#0B1221] border border-white/15 p-10 text-center space-y-3">
+            <Film className="w-10 h-10 text-[#C5A059] mx-auto opacity-80" />
+            <h3 className="text-lg font-black uppercase text-white">No Commercial Videos Match Your Current Filter</h3>
+            <p className="text-xs text-slate-300 max-w-md mx-auto">
+              Try clearing your search query or switching aspect ratios to view the full V10 4K Commercial Motion Vault.
+            </p>
+            <button
+              type="button"
+              onClick={resetAllVaultFilters}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#C5A059] to-[#F3E5AB] text-slate-950 font-black text-xs uppercase tracking-wider cursor-pointer"
+            >
+              Show All Commercial Vaults
+            </button>
+          </div>
+        )}
+
         {/* SECTION 1: FEATURED SHOWCASE & BESPOKE COMMERCIAL PORTFOLIO */}
-        <div className="space-y-8">
+        {(filteredShowcaseAds.length > 0 || (isAdmin && (activeCategoryTab === 'all' || activeCategoryTab === 'showcase'))) && (
+        <div id="v10-section-showcase" className="scroll-mt-36 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-fuchsia-400/25 pb-4 text-left">
             <div>
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-fuchsia-300">
@@ -2042,8 +2588,10 @@ export default function V10MotionAdStudio() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {showcaseOnlyAds.map((ad) => (
-              <div key={ad.id} className="rounded-3xl bg-gradient-to-b from-[#171026] to-[#0B0D18] border-2 border-fuchsia-400/45 overflow-hidden shadow-2xl flex flex-col justify-between relative group h-full">
+            {filteredShowcaseAds.map((ad) => {
+              const b2b = formatVideoItemForB2B(ad);
+              return (
+              <div key={ad.id} className="rounded-3xl bg-gradient-to-b from-[#171026] to-[#0B0D18] border-2 border-fuchsia-400/45 hover:border-[#F3E5AB]/80 overflow-hidden shadow-2xl flex flex-col justify-between relative group h-full transition-colors">
                 {isAdmin && ad.isFeaturedMarine && (
                   <div className="absolute top-3 right-3 z-30">
                     <label className="px-2.5 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-black text-[9px] uppercase tracking-wider shadow-lg cursor-pointer flex items-center gap-1">
@@ -2058,34 +2606,43 @@ export default function V10MotionAdStudio() {
                   <UniformShowcaseMediaStage
                     videoUrl={ad.previewVideoUrl}
                     posterUrl={ad.fallbackPoster}
-                    title={ad.title}
-                    aspect={ad.aspect || '16:9'}
-                    controls={!isLockedForVisitor}
+                    title={b2b.cleanTitle}
+                    aspect={b2b.aspectCode}
+                    controls={false}
                     isAdmin={isAdmin}
                     adminBtnClass={ad.isFeaturedMarine ? 'top-11 right-3' : 'top-3 right-3'}
+                    onOpenCinema={() => setSimulatorItem(ad)}
                   />
                   <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-lg bg-fuchsia-600/90 border border-fuchsia-200/50 text-white text-[9px] font-black uppercase tracking-wider pointer-events-none">
-                    {ad.aspect || '16:9'} • SHOWCASE
+                    {b2b.aspectPill}
                   </span>
                 </div>
 
                 <div className="p-5 flex flex-col justify-between flex-grow gap-4 text-left">
-                  <div>
-                    <span className="text-[9px] font-black uppercase tracking-widest text-fuchsia-300 block">{ad.badge || 'UNOFFICIAL SPEC AD • CONCEPT SHOWCASE'}</span>
-                    <h3 className="text-base font-black uppercase text-white mt-1 line-clamp-2 min-h-[2.5rem]">{ad.title}</h3>
-                    <p className="text-xs text-slate-300 mt-1.5 leading-relaxed line-clamp-3">{ad.desc}</p>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[9px] font-black uppercase tracking-wider">
+                        {b2b.industryBadge}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[9px] font-black uppercase">
+                        {b2b.resolutionBadge}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-black uppercase text-white line-clamp-2 min-h-[2.5rem]">{b2b.cleanTitle}</h3>
+                    <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">{b2b.cleanDesc}</p>
+                    <p className="text-[10px] font-bold text-[#F3E5AB]/90 pt-1 border-t border-white/10">{b2b.licenseSummary}</p>
                   </div>
 
                   <div className="space-y-3">
                     <div className="pt-2 border-t border-white/10 flex gap-2">
                       <button type="button" onClick={() => setSimulatorItem(ad)} className="px-3.5 py-3 rounded-xl bg-[#0B162C] hover:bg-sky-400 text-sky-200 hover:text-slate-950 border border-sky-400/45 font-black text-[10px] uppercase tracking-wider cursor-pointer">
-                        Ad Sim
+                        Cinema &amp; Grab
                       </button>
                       <button
                         type="button"
                         onClick={() => {
                           setSelectedCustomPkgId('custom_ad_bespoke_spot_1490');
-                          setBriefScriptNotes(`Reference Showcase Style: "${ad.title}" — Please engineer a custom commercial in this visual quality for our brand.`);
+                          setBriefScriptNotes(`Reference Showcase Style: "${b2b.cleanTitle}" — Please engineer a custom commercial in this visual quality for our brand.`);
                           scrollToCustomBuilder();
                         }}
                         className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-fuchsia-400 via-[#F3E5AB] to-[#C5A059] hover:brightness-110 text-slate-950 font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-1.5 cursor-pointer shadow-lg"
@@ -2107,7 +2664,8 @@ export default function V10MotionAdStudio() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
 
             {isAdmin && (
               <button type="button" onClick={() => setQuickPlusModal({ isOpen: true, mode: 'showcase_only' })} className="min-h-[430px] h-full rounded-3xl border-2 border-dashed border-fuchsia-400/80 bg-fuchsia-950/20 hover:bg-fuchsia-900/35 p-7 flex flex-col items-center justify-center text-center gap-4 transition-all cursor-pointer group shadow-[0_15px_45px_rgba(0,0,0,0.6)]">
@@ -2122,9 +2680,11 @@ export default function V10MotionAdStudio() {
             )}
           </div>
         </div>
+        )}
 
         {/* SECTION 2: READY-TO-LICENSE MOTION VAULTS & MULTI-CLIP PACKS */}
-        <div className="space-y-6">
+        {(filteredBundleVaults.length > 0 || (isAdmin && (activeCategoryTab === 'all' || activeCategoryTab === 'vaults'))) && (
+        <div id="v10-section-vaults" className="scroll-mt-36 space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-4 text-left">
             <div>
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#F3E5AB]">Commercial Video Packages &amp; Multi-Clip Motion Vaults</span>
@@ -2136,13 +2696,14 @@ export default function V10MotionAdStudio() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            {allBundleVaults.map((vault) => {
+            {filteredBundleVaults.map((vault) => {
+              const b2b = formatVideoItemForB2B(vault);
               const chosenTier = tierSelectionMap[vault.id] || 'standard';
               const activeVaultPrice = chosenTier === 'buyout' ? vault.priceBuyout : chosenTier === 'enterprise' ? vault.priceEnterprise : vault.priceStandard;
               const isOwnedByBuyer = paidPackageIds.includes(vault.id);
 
               return (
-                <div key={vault.id} className="rounded-3xl bg-gradient-to-b from-[#10192D] to-[#0B101D] border border-[#C5A059]/45 p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-2xl relative h-full">
+                <div key={vault.id} className="rounded-3xl bg-gradient-to-b from-[#10192D] to-[#0B101D] border border-[#C5A059]/45 hover:border-[#F3E5AB]/80 p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-2xl relative h-full transition-colors">
                   <div className="space-y-3 text-left">
                     {vault.previewVideoUrl && (
                       <div className="space-y-2 mb-3">
@@ -2150,10 +2711,11 @@ export default function V10MotionAdStudio() {
                           <UniformShowcaseMediaStage
                             videoUrl={vault.previewVideoUrl}
                             posterUrl={vault.fallbackPoster}
-                            title={vault.title}
-                            aspect={vault.aspect || '16:9'}
-                            controls={!isLockedForVisitor}
+                            title={b2b.cleanTitle}
+                            aspect={b2b.aspectCode}
+                            controls={false}
                             isAdmin={isAdmin}
+                            onOpenCinema={() => setSimulatorItem(vault)}
                           />
                         </div>
                         {vault.extraVideoUrls && vault.extraVideoUrls.length > 0 && (
@@ -2161,16 +2723,19 @@ export default function V10MotionAdStudio() {
                             {vault.extraVideoUrls.map((vUrl, idx) => (
                               <div
                                 key={idx}
-                                className="relative h-36 rounded-xl overflow-hidden bg-black border border-[#C5A059]/40"
+                                className="relative h-36 rounded-xl overflow-hidden bg-black border border-[#C5A059]/40 cursor-pointer"
                                 data-v10-protected="true"
+                                onClick={() => setSimulatorItem(vault)}
                                 onContextMenu={(e) => !isAdmin && e.preventDefault()}
                               >
                                 <video
                                   src={vUrl}
+                                  preload="metadata"
                                   muted
                                   loop
                                   playsInline
-                                  controls={!isLockedForVisitor}
+                                  onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                                  onMouseLeave={(e) => e.currentTarget.pause()}
                                   controlsList={isAdmin ? undefined : 'nodownload noplaybackrate'}
                                   disablePictureInPicture={!isAdmin}
                                   draggable={isAdmin}
@@ -2181,10 +2746,10 @@ export default function V10MotionAdStudio() {
                                   isAdmin={isAdmin}
                                   compact
                                   url={vUrl}
-                                  filename={`${vault.title || 'V10_Vault'}_Video_${idx + 2}`}
+                                  filename={`${b2b.cleanTitle || 'V10_Vault'}_Video_${idx + 2}`}
                                   className="absolute top-1.5 right-1.5 z-30"
                                 />
-                                <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[#F3E5AB] text-[8px] font-black pointer-events-none">VIDEO #{idx + 2}</span>
+                                <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[#F3E5AB] text-[8px] font-black pointer-events-none">CLIP #{idx + 2}</span>
                               </div>
                             ))}
                           </div>
@@ -2192,13 +2757,18 @@ export default function V10MotionAdStudio() {
                       </div>
                     )}
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="px-3 py-1 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/50 text-[#F3E5AB] text-[10px] font-black uppercase tracking-widest">{vault.badge}</span>
-                      <span className="text-[11px] font-extrabold text-emerald-300">{vault.clipsCount} Master Video{vault.clipsCount > 1 ? 's' : ''} • {vault.formats}</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-2.5 py-1 rounded-full bg-[#C5A059]/20 border border-[#C5A059]/50 text-[#F3E5AB] text-[9px] font-black uppercase tracking-wider">{b2b.industryBadge}</span>
+                      <span className="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[9px] font-black uppercase">{b2b.aspectPill}</span>
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[9px] font-black uppercase">{b2b.resolutionBadge}</span>
                     </div>
 
-                    <h3 className="text-xl font-black uppercase text-white">{vault.title}</h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{vault.desc}</p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-xl font-black uppercase text-white">{b2b.cleanTitle}</h3>
+                      <span className="text-[11px] font-extrabold text-[#F3E5AB]">{vault.clipsCount} Master Video{vault.clipsCount > 1 ? 's' : ''}</span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{b2b.cleanDesc}</p>
+                    <p className="text-[10px] font-bold text-emerald-300/90">{b2b.licenseSummary}</p>
 
                     <div className="grid grid-cols-3 gap-2 pt-2">
                       <button type="button" onClick={() => setTierSelectionMap((p) => ({ ...p, [vault.id]: 'standard' }))} className={`p-2.5 rounded-xl border text-left cursor-pointer transition ${chosenTier === 'standard' ? 'bg-sky-500/20 border-sky-400' : 'bg-[#080C16] border-white/10 opacity-75 hover:opacity-100'}`}>
@@ -2222,7 +2792,7 @@ export default function V10MotionAdStudio() {
                   <div className="space-y-3">
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-3 border-t border-white/10">
                       <button type="button" onClick={() => setSimulatorItem(vault)} className="px-4 py-3.5 rounded-xl bg-[#0B162C] hover:bg-sky-400 text-sky-200 hover:text-slate-950 border border-sky-400/50 font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer">
-                        <Smartphone size={14} /> Test In Ad Simulator
+                        <Camera size={14} /> Cinema &amp; Frame Grab
                       </button>
 
                       {(isAdmin || isOwnedByBuyer) && vault.downloadZipUrl ? (
@@ -2272,10 +2842,11 @@ export default function V10MotionAdStudio() {
             )}
           </div>
         </div>
+        )}
 
         {/* SECTION 3: SINGLE SCROLL-STOPPERS & INDIVIDUAL 4K CLIPS */}
-        {(singleForSaleClips.length > 0 || isAdmin) && (
-          <div className="space-y-6">
+        {(filteredSingleClips.length > 0 || (isAdmin && (activeCategoryTab === 'all' || activeCategoryTab === 'single'))) && (
+          <div id="v10-section-single-clips" className="scroll-mt-36 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4 text-left">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-300">Individual 4K Commercial Clips • Instant Single-File Licensing</span>
@@ -2284,30 +2855,36 @@ export default function V10MotionAdStudio() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {singleForSaleClips.map((clip) => {
+              {filteredSingleClips.map((clip) => {
+                const b2b = formatVideoItemForB2B(clip);
                 const chosenTier = tierSelectionMap[clip.id] || 'standard';
                 const activeClipPrice = chosenTier === 'buyout' ? clip.priceBuyout : chosenTier === 'enterprise' ? clip.priceEnterprise : clip.priceStandard;
 
                 return (
-                  <div key={clip.id} className="rounded-3xl bg-[#0D1424] border border-white/15 hover:border-[#C5A059] overflow-hidden shadow-2xl flex flex-col justify-between relative h-full">
+                  <div key={clip.id} className="rounded-3xl bg-[#0D1424] border border-white/15 hover:border-[#C5A059] overflow-hidden shadow-2xl flex flex-col justify-between relative h-full transition-colors">
                     <div className="relative">
                       <UniformShowcaseMediaStage
                         videoUrl={clip.previewVideoUrl}
                         posterUrl={clip.fallbackPoster}
-                        title={clip.title}
-                        aspect={clip.aspect || '16:9'}
-                        controls={!isLockedForVisitor}
+                        title={b2b.cleanTitle}
+                        aspect={b2b.aspectCode}
+                        controls={false}
                         isAdmin={isAdmin}
+                        onOpenCinema={() => setSimulatorItem(clip)}
                       />
                       <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-lg bg-black/80 border border-[#C5A059]/50 text-[#F3E5AB] text-[9px] font-black uppercase pointer-events-none">
-                        {clip.aspect || '16:9'} • SINGLE 4K MASTER
+                        {b2b.aspectPill}
                       </span>
                     </div>
 
                     <div className="p-5 space-y-3 text-left flex-grow flex flex-col justify-between">
-                      <div>
-                        <span className="text-[9px] font-black uppercase tracking-widest text-[#C5A059]">{clip.badge}</span>
-                        <h3 className="text-base font-black uppercase text-white mt-0.5 line-clamp-2">{clip.title}</h3>
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded bg-[#C5A059]/20 border border-[#C5A059]/40 text-[#F3E5AB] text-[9px] font-black uppercase">{b2b.industryBadge}</span>
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[9px] font-black uppercase">{b2b.resolutionBadge}</span>
+                        </div>
+                        <h3 className="text-base font-black uppercase text-white line-clamp-2">{b2b.cleanTitle}</h3>
+                        <p className="text-[10px] font-semibold text-slate-300">{b2b.licenseSummary}</p>
                       </div>
 
                       <div className="space-y-3">
@@ -2326,7 +2903,7 @@ export default function V10MotionAdStudio() {
 
                         <div className="flex items-center gap-2 pt-1">
                           <button type="button" onClick={() => setSimulatorItem(clip)} className="px-3 py-2.5 rounded-xl bg-[#162238] hover:bg-sky-400 text-sky-200 hover:text-slate-950 border border-sky-400/30 font-black text-[10px] uppercase cursor-pointer">
-                            Ad Sim
+                            Cinema &amp; Grab
                           </button>
                           <button type="button" onClick={() => handleCheckoutForSaleAsset(clip, chosenTier)} className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#C5A059] to-[#E2C383] text-slate-950 font-black text-[10px] uppercase tracking-wider cursor-pointer">
                             Buy Clip (${activeClipPrice})
@@ -2363,8 +2940,8 @@ export default function V10MotionAdStudio() {
         )}
 
         {/* DEDICATED SPEC COMMERCIAL BOX: "WANT A COMMERCIAL LIKE THIS?" */}
-        {(wantCommercialLikeThisAds.length > 0 || isAdmin) && (
-          <div className="rounded-[2.5rem] bg-gradient-to-br from-[#161029] via-[#0E1528] to-[#0A0E1A] border-2 border-[#C5A059]/75 p-6 sm:p-10 shadow-[0_25px_85px_rgba(0,0,0,0.85)] space-y-6 relative overflow-hidden">
+        {(filteredWantAds.length > 0 || (isAdmin && (activeCategoryTab === 'all' || activeCategoryTab === 'showcase'))) && (
+          <div id="v10-section-spec-ads" className="scroll-mt-36 rounded-[2.5rem] bg-gradient-to-br from-[#161029] via-[#0E1528] to-[#0A0E1A] border-2 border-[#C5A059]/75 p-6 sm:p-10 shadow-[0_25px_85px_rgba(0,0,0,0.85)] space-y-6 relative overflow-hidden">
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-fuchsia-400" />
 
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5 text-left">
@@ -2394,40 +2971,51 @@ export default function V10MotionAdStudio() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {wantCommercialLikeThisAds.map((ad) => (
+              {filteredWantAds.map((ad) => {
+                const b2b = formatVideoItemForB2B(ad);
+                return (
                 <div key={ad.id} className="rounded-3xl bg-gradient-to-b from-[#17122A] to-[#0B0E19] border-2 border-[#C5A059]/50 hover:border-[#F3E5AB] overflow-hidden shadow-2xl flex flex-col justify-between relative group h-full transition-all">
                   <div className="relative">
                     <UniformShowcaseMediaStage
                       videoUrl={ad.previewVideoUrl}
                       posterUrl={ad.fallbackPoster}
-                      title={ad.title}
-                      aspect={ad.aspect || '16:9'}
-                      controls={!isLockedForVisitor}
+                      title={b2b.cleanTitle}
+                      aspect={b2b.aspectCode}
+                      controls={false}
                       isAdmin={isAdmin}
+                      onOpenCinema={() => setSimulatorItem(ad)}
                     />
                     <span className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-lg bg-black/85 border border-[#F3E5AB]/55 text-[#F3E5AB] text-[9px] font-black uppercase tracking-wider pointer-events-none">
-                      {ad.aspect || '16:9'} • SPEC CONCEPT
+                      {b2b.aspectPill}
                     </span>
                   </div>
 
                   <div className="p-5 flex flex-col justify-between flex-grow gap-4 text-left">
-                    <div>
-                      <span className="text-[9px] font-black uppercase tracking-widest text-fuchsia-300 block">{ad.badge || 'UNOFFICIAL SPEC AD • CONCEPT SHOWCASE'}</span>
-                      <h3 className="text-base font-black uppercase text-white mt-1 line-clamp-2 min-h-[2.5rem]">{ad.title}</h3>
-                      <p className="text-xs text-slate-300 mt-1.5 leading-relaxed line-clamp-2">{ad.desc}</p>
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[9px] font-black uppercase">
+                          {b2b.industryBadge}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[9px] font-black uppercase">
+                          {b2b.resolutionBadge}
+                        </span>
+                      </div>
+                      <h3 className="text-base font-black uppercase text-white line-clamp-2 min-h-[2.5rem]">{b2b.cleanTitle}</h3>
+                      <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">{b2b.cleanDesc}</p>
+                      <p className="text-[10px] font-bold text-[#F3E5AB]/90 pt-1 border-t border-white/10">{b2b.licenseSummary}</p>
                     </div>
 
                     <div className="space-y-3">
                       <div className="pt-2 border-t border-white/10 flex gap-2">
                         <button type="button" onClick={() => setSimulatorItem(ad)} className="px-3.5 py-3 rounded-xl bg-[#0B162C] hover:bg-sky-400 text-sky-200 hover:text-slate-950 border border-sky-400/45 font-black text-[10px] uppercase tracking-wider cursor-pointer">
-                          Ad Sim
+                          Cinema &amp; Grab
                         </button>
                         <button
                           type="button"
                           onClick={() => {
                             setSelectedCustomPkgId('custom_ad_bespoke_spot_1490');
-                            setBriefAspectRatios(ad.aspect === '9:16' ? ['9:16 Reels / TikTok'] : ['16:9 Web / YouTube']);
-                            setBriefScriptNotes(`Reference Spec Style: "${ad.title}" (${ad.aspect || '16:9'}) — Please engineer an original custom commercial in this visual quality & pacing for our own brand.`);
+                            setBriefAspectRatios(b2b.aspectCode === '9:16' ? ['9:16 Reels / TikTok'] : ['16:9 Web / YouTube']);
+                            setBriefScriptNotes(`Reference Spec Style: "${b2b.cleanTitle}" (${b2b.aspectCode}) — Please engineer an original custom commercial in this visual quality & pacing for our own brand.`);
                             scrollToCustomBuilder();
                           }}
                           className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-[#C5A059] hover:brightness-110 text-slate-950 font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-1.5 cursor-pointer shadow-lg"
@@ -2449,7 +3037,8 @@ export default function V10MotionAdStudio() {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
 
               {isAdmin && (
                 <button type="button" onClick={() => setQuickPlusModal({ isOpen: true, mode: 'want_ad_showcase' })} className="min-h-[410px] h-full rounded-3xl border-2 border-dashed border-[#F3E5AB]/80 bg-amber-950/15 hover:bg-amber-900/25 p-7 flex flex-col items-center justify-center text-center gap-4 transition-all cursor-pointer group shadow-[0_15px_45px_rgba(0,0,0,0.6)]">
@@ -2467,7 +3056,7 @@ export default function V10MotionAdStudio() {
         )}
 
         {/* SECTION 4: BESPOKE AD CONFIGURATOR (KLING 4.0 & SEEDANCE 2.5 + RATIOS + 5s/10s/15s/30s) */}
-        <div id="v10-bespoke-ad-builder" className="rounded-[2.5rem] bg-gradient-to-b from-[#0E182C] via-[#0B1220] to-[#080C16] border-2 border-[#C5A059]/70 p-6 sm:p-11 shadow-[0_30px_90px_rgba(0,0,0,0.85)] space-y-8">
+        <div id="v10-bespoke-ad-builder" className="scroll-mt-36 rounded-[2.5rem] bg-gradient-to-b from-[#0E182C] via-[#0B1220] to-[#080C16] border-2 border-[#C5A059]/70 p-6 sm:p-11 shadow-[0_30px_90px_rgba(0,0,0,0.85)] space-y-8">
           <div className="text-left border-b border-white/10 pb-6">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-[#F3E5AB]/45 text-[#F3E5AB] text-[10px] font-black uppercase tracking-[0.2em]">
               <Zap size={12} /> Turnkey B2B Video Ad Production • Kling 4.0 &amp; Seedance 2.5 • 5s / 10s / 15s / 30s

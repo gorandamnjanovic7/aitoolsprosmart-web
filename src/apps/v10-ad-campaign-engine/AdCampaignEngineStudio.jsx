@@ -113,11 +113,34 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
   const [zipProgress, setZipProgress] = useState(null);
   const [dragOver, setDragOver] = useState(false);
   const [toast, setToast] = useState('');
+  const [bridgedVideoMeta, setBridgedVideoMeta] = useState(null);
 
   const notify = useCallback((msg) => {
     setToast(msg);
     setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3600);
   }, []);
+
+  // Auto-load bridged hero frame from /video-ads 1-Click Hero Frame Grabber
+  useEffect(() => {
+    try {
+      const bridgedDataUrl = window.sessionStorage.getItem('v10_bridge_hero_dataurl');
+      if (bridgedDataUrl && bridgedDataUrl.startsWith('data:image/')) {
+        let meta = null;
+        try {
+          const rawMeta = window.sessionStorage.getItem('v10_bridge_hero_meta');
+          if (rawMeta) meta = JSON.parse(rawMeta);
+        } catch {
+          meta = null;
+        }
+        setActiveSampleId('video-bridge');
+        setHeroSrc(bridgedDataUrl);
+        setBridgedVideoMeta(meta || { title: 'Bridged Video Hero Frame' });
+        notify(`Loaded bridged video frame "${meta?.title || '4K Still'}" across all 18 ad formats.`);
+      }
+    } catch {
+      // Ignore storage access restrictions gracefully
+    }
+  }, [notify]);
 
   const cfg = useMemo(
     () => ({
@@ -141,7 +164,9 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
     if (!heroSrc) return;
     let active = true;
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    if (!heroSrc.startsWith('data:') && !heroSrc.startsWith('blob:')) {
+      img.crossOrigin = 'anonymous';
+    }
     img.onload = () => { if (active) setHeroImg(img); };
     img.src = heroSrc;
     return () => { active = false; };
@@ -284,6 +309,38 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
     >
       {/* Left Control Sidebar */}
       <aside className="w-full lg:w-[360px] xl:w-[390px] shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0b0e16] p-4 flex flex-col gap-4 overflow-y-auto min-w-0">
+        {bridgedVideoMeta && activeSampleId === 'video-bridge' && (
+          <div
+            data-testid="v10-ad-engine-bridged-banner"
+            className="rounded-2xl border border-emerald-400/50 bg-emerald-500/10 p-3 flex items-center justify-between gap-2"
+          >
+            <div className="min-w-0">
+              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Bridged From /video-ads (0 EXIF)</span>
+              </div>
+              <div className="text-[11px] font-bold text-white truncate mt-0.5">
+                {bridgedVideoMeta.title || 'Captured 4K Video Still'}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  window.sessionStorage.removeItem('v10_bridge_hero_dataurl');
+                  window.sessionStorage.removeItem('v10_bridge_hero_meta');
+                } catch {}
+                setBridgedVideoMeta(null);
+                applySample(V10_HERO_SAMPLES[0]);
+              }}
+              title="Reset to default preset"
+              className="p-1.5 rounded-lg bg-white/10 hover:bg-rose-500 text-slate-300 hover:text-white cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Sample Presets */}
         <div>
           <div className="flex items-center justify-between mb-2">
