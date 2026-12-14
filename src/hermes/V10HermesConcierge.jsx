@@ -64,6 +64,7 @@ export const VISUAL_THUMBS = {
   uiuxVault: '/promo-uiux.webp',
   commercial: '/checkout-bg.webp',
   vault: '/v8-secure-blue.webp',
+  studio3d: '/og/og-product-3d-studio.jpg',
   agents: '/og/og-ai-agents.jpg',
   pdf: '/og/og-pdf-translator.jpg',
   qrMenu: '/QRMenuPromo.webp',
@@ -133,6 +134,7 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: 'Commercial Licensing & B2B Checkout Ops', route: '/ui-ux/commercial', price: 'B2B Licensing' },
       { label: 'My Vault — Purchased .ZIP Downloads & EULA Licenses', route: '/my-vault', price: 'Client Access' },
       { label: 'V10 Client Proofing Vault & Client Portal', route: '/apps/client-vault', price: 'Client Portal' },
+      { label: 'V10 · 3D Product Studio (4K PBR Renders, 360° 60FPS Video & GLB)', route: '/apps/product-3d-studio', price: '$790 / $2,490' },
       { label: 'Trezor Digital Asset Vault', route: '/trezor', price: 'Vault' }
     ]
   },
@@ -541,6 +543,18 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
     keywords: 'prompt generator neural forge raw reality seedance kling upscaler 60mp 45mp 33mp 16mp enhancer extractor grid'
   },
   {
+    id: 'utility_product_3d_studio',
+    categoryGroup: 'tools',
+    type: 'LIVE APP • 3D PBR PRODUCT STUDIO',
+    title: 'V10 · 3D Product Studio (4K PBR, 360° 60FPS Video & GLB)',
+    specs: '5 Luxury Models + .GLB Import • 4K Cutouts • 360° 60FPS • Client Embeds',
+    price: '$790 Pro / $2,490 White-Label',
+    route: '/apps/product-3d-studio',
+    kitRoute: '/apps/product-3d-studio',
+    image: VISUAL_THUMBS.studio3d,
+    keywords: '3d product studio pbr glb gltf turntable 360 video 60fps packaging bottle perfume can box card configurator embed /apps/product-3d-studio'
+  },
+  {
     id: 'utility_client_vault',
     categoryGroup: 'tools',
     type: 'MY VAULT & CLIENT PORTAL',
@@ -605,6 +619,7 @@ function enrichCardThumbnail(asset) {
   if (hay.includes('agent') || hay.includes('hermes')) return VISUAL_THUMBS.agents;
   if (hay.includes('prompt') || hay.includes('raw') || hay.includes('seedance') || hay.includes('kling')) return VISUAL_THUMBS.prompts;
   if (hay.includes('60mp') || hay.includes('upscal')) return VISUAL_THUMBS.upscaler;
+  if (hay.includes('3d-studio') || hay.includes('3d studio') || hay.includes('glb') || hay.includes('turntable')) return VISUAL_THUMBS.studio3d;
   if (hay.includes('my-vault') || hay.includes('client-vault') || hay.includes('portal')) return VISUAL_THUMBS.vault;
   if (hay.includes('stock-2') || hay.includes('berza 2') || hay.includes('vault ii')) return VISUAL_THUMBS.stock2;
   if (hay.includes('stock') || hay.includes('berza')) return VISUAL_THUMBS.stock1;
@@ -616,7 +631,7 @@ function enrichCardThumbnail(asset) {
 function renderInteractiveMessageText(text, onNavigateAndClose) {
   if (!text) return null;
   const cleaned = sanitizeOfficialEmail(text);
-  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/client-vault|apps\/pdf|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
+  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
 
   const parts = cleaned.split(tokenRegex);
 
@@ -695,7 +710,7 @@ function buildSmartConversationalResponse(userText) {
   const wantsQuote = /quote|invoice|pro-?forma|predračun|predracun|faktur|ponud|angebot|devis|presupuesto/i.test(lower);
   const byId = (id) => FULL_V10_ECOSYSTEM_INDEX.find((item) => item.id === id);
 
-  const hasProductKeywords = /stock|berza|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|menu|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout/i.test(lower);
+  const hasProductKeywords = /stock|berza|mockup|mokap|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|menu|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout/i.test(lower);
 
   const followUpsByLang = {
     sr: {
@@ -853,6 +868,20 @@ function buildSmartConversationalResponse(userText) {
       reply: replies[lang] || replies.en,
       assets: [byId('video_packs_trio_duo'), byId('video_bespoke_custom')].filter(Boolean),
       followUps: fu.afterAssets,
+      showQuoteButton: wantsQuote
+    };
+  }
+
+  // 7b. V10 · 3D Product Studio (PBR, GLB, 360° 60FPS Turntable, Storefront Embeds)
+  if (/\b3d\b|3d.?studio|product.?3d|glb|gltf|turntable|configurator|konfigurator|packaging|ambala[zž]|flacon|bottle|serum/i.test(lower)) {
+    const replies = {
+      sr: `Naš najnoviji live web alat je V10 · 3D Product Studio na /apps/product-3d-studio! Direktno u browseru možeš dizajnirati luksuznu ambalažu (Perfume, Serum, Beverage Can, Luxury Box, Metal Card) ili importovati svoj .GLB / .GLTF model, dodati etiketu/foliju, mijenjati PBR materijale i rasvjetu, i eksportovati:\n• Čiste 4K PNG rendere i transparentne cutout-e\n• Deterministički 360° 1080p 60FPS turntable video\n• Binarne .GLB modele i samostalne HTML + React 3D storefront konfiguratore za klijente\n• Čuvanje i ponovno otvaranje kompletnih .JSON projekata (sa ugrađenim .GLB i grafikama).\n\nStudio Pro licenca iznosi $790 jednokratno, a Agency White-Label (sa punim React/Three.js izvornim kodom) $2,490. Otvori /apps/product-3d-studio odmah i testiraj besplatno!`,
+      en: `Launch our flagship browser-based V10 · 3D Product Studio directly at /apps/product-3d-studio! Design luxury packaging (Perfume Flacon, Serum Dropper, Beverage Can, Luxury Box, Metal Card) or import your own .GLB / .GLTF models, apply foil-stamped labels, tune PBR metals/glass & studio lighting, and export:\n• Clean 4K PNG renders & transparent cutouts\n• Deterministic 360/360 1080p 60FPS turntable videos\n• Binary .GLB models & standalone offline HTML + React storefront configurators\n• Full .JSON project save/reopen including custom .GLB binaries & uploaded artwork.\n\nSingle Studio Pro is $790 one-time and Agency White-Label (full source code + commercial resale rights) is $2,490. Try it live now at /apps/product-3d-studio or reach info@aitoolsprosmart.com for agency onboarding.`
+    };
+    return {
+      reply: replies[lang] || replies.en,
+      assets: [byId('utility_product_3d_studio'), byId('utility_client_vault')].filter(Boolean),
+      followUps: fu.afterTools,
       showQuoteButton: wantsQuote
     };
   }

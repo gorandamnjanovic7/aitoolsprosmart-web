@@ -1,4 +1,4 @@
-import { FileText, Vault } from 'lucide-react';
+import { Box, FileText, Vault } from 'lucide-react';
 
 export const APPS_MENU_ITEMS = [
   {
@@ -12,6 +12,12 @@ export const APPS_MENU_ITEMS = [
     subtitle: 'Client reviews & secure delivery',
     path: '/apps/client-vault',
     icon: Vault,
+  },
+  {
+    title: 'V10 · 3D Product Studio',
+    subtitle: '4K PBR renders, 360° 60FPS video & GLB',
+    path: '/apps/product-3d-studio',
+    icon: Box,
     badge: 'NEW',
   },
 ];

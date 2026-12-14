@@ -1,0 +1,279 @@
+import * as THREE from 'three'
+import { acquireTile, canvas, createLayer } from './artwork.js'
+export { artworkDefaults, patterns, patternPreview } from './artwork.js'
+
+function finish(id, name, color, metalness, roughness, clearcoat, grain = 0, transmission = 0,
+  thickness = 0.4, ior = 1.5, clearcoatRoughness = 0.12) {
+  return { id, name, color, metalness, roughness, clearcoat, clearcoatRoughness,
+    grain, transmission, thickness, ior }
+}
+
+export const presets = [
+  finish('gold', '24K Brushed Gold', '#f4bd63', 1, 0.245, 0.2, 0.45),
+  finish('rose', '18K Rose Gold', '#e8a38c', 0.98, 0.26, 0.2, 0.28),
+  finish('titanium', 'Raw Brushed Titanium', '#b0b6c1', 0.96, 0.37, 0.12, 0.7),
+  finish('obsidian', 'Obsidian Anodized Matte', '#16191e', 0.72, 0.41, 0.09, 0.42),
+  finish('crystal', 'Optical Crystal Glass', '#f6fcff', 0, 0.055, 0.24, 0, 0.94, 1.4, 1.52, 0.05),
+  finish('amber', 'Smoked Amber Glass', '#b76424', 0, 0.11, 0.3, 0, 0.82, 1.1, 1.52),
+  finish('frost', 'Frosted Satin Glass', '#daf0f3', 0, 0.47, 0.07, 0.28, 0.85, 0.72, 1.46, 0.42),
+  finish('carton', 'Soft-Touch Packaging Carton', '#b4a088', 0.03, 0.79, 0.04, 0.68),
+  finish('porcelain', 'High-Gloss Porcelain', '#fff7ec', 0, 0.15, 0.94, 0, 0, 0.4, 1.5, 0.08),
+]
+
+const [gold, , titanium, obsidian, crystal, , , carton] = presets
+const brass = { ...gold, id: 'brass', name: 'Brushed Brass', color: '#d5a75d', roughness: 0.31 }
+const emerald = { ...obsidian, color: '#075040', roughness: 0.28, clearcoat: 0.43 }
+
+export function getSurfaces(productId, variantIndex = 0) {
+  const i = variantIndex
+  const trim = [gold, titanium, brass][i]
+  const base = [obsidian, titanium, emerald][i]
+  const surfaces = {
+    body: { ...base },
+    hardware: { ...trim },
+    label: finish('decal', 'Printed Decal', '#17181c', 0.02, 0.45, 0.03),
+    trim: { ...trim },
+    pedestal: finish('pedestal', 'Dark Marble', '#28282b', 0.24, 0.31, 0.35, 0.18),
+  }
+  if (productId === 'perfume') {
+    surfaces.body = [
+      finish('smoke', 'Smoked Crystal', '#817972', 0, 0.07, 0.18, 0, 0.954, 0.32, 1.52, 0.08),
+      { ...crystal, thickness: 0.32 },
+      { ...crystal, color: '#55c59e', thickness: 0.32 },
+    ][i]
+    surfaces.hardware = { ...base, clearcoat: 0.22, roughness: 0.3 }
+    surfaces.liquid = finish('liquid', 'Liquid Core', ['#16151a', '#abc4d4', '#046846'][i],
+      0.18, 0.24, 0.18)
+  } else if (productId === 'serum') {
+    surfaces.body = { ...base, metalness: 0.25, clearcoat: 0.64 }
+    surfaces.bulb = finish('rubber', 'Soft Rubber', i === 1 ? '#d6d9de' : '#17181a', 0, 0.71, 0, 0.45)
+  } else if (productId === 'box') {
+    surfaces.body = { ...carton, color: base.color }
+    surfaces.hardware = { ...carton, color: base.color, roughness: 0.52 }
+  } else if (productId === 'can') {
+    surfaces.hardware = { ...titanium }
+  } else if (productId === 'card') {
+    surfaces.body = { ...base, metalness: 0.91, grain: 0.58 }
+  }
+  return surfaces
+}
+
+export function extractSurface(mesh) {
+  const mat = mesh.material
+  return finish('imported', mat.name || mesh.name || 'Original material',
+    '#' + (mat.color?.getHexString() || 'ffffff'), mat.metalness ?? 0, mat.roughness ?? 0.5,
+    mat.clearcoat ?? 0, 0, mat.transmission ?? 0, mat.thickness ?? 0.4, mat.ior ?? 1.5,
+    mat.clearcoatRoughness ?? 0.12)
+}
+
+// Stable noise means project files and their renders reproduce the same finish.
+function noise() {
+  let state = 142849
+  return () => ((state = Math.imul(1664525, state) + 1013904223 >>> 0) / 4294967296)
+}
+
+function grainTexture(amount, brushed) {
+  const size = 512
+  const field = canvas(size)
+  const image = new ImageData(size, size)
+  const random = noise()
+  for (let row = 0; row < size; row++) {
+    const stripe = random()
+    for (let col = 0; col < size; col++) {
+      const k = (row * size + col) * 4
+      const sample = brushed ? stripe * 0.82 + random() * 0.18 : random()
+      image.data[k] = image.data[k + 2] = image.data[k + 3] = 255
+      image.data[k + 1] = 255 * (1 - amount * sample * 0.84)
+    }
+  }
+  field.getContext('2d').putImageData(image, 0, 0)
+  const texture = new THREE.CanvasTexture(field)
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+  texture.anisotropy = 4
+  return texture
+}
+
+function marbleTexture() {
+  const random = noise()
+  const values = Float32Array.from({ length: 256 * 256 }, random)
+  const at = (x, y) => values[(x & 255) + ((y & 255) << 8)]
+  const smooth = x => x * x * (3 - 2 * x)
+  const mix = THREE.MathUtils.lerp
+  function field(x, y) {
+    const i = Math.floor(x), j = Math.floor(y)
+    const u = smooth(x - i), v = smooth(y - j)
+    return mix(mix(at(i, j), at(i + 1, j), u), mix(at(i, j + 1), at(i + 1, j + 1), u), v)
+  }
+  const size = 768
+  const tile = canvas(size)
+  const image = new ImageData(size, size)
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const x = i * 4 / size, y = j * 4 / size
+    const warp = field(3 * x, 3 * y) * 0.23 + field(9 * x, 9 * y) * 0.085
+      + field(25 * x, 25 * y) * 0.032 + field(66 * x, 66 * y) * 0.014
+    const line = Math.abs(Math.sin((x + y * 0.68 + warp + field(x, y) * 1.25) * 3.5))
+    const vein = 92 * Math.exp(-line * 42) + 33 * Math.exp(-line * 9)
+    const value = 117 + warp * 120 + vein + random() * 14
+    const k = 4 * (j * size + i)
+    image.data[k] = image.data[k + 1] = image.data[k + 2] = value
+    image.data[k + 3] = 255
+  }
+  tile.getContext('2d').putImageData(image, 0, 0)
+  const texture = new THREE.CanvasTexture(tile)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}
+
+// Top and side meshes, previews and export passes can share procedural maps.
+const resources = new Map()
+function sharedMap(entry, slot, key, generate) {
+  if (entry[slot] === key) return resources.get(key)?.map || null
+  const current = resources.get(entry[slot])
+  if (current && --current.refs === 0) {
+    current.map.dispose()
+    resources.delete(entry[slot])
+  }
+  entry[slot] = key
+  if (!key) return null
+  if (!resources.has(key)) resources.set(key, { map: generate(), refs: 0 })
+  const value = resources.get(key)
+  value.refs++
+  return value.map
+}
+
+const states = new WeakMap()
+function releaseLayer(state) {
+  if (!state.layer) return
+  for (const mat of [state.material, state.importedMaterial]) {
+    if (mat?.map !== state.layer.map) continue
+    mat.map = mat.metalnessMap = mat.roughnessMap = mat.normalMap = null
+  }
+  state.layer.dispose()
+  state.layer = state.layerKey = null
+}
+
+function clearLayer(state) {
+  state.tile?.release()
+  releaseLayer(state)
+  state.tile = null
+}
+
+function copyPhysical(base) {
+  const material = new THREE.MeshPhysicalMaterial()
+  if (base.isMeshPhysicalMaterial) material.copy(base)
+  else if (base.isMeshStandardMaterial) {
+    THREE.MeshStandardMaterial.prototype.copy.call(material, base)
+    material.defines.PHYSICAL = ''
+  } else {
+    material.side = base.side
+    material.vertexColors = base.vertexColors
+    material.transparent = base.transparent
+    material.opacity = base.opacity
+  }
+  return material
+}
+
+function newState(mesh) {
+  const base = mesh.material
+  const custom = mesh.userData.part?.startsWith('custom')
+  const original = custom ? extractSurface(mesh) : null
+  const material = new THREE.MeshPhysicalMaterial({ side: base.side })
+  const state = { base, custom, original, material, generation: 0 }
+  states.set(mesh, state)
+  return state
+}
+
+export function disposeSurface(mesh) {
+  const state = states.get(mesh)
+  if (!state) return
+  state.generation++
+  clearLayer(state)
+  sharedMap(state, 'grain', null)
+  sharedMap(state, 'stone', null)
+  state.material.dispose()
+  state.importedMaterial?.dispose()
+  mesh.material = state.base
+  states.delete(mesh)
+}
+
+export async function applySurface(mesh, settings, artwork = null) {
+  const state = states.get(mesh) || newState(mesh)
+  const { base, custom, original } = state
+  const generation = ++state.generation
+  const decal = mesh.userData.part === 'label'
+  const art = artwork?.source ? artwork : null
+  const { color, metalness, roughness, clearcoat, clearcoatRoughness,
+    transmission, ior, thickness, grain } = settings
+  const imported = custom && settings.id === 'imported'
+  const brushed = metalness > 0.52
+  const grainMap = sharedMap(state, 'grain', grain ? 'grain:' + grain + ':' + brushed : null,
+    () => grainTexture(grain, brushed))
+  if (art?.source !== state.tile?.source) clearLayer(state)
+  if (custom && !art && Object.keys(original).every(key => original[key] === settings[key])) {
+    mesh.material = base
+    return
+  }
+  if (art) {
+    state.tile ||= acquireTile(art.source)
+    const tile = await state.tile.promise
+    if (generation !== state.generation) return
+    const key = [settings.id, color, art.foil, art.blend]
+    if (art.foil) key.push(art.foilColor, roughness, metalness, grain)
+    if (!decal) key.push(art.scaleX, art.scaleY, art.offsetX, art.offsetY, art.rotation, art.opacity)
+    const signature = key.join('|')
+    if (state.layerKey !== signature) {
+      releaseLayer(state)
+      state.layer = createLayer(tile, settings, art, decal, custom ? base : null, grainMap)
+      state.layerKey = signature
+    }
+    state.layer.transform(art)
+  }
+
+  // Preserve PBR extensions when editing an import, but a new finish should not
+  // inherit unrequested maps, vertex colors or emissive contributions.
+  if (imported) state.importedMaterial ||= copyPhysical(base)
+  const material = imported ? state.importedMaterial : state.material
+  mesh.material = material
+  const { layer } = state
+  const stone = sharedMap(state, 'stone', settings.marble ? 'stone' : null, marbleTexture)
+  material.name = settings.name
+  material.color.set(layer ? '#ffffff' : color)
+  if (stone) material.color.multiplyScalar(2.6)
+  material.map = layer?.map || stone || (imported ? base.map : null)
+  material.roughnessMap = layer?.metal || grainMap || (imported ? base.roughnessMap : null)
+  material.metalnessMap = layer?.metal || grainMap || (imported ? base.metalnessMap : null)
+  material.roughness = layer?.metal ? 1 : Math.min(1, roughness / (1 - grain * 0.42))
+  material.metalness = layer?.metal ? 1 : metalness
+  material.normalMap = layer?.normalMap || (imported ? base.normalMap : null)
+  if (layer) {
+    const sign = !layer.map.flipY && !mesh.geometry.attributes.tangent ? -1 : 1
+    material.normalScale.set(art.emboss * 2, sign * art.emboss * 2)
+  } else if (base.normalScale) material.normalScale.copy(base.normalScale)
+  material.clearcoat = clearcoat
+  material.clearcoatRoughness = clearcoatRoughness
+  material.transmission = transmission
+  material.thickness = thickness
+  material.ior = ior
+  if (decal) {
+    material.transparent = true
+    material.depthWrite = false
+    material.opacity = art?.opacity ?? (settings.id === 'decal' ? 0 : 1)
+    material.visible = material.opacity > 0
+    mesh.renderOrder = 2
+  }
+  material.needsUpdate = true
+}
+
+// The ray may have crossed a transparent region between foil strokes.
+export function hitArtwork(mesh, uv) {
+  const { map, visible, opacity } = mesh.material
+  if (!visible || !opacity) return false
+  if (mesh.userData.part !== 'label' || !map || !uv) return true
+  const p = map.transformUv(uv.clone())
+  const { width, height } = map.image
+  return map.image.getContext('2d').getImageData(
+    Math.min(width - 1, Math.floor(p.x * width)),
+    Math.min(height - 1, Math.floor(p.y * height)), 1, 1,
+  ).data[3] > 16
+}

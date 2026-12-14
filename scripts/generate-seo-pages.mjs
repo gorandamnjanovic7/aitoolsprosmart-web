@@ -71,6 +71,13 @@ const pages = [
     "description": "150MP Billboard, Architectural Wall, and Executive Glass Plaque Mockups engineered for B2B presentations and enterprise campaigns.",
     "image": "/og/og-stock-vault-1.jpg",
     "alt": "Diamond imagery for commercial mockups"
+  },
+  {
+    "route": "apps/product-3d-studio",
+    "title": "V10 · 3D Product Studio | 4K PBR Renders, 360° 60FPS Video & GLB",
+    "description": "Interactive browser-based 3D PBR Product Studio for 4K renders, deterministic 360° 1080p 60FPS turntable videos, .GLB model exports, and white-label storefront configurators.",
+    "image": "/og/og-product-3d-studio.jpg",
+    "alt": "V10 3D Product Studio interactive PBR viewport"
   }
 ];
 

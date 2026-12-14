@@ -137,6 +137,7 @@ import V10HermesConcierge from "./hermes/V10HermesConcierge";
 import LuxuryShowcasesHub from './web/LuxuryShowcasesHub';
 
 const ClientVault = React.lazy(() => import('./apps/v10-client-vault/App'));
+const Product3DStudio = React.lazy(() => import('./apps/v10-product-3d-studio/App'));
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
@@ -882,12 +883,19 @@ export default function App() {
       <ClientVault />
     </React.Suspense>
   );
+  const studio3d = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#111214] text-white !cursor-default">Loading 3D Product Studio…</div>}>
+      <Product3DStudio />
+    </React.Suspense>
+  );
   return (
     <HelmetProvider>
       <Router>
         <Routes>
           <Route path="/apps/client-vault" element={vault} />
           <Route path="/client-vault" element={vault} />
+          <Route path="/apps/product-3d-studio" element={studio3d} />
+          <Route path="/product-3d-studio" element={studio3d} />
           <Route path="*" element={<Platform />} />
         </Routes>
       </Router>
