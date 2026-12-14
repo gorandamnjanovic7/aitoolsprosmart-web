@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowUpRight, Box, Briefcase, Crown, FileText, Film, Layers, Mail,
-  ShieldCheck, Sparkles, Utensils, Vault, Wand2
+  ArrowUpRight, BookOpen, Box, Briefcase, Crown, FileText, Film, Layers, Mail,
+  Megaphone, Printer, ShieldCheck, SlidersHorizontal, Sparkles, Target, Utensils, Vault, Wand2
 } from 'lucide-react';
 import { V10StudioShell, B2B_SUPPORT_EMAIL } from './shared/V10StudioShell';
 import { useV10AppEntitlement } from './shared/useV10AppEntitlement';
@@ -10,29 +10,29 @@ import { useV10AppEntitlement } from './shared/useV10AppEntitlement';
 const SUITE_PRODUCTS = {
   pro: {
     paketId: 'v10-enterprise-apps-suite-pro',
-    productName: 'V10 Enterprise Browser Suite — All 8 Studio Apps Pro License',
-    shortTitle: 'All-Apps Studio Pro',
-    price: 1490,
+    productName: 'V10 Enterprise Browser Suite — All 13 Studio Apps Pro License',
+    shortTitle: 'All 13 Studios Pro Bundle',
+    price: 1990,
     licenseTier: 'enterprise',
     zipLink: '',
     features: [
-      'Unlocks ALL 5 new flagship B2B studios + 3D Product Studio Pro',
-      'Unlimited unwatermarked 4K sRGB, WebM, HTML/ZIP & Vector PDF exports',
-      'Zero recurring SaaS subscription fees — perpetual studio license',
-      'Commercial client production & delivery rights worldwide',
+      'Unlocks ALL 13 zero-server B2B studios including 5 new Agency Painkiller engines',
+      'Unlimited unwatermarked 4K sRGB, 18-Format Ad ZIPs, CMYK Preflight & Vector PDFs',
+      'Zero recurring SaaS subscription fees — perpetual commercial studio license',
+      'Worldwide B2B agency client production & white-glove delivery rights',
     ],
   },
   whitelabel: {
     paketId: 'v10-enterprise-apps-suite-whitelabel',
-    productName: 'V10 Enterprise Browser Suite — Agency White-Label Master Source Buyout',
-    shortTitle: 'Full Suite White-Label Source',
-    price: 4900,
+    productName: 'V10 Enterprise Browser Suite — Full 13-Studio White-Label Source Buyout',
+    shortTitle: 'Full 13-Studio Source Buyout',
+    price: 6900,
     licenseTier: 'enterprise',
     zipLink: '',
     features: [
-      'Complete React/Vite source code for the entire V10 Browser Suite',
-      'Rebrand & deploy under your own agency domain with unlimited seats',
-      'Full commercial resale & client white-label licensing rights',
+      'Complete React/Vite source code for all 13 V10 Browser Production Studios',
+      'Rebrand & deploy under your own agency domain with unlimited client seats',
+      'Full commercial resale, SaaS embedding & client white-label licensing rights',
       'Direct white-glove engineering handoff via info@aitoolsprosmart.com',
     ],
   },
@@ -40,13 +40,73 @@ const SUITE_PRODUCTS = {
 
 const SUITE_APPS = [
   {
+    id: 'ad-campaign-engine',
+    title: 'V10 · 18-Format Ad Campaign Engine',
+    category: 'Ad & Brand',
+    path: '/apps/ad-campaign-engine',
+    image: '/og/og-ad-campaign-engine.webp',
+    icon: Megaphone,
+    badge: 'NEW',
+    price: '$490 Pro / $1,890 White-Label',
+    summary: 'Simultaneously render & preview all 18 paid-media ad formats (Meta 1:1/4:5, 9:16 Reels, LinkedIn, Google Display, YouTube 4K, X, Pinterest, DOOH Billboards) with focal-point crop, safe-zone overlays & 1-click Batch ZIP.',
+    highlights: ['All 18 Paid-Media Formats', 'Safe-Zone Guides', '1-Click Batch ZIP'],
+  },
+  {
+    id: 'brand-book-studio',
+    title: 'V10 · Executive Brand Book & Identity Guidelines Studio',
+    category: 'Ad & Brand',
+    path: '/apps/brand-book-studio',
+    image: '/og/og-brand-book-studio.webp',
+    icon: BookOpen,
+    badge: 'NEW',
+    price: '$490 Pro / $1,890 White-Label',
+    summary: 'Luxury monogram crest generator or logo upload, 5-swatch HEX/RGB/CMYK/Pantone builder with live WCAG 2.1 AA/AAA Contrast Matrix, 1x/2x clear-space grid, Do/Don\'t specimens, live Glass Plaque & Wall previews, Vector PDF & CSS/JSON tokens.',
+    highlights: ['WCAG 2.1 Contrast Matrix', 'Glass Plaque & Wall Previews', 'Vector PDF + CSS/JSON'],
+  },
+  {
+    id: 'before-after-studio',
+    title: 'V10 · Before / After Retouch & Revision Proofing Studio',
+    category: 'Print & Proofing',
+    path: '/apps/before-after-studio',
+    image: '/og/og-before-after-studio.webp',
+    icon: SlidersHorizontal,
+    badge: 'NEW',
+    price: '$390 Pro / $1,690 White-Label',
+    summary: 'Interactive Horizontal, Vertical & Onion-Skin comparison curtains, synchronized 2x/4x precision inspection loupe, pixel-difference thermal heatmap, numbered callout pins, client sign-off stamp, 4K PNG/PDF & Standalone HTML Embed.',
+    highlights: ['2x / 4x Dual Loupe', 'Pixel Diff Heatmap', 'Standalone HTML Embed'],
+  },
+  {
+    id: 'prepress-preflight',
+    title: 'V10 · 300 DPI Large-Format & Pre-Press Preflight Studio',
+    category: 'Print & Proofing',
+    path: '/apps/prepress-preflight',
+    image: '/og/og-prepress-preflight.webp',
+    icon: Printer,
+    badge: 'NEW',
+    price: '$590 Pro / $1,990 White-Label',
+    summary: 'Real Highway Mega-Billboard, City Light Totem, Magazine, Packaging & 150MP Gallery presets, effective-DPI & optimal viewing-distance calculator, Trim/Bleed/Safe guides, CMYK TAC >300% & Out-of-Gamut heatmaps, crop-marked PNG & Signed Preflight PDF.',
+    highlights: ['CMYK TAC >300% Heatmap', 'Effective DPI & Distance', 'Signed Preflight PDF'],
+  },
+  {
+    id: 'ux-audit-studio',
+    title: 'V10 · B2B UI/UX & Conversion Teardown Studio',
+    category: 'Hospitality & Sales',
+    path: '/apps/ux-audit-studio',
+    image: '/og/og-ux-audit-studio.webp',
+    icon: Target,
+    badge: 'NEW',
+    price: '$490 Pro / $1,890 White-Label',
+    summary: 'Interactive UX friction pin teardown (Critical Friction, High Impact, Quick Win), 6-pillar weighted B2B Conversion Scorecard, live Conversion Lift & Monthly Revenue ROI Simulator, and multi-page Executive Audit & Redesign Proposal PDF.',
+    highlights: ['6-Pillar B2B Scorecard', 'Live Revenue ROI Model', 'Redesign Proposal PDF'],
+  },
+  {
     id: 'mockup-composer',
     title: 'V10 · Billboard & Perspective Mockup Studio',
     category: 'Visual & 3D',
     path: '/apps/mockup-composer',
     image: '/og/og-mockup-composer.jpg',
     icon: Layers,
-    badge: 'NEW',
+    badge: 'LIVE',
     price: '$390 Pro / $1,690 White-Label',
     summary: 'HTML5 Canvas 4-corner perspective homography + curved billboard arch warp, glass specular sheen, ambient shadow blending, sRGB PNG/WebP export & .JSON projects.',
     highlights: ['4-Corner Homography Mesh', 'Curved Arch Warp', 'Clean sRGB 4K Export'],
@@ -58,7 +118,7 @@ const SUITE_APPS = [
     path: '/apps/scroll-engine-studio',
     image: '/og/og-scroll-engine-studio.jpg',
     icon: Film,
-    badge: 'NEW',
+    badge: 'LIVE',
     price: '$590 Pro / $2,290 White-Label',
     summary: 'Browser video-to-Canvas WebP frame extractor (60–150 frames), 0–100% scroll callout editor, Sunlit Luxury vs. Obsidian themes, live 60FPS Lerp preview & white-label HTML/ZIP bundle export.',
     highlights: ['60–150 WebP Extractor', '60FPS Lerp Preview', 'Standalone HTML / ZIP'],
@@ -70,7 +130,7 @@ const SUITE_APPS = [
     path: '/apps/asset-cleanroom',
     image: '/og/og-asset-cleanroom.jpg',
     icon: Wand2,
-    badge: 'NEW',
+    badge: 'LIVE',
     price: '$349 Pro / $1,490 White-Label',
     summary: 'Drag-and-drop batch image & video converter to exact 16:9, 21:9, 9:16, or 1:1 (Smart Crop, Frosted Ambient Blur Fill, Studio Matte Frame) with 100% EXIF/AI metadata stripping & ZIP download.',
     highlights: ['16:9 · 21:9 · 9:16 · 1:1', 'EXIF & AI Tag Strip', 'Batch Rename + ZIP'],
@@ -82,7 +142,7 @@ const SUITE_APPS = [
     path: '/apps/culinary-studio',
     image: '/og/og-culinary-studio.jpg',
     icon: Utensils,
-    badge: 'NEW',
+    badge: 'LIVE',
     price: '$390 Pro / $1,690 White-Label',
     summary: 'Multi-course tasting menu & sommelier pairing builder for fine dining, hotels & superyachts — dish photo uploads, 3 luxury palettes, 6 languages (EN/FR/IT/DE/ES/SR), live QR mobile preview & vector PDF.',
     highlights: ['6-Language Switcher', 'Live QR Mobile Preview', 'Print-Ready Vector PDF'],
@@ -94,7 +154,7 @@ const SUITE_APPS = [
     path: '/apps/agency-pitch-deck',
     image: '/og/og-agency-pitch-deck.jpg',
     icon: Briefcase,
-    badge: 'NEW',
+    badge: 'LIVE',
     price: '$390 Pro / $1,690 White-Label',
     summary: 'Interactive agency proposal, commercial IP license & ROI calculator with itemized deliverables, visual moodboard grid, .JSON brief save/reopen, and executive vector PDF export.',
     highlights: ['Live ROI & Payback Model', 'Moodboard Grid', 'Proposal + License PDF'],
@@ -138,7 +198,7 @@ const SUITE_APPS = [
   },
 ];
 
-const CATEGORIES = ['All', 'Visual & 3D', 'Web & Motion', 'Hospitality & Sales', 'Client Ops'];
+const CATEGORIES = ['All', 'Ad & Brand', 'Print & Proofing', 'Visual & 3D', 'Web & Motion', 'Hospitality & Sales', 'Client Ops'];
 
 export default function V10AppsHub() {
   const [category, setCategory] = useState('All');
@@ -152,30 +212,30 @@ export default function V10AppsHub() {
   return (
     <V10StudioShell
       appName="V10 · Enterprise Browser Application Suite"
-      appSubtitle="8 Zero-Server Client-Side B2B Production Studios"
+      appSubtitle="13 ZERO-SERVER CLIENT-SIDE B2B PRODUCTION STUDIOS"
       appPath="/apps"
-      metaTitle="V10 Enterprise Browser Applications Suite | AI Tools Pro Smart"
-      metaDescription="Launch 8 production-grade B2B browser studios: Billboard Perspective Mockup Studio, 60FPS Scroll-Website Builder, Studio Cleanroom, Michelin Culinary Studio, Executive Proposal & ROI Studio, 3D Product Studio, Client Vault & Neural PDF Translator."
+      metaTitle="V10 Enterprise Browser Applications Suite | 13 Zero-Server B2B Studios"
+      metaDescription="Launch 13 zero-server client-side B2B production studios: 18-Format Ad Campaign Engine, Executive Brand Book Studio, Before/After Proofing, 300 DPI Pre-Press Preflight, B2B UX Teardown, Billboard Homography, 60FPS Scroll Builder, Studio Cleanroom, Culinary Studio, Proposal & ROI Studio, 3D Product Studio, Client Vault & Neural PDF Translator."
       ogImage="/og/og-apps-suite.jpg"
       accentClass="from-emerald-400 to-amber-400"
       products={SUITE_PRODUCTS}
       entitlement={entitlement}
     >
       {({ isProUnlocked, isAdmin, openLicenseModal }) => (
-        <div className="flex-1 bg-[radial-gradient(ellipse_at_top,#131b2b_0%,#07090e_60%)]">
+        <div className="flex-1 bg-[radial-gradient(ellipse_at_top,#131b2b_0%,#07090e_60%)] min-w-0 overflow-x-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
             {/* Hero Header */}
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-white/10">
               <div className="max-w-3xl">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-black uppercase tracking-[0.2em] mb-4">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>{isAdmin ? 'Admin Master Access · All 8 Studios Unlocked' : '100% Browser-Native · Zero Cloud Upload · One-Time Buyout'}</span>
+                  <span>{isAdmin ? 'Admin Master Access · All 13 Studios Unlocked' : '13 ZERO-SERVER CLIENT-SIDE B2B PRODUCTION STUDIOS'}</span>
                 </div>
                 <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.06]">
                   V10 Enterprise Browser <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-emerald-400">Production Suite</span>
                 </h1>
                 <p className="text-sm sm:text-base text-zinc-400 mt-3 leading-relaxed">
-                  Eight self-contained, code-split B2B creative & agency operations studios running natively in your browser — with instant interactive demo access, Admin Master unlock, and full white-label source buyouts.
+                  Thirteen self-contained, zero-server B2B agency production studios running natively in your browser ($0 API cost) — spanning 18-format ad rendering, WCAG brand books, 300 DPI pre-press preflight, retouch proofing, UX teardowns, 3D PBR &amp; 60FPS scroll engineering with one-time Pro ($390–$590) and Agency White-Label ($1,690–$1,990) buyouts.
                 </p>
               </div>
 
@@ -186,10 +246,10 @@ export default function V10AppsHub() {
                   className="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl cursor-pointer"
                 >
                   <Crown className="w-4 h-4" />
-                  <span>{isProUnlocked ? 'Suite License Details' : 'All-Apps Suite Pro · $1,490'}</span>
+                  <span>{isProUnlocked ? 'All-13 Suite License Active' : 'All-13 Suite Pro · $1,990'}</span>
                 </button>
                 <a
-                  href={`mailto:${B2B_SUPPORT_EMAIL}?subject=${encodeURIComponent('V10 Enterprise Browser Suite — B2B White-Label Inquiry')}`}
+                  href={`mailto:${B2B_SUPPORT_EMAIL}?subject=${encodeURIComponent('V10 13-Studio Enterprise Browser Suite — White-Label Inquiry')}`}
                   className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-bold text-xs flex items-center gap-2 transition-colors"
                 >
                   <Mail className="w-4 h-4 text-emerald-400" />
@@ -218,7 +278,7 @@ export default function V10AppsHub() {
               </div>
               <div className="flex items-center gap-2 text-xs text-zinc-400">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>Isolated Lazy Chunks · 100% Client-Side Privacy</span>
+                <span>13 Isolated Lazy Chunks · 100% Client-Side Privacy</span>
               </div>
             </div>
 
@@ -230,7 +290,7 @@ export default function V10AppsHub() {
                   <Link
                     key={app.id}
                     to={app.path}
-                    className="group rounded-2xl border border-white/10 bg-[#0d1119]/90 hover:border-amber-400/60 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 shadow-[0_18px_50px_rgba(0,0,0,0.5)]"
+                    className="group rounded-2xl border border-white/10 bg-[#0d1119]/90 hover:border-amber-400/60 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 shadow-[0_18px_50px_rgba(0,0,0,0.5)] min-w-0"
                   >
                     <div className="relative aspect-[16/9] overflow-hidden bg-black">
                       <img

@@ -144,6 +144,11 @@ const ScrollEngineStudio = React.lazy(() => import('./apps/v10-scroll-engine-stu
 const AssetCleanroomStudio = React.lazy(() => import('./apps/v10-asset-cleanroom/App'));
 const CulinaryStudio = React.lazy(() => import('./apps/v10-culinary-studio/App'));
 const AgencyPitchDeckStudio = React.lazy(() => import('./apps/v10-agency-pitch-deck/App'));
+const AdCampaignEngineStudio = React.lazy(() => import('./apps/v10-ad-campaign-engine/App'));
+const BrandBookStudioApp = React.lazy(() => import('./apps/v10-brand-book-studio/App'));
+const BeforeAfterProofingApp = React.lazy(() => import('./apps/v10-before-after-studio/App'));
+const PrepressPreflightApp = React.lazy(() => import('./apps/v10-prepress-preflight/App'));
+const UxAuditTeardownApp = React.lazy(() => import('./apps/v10-ux-audit-studio/App'));
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
@@ -924,6 +929,31 @@ export default function App() {
       <AgencyPitchDeckStudio />
     </React.Suspense>
   );
+  const adCampaignEngine = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading 18-Format Ad Campaign Engine…</div>}>
+      <AdCampaignEngineStudio />
+    </React.Suspense>
+  );
+  const brandBookStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Executive Brand Book Studio…</div>}>
+      <BrandBookStudioApp />
+    </React.Suspense>
+  );
+  const beforeAfterStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Before / After Proofing Studio…</div>}>
+      <BeforeAfterProofingApp />
+    </React.Suspense>
+  );
+  const prepressPreflight = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading 300 DPI Pre-Press Preflight Studio…</div>}>
+      <PrepressPreflightApp />
+    </React.Suspense>
+  );
+  const uxAuditStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading B2B UI/UX Teardown Studio…</div>}>
+      <UxAuditTeardownApp />
+    </React.Suspense>
+  );
   return (
     <HelmetProvider>
       <Router>
@@ -943,6 +973,16 @@ export default function App() {
           <Route path="/culinary-studio" element={culinaryStudio} />
           <Route path="/apps/agency-pitch-deck" element={agencyPitchDeck} />
           <Route path="/agency-pitch-deck" element={agencyPitchDeck} />
+          <Route path="/apps/ad-campaign-engine" element={adCampaignEngine} />
+          <Route path="/ad-campaign-engine" element={adCampaignEngine} />
+          <Route path="/apps/brand-book-studio" element={brandBookStudio} />
+          <Route path="/brand-book-studio" element={brandBookStudio} />
+          <Route path="/apps/before-after-studio" element={beforeAfterStudio} />
+          <Route path="/before-after-studio" element={beforeAfterStudio} />
+          <Route path="/apps/prepress-preflight" element={prepressPreflight} />
+          <Route path="/prepress-preflight" element={prepressPreflight} />
+          <Route path="/apps/ux-audit-studio" element={uxAuditStudio} />
+          <Route path="/ux-audit-studio" element={uxAuditStudio} />
           <Route path="*" element={<Platform />} />
         </Routes>
       </Router>

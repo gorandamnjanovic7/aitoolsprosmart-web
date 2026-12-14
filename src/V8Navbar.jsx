@@ -189,7 +189,7 @@ const AppsDropdown = ({ mobile = false, onNavigate }) => {
           style={mobile ? undefined : { backgroundColor: '#090b10' }}
           className={mobile
             ? 'flex flex-col gap-2'
-            : 'bg-[#090b10] border border-white/15 border-t-2 border-t-emerald-500 border-b-emerald-500/40 rounded-2xl p-3 w-[640px] max-w-[92vw] max-h-[72vh] overflow-y-auto shadow-[0_30px_70px_rgba(0,0,0,0.96)] flex flex-col gap-2.5 relative'}
+            : 'bg-[#090b10] border border-white/15 border-t-2 border-t-emerald-500 border-b-emerald-500/40 rounded-2xl p-3 w-[680px] max-w-[92vw] max-h-[66vh] overflow-y-auto shadow-[0_30px_70px_rgba(0,0,0,0.96)] flex flex-col gap-2 relative'}
         >
           {!mobile && <div className="absolute -top-12 -right-12 w-44 h-44 bg-emerald-500/15 rounded-full blur-[55px] pointer-events-none" />}
 

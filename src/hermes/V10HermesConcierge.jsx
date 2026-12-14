@@ -71,6 +71,11 @@ export const VISUAL_THUMBS = {
   assetCleanroom: '/og/og-asset-cleanroom.jpg',
   culinaryStudio: '/og/og-culinary-studio.jpg',
   agencyPitch: '/og/og-agency-pitch-deck.jpg',
+  adCampaignEngine: '/og/og-ad-campaign-engine.webp',
+  brandBookStudio: '/og/og-brand-book-studio.webp',
+  beforeAfterStudio: '/og/og-before-after-studio.webp',
+  prepressPreflight: '/og/og-prepress-preflight.webp',
+  uxAuditStudio: '/og/og-ux-audit-studio.webp',
   agents: '/og/og-ai-agents.jpg',
   pdf: '/og/og-pdf-translator.webp?v=v10prism',
   qrMenu: '/QRMenuPromo.webp',
@@ -141,7 +146,12 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: 'My Vault — Purchased .ZIP Downloads & EULA Licenses', route: '/my-vault', price: 'Client Access' },
       { label: 'V10 Client Proofing Vault & Client Portal', route: '/apps/client-vault', price: 'Client Portal' },
       { label: 'V10 · 3D Product Studio (4K PBR Renders, 360° 60FPS Video & GLB)', route: '/apps/product-3d-studio', price: '$790 / $2,490' },
-      { label: 'V10 Enterprise Browser Apps Suite Hub (8 Live Studios)', route: '/apps', price: '$1,490 Suite' },
+      { label: 'V10 Enterprise Browser Apps Suite Hub (13 Live Studios)', route: '/apps', price: '$1,990 Suite' },
+      { label: 'V10 · 18-Format Ad Campaign Engine (Meta, LinkedIn, GDN, 4K CTV, DOOH ZIP)', route: '/apps/ad-campaign-engine', price: '$490 / $1,890' },
+      { label: 'V10 · Executive Brand Book & Identity Guidelines Studio (WCAG & Vector PDF)', route: '/apps/brand-book-studio', price: '$490 / $1,890' },
+      { label: 'V10 · Before / After Retouch & Revision Proofing Studio (Loupe, Diff & HTML)', route: '/apps/before-after-studio', price: '$390 / $1,690' },
+      { label: 'V10 · 300 DPI Large-Format & Pre-Press Preflight Studio (CMYK TAC & Cert PDF)', route: '/apps/prepress-preflight', price: '$590 / $1,990' },
+      { label: 'V10 · B2B UI/UX & Conversion Teardown Studio (Scorecard, ROI & Proposal PDF)', route: '/apps/ux-audit-studio', price: '$490 / $1,890' },
       { label: 'V10 · Billboard & Perspective Mockup Studio (4-Corner Homography)', route: '/apps/mockup-composer', price: '$390 / $1,690' },
       { label: 'V10 · 60FPS Scroll-Website Builder (Video→WebP & HTML/ZIP)', route: '/apps/scroll-engine-studio', price: '$590 / $2,290' },
       { label: 'V10 · Studio Cleanroom & Batch Aspect Converter (EXIF/AI Strip)', route: '/apps/asset-cleanroom', price: '$349 / $1,490' },
@@ -569,14 +579,74 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'utility_apps_suite',
     categoryGroup: 'tools',
-    type: 'ENTERPRISE BROWSER SUITE • 8 LIVE APPS',
+    type: 'ENTERPRISE BROWSER SUITE • 13 LIVE APPS',
     title: 'V10 Enterprise Browser Application Suite Hub',
-    specs: '8 Zero-Server Studios • Admin Master + White-Label Source Buyouts',
-    price: '$1,490 Suite Pro / $4,900 Source',
+    specs: '13 Zero-Server Studios • Admin Master + White-Label Source Buyouts',
+    price: '$1,990 Suite Pro / $6,900 Source',
     route: '/apps',
     kitRoute: '/apps',
     image: VISUAL_THUMBS.appsSuite,
-    keywords: 'apps suite browser studio hub tools /apps'
+    keywords: 'apps suite browser studio hub tools 13 studios /apps'
+  },
+  {
+    id: 'utility_ad_campaign_engine',
+    categoryGroup: 'tools',
+    type: 'NEW APP • 18-FORMAT PAID MEDIA ENGINE',
+    title: 'V10 · 18-Format Ad Campaign Engine',
+    specs: 'Meta, LinkedIn, Google Display, YouTube 4K, X, DOOH • Safe Zones & 1-Click ZIP',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/ad-campaign-engine',
+    kitRoute: '/apps/ad-campaign-engine',
+    image: VISUAL_THUMBS.adCampaignEngine,
+    keywords: 'ad campaign engine 18 formats meta instagram tiktok linkedin google display youtube 4k dooh billboard banner zip /apps/ad-campaign-engine'
+  },
+  {
+    id: 'utility_brand_book_studio',
+    categoryGroup: 'tools',
+    type: 'NEW APP • EXECUTIVE BRAND GUIDELINES',
+    title: 'V10 · Executive Brand Book & Identity Guidelines Studio',
+    specs: 'Monogram Crest • HEX/RGB/CMYK/PMS & WCAG 2.1 Matrix • Plaques & Vector PDF',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/brand-book-studio',
+    kitRoute: '/apps/brand-book-studio',
+    image: VISUAL_THUMBS.brandBookStudio,
+    keywords: 'brand book identity guidelines wcag contrast pantone cmyk design tokens css json monogram crest vector pdf /apps/brand-book-studio'
+  },
+  {
+    id: 'utility_before_after_studio',
+    categoryGroup: 'tools',
+    type: 'NEW APP • RETOUCH & REVISION PROOFING',
+    title: 'V10 · Before / After Retouch & Revision Proofing Studio',
+    specs: 'Split Curtain • 2x/4x Dual Loupe • Pixel Diff Heatmap • 4K Proof & HTML Embed',
+    price: '$390 Pro / $1,690 White-Label',
+    route: '/apps/before-after-studio',
+    kitRoute: '/apps/before-after-studio',
+    image: VISUAL_THUMBS.beforeAfterStudio,
+    keywords: 'before after retouch revision proofing split curtain slider loupe heatmap callout pins sign off html embed /apps/before-after-studio'
+  },
+  {
+    id: 'utility_prepress_preflight',
+    categoryGroup: 'tools',
+    type: 'NEW APP • 300 DPI PRE-PRESS PREFLIGHT',
+    title: 'V10 · 300 DPI Large-Format & Pre-Press Preflight Studio',
+    specs: 'Effective DPI & Viewing Distance • CMYK TAC >300% Heatmap • Crop Marks & Cert PDF',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/prepress-preflight',
+    kitRoute: '/apps/prepress-preflight',
+    image: VISUAL_THUMBS.prepressPreflight,
+    keywords: 'prepress preflight 300 dpi cmyk tac ink coverage gamut billboard print crop marks bleed trim certificate pdf /apps/prepress-preflight'
+  },
+  {
+    id: 'utility_ux_audit_studio',
+    categoryGroup: 'tools',
+    type: 'NEW APP • B2B UI/UX & CRO TEARDOWN',
+    title: 'V10 · B2B UI/UX & Conversion Teardown Studio',
+    specs: 'UX Friction Pins • 6-Pillar Weighted Scorecard • Revenue ROI & Proposal PDF',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/ux-audit-studio',
+    kitRoute: '/apps/ux-audit-studio',
+    image: VISUAL_THUMBS.uxAuditStudio,
+    keywords: 'ux audit teardown conversion cro scorecard friction pins roi simulator redesign proposal pdf /apps/ux-audit-studio'
   },
   {
     id: 'utility_mockup_composer',
@@ -704,6 +774,11 @@ function enrichCardThumbnail(asset) {
   if (hay.includes('prompt') || hay.includes('raw') || hay.includes('seedance') || hay.includes('kling')) return VISUAL_THUMBS.prompts;
   if (hay.includes('60mp') || hay.includes('upscal')) return VISUAL_THUMBS.upscaler;
   if (hay.includes('3d-studio') || hay.includes('3d studio') || hay.includes('glb') || hay.includes('turntable')) return VISUAL_THUMBS.studio3d;
+  if (hay.includes('ad-campaign')) return VISUAL_THUMBS.adCampaignEngine;
+  if (hay.includes('brand-book')) return VISUAL_THUMBS.brandBookStudio;
+  if (hay.includes('before-after')) return VISUAL_THUMBS.beforeAfterStudio;
+  if (hay.includes('prepress') || hay.includes('preflight')) return VISUAL_THUMBS.prepressPreflight;
+  if (hay.includes('ux-audit') || hay.includes('teardown')) return VISUAL_THUMBS.uxAuditStudio;
   if (hay.includes('mockup-composer') || hay.includes('homography')) return VISUAL_THUMBS.mockupComposer;
   if (hay.includes('scroll-engine')) return VISUAL_THUMBS.scrollEngine;
   if (hay.includes('cleanroom')) return VISUAL_THUMBS.assetCleanroom;
@@ -721,7 +796,7 @@ function enrichCardThumbnail(asset) {
 function renderInteractiveMessageText(text, onNavigateAndClose) {
   if (!text) return null;
   const cleaned = sanitizeOfficialEmail(text);
-  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
+  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
 
   const parts = cleaned.split(tokenRegex);
 
@@ -976,21 +1051,21 @@ function buildSmartConversationalResponse(userText) {
     };
   }
 
-  // 7c. New V10 Enterprise Browser Apps Suite (/apps + 5 Flagship Studios)
-  if (/cleanroom|exif|aspect.?convert|mockup.?composer|homography|scroll.?engine|culinary.?studio|sommelier|pitch.?deck|proposal|roi|\bapps\b|browser.?studio/i.test(lower)) {
+  // 7c. V10 Enterprise Browser Apps Suite (/apps + All 13 Zero-Server Studios)
+  if (/ad.?campaign|18.?format|brand.?book|wcag|before.?after|loupe|prepress|preflight|tac|300.?dpi|ux.?audit|teardown|cleanroom|exif|aspect.?convert|mockup.?composer|homography|scroll.?engine|culinary.?studio|sommelier|pitch.?deck|proposal|roi|\bapps\b|browser.?studio/i.test(lower)) {
     const replies = {
-      sr: `Otkrij čitav V10 Enterprise Browser Suite na /apps — 8 samostalnih B2B aplikacija koje rade 100% u browseru bez servera:\n• /apps/mockup-composer — 4-Corner Homography & zakrivljeni Billboard compositor (sRGB PNG/WebP)\n• /apps/scroll-engine-studio — Video→WebP ekstraktor (60–150 frejmova) + white-label HTML/ZIP builder\n• /apps/asset-cleanroom — Batch 16:9 / 21:9 / 9:16 / 1:1 konverter + EXIF/AI skidanje metapodataka\n• /apps/culinary-studio — Michelin tasting meni, 6 jezika, QR mobilni prikaz & vektorski PDF\n• /apps/agency-pitch-deck — B2B ponude, ROI kalkulator, moodboard & komercijalna licenca PDF\n\nZa White-Label otkup koda ili Suite paket piši na info@aitoolsprosmart.com.`,
-      en: `Explore our full V10 Enterprise Browser Suite at /apps — 8 zero-server B2B production studios running natively in your browser:\n• /apps/mockup-composer — Subdivided 4-corner homography & curved billboard studio (sRGB PNG/WebP)\n• /apps/scroll-engine-studio — Video-to-WebP 60–150 frame extractor & white-label HTML/ZIP builder\n• /apps/asset-cleanroom — Batch 16:9 / 21:9 / 9:16 / 1:1 aspect converter + EXIF/AI metadata cleanroom\n• /apps/culinary-studio — Michelin tasting menu & sommelier builder (6 languages, QR & vector PDF)\n• /apps/agency-pitch-deck — Executive B2B proposal, ROI calculator, moodboard & commercial license PDF\n\nAll studios include instant interactive demos and one-time Pro / White-Label buyouts. Reach info@aitoolsprosmart.com for agency onboarding.`
+      sr: `Otkrij čitav V10 Enterprise Browser Suite na /apps — 13 samostalnih zero-server B2B studija u browseru ($0 API trošak):\n• /apps/ad-campaign-engine — 18 plaćenih oglasnih formata (Meta, LinkedIn, Google, 4K CTV, DOOH) + 1-klik ZIP\n• /apps/brand-book-studio — Brand Book, WCAG 2.1 matrica, HEX/CMYK/PMS, plakete i vektorski PDF\n• /apps/before-after-studio — Split zavesa, 2x/4x lupa, pixel-diff heatmap, pinovi & HTML embed\n• /apps/prepress-preflight — 300 DPI preflight, CMYK TAC >300%, crop markovi & sertifikat PDF\n• /apps/ux-audit-studio — B2B UI/UX teardown pinovi, 6-pillar skor, ROI simulator & predlog PDF\n• Plus svih 8 postojećih studija: /apps/mockup-composer, /apps/scroll-engine-studio, /apps/asset-cleanroom, /apps/culinary-studio, /apps/agency-pitch-deck, /apps/product-3d-studio, /apps/client-vault i /apps/pdf.\n\nZa White-Label otkup ili All-13 Suite paket piši na info@aitoolsprosmart.com.`,
+      en: `Explore the full V10 Enterprise Browser Suite at /apps — 13 zero-server ($0 API cost) B2B production studios running natively in your browser:\n• /apps/ad-campaign-engine — Simultaneous 18-format paid-media renderer (Meta, LinkedIn, Google Display, YouTube 4K, DOOH) + 1-click Batch ZIP\n• /apps/brand-book-studio — Executive Brand Book, WCAG 2.1 contrast matrix, HEX/CMYK/Pantone, live Glass Plaque & Wall previews + Vector PDF & CSS/JSON tokens\n• /apps/before-after-studio — Horizontal/Vertical/Onion-Skin proofing curtain, 2x/4x dual loupe, pixel-diff heatmap, pins, 4K proof & standalone HTML embed\n• /apps/prepress-preflight — 300 DPI large-format & pre-press preflight, viewing distance, CMYK TAC >300% & out-of-gamut heatmaps, crop-marked PNG & signed PDF\n• /apps/ux-audit-studio — B2B UI/UX teardown pins, 6-pillar weighted scorecard, monthly revenue ROI simulator & executive redesign proposal PDF\n• Plus all 8 existing studios: /apps/mockup-composer, /apps/scroll-engine-studio, /apps/asset-cleanroom, /apps/culinary-studio, /apps/agency-pitch-deck, /apps/product-3d-studio, /apps/client-vault & /apps/pdf.\n\nPro licenses ($390–$590) & White-Label source buyouts ($1,690–$1,990). Contact info@aitoolsprosmart.com.`
     };
     return {
       reply: replies[lang] || replies.en,
       assets: [
         byId('utility_apps_suite'),
-        byId('utility_mockup_composer'),
-        byId('utility_scroll_engine'),
-        byId('utility_asset_cleanroom'),
-        byId('utility_culinary_studio'),
-        byId('utility_agency_pitch_deck')
+        byId('utility_ad_campaign_engine'),
+        byId('utility_brand_book_studio'),
+        byId('utility_before_after_studio'),
+        byId('utility_prepress_preflight'),
+        byId('utility_ux_audit_studio')
       ].filter(Boolean),
       followUps: fu.afterTools,
       showQuoteButton: wantsQuote

@@ -81,8 +81,8 @@ const pages = [
   },
   {
     "route": "apps",
-    "title": "V10 Enterprise Browser Applications Suite | 8 Zero-Server B2B Studios",
-    "description": "Launch 8 browser-native B2B studios: Billboard Perspective Mockup Studio, 60FPS Scroll-Website Builder, Studio Cleanroom, Michelin Culinary Studio, Executive Proposal & ROI Studio, 3D Product Studio, Client Vault & Neural PDF Translator.",
+    "title": "V10 Enterprise Browser Applications Suite | 13 Zero-Server B2B Studios",
+    "description": "Launch 13 zero-server browser-native B2B studios: 18-Format Ad Campaign Engine, Brand Book Studio, Before/After Proofing, 300 DPI Pre-Press Preflight, B2B UX Teardown, Billboard Perspective Mockup Studio, 60FPS Scroll-Website Builder, Studio Cleanroom, Michelin Culinary Studio, Proposal & ROI Studio, 3D Product Studio, Client Vault & Neural PDF Translator.",
     "image": "/og/og-apps-suite.jpg",
     "alt": "V10 Enterprise Browser Application Suite hub"
   },
@@ -120,6 +120,41 @@ const pages = [
     "description": "Interactive agency proposal, commercial IP license, visual moodboard, and ROI calculator studio with .JSON brief persistence and print-ready executive PDF export.",
     "image": "/og/og-agency-pitch-deck.jpg",
     "alt": "V10 Executive B2B Proposal, ROI and License Studio"
+  },
+  {
+    "route": "apps/ad-campaign-engine",
+    "title": "V10 · 18-Format Ad Campaign Engine | Meta, LinkedIn, Google, 4K CTV & DOOH ZIP",
+    "description": "Simultaneously render and batch-export 18 paid-media ad formats from 300x250 Google Display to 3840x2160 YouTube/CTV 4K and 2560x1080 DOOH billboards with smart crop, safe-zone overlays, and 1-click ZIP.",
+    "image": "/og/og-ad-campaign-engine.jpg",
+    "alt": "V10 18-Format Ad Campaign Engine studio"
+  },
+  {
+    "route": "apps/brand-book-studio",
+    "title": "V10 · Executive Brand Book & Identity Guidelines Studio | WCAG 2.1 & Vector PDF",
+    "description": "Create executive brand identity books in the browser with luxury monogram crests, 5-swatch HEX/RGB/CMYK/Pantone & WCAG 2.1 contrast matrix, clear-space visualizer, live Glass Plaque & Wall previews, Vector PDF & CSS/JSON tokens.",
+    "image": "/og/og-brand-book-studio.jpg",
+    "alt": "V10 Executive Brand Book and Identity Guidelines Studio"
+  },
+  {
+    "route": "apps/before-after-studio",
+    "title": "V10 · Before / After Retouch & Revision Proofing Studio | Loupe, Diff & HTML Embed",
+    "description": "Interactive Before/After retouching and client revision proofing studio with Horizontal, Vertical & Onion-Skin curtains, 2x/4x synchronized loupe, pixel-difference heatmap, callout pins, 4K PNG/PDF proof, and standalone HTML embed.",
+    "image": "/og/og-before-after-studio.jpg",
+    "alt": "V10 Before and After Retouch and Revision Proofing Studio"
+  },
+  {
+    "route": "apps/prepress-preflight",
+    "title": "V10 · 300 DPI Large-Format & Pre-Press Preflight Studio | CMYK TAC & Cert PDF",
+    "description": "Preflight mega-billboards, city light totems, luxury magazines, packaging die-lines, and 150MP gallery prints with live effective-DPI & viewing-distance metrics, CMYK TAC >300% & out-of-gamut heatmaps, crop-marked PNG, and signed Preflight PDF.",
+    "image": "/og/og-prepress-preflight.jpg",
+    "alt": "V10 300 DPI Large-Format and Pre-Press Preflight Studio"
+  },
+  {
+    "route": "apps/ux-audit-studio",
+    "title": "V10 · B2B UI/UX & Conversion Teardown Studio | 6-Pillar Scorecard & ROI Proposal PDF",
+    "description": "Interactive B2B website and app UX teardown studio with numbered friction pins, 6-pillar weighted conversion scorecard, live monthly revenue ROI simulator, and multi-page Executive UX Audit & Redesign Proposal Vector PDF.",
+    "image": "/og/og-ux-audit-studio.jpg",
+    "alt": "V10 B2B UI/UX and Conversion Teardown Studio"
   }
 ];
 
