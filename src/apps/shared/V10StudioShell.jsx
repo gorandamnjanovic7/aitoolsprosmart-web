@@ -110,7 +110,7 @@ export function V10StudioShell({
                   className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-14 sm:top-full sm:mt-2 z-[1000] w-auto sm:w-[660px] max-w-[94vw] max-h-[70vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#090b10] shadow-[0_30px_90px_rgba(0,0,0,0.96)] p-3 flex flex-col gap-2.5"
                 >
                   <div className="px-2 py-1 text-[10px] font-black uppercase tracking-widest text-zinc-400 flex items-center justify-between border-b border-white/10 pb-2">
-                    <span>V10 Enterprise Browser Suite (13 Studios)</span>
+                    <span>V10 Enterprise Browser Suite (19 Studios)</span>
                     <Link to="/apps" onClick={() => setSwitcherOpen(false)} className="text-emerald-400 hover:underline">
                       Open Suite Hub →
                     </Link>

@@ -76,6 +76,12 @@ export const VISUAL_THUMBS = {
   beforeAfterStudio: '/og/og-before-after-studio.webp',
   prepressPreflight: '/og/og-prepress-preflight.webp',
   uxAuditStudio: '/og/og-ux-audit-studio.webp',
+  scopeGatekeeper: '/og/og-scope-gatekeeper.webp',
+  onboardingValidator: '/og/og-onboarding-validator.webp',
+  retainerRoiStudio: '/og/og-retainer-roi-studio.webp',
+  ipClearanceDossier: '/og/og-ip-clearance-dossier.webp',
+  campaignLocalizer: '/og/og-campaign-localizer.webp',
+  sowProfitArchitect: '/og/og-sow-profit-architect.webp',
   agents: '/og/og-ai-agents.jpg',
   pdf: '/og/og-pdf-translator.webp?v=v10prism',
   qrMenu: '/QRMenuPromo.webp',
@@ -146,7 +152,13 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: 'My Vault — Purchased .ZIP Downloads & EULA Licenses', route: '/my-vault', price: 'Client Access' },
       { label: 'V10 Client Proofing Vault & Client Portal', route: '/apps/client-vault', price: 'Client Portal' },
       { label: 'V10 · 3D Product Studio (4K PBR Renders, 360° 60FPS Video & GLB)', route: '/apps/product-3d-studio', price: '$790 / $2,490' },
-      { label: 'V10 Enterprise Browser Apps Suite Hub (13 Live Studios)', route: '/apps', price: '$1,990 Suite' },
+      { label: 'V10 Enterprise Browser Apps Suite Hub (19 Live Studios)', route: '/apps', price: '$199/mo · $1,490/yr' },
+      { label: 'V10 · Scope Creep & Change-Order Gatekeeper (Revision Lock & Addendum PDF)', route: '/apps/scope-gatekeeper', price: '$490 / $1,890' },
+      { label: 'V10 · Smart Client Onboarding & Asset Validator (300 DPI, Alpha, HEX/CMYK & ZIP)', route: '/apps/onboarding-validator', price: '$490 / $1,890' },
+      { label: 'V10 · Executive Retainer ROI & CSV Report Studio (ROAS, Simulator & Boardroom PDF)', route: '/apps/retainer-roi-studio', price: '$490 / $1,890' },
+      { label: 'V10 · IP, AI-Metadata & Brand-Safety Clearance Dossier (SHA-256 & Sanitized ZIP)', route: '/apps/ip-clearance-dossier', price: '$590 / $1,990' },
+      { label: 'V10 · Multi-Market Campaign Localizer (16 Markets, Arabic RTL & 16-Banner ZIP)', route: '/apps/campaign-localizer', price: '$590 / $1,990' },
+      { label: 'V10 · Agency Profit Guard & SOW Contract Architect (40–75% Margin & SOW PDF)', route: '/apps/sow-profit-architect', price: '$590 / $1,990' },
       { label: 'V10 · 18-Format Ad Campaign Engine (Meta, LinkedIn, GDN, 4K CTV, DOOH ZIP)', route: '/apps/ad-campaign-engine', price: '$490 / $1,890' },
       { label: 'V10 · Executive Brand Book & Identity Guidelines Studio (WCAG & Vector PDF)', route: '/apps/brand-book-studio', price: '$490 / $1,890' },
       { label: 'V10 · Before / After Retouch & Revision Proofing Studio (Loupe, Diff & HTML)', route: '/apps/before-after-studio', price: '$390 / $1,690' },
@@ -579,14 +591,86 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'utility_apps_suite',
     categoryGroup: 'tools',
-    type: 'ENTERPRISE BROWSER SUITE • 13 LIVE APPS',
-    title: 'V10 Enterprise Browser Application Suite Hub',
-    specs: '13 Zero-Server Studios • Admin Master + White-Label Source Buyouts',
-    price: '$1,990 Suite Pro / $6,900 Source',
+    type: 'ENTERPRISE BROWSER SUITE • 19 LIVE APPS',
+    title: 'V10 Enterprise Browser Production & Agency Ops Suite Hub',
+    specs: '19 Zero-Server Studios • $199/mo Retainer or $1,490/yr White-Label Pass',
+    price: '$199/mo · $1,490/yr',
     route: '/apps',
     kitRoute: '/apps',
     image: VISUAL_THUMBS.appsSuite,
-    keywords: 'apps suite browser studio hub tools 13 studios /apps'
+    keywords: 'apps suite browser studio hub tools 19 studios agency ops retainer white label /apps'
+  },
+  {
+    id: 'utility_scope_gatekeeper',
+    categoryGroup: 'tools',
+    type: 'AGENCY OPS • CHANGE-ORDER GATEKEEPER',
+    title: 'V10 · Scope Creep & Change-Order Gatekeeper',
+    specs: 'Revision Token Lock • Rush Multipliers 1.0x–2.0x • Multi-Currency • Change-Order PDF',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/scope-gatekeeper',
+    kitRoute: '/apps/scope-gatekeeper',
+    image: VISUAL_THUMBS.scopeGatekeeper,
+    keywords: 'scope creep change order gatekeeper revision token lock rush multiplier addendum pdf /apps/scope-gatekeeper'
+  },
+  {
+    id: 'utility_onboarding_validator',
+    categoryGroup: 'tools',
+    type: 'AGENCY OPS • CLIENT ASSET VALIDATOR',
+    title: 'V10 · Smart Client Onboarding & Asset Validator',
+    specs: '300 DPI & Alpha Check • EXIF Scan • HEX/RGB/CMYK Extractor • Intake .ZIP & Cert PDF',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/onboarding-validator',
+    kitRoute: '/apps/onboarding-validator',
+    image: VISUAL_THUMBS.onboardingValidator,
+    keywords: 'client onboarding asset validator 300 dpi alpha transparency exif palette kickoff intake zip pdf /apps/onboarding-validator'
+  },
+  {
+    id: 'utility_retainer_roi_studio',
+    categoryGroup: 'tools',
+    type: 'AGENCY OPS • BOARDROOM RETAINER ROI',
+    title: 'V10 · Executive Retainer ROI & CSV Report Studio',
+    specs: 'Meta/Google/LinkedIn/Shopify CSV Parser • Blended ROAS • Scaling Simulator • Boardroom PDF',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/retainer-roi-studio',
+    kitRoute: '/apps/retainer-roi-studio',
+    image: VISUAL_THUMBS.retainerRoiStudio,
+    keywords: 'retainer roi csv report studio meta google linkedin shopify roas cpa ctr boardroom pdf /apps/retainer-roi-studio'
+  },
+  {
+    id: 'utility_ip_clearance_dossier',
+    categoryGroup: 'tools',
+    type: 'AGENCY OPS • SHA-256 IP CLEARANCE',
+    title: 'V10 · IP, AI-Metadata & Brand-Safety Clearance Dossier',
+    specs: 'EXIF/tEXt/iTXt AI Chunk Audit • Web Crypto SHA-256 • Clean sRGB Sanitizer • Signed PDF & ZIP',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/ip-clearance-dossier',
+    kitRoute: '/apps/ip-clearance-dossier',
+    image: VISUAL_THUMBS.ipClearanceDossier,
+    keywords: 'ip clearance dossier sha256 sha-256 exif ai metadata brand safety srgb sanitizer zip pdf /apps/ip-clearance-dossier'
+  },
+  {
+    id: 'utility_campaign_localizer',
+    categoryGroup: 'tools',
+    type: 'AGENCY OPS • 16-MARKET LOCALIZER',
+    title: 'V10 · Multi-Market Campaign Localizer & Layout Stress-Tester',
+    specs: '16 Global Markets • Arabic RTL • +30–45% Overflow Stress Meter • 16-Banner .ZIP & QA PDF',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/campaign-localizer',
+    kitRoute: '/apps/campaign-localizer',
+    image: VISUAL_THUMBS.campaignLocalizer,
+    keywords: 'multi market campaign localizer 16 markets rtl arabic overflow stress currency banner zip qa pdf /apps/campaign-localizer'
+  },
+  {
+    id: 'utility_sow_profit_architect',
+    categoryGroup: 'tools',
+    type: 'AGENCY OPS • PROFIT GUARD & SOW CONTRACT',
+    title: 'V10 · Agency Profit Guard & SOW Contract Architect',
+    specs: '40–75% Net Margin Calculator • IP/Rush Multipliers • 50/30/20 Milestones • Ready-to-Sign SOW PDF',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/sow-profit-architect',
+    kitRoute: '/apps/sow-profit-architect',
+    image: VISUAL_THUMBS.sowProfitArchitect,
+    keywords: 'agency profit guard sow contract architect margin calculator kill fee revision cap milestones pdf /apps/sow-profit-architect'
   },
   {
     id: 'utility_ad_campaign_engine',
@@ -779,6 +863,12 @@ function enrichCardThumbnail(asset) {
   if (hay.includes('before-after')) return VISUAL_THUMBS.beforeAfterStudio;
   if (hay.includes('prepress') || hay.includes('preflight')) return VISUAL_THUMBS.prepressPreflight;
   if (hay.includes('ux-audit') || hay.includes('teardown')) return VISUAL_THUMBS.uxAuditStudio;
+  if (hay.includes('scope-gatekeeper') || hay.includes('change-order')) return VISUAL_THUMBS.scopeGatekeeper;
+  if (hay.includes('onboarding-validator') || hay.includes('intake')) return VISUAL_THUMBS.onboardingValidator;
+  if (hay.includes('retainer-roi') || hay.includes('roas')) return VISUAL_THUMBS.retainerRoiStudio;
+  if (hay.includes('ip-clearance') || hay.includes('sha-256')) return VISUAL_THUMBS.ipClearanceDossier;
+  if (hay.includes('campaign-localizer') || hay.includes('16-market')) return VISUAL_THUMBS.campaignLocalizer;
+  if (hay.includes('sow-profit') || hay.includes('profit-guard')) return VISUAL_THUMBS.sowProfitArchitect;
   if (hay.includes('mockup-composer') || hay.includes('homography')) return VISUAL_THUMBS.mockupComposer;
   if (hay.includes('scroll-engine')) return VISUAL_THUMBS.scrollEngine;
   if (hay.includes('cleanroom')) return VISUAL_THUMBS.assetCleanroom;
@@ -796,7 +886,7 @@ function enrichCardThumbnail(asset) {
 function renderInteractiveMessageText(text, onNavigateAndClose) {
   if (!text) return null;
   const cleaned = sanitizeOfficialEmail(text);
-  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
+  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/scope-gatekeeper|scope-gatekeeper|apps\/onboarding-validator|onboarding-validator|apps\/retainer-roi-studio|retainer-roi-studio|apps\/ip-clearance-dossier|ip-clearance-dossier|apps\/campaign-localizer|campaign-localizer|apps\/sow-profit-architect|sow-profit-architect|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
 
   const parts = cleaned.split(tokenRegex);
 

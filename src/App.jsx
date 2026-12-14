@@ -149,6 +149,12 @@ const BrandBookStudioApp = React.lazy(() => import('./apps/v10-brand-book-studio
 const BeforeAfterProofingApp = React.lazy(() => import('./apps/v10-before-after-studio/App'));
 const PrepressPreflightApp = React.lazy(() => import('./apps/v10-prepress-preflight/App'));
 const UxAuditTeardownApp = React.lazy(() => import('./apps/v10-ux-audit-studio/App'));
+const ScopeGatekeeperApp = React.lazy(() => import('./apps/v10-scope-gatekeeper/App'));
+const OnboardingValidatorApp = React.lazy(() => import('./apps/v10-onboarding-validator/App'));
+const RetainerRoiReportApp = React.lazy(() => import('./apps/v10-retainer-roi-studio/App'));
+const IpClearanceDossierApp = React.lazy(() => import('./apps/v10-ip-clearance-dossier/App'));
+const CampaignLocalizerApp = React.lazy(() => import('./apps/v10-campaign-localizer/App'));
+const SowProfitArchitectApp = React.lazy(() => import('./apps/v10-sow-profit-architect/App'));
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
@@ -954,6 +960,36 @@ export default function App() {
       <UxAuditTeardownApp />
     </React.Suspense>
   );
+  const scopeGatekeeperStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Scope Creep &amp; Change-Order Gatekeeper…</div>}>
+      <ScopeGatekeeperApp />
+    </React.Suspense>
+  );
+  const onboardingValidatorStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Client Onboarding &amp; Asset Validator…</div>}>
+      <OnboardingValidatorApp />
+    </React.Suspense>
+  );
+  const retainerRoiStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Executive Retainer ROI Studio…</div>}>
+      <RetainerRoiReportApp />
+    </React.Suspense>
+  );
+  const ipClearanceStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading IP &amp; Brand-Safety Clearance Dossier…</div>}>
+      <IpClearanceDossierApp />
+    </React.Suspense>
+  );
+  const campaignLocalizerStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading 16-Market Campaign Localizer…</div>}>
+      <CampaignLocalizerApp />
+    </React.Suspense>
+  );
+  const sowProfitArchitectStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Agency Profit Guard &amp; SOW Architect…</div>}>
+      <SowProfitArchitectApp />
+    </React.Suspense>
+  );
   return (
     <HelmetProvider>
       <Router>
@@ -983,6 +1019,18 @@ export default function App() {
           <Route path="/prepress-preflight" element={prepressPreflight} />
           <Route path="/apps/ux-audit-studio" element={uxAuditStudio} />
           <Route path="/ux-audit-studio" element={uxAuditStudio} />
+          <Route path="/apps/scope-gatekeeper" element={scopeGatekeeperStudio} />
+          <Route path="/scope-gatekeeper" element={scopeGatekeeperStudio} />
+          <Route path="/apps/onboarding-validator" element={onboardingValidatorStudio} />
+          <Route path="/onboarding-validator" element={onboardingValidatorStudio} />
+          <Route path="/apps/retainer-roi-studio" element={retainerRoiStudio} />
+          <Route path="/retainer-roi-studio" element={retainerRoiStudio} />
+          <Route path="/apps/ip-clearance-dossier" element={ipClearanceStudio} />
+          <Route path="/ip-clearance-dossier" element={ipClearanceStudio} />
+          <Route path="/apps/campaign-localizer" element={campaignLocalizerStudio} />
+          <Route path="/campaign-localizer" element={campaignLocalizerStudio} />
+          <Route path="/apps/sow-profit-architect" element={sowProfitArchitectStudio} />
+          <Route path="/sow-profit-architect" element={sowProfitArchitectStudio} />
           <Route path="*" element={<Platform />} />
         </Routes>
       </Router>

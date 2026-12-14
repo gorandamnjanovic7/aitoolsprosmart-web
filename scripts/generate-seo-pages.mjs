@@ -81,8 +81,8 @@ const pages = [
   },
   {
     "route": "apps",
-    "title": "V10 Enterprise Browser Applications Suite | 13 Zero-Server B2B Studios",
-    "description": "Launch 13 zero-server browser-native B2B studios: 18-Format Ad Campaign Engine, Brand Book Studio, Before/After Proofing, 300 DPI Pre-Press Preflight, B2B UX Teardown, Billboard Perspective Mockup Studio, 60FPS Scroll-Website Builder, Studio Cleanroom, Michelin Culinary Studio, Proposal & ROI Studio, 3D Product Studio, Client Vault & Neural PDF Translator.",
+    "title": "V10 Enterprise Browser Applications Suite | 19 Zero-Server B2B Studios",
+    "description": "Launch 19 zero-server browser-native B2B production & agency ops studios: Scope Creep Gatekeeper, Smart Client Onboarding Validator, Executive Retainer ROI Studio, IP Clearance Dossier, 16-Market Campaign Localizer, Agency Profit Guard & SOW Architect, 18-Format Ad Campaign Engine, Brand Book Studio, Before/After Proofing, 300 DPI Pre-Press Preflight, B2B UX Teardown, 3D Product Studio & Neural PDF Translator.",
     "image": "/og/og-apps-suite.jpg",
     "alt": "V10 Enterprise Browser Application Suite hub"
   },
@@ -155,6 +155,48 @@ const pages = [
     "description": "Interactive B2B website and app UX teardown studio with numbered friction pins, 6-pillar weighted conversion scorecard, live monthly revenue ROI simulator, and multi-page Executive UX Audit & Redesign Proposal Vector PDF.",
     "image": "/og/og-ux-audit-studio.jpg",
     "alt": "V10 B2B UI/UX and Conversion Teardown Studio"
+  },
+  {
+    "route": "apps/scope-gatekeeper",
+    "title": "V10 · Scope Creep & Change-Order Gatekeeper | Revision Token Lock & Addendum PDF",
+    "description": "Enforce contracted revision caps with a visual Revision Token Tracker, Out-of-Scope Lock, Rush Turnaround Multipliers (1.0x-2.0x), multi-currency pricing, and formal Change-Order Addendum Vector PDF export.",
+    "image": "/og/og-scope-gatekeeper.jpg",
+    "alt": "V10 Scope Creep and Change-Order Gatekeeper monolith visual"
+  },
+  {
+    "route": "apps/onboarding-validator",
+    "title": "V10 · Smart Client Onboarding & Asset Validator | 300 DPI, Alpha, HEX/CMYK & Intake ZIP",
+    "description": "Inspect client brand assets live in-browser for 300 DPI print readiness, alpha transparency, aspect ratio, and EXIF metadata, extract dominant HEX/RGB/CMYK palettes, and export Validated Intake .ZIP + Audit Certificate PDF.",
+    "image": "/og/og-onboarding-validator.jpg",
+    "alt": "V10 Smart Client Onboarding and Asset Validator optical scanner visual"
+  },
+  {
+    "route": "apps/retainer-roi-studio",
+    "title": "V10 · Executive Retainer ROI & CSV Report Studio | Blended ROAS & Boardroom Vector PDF",
+    "description": "Parse Meta, Google, LinkedIn, and Shopify CSV exports privately in the browser with live Blended ROAS, CPA/CPL, CTR, Top Creative Winners, Next-Month Scaling Simulator, and White-Label Boardroom Vector PDF export.",
+    "image": "/og/og-retainer-roi-studio.jpg",
+    "alt": "V10 Executive Retainer ROI and CSV Report Studio financial sculpture visual"
+  },
+  {
+    "route": "apps/ip-clearance-dossier",
+    "title": "V10 · IP, AI-Metadata & Brand-Safety Clearance Dossier | Web Crypto SHA-256 & Clean ZIP",
+    "description": "Audit campaign files for residual EXIF, PNG tEXt/iTXt, and AI workflow chunks, compute real Web Crypto SHA-256 hashes, sanitize to clean sRGB, and export Signed Commercial IP Clearance Dossier PDF + Sanitized Master .ZIP.",
+    "image": "/og/og-ip-clearance-dossier.jpg",
+    "alt": "V10 IP, AI-Metadata and Brand-Safety Clearance Dossier vault seal visual"
+  },
+  {
+    "route": "apps/campaign-localizer",
+    "title": "V10 · Multi-Market Campaign Localizer & Layout Stress-Tester | 16 Markets & Arabic RTL",
+    "description": "Render and stress-test global luxury campaigns across 16 markets including Arabic RTL, detect +30%-45% German/French/Polish typography overflow, format local currencies, and export 16-Market Banner .ZIP + Localization QA PDF.",
+    "image": "/og/og-campaign-localizer.jpg",
+    "alt": "V10 Multi-Market Campaign Localizer global orbital gallery visual"
+  },
+  {
+    "route": "apps/sow-profit-architect",
+    "title": "V10 · Agency Profit Guard & SOW Contract Architect | 40-75% Margin & Ready-to-Sign SOW PDF",
+    "description": "Protect true agency net profit margins across team roles and overhead, apply Rush/IP/Exclusivity multipliers, set 50/30/20 milestones and protective legal clauses, and export a multi-page Ready-to-Sign SOW Vector PDF.",
+    "image": "/og/og-sow-profit-architect.jpg",
+    "alt": "V10 Agency Profit Guard and SOW Contract Architect drafting scale visual"
   }
 ];
 

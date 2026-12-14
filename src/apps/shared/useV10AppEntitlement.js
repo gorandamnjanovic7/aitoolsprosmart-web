@@ -56,7 +56,15 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
     const { uid: activeUid, isAdmin: adminFlag } = session;
     if (!activeUid || adminFlag) return undefined;
 
-    const allIds = [...new Set([...packageIds, 'v10-enterprise-apps-suite-pro', 'v10-enterprise-apps-suite-whitelabel'])];
+    const allIds = [
+      ...new Set([
+        ...packageIds,
+        'v10-enterprise-apps-suite-pro',
+        'v10-enterprise-apps-suite-whitelabel',
+        'v10-agency-retainer-monthly',
+        'v10-agency-whitelabel-annual',
+      ]),
+    ];
     const sources = ['license', ...ORDER_COLLECTIONS];
     const grants = new Map();
     let disposed = false;

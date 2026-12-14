@@ -1,50 +1,88 @@
 import {
-  BookOpen, Box, Briefcase, FileText, Film, Grid3X3, Layers,
-  Megaphone, Printer, SlidersHorizontal, Target, Utensils, Vault, Wand2
+  BarChart3, BookOpen, Box, Briefcase, FileSignature, FileText, Film,
+  Fingerprint, Globe2, Grid3X3, Layers, Lock, Megaphone, Printer,
+  ScanSearch, SlidersHorizontal, Target, Utensils, Vault, Wand2
 } from 'lucide-react';
 
 export const APPS_MENU_ITEMS = [
   {
     title: 'All V10 Browser Apps (Suite Hub)',
-    subtitle: '13 zero-server B2B studios & white-label buyouts',
+    subtitle: '19 zero-server B2B production & agency ops studios',
     path: '/apps',
     icon: Grid3X3,
-    badge: '13 LIVE',
+    badge: '19 LIVE',
+  },
+  {
+    title: 'V10 · Scope Creep & Change-Order Gatekeeper',
+    subtitle: 'Revision token lock, rush multipliers & Change-Order PDF',
+    path: '/apps/scope-gatekeeper',
+    icon: Lock,
+    badge: 'OPS',
+  },
+  {
+    title: 'V10 · Smart Client Onboarding & Asset Validator',
+    subtitle: '300 DPI/alpha/EXIF gate, brand HEX/CMYK & Intake ZIP/PDF',
+    path: '/apps/onboarding-validator',
+    icon: ScanSearch,
+    badge: 'OPS',
+  },
+  {
+    title: 'V10 · Executive Retainer ROI & CSV Report Studio',
+    subtitle: 'Meta/Google/Shopify CSV parser, ROAS & Boardroom PDF',
+    path: '/apps/retainer-roi-studio',
+    icon: BarChart3,
+    badge: 'OPS',
+  },
+  {
+    title: 'V10 · IP, AI-Metadata & Brand-Safety Clearance',
+    subtitle: 'EXIF/tEXt/iTXt scan, Web Crypto SHA-256 & Sanitized ZIP',
+    path: '/apps/ip-clearance-dossier',
+    icon: Fingerprint,
+    badge: 'OPS',
+  },
+  {
+    title: 'V10 · Multi-Market Campaign Localizer (16 Markets)',
+    subtitle: '16-region preview, Arabic RTL, overflow stress & 16-Banner ZIP',
+    path: '/apps/campaign-localizer',
+    icon: Globe2,
+    badge: 'OPS',
+  },
+  {
+    title: 'V10 · Agency Profit Guard & SOW Contract Architect',
+    subtitle: '40–75% net margin guard, IP/rush multipliers & SOW PDF',
+    path: '/apps/sow-profit-architect',
+    icon: FileSignature,
+    badge: 'OPS',
   },
   {
     title: 'V10 · 18-Format Ad Campaign Engine',
     subtitle: 'Meta, LinkedIn, Google, YouTube 4K, DOOH & 1-click ZIP',
     path: '/apps/ad-campaign-engine',
     icon: Megaphone,
-    badge: 'NEW',
   },
   {
     title: 'V10 · Executive Brand Book Studio',
     subtitle: 'WCAG 2.1 matrix, HEX/CMYK/PMS, plaques & Vector PDF',
     path: '/apps/brand-book-studio',
     icon: BookOpen,
-    badge: 'NEW',
   },
   {
     title: 'V10 · Before / After Proofing Studio',
     subtitle: 'Split curtain, 2x/4x loupe, diff heatmap & HTML embed',
     path: '/apps/before-after-studio',
     icon: SlidersHorizontal,
-    badge: 'NEW',
   },
   {
     title: 'V10 · 300 DPI Pre-Press Preflight',
     subtitle: 'Effective DPI, CMYK TAC >300%, crop marks & Cert PDF',
     path: '/apps/prepress-preflight',
     icon: Printer,
-    badge: 'NEW',
   },
   {
     title: 'V10 · B2B UI/UX & Conversion Teardown',
     subtitle: 'UX pins, 6-pillar scorecard, ROI simulator & Proposal PDF',
     path: '/apps/ux-audit-studio',
     icon: Target,
-    badge: 'NEW',
   },
   {
     title: 'V10 · Billboard & Perspective Mockup Studio',
