@@ -17,7 +17,7 @@ import * as data from './data';
 import navBg from './navbar-bg.webp';
 
 import { trackV8Action } from './utils/analytics';
-import { APPS_MENU_ITEMS } from './apps/appsRegistry';
+import { APPS_REGISTRY } from './apps/appsRegistry';
 
 // ============================================================================
 // 10 RAZDVOJENIH HIGH-TICKET TURNKEY BRAND PAKETA (6 LIVE + 4 SOON VAULTS)
@@ -128,141 +128,66 @@ const TURNKEY_KITS_MENU = [
 const LIVE_KITS_COUNT = TURNKEY_KITS_MENU.filter((k) => k.status === 'LIVE').length;
 const SOON_KITS_COUNT = TURNKEY_KITS_MENU.filter((k) => k.status !== 'LIVE').length;
 
-const AppsDropdown = ({ mobile = false, onNavigate }) => {
-  const [openBy, setOpenBy] = useState(null);
-  const trigger = React.useRef(null);
-  const isOpen = openBy !== null;
-  const menuId = mobile ? 'mobile-apps-menu' : 'desktop-apps-menu';
+const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 
-  const hubItem = APPS_MENU_ITEMS.find((item) => item.path === '/apps');
-  const appItems = APPS_MENU_ITEMS.filter((item) => item.path !== '/apps');
-
-  const handleSelect = () => {
-    setOpenBy(null);
-    onNavigate();
-  };
+const AppsDirectNavLink = ({ mobile = false, active = false, onNavigate }) => {
+  if (mobile) {
+    return (
+      <Link
+        to="/apps"
+        data-v8-apps-link="mobile"
+        onClick={onNavigate}
+        className={`flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl active:scale-95 transition-all w-full min-w-0 cursor-pointer border-2 ${
+          active
+            ? 'bg-emerald-500 border-emerald-200 text-black shadow-[0_0_24px_rgba(16,185,129,0.55)]'
+            : 'bg-emerald-950/35 border-emerald-500/70 text-emerald-300 hover:bg-emerald-500 hover:text-black shadow-[0_0_18px_rgba(16,185,129,0.28)]'
+        }`}
+      >
+        <span className={`p-2.5 sm:p-3 rounded-xl shrink-0 ${active ? 'bg-black/15 text-black' : 'bg-emerald-500/20 text-emerald-400'}`}>
+          <Grid3X3 className="w-5 h-5 sm:w-6 sm:h-6" />
+        </span>
+        <span className="flex flex-col text-left min-w-0 flex-1">
+          <span className={`text-[12px] sm:text-[14px] font-black uppercase tracking-widest truncate ${active ? 'text-black' : 'text-white'}`}>
+            APPS STUDIO HUB
+          </span>
+          <span className={`text-[9px] sm:text-[10px] font-bold uppercase truncate ${active ? 'text-black/75' : 'text-emerald-300/90'}`}>
+            {LIVE_APPS_COUNT} Live Zero-Server B2B Studios
+          </span>
+        </span>
+        <span
+          data-v8-apps-count={LIVE_APPS_COUNT}
+          className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+            active ? 'bg-black text-emerald-300' : 'bg-emerald-400 text-black'
+          }`}
+        >
+          {LIVE_APPS_COUNT}
+        </span>
+      </Link>
+    );
+  }
 
   return (
-    <div
-      className={mobile ? 'flex flex-col gap-2 w-full min-w-0' : 'relative shrink-0'}
-      onPointerEnter={(event) => {
-        if (!mobile && event.pointerType === 'mouse') setOpenBy('hover');
-      }}
-      onPointerLeave={(event) => {
-        if (!mobile && event.pointerType === 'mouse') setOpenBy(null);
-      }}
-      onBlur={(event) => {
-        if (!mobile && !event.currentTarget.contains(event.relatedTarget)) setOpenBy(null);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && isOpen) {
-          event.stopPropagation();
-          setOpenBy(null);
-          trigger.current.focus();
-        }
-      }}
+    <Link
+      to="/apps"
+      data-v8-apps-link="desktop"
+      onClick={onNavigate}
+      className={`shrink-0 min-w-max flex items-center gap-1.5 px-2 2xl:px-2.5 py-1.5 2xl:py-2 rounded-full border-2 font-black text-[9px] 2xl:text-[10px] transition-all duration-150 whitespace-nowrap cursor-pointer ${
+        active
+          ? 'bg-emerald-400 border-emerald-200 text-black shadow-[0_0_24px_rgba(16,185,129,0.7)] scale-105'
+          : 'bg-emerald-950/60 border-emerald-500 text-emerald-300 hover:bg-emerald-500 hover:text-black hover:scale-105 shadow-[0_0_15px_rgba(16,185,129,0.32)] hover:shadow-[0_0_25px_rgba(16,185,129,0.65)]'
+      }`}
     >
-      <button
-        ref={trigger}
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls={menuId}
-        onClick={() => setOpenBy((prev) => prev === 'click' ? null : 'click')}
-        className={mobile
-          ? 'flex items-center gap-3 sm:gap-4 bg-emerald-950/20 border border-emerald-500/40 p-3 sm:p-4 rounded-2xl active:scale-95 transition-all w-full min-w-0 cursor-pointer text-emerald-400 font-black text-[12px] sm:text-[14px]'
-          : 'shrink-0 min-w-max flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 2xl:py-2 rounded-full bg-emerald-950/50 border-2 border-emerald-500 text-emerald-400 font-black text-[9px] 2xl:text-[10px] hover:bg-emerald-500 hover:text-white transition-colors duration-150 shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.6)] whitespace-nowrap cursor-pointer'}
+      <Grid3X3 className="w-3.5 h-3.5 shrink-0" />
+      <span className="shrink-0 whitespace-nowrap tracking-wider 2xl:tracking-widest">APPS</span>
+      <span
+        data-v8-apps-count={LIVE_APPS_COUNT}
+        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-black leading-none ${
+          active ? 'bg-black text-emerald-300' : 'bg-emerald-400 text-black'
+        }`}
       >
-        <span className={mobile ? 'bg-emerald-500/15 p-2.5 sm:p-3 rounded-xl shrink-0' : 'shrink-0'}>
-          <Grid3X3 className={mobile ? 'w-5 h-5 sm:w-6 sm:h-6' : 'w-3.5 h-3.5'} />
-        </span>
-        <span className="shrink-0 whitespace-nowrap tracking-wider 2xl:tracking-widest">APPS</span>
-        <ChevronDown className={`shrink-0 transition-transform duration-300 ${mobile ? 'w-5 h-5 ml-auto' : 'w-3 h-3'} ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
-
-      <div
-        id={menuId}
-        className={mobile
-          ? (isOpen ? 'pl-3 border-l-2 border-emerald-500/40 ml-2' : 'hidden')
-          : `absolute top-full right-0 pt-3.5 transition-all duration-300 z-[9999] ${isOpen ? 'pointer-events-auto opacity-100 translate-y-0 visible' : 'pointer-events-none opacity-0 translate-y-4 invisible'}`}
-      >
-        <div
-          style={mobile ? undefined : { backgroundColor: '#090b10' }}
-          className={mobile
-            ? 'flex flex-col gap-2'
-            : 'bg-[#090b10] border border-white/15 border-t-2 border-t-emerald-500 border-b-emerald-500/40 rounded-2xl p-3 w-[680px] max-w-[92vw] max-h-[66vh] overflow-y-auto shadow-[0_30px_70px_rgba(0,0,0,0.96)] flex flex-col gap-2 relative'}
-        >
-          {!mobile && <div className="absolute -top-12 -right-12 w-44 h-44 bg-emerald-500/15 rounded-full blur-[55px] pointer-events-none" />}
-
-          {/* Full-width Suite Hub Top Banner */}
-          {hubItem && (() => {
-            const HubIcon = hubItem.icon;
-            return (
-              <Link
-                to={hubItem.path}
-                onClick={handleSelect}
-                className={mobile
-                  ? 'flex items-center gap-3 bg-emerald-500/15 border border-emerald-400/40 p-3 rounded-xl active:scale-95 transition-transform w-full min-w-0'
-                  : 'flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-amber-500/10 hover:from-emerald-500/25 hover:to-amber-500/20 border border-emerald-400/40 hover:border-emerald-300 transition-all group/hub relative z-10'}
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  <span className="bg-emerald-400 text-black p-2 rounded-lg shrink-0 shadow-[0_0_12px_rgba(52,211,153,0.4)]">
-                    <HubIcon className="w-4 h-4" />
-                  </span>
-                  <span className="flex flex-col text-left min-w-0">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300 group-hover/hub:text-white transition-colors truncate">
-                      {hubItem.title}
-                    </span>
-                    <span className="text-[10px] font-medium text-zinc-300 normal-case tracking-normal truncate">
-                      {hubItem.subtitle}
-                    </span>
-                  </span>
-                </span>
-                {hubItem.badge && (
-                  <span className="shrink-0 rounded-md bg-emerald-400 px-2 py-0.5 text-[9px] font-black tracking-wider text-black uppercase">
-                    {hubItem.badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })()}
-
-          {/* 2-Column Mega-Dropdown App Grid */}
-          <div className={mobile ? 'flex flex-col gap-2' : 'grid grid-cols-1 sm:grid-cols-2 gap-2 relative z-10'}>
-            {appItems.map(({ title, subtitle, path, icon: Icon, badge }) => (
-              <Link
-                key={path}
-                to={path}
-                onClick={handleSelect}
-                className={mobile
-                  ? 'flex items-center gap-3 bg-zinc-900/70 border border-white/10 p-3 rounded-xl active:scale-95 transition-transform w-full min-w-0'
-                  : 'flex items-start gap-3 px-3 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] transition-all group/item relative z-10 border border-white/[0.07] hover:border-emerald-500/50'}
-              >
-                <span className={mobile ? 'shrink-0' : 'bg-emerald-500/15 p-2 rounded-lg group-hover/item:bg-emerald-500/30 transition-colors shrink-0 mt-0.5'}>
-                  <Icon className={mobile ? 'w-4 h-4 text-emerald-400' : 'w-4 h-4 text-emerald-400 transition-transform group-hover/item:scale-110'} />
-                </span>
-                <span className="flex flex-col text-left min-w-0 flex-1">
-                  <span className="flex items-center justify-between gap-1.5">
-                    <span className="text-[10.5px] font-black uppercase tracking-wide text-white group-hover/item:text-emerald-300 transition-colors truncate">
-                      {title.replace(/^V10 · /, '')}
-                    </span>
-                    {badge && (
-                      <span className="shrink-0 rounded bg-emerald-400 px-1.5 py-0.5 text-[8px] font-black tracking-wider text-black">
-                        {badge}
-                      </span>
-                    )}
-                  </span>
-                  {subtitle && (
-                    <span className="text-[9.5px] font-medium text-zinc-400 normal-case tracking-normal leading-snug mt-0.5 line-clamp-2">
-                      {subtitle}
-                    </span>
-                  )}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+        {LIVE_APPS_COUNT}
+      </span>
+    </Link>
   );
 };
 
@@ -285,6 +210,7 @@ const V8Navbar = ({ handleHomeClick }) => {
     currentUserEmail === "info@aitoolsprosmart.com";
   const isVIP = isAdmin || isVIPInDB;
   const isOnVideoAds = location.pathname === '/video-ads' || location.pathname === '/motion-ads';
+  const isOnApps = location.pathname === '/apps' || location.pathname.startsWith('/apps/');
 
   useEffect(() => {
     let unsubTrial = null;
@@ -735,7 +661,7 @@ const V8Navbar = ({ handleHomeClick }) => {
               </div>
             </div>
 
-            <AppsDropdown onNavigate={() => window.scrollTo(0, 0)} />
+            <AppsDirectNavLink active={isOnApps} onNavigate={() => window.scrollTo(0, 0)} />
           </div>
 
           {/* AUTH SYSTEM */}
@@ -1164,7 +1090,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                     )}
                   </div>
 
-                  <AppsDropdown mobile onNavigate={handleMobileLinkClick} />
+                  <AppsDirectNavLink mobile active={isOnApps} onNavigate={handleMobileLinkClick} />
                   
                 </div>
 

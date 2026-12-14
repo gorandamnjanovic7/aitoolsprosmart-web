@@ -13,6 +13,9 @@ import {
   Play, Layers, Briefcase
 } from 'lucide-react';
 import { EMBEDDED_ARIA_AVATAR_DATA_URI } from './ariaAvatarData';
+import { APPS_REGISTRY } from '../apps/appsRegistry';
+
+const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 
 const OFFICIAL_EMAIL = 'info@aitoolsprosmart.com';
 const OFFICIAL_WHATSAPP = 'https://wa.me/381648201496';
@@ -152,7 +155,7 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: 'My Vault — Purchased .ZIP Downloads & EULA Licenses', route: '/my-vault', price: 'Client Access' },
       { label: 'V10 Client Proofing Vault & Client Portal', route: '/apps/client-vault', price: 'Client Portal' },
       { label: 'V10 · 3D Product Studio (4K PBR Renders, 360° 60FPS Video & GLB)', route: '/apps/product-3d-studio', price: '$790 / $2,490' },
-      { label: 'V10 Enterprise Browser Apps Suite Hub (19 Live Studios)', route: '/apps', price: '$199/mo · $1,490/yr' },
+      { label: `V10 Enterprise Browser Apps Suite Hub (${LIVE_APPS_COUNT} Live Studios)`, route: '/apps', price: '$199/mo · $1,490/yr' },
       { label: 'V10 · Scope Creep & Change-Order Gatekeeper (Revision Lock & Addendum PDF)', route: '/apps/scope-gatekeeper', price: '$490 / $1,890' },
       { label: 'V10 · Smart Client Onboarding & Asset Validator (300 DPI, Alpha, HEX/CMYK & ZIP)', route: '/apps/onboarding-validator', price: '$490 / $1,890' },
       { label: 'V10 · Executive Retainer ROI & CSV Report Studio (ROAS, Simulator & Boardroom PDF)', route: '/apps/retainer-roi-studio', price: '$490 / $1,890' },
@@ -591,14 +594,14 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'utility_apps_suite',
     categoryGroup: 'tools',
-    type: 'ENTERPRISE BROWSER SUITE • 19 LIVE APPS',
+    type: `ENTERPRISE BROWSER SUITE • ${LIVE_APPS_COUNT} LIVE APPS`,
     title: 'V10 Enterprise Browser Production & Agency Ops Suite Hub',
-    specs: '19 Zero-Server Studios • $199/mo Retainer or $1,490/yr White-Label Pass',
+    specs: `${LIVE_APPS_COUNT} Zero-Server Studios • $199/mo Retainer or $1,490/yr White-Label Pass`,
     price: '$199/mo · $1,490/yr',
     route: '/apps',
     kitRoute: '/apps',
     image: VISUAL_THUMBS.appsSuite,
-    keywords: 'apps suite browser studio hub tools 19 studios agency ops retainer white label /apps'
+    keywords: `apps suite browser studio hub tools ${LIVE_APPS_COUNT} studios agency ops retainer white label /apps`
   },
   {
     id: 'utility_scope_gatekeeper',

@@ -731,7 +731,7 @@ const V8Stock2Base = () => {
         <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-stock-vault-2.jpg" />
       </Helmet>
 
-      <div className="relative z-10 pt-28 px-4 sm:px-6 max-w-[1600px] mx-auto">
+      <div className="relative z-10 pt-28 sm:pt-32 md:pt-36 px-4 sm:px-6 max-w-[1600px] mx-auto">
 
         {/* 0. GORNJA TRAKA SA 3 TABA KOJA OTVARAJU PLAVI INFORMATIVNI MODAL */}
         <V10TopVaultNavigatorBar
@@ -746,7 +746,7 @@ const V8Stock2Base = () => {
         />
 
         {/* 1. HERO SEKCIJA */}
-        <div className="rounded-[2.25rem] bg-[#121722] border border-[#C5A059]/30 shadow-[0_25px_70px_rgba(0,0,0,0.65)] p-8 md:p-14 mb-8 text-center relative overflow-hidden">
+        <div className="rounded-[2.25rem] bg-[#121722] border border-[#C5A059]/30 shadow-[0_25px_70px_rgba(0,0,0,0.65)] pt-10 px-6 pb-8 sm:pt-12 sm:px-8 md:pt-16 md:px-14 md:pb-14 mb-8 text-center relative overflow-hidden scroll-mt-36">
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#C5A059] to-transparent" />
           <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-[#1A2130] border border-[#C5A059]/40 text-[#F3E5AB] text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.22em] mb-6">
             <span>100% IP-Safe Unbranded Commercial Archive</span>
@@ -762,7 +762,7 @@ const V8Stock2Base = () => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
-                <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} className={`px-3.5 py-3 sm:px-4 sm:py-3 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer border ${isActive ? 'bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] border-[#F3E5AB] shadow-[0_10px_28px_rgba(197,160,89,0.28)] scale-[1.02]' : 'bg-[#171E2C] text-slate-200 border-white/10 hover:bg-[#1E2738] hover:border-[#C5A059]/50 hover:text-white'}`}>
+                <button key={tab.id} type="button" onClick={() => { setActiveTab(tab.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`px-3.5 py-3 sm:px-4 sm:py-3 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer border ${isActive ? 'bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] border-[#F3E5AB] shadow-[0_10px_28px_rgba(197,160,89,0.28)] scale-[1.02]' : 'bg-[#171E2C] text-slate-200 border-white/10 hover:bg-[#1E2738] hover:border-[#C5A059]/50 hover:text-white'}`}>
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#0B0E14]' : 'text-[#C5A059]'}`} />
                   <span>{tab.shortLabel}</span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${isActive ? 'bg-[#0B0E14] text-[#F3E5AB]' : 'bg-[#0B0E14]/70 text-[#C5A059]'}`}>{getCountForTab(tab.id)}</span>
