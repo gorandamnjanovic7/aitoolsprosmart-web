@@ -1,79 +1,144 @@
 /**
  * V10 Perspective & Curved-Billboard Homography Compositor Engine
  * Pure HTML5 Canvas 2D projective homography + subdivided triangle mesh warp +
- * cylindrical/arch curve displacement + glass reflection & ambient occlusion.
+ * Horizontal & Vertical Bezier Arch/Cylinder Warp + Glass Specular Sheen & Ambient Occlusion.
  */
 
+const BILLBOARD_DEFAULTS = {
+  curve: 0.04,
+  curveV: 0,
+  blendMode: 'source-over',
+  opacity: 0.96,
+  glassReflection: 0.16,
+  reflectionAngle: 28,
+  ambientShadow: 0.28,
+  brightness: 100,
+  contrast: 104,
+  saturation: 100,
+  warmth: 0,
+  blur: 0,
+};
+
+const GLASS_DEFAULTS = {
+  curve: 0,
+  curveV: 0,
+  blendMode: 'source-over',
+  opacity: 0.88,
+  glassReflection: 0.54,
+  reflectionAngle: 32,
+  ambientShadow: 0.22,
+  brightness: 104,
+  contrast: 108,
+  saturation: 105,
+  warmth: 0,
+  blur: 0,
+};
+
+const WALL_DEFAULTS = {
+  curve: 0,
+  curveV: 0,
+  blendMode: 'multiply',
+  opacity: 0.92,
+  glassReflection: 0.08,
+  reflectionAngle: 35,
+  ambientShadow: 0.36,
+  brightness: 98,
+  contrast: 106,
+  saturation: 96,
+  warmth: 4,
+  blur: 0,
+};
+
+const DISPLAY_DEFAULTS = {
+  curve: 0.02,
+  curveV: 0,
+  blendMode: 'screen',
+  opacity: 0.95,
+  glassReflection: 0.34,
+  reflectionAngle: 24,
+  ambientShadow: 0.18,
+  brightness: 106,
+  contrast: 108,
+  saturation: 108,
+  warmth: 0,
+  blur: 0,
+};
+
+const Q_WIDE = [
+  { x: 0.16, y: 0.16 },
+  { x: 0.84, y: 0.19 },
+  { x: 0.84, y: 0.64 },
+  { x: 0.16, y: 0.67 },
+];
+const Q_CENTER = [
+  { x: 0.22, y: 0.19 },
+  { x: 0.78, y: 0.19 },
+  { x: 0.78, y: 0.71 },
+  { x: 0.22, y: 0.71 },
+];
+const Q_PLAQUE = [
+  { x: 0.25, y: 0.22 },
+  { x: 0.75, y: 0.22 },
+  { x: 0.75, y: 0.72 },
+  { x: 0.25, y: 0.72 },
+];
+const Q_TALL = [
+  { x: 0.27, y: 0.12 },
+  { x: 0.73, y: 0.14 },
+  { x: 0.73, y: 0.84 },
+  { x: 0.27, y: 0.86 },
+];
+
+export const SURFACE_CATEGORIES = [
+  'All',
+  'Architectural Billboards',
+  'Executive Glass Plaques',
+  'Luxury Walls & Galleries',
+  'Urban & Digital Displays',
+];
+
 export const SURFACE_PRESETS = [
-  {
-    id: 'billboard',
-    name: 'Urban Highway Billboard',
-    category: 'OOH · 150MP',
-    src: '/bilboard.webp',
-    corners: [
-      { x: 0.16, y: 0.16 },
-      { x: 0.84, y: 0.19 },
-      { x: 0.84, y: 0.64 },
-      { x: 0.16, y: 0.67 },
-    ],
-    defaults: {
-      curve: 0.04,
-      blendMode: 'source-over',
-      opacity: 0.96,
-      glassReflection: 0.18,
-      reflectionAngle: 28,
-      ambientShadow: 0.28,
-      brightness: 100,
-      contrast: 104,
-      saturation: 100,
-    },
-  },
-  {
-    id: 'wall',
-    name: 'Executive Architectural Wall',
-    category: 'Signage · Interior',
-    src: '/wall_1.webp',
-    corners: [
-      { x: 0.24, y: 0.2 },
-      { x: 0.76, y: 0.2 },
-      { x: 0.76, y: 0.7 },
-      { x: 0.24, y: 0.7 },
-    ],
-    defaults: {
-      curve: 0,
-      blendMode: 'multiply',
-      opacity: 0.92,
-      glassReflection: 0.08,
-      reflectionAngle: 35,
-      ambientShadow: 0.36,
-      brightness: 98,
-      contrast: 106,
-      saturation: 96,
-    },
-  },
-  {
-    id: 'glass',
-    name: '3D Glass Executive Plaque',
-    category: 'Glass · Specular',
-    src: '/glass_1.webp',
-    corners: [
-      { x: 0.25, y: 0.22 },
-      { x: 0.75, y: 0.22 },
-      { x: 0.75, y: 0.72 },
-      { x: 0.25, y: 0.72 },
-    ],
-    defaults: {
-      curve: 0,
-      blendMode: 'source-over',
-      opacity: 0.88,
-      glassReflection: 0.52,
-      reflectionAngle: 32,
-      ambientShadow: 0.24,
-      brightness: 104,
-      contrast: 108,
-      saturation: 105,
-    },
-  },
+  // Architectural Billboards (8)
+  { id: 'billboard', name: 'Urban Highway Billboard', category: 'Architectural Billboards', src: '/bilboard.webp', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
+  { id: 'bilbord_1', name: 'Metropolitan Flagship OOH', category: 'Architectural Billboards', src: '/bilbord_1.webp', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.03 } },
+  { id: 'bil_1', name: 'Boulevard Skyline Board I', category: 'Architectural Billboards', src: '/bil_1.webp', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
+  { id: 'bil_2', name: 'Downtown Expressway Board II', category: 'Architectural Billboards', src: '/bil_2.webp', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.06 } },
+  { id: 'bil_3', name: 'Night District Illuminated OOH', category: 'Architectural Billboards', src: '/bil_3.webp', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, blendMode: 'screen', glassReflection: 0.26 } },
+  { id: 'mocup_1_bilbord', name: 'Panoramic Plaza Billboard I', category: 'Architectural Billboards', src: '/mocup_1_bilbord.webp', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
+  { id: 'mocup_2_bilbord', name: 'Architectural Overpass Board II', category: 'Architectural Billboards', src: '/mocup_2_bilbord.webp', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
+  { id: 'mocup_3_bilbord', name: 'Curved Corner Tower Board III', category: 'Architectural Billboards', src: '/mocup_3_bilbord.webp', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.12 } },
+
+  // Executive Glass Plaques (5)
+  { id: 'glass_1', name: '3D Glass Executive Plaque I', category: 'Executive Glass Plaques', src: '/glass_1.webp', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
+  { id: 'glass_2', name: 'Smoked Crystal Award Slab II', category: 'Executive Glass Plaques', src: '/glass_2.png', corners: Q_PLAQUE, defaults: { ...GLASS_DEFAULTS, glassReflection: 0.62 } },
+  { id: 'glass_3', name: 'Beveled Obsidian Glass III', category: 'Executive Glass Plaques', src: '/glass_3.webp', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
+  { id: 'pague', name: 'Architectural Lobby Plaque', category: 'Executive Glass Plaques', src: '/pague.webp', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
+  { id: 'promo_mockup', name: 'Executive Showcase Glass Stand', category: 'Executive Glass Plaques', src: '/promo-mockup.webp', corners: Q_CENTER, defaults: GLASS_DEFAULTS },
+
+  // Luxury Walls & Galleries (11)
+  { id: 'wall_1', name: 'Executive Marble Wall I', category: 'Luxury Walls & Galleries', src: '/wall_1.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'wall', name: 'Architectural Gallery Wall', category: 'Luxury Walls & Galleries', src: '/wall.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'wall1_2', name: 'Atrium Monolith Wall II', category: 'Luxury Walls & Galleries', src: '/wall1_2.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'wall_2', name: 'Minimalist Concrete Facade', category: 'Luxury Walls & Galleries', src: '/wall_2.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'wall_3', name: 'Flagship Boutique Wall III', category: 'Luxury Walls & Galleries', src: '/wall_3.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_1', name: 'Studio Interior Frame I', category: 'Luxury Walls & Galleries', src: '/mocup_1.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_2', name: 'Studio Interior Frame II', category: 'Luxury Walls & Galleries', src: '/mocup_2.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_3', name: 'Studio Interior Frame III', category: 'Luxury Walls & Galleries', src: '/mocup_3.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_11', name: 'Gallery Hallway Signage I', category: 'Luxury Walls & Galleries', src: '/mocup_11.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_22', name: 'Gallery Hallway Signage II', category: 'Luxury Walls & Galleries', src: '/mocup_22.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+  { id: 'mocup_33', name: 'Gallery Hallway Signage III', category: 'Luxury Walls & Galleries', src: '/mocup_33.webp', corners: Q_CENTER, defaults: WALL_DEFAULTS },
+
+  // Urban & Digital Displays (10)
+  { id: 'red5_mocup_1', name: 'Editorial Urban Display I', category: 'Urban & Digital Displays', src: '/red5_mocup_1.webp', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red5_mocup_2', name: 'Editorial Urban Display II', category: 'Urban & Digital Displays', src: '/red5_mocup_2.webp', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red_2_mocup_1', name: 'City Lightbox Signage I', category: 'Urban & Digital Displays', src: '/red_2_mocup_1.jpeg', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red_3_mocup_1', name: 'Luxury Retail Kiosk I', category: 'Urban & Digital Displays', src: '/red_3_mocup_1.jpeg', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red_3_mocup_2', name: 'Luxury Retail Kiosk II', category: 'Urban & Digital Displays', src: '/red_3_mocup_2.jpeg', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'red_4_mocup_2', name: 'High-Street LED Display', category: 'Urban & Digital Displays', src: '/red_4_mocup_2.jpeg', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+  { id: 'vertikal_1', name: 'Vertical Street Totem I', category: 'Urban & Digital Displays', src: '/vertikal_1.webp', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
+  { id: 'vertical_2', name: 'Vertical Mall Monolith II', category: 'Urban & Digital Displays', src: '/vertical_2.webp', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
+  { id: 'vertical_3', name: 'Vertical Airport Totem III', category: 'Urban & Digital Displays', src: '/vertical_3.webp', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
+  { id: 'vertical_4', name: 'Vertical Luxury Display IV', category: 'Urban & Digital Displays', src: '/vertical_4.webp', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
 ];
 
 export const DEMO_ARTWORKS = [
@@ -126,14 +191,12 @@ export function createDemoArtworkCanvas(presetId = 'aurelia', width = 1600, heig
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle architectural radial glow
   const glow = ctx.createRadialGradient(width * 0.5, height * 0.45, 40, width * 0.5, height * 0.45, width * 0.55);
   glow.addColorStop(0, preset.darkText ? 'rgba(154,113,51,0.16)' : 'rgba(228,189,122,0.22)');
   glow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
-  // Editorial double hairline border
   ctx.strokeStyle = preset.accent;
   ctx.globalAlpha = 0.55;
   ctx.lineWidth = 3;
@@ -143,7 +206,6 @@ export function createDemoArtworkCanvas(presetId = 'aurelia', width = 1600, heig
   ctx.strokeRect(64, 64, width - 128, height - 128);
   ctx.globalAlpha = 1;
 
-  // Geometric emblem
   ctx.save();
   ctx.translate(width / 2, height * 0.26);
   ctx.strokeStyle = preset.accent;
@@ -176,7 +238,6 @@ export function createDemoArtworkCanvas(presetId = 'aurelia', width = 1600, heig
   ctx.font = '600 34px Inter, system-ui, sans-serif';
   ctx.fillText(preset.subtitle, width / 2, height * 0.69);
 
-  // Accent rule
   ctx.fillStyle = preset.accent;
   ctx.fillRect(width / 2 - 90, height * 0.75, 180, 3);
 
@@ -187,10 +248,6 @@ export function createDemoArtworkCanvas(presetId = 'aurelia', width = 1600, heig
   return canvas;
 }
 
-/**
- * Solves 3x3 projective homography matrix H mapping unit square
- * (0,0)->p0, (1,0)->p1, (1,1)->p2, (0,1)->p3.
- */
 export function solveUnitSquareHomography(p0, p1, p2, p3) {
   const dx1 = p1.x - p2.x;
   const dx2 = p3.x - p2.x;
@@ -214,31 +271,39 @@ export function solveUnitSquareHomography(p0, p1, p2, p3) {
   return [a, b, c, d, e, f, g, h, 1];
 }
 
-export function projectPoint(H, u, v, curveAmount = 0, quadHeightRef = 0) {
+export function projectPoint(H, u, v, curveH = 0, curveV = 0) {
   const denom = H[6] * u + H[7] * v + H[8];
   let x = (H[0] * u + H[1] * v + H[2]) / denom;
   let y = (H[3] * u + H[4] * v + H[5]) / denom;
 
-  if (Math.abs(curveAmount) > 0.0005) {
-    // Compute local vertical vector at u so arch warps naturally even on tilted billboards
+  if (Math.abs(curveH) > 0.0005) {
     const topDen = H[6] * u + H[8];
     const botDen = H[6] * u + H[7] + H[8];
     const tx = (H[0] * u + H[2]) / topDen;
     const ty = (H[3] * u + H[5]) / topDen;
     const bx = (H[0] * u + H[1] + H[2]) / botDen;
     const by = (H[3] * u + H[4] + H[5]) / botDen;
-    const vx = bx - tx;
-    const vy = by - ty;
-    const arch = Math.sin(Math.PI * u) * curveAmount;
-    x -= vx * arch;
-    y -= vy * arch;
+    const archH = Math.sin(Math.PI * u) * curveH;
+    x -= (bx - tx) * archH;
+    y -= (by - ty) * archH;
   }
 
-  return { x, y, ref: quadHeightRef };
+  if (Math.abs(curveV) > 0.0005) {
+    const leftDen = H[7] * v + H[8];
+    const rightDen = H[6] + H[7] * v + H[8];
+    const lx = (H[1] * v + H[2]) / leftDen;
+    const ly = (H[4] * v + H[5]) / leftDen;
+    const rx = (H[0] + H[1] * v + H[2]) / rightDen;
+    const ry = (H[3] + H[4] * v + H[5]) / rightDen;
+    const archV = Math.sin(Math.PI * v) * curveV;
+    x += (rx - lx) * archV;
+    y += (ry - ly) * archV;
+  }
+
+  return { x, y };
 }
 
 function drawTexturedTriangle(ctx, img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2) {
-  // Expand destination triangle slightly from centroid to eliminate anti-aliasing seams
   const cx = (dx0 + dx1 + dx2) / 3;
   const cy = (dy0 + dy1 + dy2) / 3;
   const expand = (px, py) => {
@@ -277,9 +342,6 @@ function drawTexturedTriangle(ctx, img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, 
   ctx.restore();
 }
 
-/**
- * Prepares graded/fitted artwork onto a clean sRGB intermediate canvas.
- */
 function buildPreparedArtwork(artworkSource, targetW, targetH, settings) {
   const c = document.createElement('canvas');
   c.width = targetW;
@@ -296,7 +358,9 @@ function buildPreparedArtwork(artworkSource, targetW, targetH, settings) {
   ctx.fillStyle = '#090b10';
   ctx.fillRect(0, 0, targetW, targetH);
 
-  ctx.filter = `brightness(${settings.brightness ?? 100}%) contrast(${settings.contrast ?? 100}%) saturate(${settings.saturation ?? 100}%)`;
+  const warmth = Math.max(0, settings.warmth || 0);
+  const blurPx = Math.max(0, settings.blur || 0);
+  ctx.filter = `brightness(${settings.brightness ?? 100}%) contrast(${settings.contrast ?? 100}%) saturate(${settings.saturation ?? 100}%) sepia(${warmth}%) blur(${blurPx}px)`;
 
   if (fit === 'stretch') {
     const dw = targetW * zoom;
@@ -312,26 +376,28 @@ function buildPreparedArtwork(artworkSource, targetW, targetH, settings) {
   return c;
 }
 
-/**
- * Traces the curved perimeter of the projected quad for clean clipping of reflections & ambient shadow.
- */
-function traceCurvedQuadPath(ctx, H, curveAmount, cols = 28) {
+function traceCurvedQuadPath(ctx, H, curveH, curveV, cols = 28, rows = 16) {
   ctx.beginPath();
   for (let i = 0; i <= cols; i++) {
-    const p = projectPoint(H, i / cols, 0, curveAmount);
+    const p = projectPoint(H, i / cols, 0, curveH, curveV);
     if (i === 0) ctx.moveTo(p.x, p.y);
     else ctx.lineTo(p.x, p.y);
   }
-  for (let i = cols; i >= 0; i--) {
-    const p = projectPoint(H, i / cols, 1, curveAmount);
+  for (let j = 1; j <= rows; j++) {
+    const p = projectPoint(H, 1, j / rows, curveH, curveV);
+    ctx.lineTo(p.x, p.y);
+  }
+  for (let i = cols - 1; i >= 0; i--) {
+    const p = projectPoint(H, i / cols, 1, curveH, curveV);
+    ctx.lineTo(p.x, p.y);
+  }
+  for (let j = rows - 1; j >= 0; j--) {
+    const p = projectPoint(H, 0, j / rows, curveH, curveV);
     ctx.lineTo(p.x, p.y);
   }
   ctx.closePath();
 }
 
-/**
- * Full high-precision compositor render onto target canvas.
- */
 export function renderMockupComposite(canvas, backdropImg, artworkSource, cornersNorm, settings, options = {}) {
   const { showMesh = false, watermarkDemo = false, cols = 24, rows = 14 } = options;
   const W = canvas.width;
@@ -340,7 +406,6 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
 
   ctx.clearRect(0, 0, W, Hh);
 
-  // 1. Backdrop
   if (backdropImg) {
     ctx.drawImage(backdropImg, 0, 0, W, Hh);
   } else {
@@ -352,9 +417,9 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
 
   const pts = cornersNorm.map((p) => ({ x: p.x * W, y: p.y * Hh }));
   const H = solveUnitSquareHomography(pts[0], pts[1], pts[2], pts[3]);
-  const curve = settings.curve ?? 0;
+  const curveH = settings.curve ?? 0;
+  const curveV = settings.curveV ?? 0;
 
-  // Estimate quad aspect ratio so cover/contain fit matches the real surface proportions
   const topW = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
   const botW = Math.hypot(pts[2].x - pts[3].x, pts[2].y - pts[3].y);
   const leftH = Math.hypot(pts[3].x - pts[0].x, pts[3].y - pts[0].y);
@@ -366,7 +431,6 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
 
   const preparedArt = buildPreparedArtwork(artworkSource, prepW, prepH, settings);
 
-  // 2. Render warped mesh onto offscreen layer so blendMode & opacity apply cleanly across the whole surface
   const layer = document.createElement('canvas');
   layer.width = W;
   layer.height = Hh;
@@ -378,7 +442,7 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
     const rowPts = [];
     for (let c = 0; c <= cols; c++) {
       const u = c / cols;
-      const p = projectPoint(H, u, v, curve);
+      const p = projectPoint(H, u, v, curveH, curveV);
       rowPts.push({ x: p.x, y: p.y, sx: u * prepW, sy: v * prepH });
     }
     grid.push(rowPts);
@@ -401,7 +465,6 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
   ctx.drawImage(layer, 0, 0);
   ctx.restore();
 
-  // Compute bounding box of projected quad for reflection & shadow gradients
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const row of grid) {
     for (const pt of row) {
@@ -412,11 +475,10 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
     }
   }
 
-  // 3. Ambient Shadow & Contact Edge Occlusion
   const shadow = settings.ambientShadow ?? 0;
   if (shadow > 0.01) {
     ctx.save();
-    traceCurvedQuadPath(ctx, H, curve, cols);
+    traceCurvedQuadPath(ctx, H, curveH, curveV, cols, rows);
     ctx.clip();
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
@@ -428,7 +490,6 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
     ctx.fillStyle = vig;
     ctx.fillRect(minX - 10, minY - 10, maxX - minX + 20, maxY - minY + 20);
 
-    // Top structural lip shadow
     const lipGrad = ctx.createLinearGradient(0, minY, 0, minY + (maxY - minY) * 0.16);
     lipGrad.addColorStop(0, `rgba(0,0,0,${(shadow * 0.55).toFixed(3)})`);
     lipGrad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -437,11 +498,10 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
     ctx.restore();
   }
 
-  // 4. Glass Reflection & Specular Sheen
   const refl = settings.glassReflection ?? 0;
   if (refl > 0.01) {
     ctx.save();
-    traceCurvedQuadPath(ctx, H, curve, cols);
+    traceCurvedQuadPath(ctx, H, curveH, curveV, cols, rows);
     ctx.clip();
     ctx.globalCompositeOperation = 'screen';
     const angleRad = ((settings.reflectionAngle ?? 30) * Math.PI) / 180;
@@ -464,15 +524,13 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
     ctx.fillStyle = sheen;
     ctx.fillRect(minX - 20, minY - 20, maxX - minX + 40, maxY - minY + 40);
 
-    // Subtle specular rim highlight
     ctx.strokeStyle = `rgba(255,255,255,${(refl * 0.45).toFixed(3)})`;
     ctx.lineWidth = Math.max(1.5, W * 0.0014);
-    traceCurvedQuadPath(ctx, H, curve, cols);
+    traceCurvedQuadPath(ctx, H, curveH, curveV, cols, rows);
     ctx.stroke();
     ctx.restore();
   }
 
-  // 5. Optional Interactive Wireframe Mesh Guide
   if (showMesh) {
     ctx.save();
     ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
@@ -497,12 +555,11 @@ export function renderMockupComposite(canvas, backdropImg, artworkSource, corner
     }
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = Math.max(2, W * 0.002);
-    traceCurvedQuadPath(ctx, H, curve, cols);
+    traceCurvedQuadPath(ctx, H, curveH, curveV, cols, rows);
     ctx.stroke();
     ctx.restore();
   }
 
-  // 6. Demo watermark badge (only when non-Pro exports)
   if (watermarkDemo) {
     ctx.save();
     const pad = Math.round(W * 0.018);

@@ -32,10 +32,10 @@ const pages = [
   },
   {
     "route": "pdf-translator",
-    "title": "AI PDF Translation for Publishers and Engineering Teams | Visionary Factory V10",
-    "description": "Translate PDF documents of up to 1,000 pages with AI while preserving page layouts, technical illustrations and graphics.",
+    "title": "AI PDF Translation Across 160+ Languages | Visionary Factory V10",
+    "description": "Translate PDF documents up to 1,000 pages with true Neural AI across 160+ languages (any-to-any) while preserving exact page geometry, tables, typography, and illustrations.",
     "image": "/og/og-pdf-translator.jpg",
-    "alt": "Abstract fluid artwork for AI PDF Translator"
+    "alt": "Two floating smoked-glass document slabs flanking a glowing optical crystal translation prism"
   },
   {
     "route": "ui-ux",

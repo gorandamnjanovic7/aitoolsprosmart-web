@@ -8,12 +8,14 @@ function escapeHtml(str = '') {
     .replace(/"/g, '&quot;');
 }
 
-function getThemeTokens(theme) {
+function getThemeTokens(theme, cardStyle = 'frosted') {
+  const isSolid = cardStyle === 'solid';
+  const isMinimal = cardStyle === 'minimal';
   if (theme === 'sunlit') {
     return {
       bg: '#F7F4EE',
-      cardBg: 'rgba(247, 244, 238, 0.88)',
-      cardBorder: 'rgba(154, 113, 51, 0.30)',
+      cardBg: isMinimal ? 'rgba(247, 244, 238, 0.32)' : isSolid ? '#F7F4EE' : 'rgba(247, 244, 238, 0.88)',
+      cardBorder: isMinimal ? 'transparent' : 'rgba(154, 113, 51, 0.34)',
       text: '#1C1915',
       muted: '#5E5549',
       accent: '#A87B32',
@@ -24,8 +26,8 @@ function getThemeTokens(theme) {
   }
   return {
     bg: '#07080B',
-    cardBg: 'rgba(11, 13, 19, 0.82)',
-    cardBorder: 'rgba(228, 189, 122, 0.32)',
+    cardBg: isMinimal ? 'rgba(11, 13, 19, 0.25)' : isSolid ? '#0D1017' : 'rgba(11, 13, 19, 0.82)',
+    cardBorder: isMinimal ? 'transparent' : 'rgba(228, 189, 122, 0.34)',
     text: '#F8F6F1',
     muted: '#B5BAC6',
     accent: '#E4BD7A',
@@ -41,10 +43,11 @@ function getThemeTokens(theme) {
  * Otherwise, frames are loaded cleanly from ./frames/frame_0001.webp ...
  */
 export function buildScrollWebsiteHtml(config, frames, { inlineDataUrls = true, demoFooter = false } = {}) {
-  const t = getThemeTokens(config.theme);
+  const t = getThemeTokens(config.theme, config.cardStyle);
+  const frameExt = config.frameFormat === 'jpeg' ? 'jpg' : 'webp';
   const frameSources = inlineDataUrls
     ? frames.map((f) => f.dataUrl)
-    : frames.map((_, i) => `./frames/frame_${String(i + 1).padStart(4, '0')}.webp`);
+    : frames.map((_, i) => `./frames/frame_${String(i + 1).padStart(4, '0')}.${frameExt}`);
 
   const checkpointsJson = JSON.stringify(config.checkpoints || []);
   const frameSourcesJson = JSON.stringify(frameSources);
@@ -225,8 +228,9 @@ export function buildScrollWebsiteZipBlob(config, frames, { demoFooter = false }
   const html = buildScrollWebsiteHtml(config, frames, { inlineDataUrls: false, demoFooter });
   files['index.html'] = strToU8(html);
 
+  const frameExt = config.frameFormat === 'jpeg' ? 'jpg' : 'webp';
   frames.forEach((frame, idx) => {
-    const name = `frames/frame_${String(idx + 1).padStart(4, '0')}.webp`;
+    const name = `frames/frame_${String(idx + 1).padStart(4, '0')}.${frameExt}`;
     files[name] = dataUrlToUint8(frame.dataUrl);
   });
 

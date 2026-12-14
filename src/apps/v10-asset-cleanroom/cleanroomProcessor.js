@@ -1,10 +1,11 @@
 import { strToU8, zipSync } from 'fflate';
 
 export const ASPECT_PRESETS = {
-  '16:9': { label: '16:9 Cinema / Web', ratio: 16 / 9, hd: [1920, 1080], uhd: [3840, 2160], tag: '16x9' },
-  '21:9': { label: '21:9 Anamorphic', ratio: 21 / 9, hd: [2520, 1080], uhd: [3440, 1474], tag: '21x9' },
-  '9:16': { label: '9:16 Reels / Stories', ratio: 9 / 16, hd: [1080, 1920], uhd: [2160, 3840], tag: '9x16' },
-  '1:1': { label: '1:1 Square Editorial', ratio: 1, hd: [1440, 1440], uhd: [2160, 2160], tag: '1x1' },
+  '16:9': { label: '4K UHD 3840×2160', short: '16:9', ratio: 16 / 9, hd: [1920, 1080], uhd: [3840, 2160], tag: '16x9' },
+  '21:9': { label: 'Ultrawide 2560×1080', short: '21:9', ratio: 2560 / 1080, hd: [2560, 1080], uhd: [3440, 1440], tag: '21x9' },
+  '9:16': { label: 'Reels/TikTok 1080×1920', short: '9:16', ratio: 9 / 16, hd: [1080, 1920], uhd: [2160, 3840], tag: '9x16' },
+  '4:5': { label: 'Instagram 4:5 1080×1350', short: '4:5', ratio: 4 / 5, hd: [1080, 1350], uhd: [2160, 2700], tag: '4x5' },
+  '1:1': { label: 'Square Master 2048×2048', short: '1:1', ratio: 1, hd: [1440, 1440], uhd: [2048, 2048], tag: '1x1' },
 };
 
 export const MATTE_COLORS = [
@@ -36,6 +37,8 @@ export function drawCleanroomFrame(ctx, source, sw, sh, outW, outH, opts) {
     matteColor = '#0B0C10',
     matteBorderColor = 'rgba(228,189,122,0.35)',
     mattePaddingPct = 8,
+    agencyBadgeEnabled = false,
+    agencyBadgeText = '',
     showDemoStamp = false,
   } = opts;
 
@@ -103,6 +106,17 @@ export function drawCleanroomFrame(ctx, source, sw, sh, outW, outH, opts) {
     ctx.strokeStyle = matteBorderColor;
     ctx.lineWidth = Math.max(1.5, Math.round(Math.min(outW, outH) * 0.0018));
     ctx.strokeRect(dx, dy, dw, dh);
+  }
+
+  if (agencyBadgeEnabled && agencyBadgeText) {
+    const pad = Math.round(outW * 0.022);
+    ctx.font = `700 ${Math.max(13, Math.round(outW * 0.0135))}px Inter, system-ui, sans-serif`;
+    const txt = String(agencyBadgeText).trim().slice(0, 48);
+    const tw = ctx.measureText(txt).width;
+    ctx.fillStyle = 'rgba(9,11,16,0.74)';
+    ctx.fillRect(pad, outH - pad * 2.3, tw + pad * 1.2, pad * 1.45);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(txt, pad * 1.6, outH - pad * 1.32);
   }
 
   if (showDemoStamp) {
@@ -182,7 +196,7 @@ export async function processVideoCleanroom(objectUrl, opts, onProgress) {
   const mimeType = mimeCandidates.find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) || 'video/webm';
 
   const stream = canvas.captureStream(30);
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4_500_000 });
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: opts.videoBitrate || 6_000_000 });
   const chunks = [];
   recorder.ondataavailable = (e) => {
     if (e.data && e.data.size > 0) chunks.push(e.data);

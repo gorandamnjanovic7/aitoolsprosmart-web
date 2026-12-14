@@ -10,6 +10,15 @@ const BUILTIN_SAMPLES = [
   { id: 'glass-plaque', label: 'V10 Glass Plaque (WebM)', url: '/videos/v10-glass-plaque.webm' },
   { id: 'culinary', label: 'V10 Culinary Cinema (WebM)', url: '/videos/v10-food-ui.webm' },
   { id: 'coffee', label: 'V10 Espresso Macro (WebM)', url: '/videos/coffe.webm' },
+  { id: 'billboard-ui', label: 'V10 OOH Billboard Motion (WebM)', url: '/videos/v10-billboard-ui.webm' },
+  { id: 'ai-agents', label: 'V10 Neural Core Showcase (WebM)', url: '/videos/v10-ai-agents.webm' },
+  { id: 'smart-watch', label: 'Swiss Chronograph 16:9 (MP4)', url: '/v8_video_16_9/Smart_Watch_16_9.mp4' },
+  { id: 'bmw-x7', label: 'Luxury SUV Showroom (MP4)', url: '/v8_video_16_9/v8_BMW_x7.mp4' },
+  { id: 'crystal', label: 'Crystal Orchestra Macro (MP4)', url: '/v8_video_16_9/Crystal Orchestra.mp4' },
+  { id: 'ice', label: 'Sub-Zero Luxury Ice (MP4)', url: '/v8_video_16_9/v8_ice.mp4' },
+  { id: 'kling', label: 'Cinema Motion Reel (MP4)', url: '/kling.mp4' },
+  { id: 'obsidian', label: 'Liquid Obsidian Surface (MP4)', url: '/v8-liquid-obsidian.mp4' },
+  { id: 'ai-agenti-2', label: 'Autonomous Concierge Flow (WebM)', url: '/videos/ai_agenti_2.webm' },
 ];
 
 const DEFAULT_CHECKPOINTS = [
@@ -153,6 +162,8 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
     ctaLabel: 'Request Private Access',
     ctaHref: 'mailto:info@aitoolsprosmart.com',
     theme: 'obsidian', // 'obsidian' | 'sunlit'
+    cardStyle: 'frosted', // 'frosted' | 'solid' | 'minimal'
+    frameFormat: 'webp', // 'webp' | 'jpeg'
     lerp: 0.12,
     checkpoints: DEFAULT_CHECKPOINTS,
   });
@@ -308,7 +319,8 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
           });
 
           ctx.drawImage(video, 0, 0, outW, outH);
-          const dataUrl = off.toDataURL('image/webp', webpQuality);
+          const mime = config.frameFormat === 'jpeg' ? 'image/jpeg' : 'image/webp';
+          const dataUrl = off.toDataURL(mime, webpQuality);
           extracted.push({ index: i, dataUrl });
           setExtractProgress({ done: i + 1, total: frameCountTarget });
           // Yield to UI thread so progress bar renders smoothly
@@ -434,9 +446,9 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
   const estBundleMb = frames.reduce((sum, f) => sum + (f.dataUrl.length * 0.75), 0) / (1024 * 1024);
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-[#080a0f]">
+    <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
       {/* Left Rail — Video Extractor & Brand Theme */}
-      <aside className="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto">
+      <aside className="w-full lg:w-80 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
         <div>
           <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5 mb-2.5">
             <Film className="w-3.5 h-3.5" />
@@ -461,21 +473,21 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
           />
 
           <div className="mt-2.5 space-y-1.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Or Load Built-In V10 Sample</div>
-            <div className="grid grid-cols-1 gap-1.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Built-In V10 Video Samples ({BUILTIN_SAMPLES.length})</div>
+            <div className="grid grid-cols-1 gap-1.5 max-h-40 overflow-y-auto pr-1">
               {BUILTIN_SAMPLES.map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   disabled={extracting}
                   onClick={() => extractFramesFromVideoUrl(s.url, s.label, false)}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-left text-[11px] font-semibold text-zinc-200 transition-colors cursor-pointer disabled:opacity-50"
+                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-left text-[11px] font-semibold text-zinc-200 transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <span className="flex items-center gap-2 truncate">
+                  <span className="flex items-center gap-2 min-w-0">
                     <Video className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">{s.label}</span>
                   </span>
-                  <span className="text-[9px] text-amber-400 font-black uppercase shrink-0">Extract</span>
+                  <span className="text-[9px] text-amber-400 font-black uppercase shrink-0 ml-1">Extract</span>
                 </button>
               ))}
             </div>
@@ -483,19 +495,37 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
 
           {/* Extraction Settings */}
           <div className="mt-3 p-3 rounded-xl bg-black/40 border border-white/10 space-y-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-300 font-semibold">Target Frames</span>
+            <div className="flex items-center justify-between text-xs gap-1">
+              <span className="text-zinc-300 font-semibold shrink-0">Frames</span>
               <div className="flex gap-1">
-                {[60, 90, 120, 150].map((n) => (
+                {[60, 90, 120, 150, 180].map((n) => (
                   <button
                     key={n}
                     type="button"
                     onClick={() => setFrameCountTarget(n)}
-                    className={`px-2 py-0.5 rounded text-[10px] font-black cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-black cursor-pointer ${
                       frameCountTarget === n ? 'bg-amber-400 text-black' : 'bg-white/5 text-zinc-400'
                     }`}
                   >
                     {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-zinc-300 font-semibold">Format</span>
+              <div className="flex gap-1">
+                {['webp', 'jpeg'].map((fmt) => (
+                  <button
+                    key={fmt}
+                    type="button"
+                    onClick={() => setConfig((c) => ({ ...c, frameFormat: fmt }))}
+                    className={`px-2 py-0.5 rounded text-[10px] font-black uppercase cursor-pointer ${
+                      config.frameFormat === fmt ? 'bg-emerald-400 text-black' : 'bg-white/5 text-zinc-400'
+                    }`}
+                  >
+                    {fmt}
                   </button>
                 ))}
               </div>
@@ -625,7 +655,31 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
 
           <div className="space-y-1">
             <div className="flex justify-between text-[11px]">
-              <span className="text-zinc-400">Lerp Inertia Smoothing</span>
+              <span className="text-zinc-400">Callout Card Surface</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {[
+                { id: 'frosted', label: 'Frosted' },
+                { id: 'solid', label: 'Solid' },
+                { id: 'minimal', label: 'Minimal' },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setConfig((c) => ({ ...c, cardStyle: st.id }))}
+                  className={`py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                    config.cardStyle === st.id ? 'bg-amber-400 text-black border-amber-300' : 'bg-white/5 text-zinc-400 border-white/10'
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex justify-between text-[11px]">
+              <span className="text-zinc-400">Lerp Damping Friction</span>
               <span className="font-mono text-amber-300">{config.lerp.toFixed(2)}</span>
             </div>
             <input
@@ -817,7 +871,7 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
       </section>
 
       {/* Right Rail — Scroll-Timeline Callouts & White-Label Exports */}
-      <aside className="w-full lg:w-84 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto">
+      <aside className="w-full lg:w-80 shrink-0 min-w-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
             Timeline Checkpoints (0–100%)

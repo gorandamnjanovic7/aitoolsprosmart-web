@@ -72,7 +72,7 @@ export const VISUAL_THUMBS = {
   culinaryStudio: '/og/og-culinary-studio.jpg',
   agencyPitch: '/og/og-agency-pitch-deck.jpg',
   agents: '/og/og-ai-agents.jpg',
-  pdf: '/og/og-pdf-translator.jpg',
+  pdf: '/og/og-pdf-translator.webp?v=v10prism',
   qrMenu: '/QRMenuPromo.webp',
   showroom: '/og/og-portfolio.jpg',
   upscaler: '/pipeline-upscale.webp',
@@ -533,14 +533,14 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'ai_pdf_translator',
     categoryGroup: 'agents',
-    type: 'NEURAL DTP PDF TRANSLATOR',
-    title: 'V10 Enterprise PDF Translator (1,000 Pages • Intact Layout)',
-    specs: '5 Pages Free Test • Preserves Tables, Fonts & Graphic Design',
+    type: 'NEURAL DTP PDF TRANSLATOR · 160+ LANGUAGES',
+    title: 'V10 Enterprise PDF Translator (1,000 Pages • Any-to-Any AI)',
+    specs: '160+ Languages Neural AI (Not Google Translate) • 100% Intact Layout',
     price: '$399 (5p Free)',
     route: '/pdf-translator',
     kitRoute: '/pdf-translator',
     image: VISUAL_THUMBS.pdf,
-    keywords: 'pdf translator prevodilac prevod dokument katalog layout ocr /apps/pdf'
+    keywords: 'pdf translator prevodilac prevod dokument katalog layout ocr 160 languages neural ai /apps/pdf'
   },
   {
     id: 'utility_prompt_engines',
@@ -558,13 +558,13 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
     id: 'utility_product_3d_studio',
     categoryGroup: 'tools',
     type: 'LIVE APP • 3D PBR PRODUCT STUDIO',
-    title: 'V10 · 3D Product Studio (4K PBR, 360° 60FPS Video & GLB)',
-    specs: '5 Luxury Models + .GLB Import • 4K Cutouts • 360° 60FPS • Client Embeds',
+    title: 'V10 · 3D Product Studio (15 Models, 2D→3D Hero, 4K & 60FPS)',
+    specs: '15 Luxury 3D Models + 2D Photo→3D Hero + .GLB Import • 60FPS Video',
     price: '$790 Pro / $2,490 White-Label',
     route: '/apps/product-3d-studio',
     kitRoute: '/apps/product-3d-studio',
     image: VISUAL_THUMBS.studio3d,
-    keywords: '3d product studio pbr glb gltf turntable 360 video 60fps packaging bottle perfume can box card configurator embed /apps/product-3d-studio'
+    keywords: '3d product studio pbr glb gltf turntable 360 video 60fps packaging bottle perfume can box card smartphone laptop 2d photo hero configurator embed /apps/product-3d-studio'
   },
   {
     id: 'utility_apps_suite',

@@ -3,7 +3,7 @@ import {
   Briefcase, Calculator, CheckCircle2, Crown, Download, FileSignature, FolderOpen,
   Image as ImageIcon, Plus, Printer, Save, ShieldCheck, Trash2, TrendingUp, Upload
 } from 'lucide-react';
-import { DEFAULT_PITCH_BRIEF, LICENSE_SCHEDULES, MOODBOARD_VAULT_PRESETS } from './pitchPresets';
+import { DEFAULT_PITCH_BRIEF, LICENSE_SCHEDULES, MOODBOARD_PACKS } from './pitchPresets';
 import { VectorPdfBuilder, imageUrlToPdfJpeg, triggerDownload } from '../shared/vectorPdf';
 
 function fmtMoney(n, cur = '$') {
@@ -33,9 +33,12 @@ export default function AgencyPitchDeckStudio({ isProUnlocked, openLicenseModal 
     const taxedBase = Math.max(0, subtotal - discount);
     const tax = taxedBase * ((Number(brief.taxPct) || 0) / 100);
     const grandTotal = taxedBase + tax;
+    const depPct = Math.min(100, Math.max(0, Number(brief.depositPct ?? 50)));
+    const depositAmount = grandTotal * (depPct / 100);
+    const balanceAmount = grandTotal - depositAmount;
     const totalDays = active.reduce((s, d) => s + (Number(d.days) || 0), 0);
-    return { subtotal, discount, tax, grandTotal, totalDays, count: active.length };
-  }, [brief.deliverables, brief.discountPct, brief.taxPct]);
+    return { subtotal, discount, tax, grandTotal, depPct, depositAmount, balanceAmount, totalDays, count: active.length };
+  }, [brief.deliverables, brief.discountPct, brief.taxPct, brief.depositPct]);
 
   const roiMetrics = useMemo(() => {
     const { monthlyVisitors, currentConvPct, projectedLiftPct, avgDealValue, traditionalCost, traditionalWeeks } = brief.roi;
@@ -260,9 +263,9 @@ export default function AgencyPitchDeckStudio({ isProUnlocked, openLicenseModal 
   };
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-[#080a0f]">
+    <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
       {/* Left Rail — Proposal Controls */}
-      <aside className="w-full lg:w-96 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] flex flex-col overflow-hidden print:hidden">
+      <aside className="w-full lg:w-96 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] flex flex-col overflow-hidden print:hidden">
         {/* Section Tabs */}
         <div className="grid grid-cols-4 border-b border-white/10 bg-black/30 p-1.5 gap-1">
           {[
@@ -344,15 +347,16 @@ export default function AgencyPitchDeckStudio({ isProUnlocked, openLicenseModal 
                   <Plus className="w-3 h-3" /> Add Item
                 </button>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                <select value={brief.currency} onChange={(e) => setBrief((b) => ({ ...b, currency: e.target.value }))} className="rounded-lg bg-black/60 border border-white/15 px-2 py-1.5 text-white">
+              <div className="grid grid-cols-4 gap-1.5">
+                <select value={brief.currency} onChange={(e) => setBrief((b) => ({ ...b, currency: e.target.value }))} className="rounded-lg bg-black/60 border border-white/15 px-1.5 py-1.5 text-white">
                   <option value="$">$ USD</option>
                   <option value="€">€ EUR</option>
                   <option value="£">£ GBP</option>
                   <option value="CHF ">CHF</option>
                 </select>
-                <input type="number" min={0} max={50} value={brief.discountPct} onChange={(e) => setBrief((b) => ({ ...b, discountPct: parseFloat(e.target.value) || 0 }))} placeholder="Disc %" title="Discount %" className="rounded-lg bg-black/60 border border-white/15 px-2 py-1.5 text-white" />
-                <input type="number" min={0} max={30} value={brief.taxPct} onChange={(e) => setBrief((b) => ({ ...b, taxPct: parseFloat(e.target.value) || 0 }))} placeholder="Tax %" title="VAT / Tax %" className="rounded-lg bg-black/60 border border-white/15 px-2 py-1.5 text-white" />
+                <input type="number" min={0} max={50} value={brief.discountPct} onChange={(e) => setBrief((b) => ({ ...b, discountPct: parseFloat(e.target.value) || 0 }))} placeholder="Disc %" title="Discount %" className="rounded-lg bg-black/60 border border-white/15 px-2 py-1.5 text-white min-w-0" />
+                <input type="number" min={0} max={30} value={brief.taxPct} onChange={(e) => setBrief((b) => ({ ...b, taxPct: parseFloat(e.target.value) || 0 }))} placeholder="VAT %" title="VAT / Tax %" className="rounded-lg bg-black/60 border border-white/15 px-2 py-1.5 text-white min-w-0" />
+                <input type="number" min={0} max={100} value={brief.depositPct ?? 50} onChange={(e) => setBrief((b) => ({ ...b, depositPct: parseFloat(e.target.value) || 0 }))} placeholder="Dep %" title="Deposit %" className="rounded-lg bg-black/60 border border-white/15 px-2 py-1.5 text-amber-300 min-w-0" />
               </div>
 
               <div className="space-y-2.5">
@@ -434,9 +438,34 @@ export default function AgencyPitchDeckStudio({ isProUnlocked, openLicenseModal 
               </button>
               <input ref={moodInputRef} type="file" multiple accept="image/*" className="hidden" onChange={(e) => handleUploadMoodboardFiles(e.target.files)} />
 
-              <div className="text-[10px] font-bold uppercase text-zinc-400 pt-1">Quick Add from V10 Vault</div>
-              <div className="grid grid-cols-4 gap-1.5">
-                {MOODBOARD_VAULT_PRESETS.map((p) => (
+              <div className="text-[10px] font-bold uppercase text-zinc-400 pt-1">1-Click V10 Moodboard Packs (36 Assets)</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {MOODBOARD_PACKS.map((pack) => (
+                  <button
+                    key={pack.id}
+                    type="button"
+                    onClick={() => {
+                      setBrief((b) => ({
+                        ...b,
+                        moodboard: pack.items.slice(0, 4).map((it, idx) => ({
+                          id: `mb-${pack.id}-${idx}-${Date.now()}`,
+                          url: it.url,
+                          caption: it.label,
+                        })),
+                      }));
+                      notify(`Loaded ${pack.name} moodboard pack.`);
+                    }}
+                    className="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/60 text-left transition-colors cursor-pointer"
+                  >
+                    <div className="text-[10.5px] font-bold text-white truncate">{pack.name}</div>
+                    <div className="text-[9px] text-amber-300">Load 4-tile grid →</div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="text-[10px] font-bold uppercase text-zinc-400 pt-1">Individual Vault Tiles</div>
+              <div className="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
+                {MOODBOARD_PACKS.flatMap((p) => p.items).slice(0, 20).map((p) => (
                   <button
                     key={p.url}
                     type="button"
@@ -449,7 +478,7 @@ export default function AgencyPitchDeckStudio({ isProUnlocked, openLicenseModal 
                     title={`Add ${p.label}`}
                     className="aspect-video rounded-lg overflow-hidden border border-white/15 hover:border-amber-400 cursor-pointer"
                   >
-                    <img src={p.url} alt={p.label} className="w-full h-full object-cover" />
+                    <img src={p.url} alt={p.label} loading="lazy" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -602,9 +631,12 @@ export default function AgencyPitchDeckStudio({ isProUnlocked, openLicenseModal 
               </div>
 
               <div className="mt-4 flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
-                <div>
-                  <div className="font-bold text-slate-800">Payment Schedule</div>
+                <div className="space-y-1">
+                  <div className="font-bold text-slate-800">Payment Schedule ({totals.depPct}% / {100 - totals.depPct}%)</div>
                   <div className="text-slate-600">{brief.paymentTerms}</div>
+                  <div className="text-[11px] font-semibold text-slate-700">
+                    Initiation Deposit: <span className="text-slate-900 font-black">{fmtMoney(totals.depositAmount, brief.currency)}</span> · Delivery Balance: <span className="text-slate-900 font-black">{fmtMoney(totals.balanceAmount, brief.currency)}</span>
+                  </div>
                 </div>
                 <div className="text-right space-y-0.5">
                   <div className="text-slate-500">Subtotal: {fmtMoney(totals.subtotal, brief.currency)}</div>

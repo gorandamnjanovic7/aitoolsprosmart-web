@@ -108,8 +108,8 @@ const SUITE_APPS = [
     icon: Box,
     badge: 'FLAGSHIP',
     price: '$790 Pro / $2,490 White-Label',
-    summary: 'Interactive Three.js PBR product studio with 5 luxury packaging models + .GLB import, 4K PNG cutouts, deterministic 360° 1080p 60FPS turntable video, and embeddable storefront configurators.',
-    highlights: ['4K PBR Renders', '360° 60FPS Video', '.GLB & Storefront Embed'],
+    summary: 'Interactive Three.js PBR product studio with 15 luxury 3D models, 2D Photo-to-3D Hero engine & .GLB import, 4K PNG cutouts, deterministic 360° 1080p 60FPS turntable video, and embeddable storefront configurators.',
+    highlights: ['15 Luxury 3D Models', '2D Photo → 3D Hero', '360° 60FPS & .GLB'],
   },
   {
     id: 'client-vault',
@@ -128,12 +128,13 @@ const SUITE_APPS = [
     title: 'V10 · Neural PDF Translator',
     category: 'Client Ops',
     path: '/apps/pdf',
-    image: '/og/og-pdf-translator.jpg',
+    image: '/og/og-pdf-translator.webp?v=v10prism',
     icon: FileText,
-    badge: 'AI DTP',
+    badge: '160+ AI',
     price: '$399 (5 Pages Free)',
     summary: 'Translate technical manuals, books, and luxury catalogs up to 1,000 pages while preserving exact page geometry, tables, typography, and illustrations.',
-    highlights: ['Up to 1,000 Pages', '100% Intact Layout', '5 Pages Free Test'],
+    summaryEmphasis: ' Not Google Translate — True Neural AI Translation across 160+ languages, from any language to any language.',
+    highlights: ['160+ Languages · Any-to-Any AI', 'Up to 1,000 Pages', '100% Intact Layout'],
   },
 ];
 
@@ -255,7 +256,12 @@ export default function V10AppsHub() {
                       <h2 className="text-lg font-black text-white group-hover:text-amber-300 transition-colors leading-snug">
                         {app.title}
                       </h2>
-                      <p className="text-xs text-zinc-400 mt-2 leading-relaxed flex-1">{app.summary}</p>
+                      <p className="text-xs text-zinc-400 mt-2 leading-relaxed flex-1">
+                        {app.summary}
+                        {app.summaryEmphasis && (
+                          <strong className="font-bold text-amber-200">{app.summaryEmphasis}</strong>
+                        )}
+                      </p>
 
                       <div className="flex flex-wrap gap-1.5 mt-4">
                         {app.highlights.map((h) => (

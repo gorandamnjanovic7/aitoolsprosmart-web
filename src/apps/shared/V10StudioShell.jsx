@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -40,6 +40,15 @@ export function V10StudioShell({
 
   const closePurchase = useCallback(() => setPurchase(null), []);
 
+  useEffect(() => {
+    if (!switcherOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSwitcherOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [switcherOpen]);
+
   const isUnlocked = Boolean(entitlement?.pro);
   const isAdmin = Boolean(entitlement?.isAdmin);
 
@@ -51,7 +60,7 @@ export function V10StudioShell({
       </Helmet>
 
       {/* Top Studio Bar */}
-      <header className="sticky top-0 z-40 h-14 border-b border-white/10 bg-[#0b0e14]/95 backdrop-blur-xl px-3 sm:px-5 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-[100] h-14 border-b border-white/10 bg-[#090b10] px-3 sm:px-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
@@ -77,6 +86,7 @@ export function V10StudioShell({
           <div className="relative min-w-0">
             <button
               type="button"
+              data-v10-switcher-btn="true"
               onClick={() => setSwitcherOpen((v) => !v)}
               className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white/5 transition-colors min-w-0 cursor-pointer"
             >
@@ -92,43 +102,50 @@ export function V10StudioShell({
 
             {switcherOpen && (
               <>
-                <div className="fixed inset-0 z-40" onClick={() => setSwitcherOpen(false)} />
-                <div className="absolute left-0 top-full mt-2 z-50 w-80 max-w-[90vw] rounded-2xl border border-white/15 bg-[#0d1118]/98 backdrop-blur-2xl shadow-2xl p-2 flex flex-col gap-1">
-                  <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-zinc-500 flex items-center justify-between">
-                    <span>V10 Enterprise Suite</span>
+                <div className="fixed inset-0 z-[990] bg-black/40" onClick={() => setSwitcherOpen(false)} />
+                <div
+                  role="menu"
+                  data-v10-switcher-menu="true"
+                  style={{ backgroundColor: '#090b10' }}
+                  className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-14 sm:top-full sm:mt-2 z-[1000] w-auto sm:w-[620px] max-w-[94vw] max-h-[74vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#090b10] shadow-[0_30px_90px_rgba(0,0,0,0.96)] p-3 flex flex-col gap-2.5"
+                >
+                  <div className="px-2 py-1 text-[10px] font-black uppercase tracking-widest text-zinc-400 flex items-center justify-between border-b border-white/10 pb-2">
+                    <span>V10 Enterprise Browser Suite (8 Studios)</span>
                     <Link to="/apps" onClick={() => setSwitcherOpen(false)} className="text-emerald-400 hover:underline">
-                      View All
+                      Open Suite Hub →
                     </Link>
                   </div>
-                  {APPS_MENU_ITEMS.filter((item) => item.path !== '/apps').map((item) => {
-                    const Icon = item.icon;
-                    const active = item.path === appPath;
-                    return (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={() => setSwitcherOpen(false)}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
-                          active
-                            ? 'bg-amber-500/15 border border-amber-400/40 text-white'
-                            : 'hover:bg-white/5 border border-transparent text-zinc-300'
-                        }`}
-                      >
-                        <span className="p-1.5 rounded-lg bg-white/5 text-amber-400 shrink-0">
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-bold truncate">{item.title}</div>
-                          <div className="text-[10px] text-zinc-400 truncate">{item.subtitle}</div>
-                        </div>
-                        {item.badge && (
-                          <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-400 text-black shrink-0">
-                            {item.badge}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {APPS_MENU_ITEMS.filter((item) => item.path !== '/apps').map((item) => {
+                      const Icon = item.icon;
+                      const active = item.path === appPath;
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          onClick={() => setSwitcherOpen(false)}
+                          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
+                            active
+                              ? 'bg-[#1a160c] border border-amber-400/60 text-white'
+                              : 'bg-[#11151f] hover:bg-[#181e2c] border border-white/10 text-zinc-200'
+                          }`}
+                        >
+                          <span className="p-1.5 rounded-lg bg-white/5 text-amber-400 shrink-0">
+                            <Icon className="w-4 h-4" />
                           </span>
-                        )}
-                      </Link>
-                    );
-                  })}
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-bold truncate">{item.title.replace(/^V10 · /, '')}</div>
+                            <div className="text-[10px] text-zinc-400 truncate">{item.subtitle}</div>
+                          </div>
+                          {item.badge && (
+                            <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-400 text-black shrink-0">
+                              {item.badge}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
                 </div>
               </>
             )}

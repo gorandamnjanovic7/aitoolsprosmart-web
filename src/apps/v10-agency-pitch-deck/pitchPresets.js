@@ -31,16 +31,83 @@ export const LICENSE_SCHEDULES = {
   },
 };
 
-export const MOODBOARD_VAULT_PRESETS = [
-  { label: 'OOH Urban Billboard', url: '/bilboard.webp' },
-  { label: 'Executive Wall Signage', url: '/wall_1.webp' },
-  { label: '3D Glass Plaque', url: '/glass_1.webp' },
-  { label: 'Private Aviation Jet', url: '/jets/1.webp' },
-  { label: 'Superyacht Charter', url: '/yachts/1.webp' },
-  { label: 'Haute Joaillerie', url: '/dijamnti/1.webp' },
-  { label: 'Architectural Villa', url: '/vile/1.webp' },
-  { label: 'Michelin Gastronomy', url: '/v8_hrana/h_1.webp' },
+// 6 Curated 1-Click Visual Moodboard Packs (36 verified V10 visuals from public/)
+export const MOODBOARD_PACKS = [
+  {
+    id: 'billboards',
+    name: 'Architectural Billboards',
+    items: [
+      { label: 'Urban Highway Billboard', url: '/bilboard.webp' },
+      { label: 'Metropolitan OOH Flagship', url: '/bilbord_1.webp' },
+      { label: 'Boulevard Skyline Board', url: '/bil_1.webp' },
+      { label: 'Expressway Panoramic Board', url: '/bil_2.webp' },
+      { label: 'Night District Illuminated', url: '/bil_3.webp' },
+      { label: 'Plaza Monolith Billboard', url: '/mocup_1_bilbord.webp' },
+    ],
+  },
+  {
+    id: 'glass-plaques',
+    name: 'Executive Glass Plaques',
+    items: [
+      { label: '3D Glass Executive Plaque', url: '/glass_1.webp' },
+      { label: 'Smoked Crystal Slab', url: '/glass_2.png' },
+      { label: 'Beveled Obsidian Glass', url: '/glass_3.webp' },
+      { label: 'Architectural Lobby Plaque', url: '/pague.webp' },
+      { label: 'Marble Executive Wall', url: '/wall_1.webp' },
+      { label: 'Flagship Boutique Wall', url: '/wall_3.webp' },
+    ],
+  },
+  {
+    id: 'horology',
+    name: 'Haute Horlogerie',
+    items: [
+      { label: 'Swiss Chronograph Hero', url: '/web/watches/preview.webp' },
+      { label: 'Calibre Macro Study I', url: '/web/watches/gallery/1.webp' },
+      { label: 'Tourbillon Detail II', url: '/web/watches/gallery/2.webp' },
+      { label: 'Titanium Casework III', url: '/web/watches/gallery/13.webp' },
+      { label: 'Sapphire Bezel IV', url: '/web/watches/gallery/14.webp' },
+      { label: 'Collector Box Study V', url: '/web/watches/gallery/23.webp' },
+    ],
+  },
+  {
+    id: 'superyachts',
+    name: 'Superyachts',
+    items: [
+      { label: '5-Yacht Fleet Overview', url: '/web/superyachts/preview.webp' },
+      { label: 'Monaco Charter Deck I', url: '/yachts/1.webp' },
+      { label: 'Mediterranean Bow II', url: '/yachts/2.webp' },
+      { label: 'Sunset Flybridge III', url: '/yachts/3.webp' },
+      { label: 'Owner’s Lounge IV', url: '/yachts/4.webp' },
+      { label: 'Twilight Marina V', url: '/yachts/5.webp' },
+    ],
+  },
+  {
+    id: 'aviation',
+    name: 'Private Aviation',
+    items: [
+      { label: 'Sunlit Jet Fleet Hero', url: '/web/aviation/preview.webp' },
+      { label: 'Transcontinental Hangar I', url: '/jets/1.webp' },
+      { label: 'Executive Cabin Suite II', url: '/jets/2.webp' },
+      { label: 'Tarmac Departure III', url: '/jets/3.webp' },
+      { label: 'Private Salon Interior IV', url: '/jets/4.webp' },
+      { label: 'Golden Hour Wing V', url: '/jets/5.webp' },
+    ],
+  },
+  {
+    id: 'hospitality',
+    name: 'Michelin Hospitality',
+    items: [
+      { label: 'Michelin Tasting Course I', url: '/v8_hrana/h_1.webp' },
+      { label: 'Brittany Lobster II', url: '/v8_hrana/h_2.webp' },
+      { label: 'Wagyu & Black Truffle III', url: '/v8_hrana/h_3.webp' },
+      { label: '24K Gold Soufflé IV', url: '/v8_hrana/h_4.webp' },
+      { label: 'Mediterranean Crudo V', url: '/v8_hrana/h_5.webp' },
+      { label: 'Sommelier Pairing Study VI', url: '/v8_hrana/h_6.webp' },
+    ],
+  },
 ];
+
+export const MOODBOARD_VAULT_PRESETS = MOODBOARD_PACKS.flatMap((p) => p.items);
 
 export const DEFAULT_PITCH_BRIEF = {
   agencyName: 'VISIONARY FACTORY V10',
@@ -54,6 +121,7 @@ export const DEFAULT_PITCH_BRIEF = {
   proposalRef: 'V10-PROP-2026-084',
   validUntil: '2026-12-31',
   currency: '$',
+  depositPct: 50,
   paymentTerms: '50% Initiation Deposit · 50% Final White-Label Handoff',
   discountPct: 0,
   taxPct: 0,

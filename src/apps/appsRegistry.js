@@ -45,7 +45,7 @@ export const APPS_MENU_ITEMS = [
   },
   {
     title: 'V10 · 3D Product Studio',
-    subtitle: '4K PBR renders, 360° 60FPS video & GLB',
+    subtitle: '15 models, 2D→3D Hero, 4K PBR & 60FPS',
     path: '/apps/product-3d-studio',
     icon: Box,
   },
@@ -57,8 +57,9 @@ export const APPS_MENU_ITEMS = [
   },
   {
     title: 'PDF Translator',
-    subtitle: 'Enterprise AI Prevodi (1,000 pages)',
+    subtitle: '160+ Languages · Any-to-Any Neural AI',
     path: '/apps/pdf',
     icon: FileText,
+    badge: '160+ AI',
   },
 ];

@@ -19,6 +19,9 @@ const SAMPLE_BATCH = [
   { name: 'architectural-wall.webp', url: '/wall_1.webp', kind: 'image' },
   { name: 'executive-plaque.webp', url: '/glass_1.webp', kind: 'image' },
   { name: 'michelin-plate.webp', url: '/v8_hrana/h_1.webp', kind: 'image' },
+  { name: 'private-jet-hero.webp', url: '/jets/1.webp', kind: 'image' },
+  { name: 'superyacht-deck.webp', url: '/yachts/1.webp', kind: 'image' },
+  { name: 'swiss-chronograph.webp', url: '/web/watches/preview.webp', kind: 'image' },
   { name: 'glass-plaque-motion.webm', url: '/videos/v10-glass-plaque.webm', kind: 'video' },
 ];
 
@@ -40,7 +43,11 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
   const [blurStrength, setBlurStrength] = useState(34);
   const [blurDarken, setBlurDarken] = useState(0.28);
   const [matteId, setMatteId] = useState('obsidian');
+  const [customMatteHex, setCustomMatteHex] = useState('#0B0C10');
   const [mattePaddingPct, setMattePaddingPct] = useState(8);
+  const [agencyBadgeEnabled, setAgencyBadgeEnabled] = useState(false);
+  const [agencyBadgeText, setAgencyBadgeText] = useState('V10 CLEANROOM ARCHIVE');
+  const [videoBitrate, setVideoBitrate] = useState(8_000_000);
 
   const [prefix, setPrefix] = useState('V10_CLEAN_');
   const [startIndex, setStartIndex] = useState(1);
@@ -140,9 +147,11 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
       focalY,
       blurStrength,
       blurDarken,
-      matteColor: matteObj.bg,
+      matteColor: matteId === 'custom' ? customMatteHex : matteObj.bg,
       matteBorderColor: matteObj.border,
       mattePaddingPct,
+      agencyBadgeEnabled,
+      agencyBadgeText,
       showDemoStamp: false,
     };
 
@@ -170,7 +179,7 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
     return () => {
       cancelled = true;
     };
-  }, [selectedItem, aspect, mode, focalX, focalY, blurStrength, blurDarken, matteObj, mattePaddingPct]);
+  }, [selectedItem, aspect, mode, focalX, focalY, blurStrength, blurDarken, matteId, customMatteHex, matteObj, mattePaddingPct, agencyBadgeEnabled, agencyBadgeText]);
 
   const handleRunBatch = async () => {
     if (!items.length || processingBatch) return;
@@ -187,9 +196,12 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
       focalY,
       blurStrength,
       blurDarken,
-      matteColor: matteObj.bg,
+      matteColor: matteId === 'custom' ? customMatteHex : matteObj.bg,
       matteBorderColor: matteObj.border,
       mattePaddingPct,
+      agencyBadgeEnabled,
+      agencyBadgeText,
+      videoBitrate,
       showDemoStamp: !isProUnlocked,
     };
 
@@ -237,9 +249,9 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
   const doneCount = items.filter((i) => i.status === 'done').length;
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-[#080a0f]">
+    <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
       {/* Left Rail — Batch Queue */}
-      <aside className="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-3 overflow-y-auto">
+      <aside className="w-full lg:w-72 xl:w-80 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-3 overflow-y-auto overflow-x-hidden">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">
             Batch Cleanroom Queue ({items.length})
@@ -301,6 +313,11 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
                 <div className="min-w-0 flex-1">
                   <div className="text-[11px] font-bold truncate">{item.name}</div>
                   <div className="text-[9px] font-mono text-zinc-400 truncate">→ {item.outputName || previewName}</div>
+                  <div className={`mt-0.5 text-[8.5px] font-mono font-bold truncate ${item.status === 'done' ? 'text-emerald-400' : 'text-amber-300/80'}`}>
+                    {item.status === 'done'
+                      ? `✓ VERIFIED CLEAN · 0 EXIF/XMP/AI (${item.outW}×${item.outH})`
+                      : 'AUDIT QUEUED · EXIF/AI STRIP ON RUN'}
+                  </div>
                   {item.status === 'processing' && (
                     <div className="mt-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
                       <div className="h-full bg-emerald-400 transition-all" style={{ width: `${item.progress}%` }} />
@@ -389,7 +406,7 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
       </section>
 
       {/* Right Rail — Target Aspect, 3 Framing Modes, Renamer & Batch Run */}
-      <aside className="w-full lg:w-84 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto">
+      <aside className="w-full lg:w-72 xl:w-80 shrink-0 min-w-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-3.5 overflow-y-auto overflow-x-hidden">
         <div className="text-[10px] font-black uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
           <Sliders className="w-3.5 h-3.5" />
           Aspect Ratio & Framing Mode
@@ -472,27 +489,41 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
 
           {mode === 'matte' && (
             <>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-5 gap-1">
                 {MATTE_COLORS.map((c) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => setMatteId(c.id)}
-                    className={`py-1.5 rounded-lg border text-[10px] font-bold cursor-pointer ${
+                    className={`py-1 rounded-lg border text-[9.5px] font-bold cursor-pointer ${
                       matteId === c.id ? 'border-amber-400 ring-1 ring-amber-400 text-amber-300' : 'border-white/15 text-zinc-400'
                     }`}
                   >
                     {c.label.split(' ')[0]}
                   </button>
                 ))}
+                <label className={`flex items-center justify-center rounded-lg border cursor-pointer ${matteId === 'custom' ? 'border-amber-400' : 'border-white/15'}`} title="Custom Matte Color">
+                  <input type="color" value={customMatteHex} onChange={(e) => { setCustomMatteHex(e.target.value); setMatteId('custom'); }} className="w-5 h-5 bg-transparent border-0 cursor-pointer" />
+                </label>
               </div>
               <div className="flex justify-between pt-1">
                 <span className="text-zinc-300">Matte Padding</span>
                 <span className="font-mono text-amber-300">{mattePaddingPct}%</span>
               </div>
-              <input type="range" min={2} max={20} value={mattePaddingPct} onChange={(e) => setMattePaddingPct(parseInt(e.target.value, 10))} className="w-full accent-amber-400" />
+              <input type="range" min={2} max={22} value={mattePaddingPct} onChange={(e) => setMattePaddingPct(parseInt(e.target.value, 10))} className="w-full accent-amber-400" />
             </>
           )}
+
+          {/* Optional Agency Corner Stamp */}
+          <div className="pt-2 border-t border-white/10 space-y-1.5">
+            <label className="flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
+              <input type="checkbox" checked={agencyBadgeEnabled} onChange={(e) => setAgencyBadgeEnabled(e.target.checked)} className="accent-emerald-400" />
+              <span>Optional Agency Corner Stamp</span>
+            </label>
+            {agencyBadgeEnabled && (
+              <input type="text" value={agencyBadgeText} onChange={(e) => setAgencyBadgeText(e.target.value)} placeholder="Agency badge text..." className="w-full rounded-lg bg-black/60 border border-white/15 px-2.5 py-1 text-[11px] text-white" />
+            )}
+          </div>
         </div>
 
         {/* Output Format & Batch Renaming */}
@@ -536,6 +567,21 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
               >
                 4K UHD {!isProUnlocked && '🔒'}
               </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <div className="flex justify-between text-[10px] text-zinc-400 mb-0.5"><span>Quality</span><span>{Math.round(imageQuality * 100)}%</span></div>
+              <input type="range" min={0.7} max={1} step={0.02} value={imageQuality} onChange={(e) => setImageQuality(parseFloat(e.target.value))} className="w-full accent-emerald-400" />
+            </div>
+            <div>
+              <div className="flex justify-between text-[10px] text-zinc-400 mb-0.5"><span>WebM Bitrate</span><span>{Math.round(videoBitrate / 1_000_000)}M</span></div>
+              <select value={videoBitrate} onChange={(e) => setVideoBitrate(parseInt(e.target.value, 10))} className="w-full rounded-lg bg-black/60 border border-white/15 px-1.5 py-1 text-[10px] text-white">
+                <option value={4000000}>4 Mbps</option>
+                <option value={8000000}>8 Mbps</option>
+                <option value={14000000}>14 Mbps</option>
+              </select>
             </div>
           </div>
 

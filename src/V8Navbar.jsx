@@ -185,9 +185,11 @@ const AppsDropdown = ({ mobile = false, onNavigate }) => {
           ? (isOpen ? 'pl-3 border-l-2 border-emerald-500/40 ml-2' : 'hidden')
           : `absolute top-full right-0 pt-3.5 transition-all duration-300 z-[9999] ${isOpen ? 'pointer-events-auto opacity-100 translate-y-0 visible' : 'pointer-events-none opacity-0 translate-y-4 invisible'}`}
       >
-        <div className={mobile
-          ? 'flex flex-col gap-2'
-          : 'bg-[#080a0f]/98 backdrop-blur-2xl border border-white/10 border-t-2 border-t-emerald-500 border-b-emerald-500/40 rounded-2xl p-3 w-[640px] max-w-[92vw] max-h-[72vh] overflow-y-auto shadow-[0_30px_70px_rgba(0,0,0,0.92)] flex flex-col gap-2.5 relative'}
+        <div
+          style={mobile ? undefined : { backgroundColor: '#090b10' }}
+          className={mobile
+            ? 'flex flex-col gap-2'
+            : 'bg-[#090b10] border border-white/15 border-t-2 border-t-emerald-500 border-b-emerald-500/40 rounded-2xl p-3 w-[640px] max-w-[92vw] max-h-[72vh] overflow-y-auto shadow-[0_30px_70px_rgba(0,0,0,0.96)] flex flex-col gap-2.5 relative'}
         >
           {!mobile && <div className="absolute -top-12 -right-12 w-44 h-44 bg-emerald-500/15 rounded-full blur-[55px] pointer-events-none" />}
 

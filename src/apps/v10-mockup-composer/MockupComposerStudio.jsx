@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import {
   DEMO_ARTWORKS,
+  SURFACE_CATEGORIES,
   SURFACE_PRESETS,
   createDemoArtworkCanvas,
   fileToDataUrl,
@@ -30,6 +31,7 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
   const backdropInputRef = useRef(null);
   const projectInputRef = useRef(null);
 
+  const [surfaceCategory, setSurfaceCategory] = useState('All');
   const [surfaceId, setSurfaceId] = useState('billboard');
   const [customBackdropDataUrl, setCustomBackdropDataUrl] = useState('');
   const [backdropImg, setBackdropImg] = useState(null);
@@ -49,6 +51,7 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     artworkOffsetY: 0,
   }));
 
+  const [exportScale, setExportScale] = useState('2x'); // '1x' | '2x' | '4k'
   const [showHandles, setShowHandles] = useState(true);
   const [showMesh, setShowMesh] = useState(false);
   const [draggingCorner, setDraggingCorner] = useState(-1);
@@ -60,7 +63,6 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3400);
   }, []);
 
-  // Load backdrop image
   useEffect(() => {
     let active = true;
     const preset = SURFACE_PRESETS.find((s) => s.id === surfaceId);
@@ -80,30 +82,22 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
       .catch(() => {
         if (active) notify('Could not load backdrop image.');
       });
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [surfaceId, customBackdropDataUrl, notify]);
 
-  // Load artwork source (custom upload or procedural demo)
   useEffect(() => {
     let active = true;
     if (customArtworkDataUrl) {
       loadImageElement(customArtworkDataUrl)
-        .then((img) => {
-          if (active) setArtworkSource(img);
-        })
+        .then((img) => { if (active) setArtworkSource(img); })
         .catch(() => notify('Invalid artwork image.'));
-      return () => {
-        active = false;
-      };
+      return () => { active = false; };
     }
     const demoCanvas = createDemoArtworkCanvas(demoArtId);
     setArtworkSource(demoCanvas);
     return undefined;
   }, [customArtworkDataUrl, demoArtId, notify]);
 
-  // Re-render live canvas whenever state changes
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !backdropImg) return;
@@ -154,7 +148,6 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     notify(`Artwork mounted: ${file.name}`);
   };
 
-  // Dragging 4-corner homography handles
   const updateCornerFromPointer = useCallback((clientX, clientY, idx) => {
     const el = canvasRef.current;
     if (!el) return;
@@ -188,20 +181,26 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
         { x: 0.8, y: 0.78 },
         { x: 0.2, y: 0.78 },
       ]);
-      setSettings((prev) => ({ ...prev, curve: 0, artworkZoom: 1, artworkOffsetX: 0, artworkOffsetY: 0 }));
+      setSettings((prev) => ({ ...prev, curve: 0, curveV: 0, artworkZoom: 1, artworkOffsetX: 0, artworkOffsetY: 0 }));
     }
-    notify('Perspective quad reset to calibrated defaults.');
+    notify('Perspective quad & optics reset.');
   };
 
-  // High-resolution metadata-stripped sRGB PNG / WebP Export
   const handleExport = async (format = 'png') => {
     if (!backdropImg || !artworkSource || exporting) return;
     setExporting(true);
     try {
-      const targetMaxW = isProUnlocked ? 3840 : 1280;
       const nativeW = backdropImg.naturalWidth || 1920;
       const nativeH = backdropImg.naturalHeight || 1080;
-      const scale = isProUnlocked ? Math.min(targetMaxW / nativeW, Math.max(1, 2400 / nativeW)) : Math.min(1, targetMaxW / nativeW);
+      let targetW = 1280;
+      if (isProUnlocked) {
+        if (exportScale === '4k') targetW = 3840;
+        else if (exportScale === '2x') targetW = Math.min(3840, Math.max(2400, nativeW * 2));
+        else targetW = nativeW;
+      } else {
+        targetW = Math.min(1280, nativeW);
+      }
+      const scale = targetW / nativeW;
       const outW = Math.round(nativeW * scale);
       const outH = Math.round(nativeH * scale);
 
@@ -220,11 +219,8 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
       const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, mime, 0.95));
       if (!blob) throw new Error('Export failed');
       const slug = backdropMeta.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      const filename = `V10-Mockup-${slug}-${outW}x${outH}-sRGB.${format}`;
-      triggerDownload(blob, filename);
-      notify(
-        `Exported metadata-stripped sRGB ${format.toUpperCase()} (${outW}×${outH} · ${(blob.size / 1024).toFixed(0)} KB)`
-      );
+      triggerDownload(blob, `V10-Mockup-${slug}-${outW}x${outH}-sRGB.${format}`);
+      notify(`Exported clean sRGB ${format.toUpperCase()} (${outW}×${outH} · ${(blob.size / 1024).toFixed(0)} KB)`);
     } catch {
       notify('Export failed. Try another image.');
     } finally {
@@ -232,7 +228,6 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     }
   };
 
-  // JSON Project Save & Reopen
   const handleSaveProject = () => {
     const payload = {
       schema: 'v10-mockup-composer/1.0',
@@ -253,8 +248,7 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
   const handleLoadProject = async (file) => {
     if (!file) return;
     try {
-      const text = await file.text();
-      const data = JSON.parse(text);
+      const data = JSON.parse(await file.text());
       if (data.schema !== 'v10-mockup-composer/1.0') throw new Error('Unsupported schema');
       setSurfaceId(data.surfaceId || 'billboard');
       setCustomBackdropDataUrl(data.customBackdropDataUrl || '');
@@ -269,50 +263,68 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     }
   };
 
+  const filteredSurfaces =
+    surfaceCategory === 'All'
+      ? SURFACE_PRESETS
+      : SURFACE_PRESETS.filter((s) => s.category === surfaceCategory);
+
   return (
-    <div className="flex-1 flex flex-col lg:flex-row min-h-0 bg-[#080a0f]">
-      {/* Left Rail — Surfaces & Artwork */}
-      <aside className="w-full lg:w-72 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-5 overflow-y-auto">
-        {/* Surfaces */}
-        <div>
-          <div className="flex items-center justify-between mb-2.5">
+    <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
+      {/* Left Rail — 34 Categorized V10 Surfaces & Artwork */}
+      <aside className="w-full lg:w-80 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5" />
-              V10 Surfaces
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              V10 Surfaces ({filteredSurfaces.length})
             </span>
             <button
               type="button"
               onClick={() => backdropInputRef.current?.click()}
-              className="text-[10px] font-bold text-zinc-300 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
+              className="text-[10px] font-bold text-zinc-300 hover:text-amber-300 flex items-center gap-1 cursor-pointer shrink-0"
             >
               <Upload className="w-3 h-3" /> Custom
             </button>
-            <input
-              ref={backdropInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => handleUploadBackdrop(e.target.files?.[0])}
-            />
+            <input ref={backdropInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUploadBackdrop(e.target.files?.[0])} />
           </div>
-          <div className="grid grid-cols-3 lg:grid-cols-1 gap-2">
-            {SURFACE_PRESETS.map((preset) => {
+
+          {/* Category Filter Chips */}
+          <div className="flex flex-wrap gap-1 mb-2.5">
+            {SURFACE_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSurfaceCategory(cat)}
+                className={`px-2 py-1 rounded-md text-[9.5px] font-bold transition-colors cursor-pointer ${
+                  surfaceCategory === cat
+                    ? 'bg-amber-400 text-black'
+                    : 'bg-white/5 text-zinc-400 hover:text-white'
+                }`}
+              >
+                {cat === 'All' ? `All (${SURFACE_PRESETS.length})` : cat.split(' ')[0]}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 max-h-[300px] overflow-y-auto pr-1">
+            {filteredSurfaces.map((preset) => {
               const active = surfaceId === preset.id;
               return (
                 <button
                   key={preset.id}
                   type="button"
                   onClick={() => handleSelectSurface(preset)}
-                  className={`flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                  title={`${preset.name} (${preset.category})`}
+                  className={`flex flex-col rounded-xl border overflow-hidden text-left transition-all cursor-pointer min-w-0 ${
                     active
-                      ? 'bg-amber-500/15 border-amber-400/60 text-white'
-                      : 'bg-white/[0.02] border-white/10 hover:border-white/25 text-zinc-300'
+                      ? 'bg-amber-500/15 border-amber-400 text-white ring-1 ring-amber-400/50'
+                      : 'bg-white/[0.02] border-white/10 hover:border-white/30 text-zinc-300'
                   }`}
                 >
-                  <img src={preset.src} alt={preset.name} className="w-12 h-9 rounded-lg object-cover shrink-0 border border-white/10" />
-                  <div className="min-w-0 hidden lg:block">
-                    <div className="text-xs font-bold truncate">{preset.name}</div>
-                    <div className="text-[10px] text-zinc-400">{preset.category}</div>
+                  <img src={preset.src} alt={preset.name} className="w-full h-16 object-cover bg-black" />
+                  <div className="p-1.5 min-w-0">
+                    <div className="text-[10px] font-bold truncate">{preset.name}</div>
+                    <div className="text-[8.5px] text-zinc-500 truncate">{preset.category.split(' ')[0]}</div>
                   </div>
                 </button>
               );
@@ -321,29 +333,23 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
         </div>
 
         {/* Artwork Upload */}
-        <div className="border-t border-white/10 pt-4">
-          <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5 mb-2.5">
+        <div className="border-t border-white/10 pt-3 min-w-0">
+          <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5 mb-2">
             <ImageIcon className="w-3.5 h-3.5" />
             Campaign Artwork
           </div>
           <button
             type="button"
             onClick={() => artworkInputRef.current?.click()}
-            className="w-full py-3 px-3 rounded-xl border border-dashed border-amber-400/45 bg-amber-500/5 hover:bg-amber-500/10 text-amber-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2.5 px-3 rounded-xl border border-dashed border-amber-400/45 bg-amber-500/5 hover:bg-amber-500/10 text-amber-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
-            <Upload className="w-4 h-4" />
-            <span>Upload Your Artwork</span>
+            <Upload className="w-4 h-4 shrink-0" />
+            <span className="truncate">Upload Your Artwork</span>
           </button>
-          <input
-            ref={artworkInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => handleUploadArtwork(e.target.files?.[0])}
-          />
-          <div className="mt-2 text-[10px] text-zinc-400 truncate">Active: <span className="text-zinc-200 font-semibold">{artworkName}</span></div>
+          <input ref={artworkInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUploadArtwork(e.target.files?.[0])} />
+          <div className="mt-1.5 text-[10px] text-zinc-400 truncate">Active: <span className="text-zinc-200 font-semibold">{artworkName}</span></div>
 
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
             {DEMO_ARTWORKS.map((demo) => (
               <button
                 key={demo.id}
@@ -366,39 +372,24 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
         </div>
 
         {/* Project Persistence */}
-        <div className="border-t border-white/10 pt-4 mt-auto">
+        <div className="border-t border-white/10 pt-3 mt-auto">
           <div className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2">Project File (.JSON)</div>
           <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={handleSaveProject}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-zinc-200 cursor-pointer"
-            >
+            <button type="button" onClick={handleSaveProject} className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-zinc-200 cursor-pointer">
               <Save className="w-3.5 h-3.5 text-amber-400" /> Save
             </button>
-            <button
-              type="button"
-              onClick={() => projectInputRef.current?.click()}
-              className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-zinc-200 cursor-pointer"
-            >
+            <button type="button" onClick={() => projectInputRef.current?.click()} className="flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-zinc-200 cursor-pointer">
               <FolderOpen className="w-3.5 h-3.5 text-emerald-400" /> Open
             </button>
-            <input
-              ref={projectInputRef}
-              type="file"
-              accept=".json,application/json"
-              className="hidden"
-              onChange={(e) => handleLoadProject(e.target.files?.[0])}
-            />
+            <input ref={projectInputRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => handleLoadProject(e.target.files?.[0])} />
           </div>
         </div>
       </aside>
 
       {/* Center Interactive Homography Stage */}
       <section className="flex-1 flex flex-col min-w-0 bg-[radial-gradient(circle_at_center,#141925_0%,#080a0f_100%)]">
-        {/* Stage Toolbar */}
         <div className="px-4 py-2.5 border-b border-white/10 bg-[#0b0e15]/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowHandles((v) => !v)}
@@ -429,12 +420,11 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
             </button>
           </div>
           <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Native: {backdropMeta.w}×{backdropMeta.h} · Clean sRGB Pipeline</span>
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span className="truncate">Native: {backdropMeta.w}×{backdropMeta.h} · Clean sRGB</span>
           </div>
         </div>
 
-        {/* Viewport Canvas + Draggable Corner Pins */}
         <div
           ref={stageRef}
           onDragOver={(e) => e.preventDefault()}
@@ -443,12 +433,10 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
             const file = e.dataTransfer.files?.[0];
             if (file?.type?.startsWith('image/')) handleUploadArtwork(file);
           }}
-          className="flex-1 flex items-center justify-center p-4 sm:p-6 overflow-hidden relative"
+          className="flex-1 flex items-center justify-center p-4 sm:p-6 overflow-hidden relative min-w-0"
         >
           <div className="relative inline-block max-w-full max-h-[72vh] select-none shadow-[0_25px_80px_rgba(0,0,0,0.75)] rounded-xl overflow-hidden border border-white/15">
             <canvas ref={canvasRef} className="block max-w-full max-h-[72vh] w-auto h-auto" />
-
-            {/* Draggable 4-Corner Handles */}
             {showHandles &&
               corners.map((pt, idx) => (
                 <button
@@ -480,42 +468,34 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
         </div>
       </section>
 
-      {/* Right Rail — Homography Curve, Lighting & sRGB Export */}
-      <aside className="w-full lg:w-80 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto">
+      {/* Right Rail — Full Pro Warp, Color Match & 1x/2x/4K sRGB Export */}
+      <aside className="w-full lg:w-80 shrink-0 min-w-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-3.5 overflow-y-auto overflow-x-hidden">
         <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
-          <Sliders className="w-3.5 h-3.5" />
-          Warp & Surface Optics
+          <Sliders className="w-3.5 h-3.5 shrink-0" />
+          Pro Warp & Surface Optics
         </div>
 
-        {/* Horizontal Curve / Arch */}
-        <div className="space-y-1.5">
+        {/* Horizontal + Vertical Bezier Arch/Cylinder Warp */}
+        <div className="space-y-2">
           <div className="flex justify-between text-xs">
-            <span className="text-zinc-300 font-semibold">Horizontal Curve / Arch</span>
+            <span className="text-zinc-300 font-semibold">Horizontal Arch Warp</span>
             <span className="font-mono text-amber-300">{Math.round((settings.curve || 0) * 100)}%</span>
           </div>
-          <input
-            type="range"
-            min={-0.45}
-            max={0.45}
-            step={0.01}
-            value={settings.curve}
-            onChange={(e) => setSettings((s) => ({ ...s, curve: parseFloat(e.target.value) }))}
-            className="w-full accent-amber-400"
-          />
+          <input type="range" min={-0.45} max={0.45} step={0.01} value={settings.curve} onChange={(e) => setSettings((s) => ({ ...s, curve: parseFloat(e.target.value) }))} className="w-full accent-amber-400" />
+
+          <div className="flex justify-between text-xs">
+            <span className="text-zinc-300 font-semibold">Vertical Cylinder Warp</span>
+            <span className="font-mono text-amber-300">{Math.round((settings.curveV || 0) * 100)}%</span>
+          </div>
+          <input type="range" min={-0.35} max={0.35} step={0.01} value={settings.curveV || 0} onChange={(e) => setSettings((s) => ({ ...s, curveV: parseFloat(e.target.value) }))} className="w-full accent-amber-400" />
         </div>
 
         {/* Blend Mode & Opacity */}
         <div className="space-y-2 border-t border-white/10 pt-3">
-          <label className="block text-xs text-zinc-300 font-semibold">Surface Blend Mode</label>
-          <select
-            value={settings.blendMode}
-            onChange={(e) => setSettings((s) => ({ ...s, blendMode: e.target.value }))}
-            className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-xs text-white focus:border-amber-400 outline-none"
-          >
+          <label className="block text-xs text-zinc-300 font-semibold">Layer Blend Mode</label>
+          <select value={settings.blendMode} onChange={(e) => setSettings((s) => ({ ...s, blendMode: e.target.value }))} className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-xs text-white focus:border-amber-400 outline-none">
             {BLEND_MODES.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
+              <option key={m.value} value={m.value}>{m.label}</option>
             ))}
           </select>
 
@@ -523,146 +503,106 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
             <span className="text-zinc-300 font-semibold">Artwork Opacity</span>
             <span className="font-mono text-amber-300">{Math.round(settings.opacity * 100)}%</span>
           </div>
-          <input
-            type="range"
-            min={0.15}
-            max={1}
-            step={0.01}
-            value={settings.opacity}
-            onChange={(e) => setSettings((s) => ({ ...s, opacity: parseFloat(e.target.value) }))}
-            className="w-full accent-amber-400"
-          />
+          <input type="range" min={0.15} max={1} step={0.01} value={settings.opacity} onChange={(e) => setSettings((s) => ({ ...s, opacity: parseFloat(e.target.value) }))} className="w-full accent-amber-400" />
         </div>
 
-        {/* Glass Reflection & Ambient Shadow */}
-        <div className="space-y-2.5 border-t border-white/10 pt-3">
+        {/* Glass Sheen & Ambient Shadow */}
+        <div className="space-y-2 border-t border-white/10 pt-3">
           <div className="flex justify-between text-xs">
             <span className="text-zinc-300 font-semibold">Glass Reflection Sheen</span>
             <span className="font-mono text-sky-300">{Math.round(settings.glassReflection * 100)}%</span>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={settings.glassReflection}
-            onChange={(e) => setSettings((s) => ({ ...s, glassReflection: parseFloat(e.target.value) }))}
-            className="w-full accent-sky-400"
-          />
+          <input type="range" min={0} max={1} step={0.01} value={settings.glassReflection} onChange={(e) => setSettings((s) => ({ ...s, glassReflection: parseFloat(e.target.value) }))} className="w-full accent-sky-400" />
 
           <div className="flex justify-between text-xs">
-            <span className="text-zinc-300 font-semibold">Reflection Angle</span>
+            <span className="text-zinc-300 font-semibold">Sheen Angle</span>
             <span className="font-mono text-sky-300">{settings.reflectionAngle}°</span>
           </div>
-          <input
-            type="range"
-            min={-75}
-            max={75}
-            step={1}
-            value={settings.reflectionAngle}
-            onChange={(e) => setSettings((s) => ({ ...s, reflectionAngle: parseInt(e.target.value, 10) }))}
-            className="w-full accent-sky-400"
-          />
+          <input type="range" min={-75} max={75} step={1} value={settings.reflectionAngle} onChange={(e) => setSettings((s) => ({ ...s, reflectionAngle: parseInt(e.target.value, 10) }))} className="w-full accent-sky-400" />
 
           <div className="flex justify-between text-xs">
             <span className="text-zinc-300 font-semibold">Ambient Shadow & AO</span>
             <span className="font-mono text-amber-300">{Math.round(settings.ambientShadow * 100)}%</span>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={settings.ambientShadow}
-            onChange={(e) => setSettings((s) => ({ ...s, ambientShadow: parseFloat(e.target.value) }))}
-            className="w-full accent-amber-400"
-          />
+          <input type="range" min={0} max={1} step={0.01} value={settings.ambientShadow} onChange={(e) => setSettings((s) => ({ ...s, ambientShadow: parseFloat(e.target.value) }))} className="w-full accent-amber-400" />
         </div>
 
-        {/* Artwork Fit & Color Match */}
+        {/* Color Match & Fit Helpers */}
         <div className="space-y-2 border-t border-white/10 pt-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-zinc-300 font-semibold">Artwork Fit</span>
+          <div className="flex items-center justify-between text-xs gap-2">
+            <span className="text-zinc-300 font-semibold shrink-0">Aspect Fit</span>
             <div className="flex gap-1">
               {['cover', 'contain', 'stretch'].map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setSettings((s) => ({ ...s, fitMode: m }))}
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase cursor-pointer ${
-                    settings.fitMode === m ? 'bg-amber-400 text-black' : 'bg-white/5 text-zinc-400'
-                  }`}
-                >
+                <button key={m} type="button" onClick={() => setSettings((s) => ({ ...s, fitMode: m }))} className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase cursor-pointer ${settings.fitMode === m ? 'bg-amber-400 text-black' : 'bg-white/5 text-zinc-400'}`}>
                   {m}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="flex justify-between text-xs">
-            <span className="text-zinc-300">Brightness / Contrast</span>
-            <span className="font-mono text-zinc-400">{settings.brightness}% / {settings.contrast}%</span>
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <div className="flex justify-between text-zinc-400 mb-0.5"><span>Exposure</span><span>{settings.brightness}%</span></div>
+              <input type="range" min={60} max={140} value={settings.brightness} onChange={(e) => setSettings((s) => ({ ...s, brightness: parseInt(e.target.value, 10) }))} className="w-full accent-amber-400" />
+            </div>
+            <div>
+              <div className="flex justify-between text-zinc-400 mb-0.5"><span>Contrast</span><span>{settings.contrast}%</span></div>
+              <input type="range" min={60} max={140} value={settings.contrast} onChange={(e) => setSettings((s) => ({ ...s, contrast: parseInt(e.target.value, 10) }))} className="w-full accent-amber-400" />
+            </div>
+            <div>
+              <div className="flex justify-between text-zinc-400 mb-0.5"><span>Saturation</span><span>{settings.saturation}%</span></div>
+              <input type="range" min={0} max={160} value={settings.saturation} onChange={(e) => setSettings((s) => ({ ...s, saturation: parseInt(e.target.value, 10) }))} className="w-full accent-amber-400" />
+            </div>
+            <div>
+              <div className="flex justify-between text-zinc-400 mb-0.5"><span>Warmth</span><span>{settings.warmth || 0}%</span></div>
+              <input type="range" min={0} max={45} value={settings.warmth || 0} onChange={(e) => setSettings((s) => ({ ...s, warmth: parseInt(e.target.value, 10) }))} className="w-full accent-amber-400" />
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="range"
-              min={60}
-              max={140}
-              value={settings.brightness}
-              onChange={(e) => setSettings((s) => ({ ...s, brightness: parseInt(e.target.value, 10) }))}
-              className="w-full accent-amber-400"
-            />
-            <input
-              type="range"
-              min={60}
-              max={140}
-              value={settings.contrast}
-              onChange={(e) => setSettings((s) => ({ ...s, contrast: parseInt(e.target.value, 10) }))}
-              className="w-full accent-amber-400"
-            />
+          <div>
+            <div className="flex justify-between text-[11px] text-zinc-400 mb-0.5"><span>Lens Softness / Blur</span><span>{(settings.blur || 0).toFixed(1)}px</span></div>
+            <input type="range" min={0} max={4} step={0.2} value={settings.blur || 0} onChange={(e) => setSettings((s) => ({ ...s, blur: parseFloat(e.target.value) }))} className="w-full accent-amber-400" />
           </div>
         </div>
 
         {/* Export Box */}
-        <div className="mt-auto border-t border-white/10 pt-4 space-y-2.5">
+        <div className="mt-auto border-t border-white/10 pt-3 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-zinc-300 font-semibold">Export Scale</span>
+            <div className="flex gap-1">
+              {['1x', '2x', '4k'].map((sc) => (
+                <button
+                  key={sc}
+                  type="button"
+                  onClick={() => setExportScale(sc)}
+                  className={`px-2 py-0.5 rounded text-[10px] font-black uppercase cursor-pointer ${exportScale === sc ? 'bg-amber-400 text-black' : 'bg-white/5 text-zinc-400'}`}
+                >
+                  {sc === '4k' ? '4K Ultra' : sc}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-[10px] text-emerald-300 flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>
               {isProUnlocked
-                ? 'PRO UNLOCKED: Full-Res Metadata-Stripped sRGB Exports Active'
-                : 'DEMO MODE: Exports 1280px preview. Unlock Pro for clean 4K Print masters.'}
+                ? 'PRO UNLOCKED: Clean Metadata-Stripped sRGB Exports Active'
+                : 'DEMO MODE: Exports 1280px preview. Unlock Pro for 4K Print masters.'}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              disabled={exporting}
-              onClick={() => handleExport('png')}
-              className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export PNG</span>
+            <button type="button" disabled={exporting} onClick={() => handleExport('png')} className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
+              <Download className="w-3.5 h-3.5" /> PNG
             </button>
-            <button
-              type="button"
-              disabled={exporting}
-              onClick={() => handleExport('webp')}
-              className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <Download className="w-3.5 h-3.5 text-amber-400" />
-              <span>Export WebP</span>
+            <button type="button" disabled={exporting} onClick={() => handleExport('webp')} className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
+              <Download className="w-3.5 h-3.5 text-amber-400" /> WebP
             </button>
           </div>
 
           {!isProUnlocked && (
-            <button
-              type="button"
-              onClick={openLicenseModal}
-              className="w-full py-2 rounded-xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Crown className="w-3.5 h-3.5" />
-              <span>Unlock 4K Unwatermarked Pro / White-Label</span>
+            <button type="button" onClick={openLicenseModal} className="w-full py-2 rounded-xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+              <Crown className="w-3.5 h-3.5" /> Unlock 4K Unwatermarked Pro
             </button>
           )}
         </div>
