@@ -10,6 +10,7 @@ import {
   Building2,
   Diamond,
   Anchor,
+  Plane,
   ArrowUpRight,
   Sparkles,
   Layers,
@@ -101,6 +102,27 @@ const SPOTLIGHT_PORTALS = [
     borderHover: 'hover:border-sky-400',
     badgeClass: 'bg-emerald-400 text-slate-950',
     accentText: 'text-sky-300'
+  },
+  {
+    id: 'aviation',
+    code: 'PORTAL 05 // 60FPS LIVE',
+    category: 'PRIVATE AVIATION • 4 PORTALS',
+    title: 'Private Aviation 60FPS Fleet (4 Portals)',
+    subtitle: '603 WebP 60fps Frames • 63 Sunlit Visuals • Sapphire, Emerald & Aurum Jets',
+    price: 'From $490',
+    isExternalLive: true,
+    directUrl: '/web/aviation/index.html',
+    btnLabel: 'Launch Aviation Fleet',
+    images: [
+      '/web/aviation/preview.webp',
+      '/web/aviation/frames/aurum/0095.webp',
+      '/web/aviation/frames/atelier/0095.webp'
+    ],
+    icon: Plane,
+    glow: 'from-amber-400/25 via-sky-400/15 to-transparent',
+    borderHover: 'hover:border-sky-300',
+    badgeClass: 'bg-emerald-400 text-slate-950',
+    accentText: 'text-sky-200'
   }
 ];
 
@@ -213,8 +235,8 @@ export default function HomeShowcaseSpotlight() {
           </div>
         </div>
 
-        {/* 4 ANIMIRANE KARTICE: SATOVI, VILE, NAKIT, SUPERJAHTE */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        {/* 5 ANIMIRANE KARTICE: SATOVI, VILE, NAKIT, SUPERJAHTE, AVIJACIJA */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-5">
           {SPOTLIGHT_PORTALS.map((portal, index) => {
             const Icon = portal.icon;
 

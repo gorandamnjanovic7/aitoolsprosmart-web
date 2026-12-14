@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZURE SAPPHIRE // AERO ATELIER Private Aviation</title>
+  <meta name="description" content="AZURE SAPPHIRE — Ultra-long-range flagship jet in crisp Sky White, Ice Mist, and Royal Sapphire. Interactive 60FPS HTML5 Canvas flight portal." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/engine.css" />
+</head>
+<body data-theme="sapphire">
+  <!-- SUNLIT PRELOADER -->
+  <div class="aero-preloader" id="aeroPreloader">
+    <div class="preloader-card">
+      <div class="preloader-kicker">AERO ATELIER // FLAGSHIP 01</div>
+      <h1 class="preloader-title">AZURE SAPPHIRE</h1>
+      <p class="preloader-sub">Calibrating 201-Frame 60FPS Flight Telemetry Stage</p>
+      <div class="preloader-track"><div class="preloader-fill" id="preloaderFill"></div></div>
+      <div class="preloader-meta">
+        <span id="preloaderFrames">0 / 201 FRAMES</span>
+        <span id="preloaderPct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION -->
+  <header class="aero-nav">
+    <div class="aero-nav-inner">
+      <a href="../index.html" class="aero-brand">
+        <span class="aero-brand-mark" aria-hidden="true">✈</span>
+        <span class="aero-brand-text">
+          <span class="aero-brand-name">AZURE SAPPHIRE</span>
+          <span class="aero-brand-tag">AERO ATELIER · 01</span>
+        </span>
+      </a>
+
+      <nav class="aero-nav-links" aria-label="Aircraft Portal Navigation">
+        <a href="../index.html" class="aero-nav-link">← Fleet Hub</a>
+        <a href="./index.html" class="aero-nav-link active">Azure Sapphire</a>
+        <a href="../atelier/index.html" class="aero-nav-link">Atelier Emerald</a>
+        <a href="../aurum/index.html" class="aero-nav-link">Aurum Horizon</a>
+        <a href="#gallery" class="aero-nav-link">Gallery</a>
+      </nav>
+
+      <div class="aero-nav-actions">
+        <a href="#specs" class="btn-outline">Flight Specs</a>
+        <button type="button" class="btn-primary" data-open-charter="Azure Sapphire — Ultra-Long-Range">Charter Sapphire</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="../index.html" class="aero-nav-link">← Back to Master Fleet Hub</a>
+    <a href="./index.html" class="aero-nav-link active">01 · Azure Sapphire</a>
+    <a href="../atelier/index.html" class="aero-nav-link">02 · Atelier Emerald</a>
+    <a href="../aurum/index.html" class="aero-nav-link">03 · Aurum Horizon</a>
+    <a href="#specs" class="aero-nav-link">Flight Envelope Specs</a>
+    <a href="#gallery" class="aero-nav-link">Daylight &amp; Night Ops Gallery</a>
+    <button type="button" class="btn-primary" style="margin-top:0.5rem;" data-open-charter="Azure Sapphire — Ultra-Long-Range">Charter Azure Sapphire</button>
+  </div>
+
+  <!-- 60FPS SCROLL-SCRUBBING CANVAS STAGE -->
+  <section class="scroll-stage-wrapper" id="scrollStage">
+    <div class="scroll-stage-sticky">
+      <div class="canvas-frame-shell">
+        <canvas id="aeroCanvas"></canvas>
+        <div class="canvas-light-veil"></div>
+
+        <!-- Top Frosted HUD -->
+        <div class="hud-top-bar">
+          <div class="hud-pill">
+            <span class="hud-dot"></span>
+            <span>AZURE SAPPHIRE · ULTRA-LONG-RANGE</span>
+          </div>
+          <div class="hud-pill">
+            <span>SKY WHITE &amp; ROYAL SAPPHIRE · 60FPS</span>
+          </div>
+        </div>
+
+        <!-- Scroll-Synced Editorial Callout -->
+        <div class="hud-story-card">
+          <div class="hud-story-phase" id="hudStoryPhase">CHAPTER 01 // STRATOSPHERE ASCENT</div>
+          <h2 class="hud-story-title" id="hudStoryTitle">Azure Sapphire Over High Clouds</h2>
+          <p class="hud-story-desc" id="hudStoryDesc">
+            Hand-finished royal sapphire fuselage slicing clean high-altitude sunlight at Mach 0.925 with whisper-quiet cabin pressurization.
+          </p>
+          <div class="hud-story-metrics" id="hudStoryMetrics">
+            <div><div class="hud-metric-label">Range</div><div class="hud-metric-val">7,700 NM</div></div>
+            <div><div class="hud-metric-label">Cruise</div><div class="hud-metric-val">Mach 0.90</div></div>
+            <div><div class="hud-metric-label">Ceiling</div><div class="hud-metric-val">51,000 ft</div></div>
+          </div>
+        </div>
+
+        <!-- Right-Side Live Flight Telemetry -->
+        <div class="hud-telemetry-right">
+          <div class="hud-mini-stat"><span>Flight Level</span><strong id="telemetryAlt">FL450</strong></div>
+          <div class="hud-mini-stat"><span>Airspeed</span><strong id="telemetryMach">M 0.90</strong></div>
+          <div class="hud-mini-stat"><span>Mission Reach</span><strong id="telemetryRange">7,700 NM</strong></div>
+        </div>
+
+        <!-- Bottom Scrubber & Auto-Cruise -->
+        <div class="hud-scrubber-bar">
+          <button type="button" class="hud-cruise-btn" id="hudCruiseBtn">▶ Auto-Cruise</button>
+          <div class="hud-progress-track" id="hudProgressTrack" title="Click to seek flight timeline">
+            <div class="hud-progress-fill" id="hudProgressFill"></div>
+          </div>
+          <span class="hud-frame-readout" id="hudFrameReadout">FRAME 0001 / 0201</span>
+          <span class="hud-scroll-hint">Scroll to Fly ↓</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNICAL ARCHITECTURE & FLIGHT ENVELOPE -->
+  <section id="specs" class="section-wrap">
+    <span class="section-kicker">INTERCONTINENTAL FLIGHT ENVELOPE</span>
+    <h2 class="section-heading">Precision Above 51,000 Feet</h2>
+    <p class="section-lead">
+      Engineered for transpacific and polar non-stop corridors, Azure Sapphire pairs crisp Sky White and Ice Mist cabin light with brushed silver architectural trim and ultra-low 2,900 ft cabin altitude.
+    </p>
+
+    <div class="specs-grid">
+      <div class="spec-card">
+        <div class="spec-label">Non-Stop Range</div>
+        <div class="spec-value">7,700 NM</div>
+        <div class="spec-note">Geneva → Tokyo or New York → Hong Kong direct</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Max Operating Mach</div>
+        <div class="spec-value">Mach 0.925</div>
+        <div class="spec-note">High-speed cruise Mach 0.90 across oceans</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Cabin Altitude</div>
+        <div class="spec-value">2,900 ft</div>
+        <div class="spec-note">100% fresh air replenishment every 2 minutes</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Living Spaces</div>
+        <div class="spec-value">4 Zones</div>
+        <div class="spec-note">16 seated guests · 8 full-flat sleeping berths</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BESPOKE DAYLIGHT CABIN FEATURE -->
+  <section class="section-band-soft">
+    <div class="section-wrap">
+      <div class="editorial-split">
+        <div class="editorial-frame" data-lightbox-src="../images/14.webp" data-lightbox-caption="Azure Sapphire — Panoramic Sunlit Club Salon" data-lightbox-tag="BRIGHT DAYLIGHT CABIN">
+          <img src="../images/14.webp" alt="Azure Sapphire sunlit club salon" loading="lazy" />
+        </div>
+        <div>
+          <span class="section-kicker">ICE MIST &amp; SILVER INTERIOR ATELIER</span>
+          <h2 class="section-heading">Clarity at 45,000 Feet</h2>
+          <p class="section-lead">
+            Sixteen signature oversized oval windows flood the full-length lounge with natural alpine daylight, balanced by hand-stitched glacier leather and satin palladium hardware.
+          </p>
+          <ul class="feature-list">
+            <li><span class="feature-check">✓</span><span><strong>Four Distinct Living Zones:</strong> Forward club lounge, conference dining salon, acoustic media parlor, and aft private stateroom.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>High-Speed Ka-Band &amp; LEO Satcom:</strong> Uninterrupted 4K video conferencing and real-time market feeds over every ocean.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Circadian Daylight Lighting:</strong> Automatically harmonizes cabin color temperature with your destination timezone.</span></li>
+          </ul>
+          <div style="margin-top:1.75rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" data-open-charter="Azure Sapphire — Ultra-Long-Range">Reserve Azure Sapphire</button>
+            <a href="#gallery" class="btn-outline">Inspect Full Gallery</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURATED BRIGHT GALLERY + OPTIONAL NIGHT OPS TAB -->
+  <section id="gallery" class="section-wrap">
+    <div class="gallery-header-row">
+      <div>
+        <span class="section-kicker">CURATED VISUAL ARCHIVE</span>
+        <h2 class="section-heading">Daylight Aviation Studies</h2>
+        <p class="section-lead">
+          Explore sunlit exterior profiles, Ice Mist cabin lounges, and brushed-silver detailing. Click any plate for full museum-mat lightbox inspection.
+        </p>
+      </div>
+
+      <div class="gallery-tabs" role="tablist" aria-label="Azure Sapphire Gallery Filter">
+        <button type="button" class="gallery-tab active" data-filter="all-bright">Bright Collection (13)</button>
+        <button type="button" class="gallery-tab" data-filter="exterior">Exterior &amp; Flight (6)</button>
+        <button type="button" class="gallery-tab" data-filter="cabin">Cabin &amp; Details (7)</button>
+        <button type="button" class="gallery-tab night-tab-pill" data-filter="night">Night Ops Archive (12)</button>
+      </div>
+    </div>
+
+    <div class="night-ops-notice" id="nightOpsNotice">
+      <span><strong>Night Ops Archive:</strong> Optional nocturnal departure, twilight hangar, and illuminated ramp photography — framed inside crisp sunlit mats to preserve bright editorial readability.</span>
+      <span class="gallery-caption-tag">12 Night Plates</span>
+    </div>
+
+    <div class="gallery-grid">
+      <!-- BRIGHT COLLECTION (13): 32, 14, 77, 25, 3, 4, 8, 27, 73, 42, 57, 58, 84 -->
+      <figure class="gallery-item featured-wide" data-category="exterior" data-lightbox-src="../images/32.webp" data-lightbox-caption="Azure Sapphire — Royal Blue Daylight Apron Profile" data-lightbox-tag="EXTERIOR // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/32.webp" alt="Azure Sapphire exterior daylight profile" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Royal Sapphire Daylight Profile</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/14.webp" data-lightbox-caption="Azure Sapphire — Sunlit Sky White Club Lounge" data-lightbox-tag="CABIN // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/14.webp" alt="Azure Sapphire sunlit club lounge" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Sky White Club Lounge</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/77.webp" data-lightbox-caption="Azure Sapphire — Ice Mist Executive Salon" data-lightbox-tag="CABIN // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/77.webp" alt="Azure Sapphire Ice Mist salon" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Ice Mist Executive Salon</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/25.webp" data-lightbox-caption="Azure Sapphire — High-Altitude Wing Sweep" data-lightbox-tag="FLIGHT // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/25.webp" alt="Azure Sapphire wing sweep" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">High-Altitude Wing Sweep</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/3.webp" data-lightbox-caption="Azure Sapphire — Panoramic Window Seating" data-lightbox-tag="CABIN // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/3.webp" alt="Azure Sapphire panoramic seating" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Panoramic Window Seating</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/4.webp" data-lightbox-caption="Azure Sapphire — Brushed Silver Dining Table" data-lightbox-tag="CABIN // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/4.webp" alt="Azure Sapphire dining suite" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Brushed Silver Dining Suite</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/8.webp" data-lightbox-caption="Azure Sapphire — Sunlit Departure Runway" data-lightbox-tag="EXTERIOR // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/8.webp" alt="Azure Sapphire departure runway" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Sunlit Departure Runway</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/27.webp" data-lightbox-caption="Azure Sapphire — Twin Turbofan Aerodynamics" data-lightbox-tag="EXTERIOR // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/27.webp" alt="Azure Sapphire turbofan nacelle" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Twin Turbofan Aerodynamics</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/73.webp" data-lightbox-caption="Azure Sapphire — Private Aft Suite Sanctuary" data-lightbox-tag="CABIN // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/73.webp" alt="Azure Sapphire private suite" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Private Aft Sanctuary</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/42.webp" data-lightbox-caption="Azure Sapphire — Above Mediterranean Cloud Deck" data-lightbox-tag="FLIGHT // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/42.webp" alt="Azure Sapphire above clouds" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Mediterranean Cloud Deck</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/57.webp" data-lightbox-caption="Azure Sapphire — Bespoke Crystal &amp; Service Bar" data-lightbox-tag="CABIN // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/57.webp" alt="Azure Sapphire refreshment bar" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Crystal &amp; Service Bar</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/58.webp" data-lightbox-caption="Azure Sapphire — Hand-Stitched Glacier Leather" data-lightbox-tag="CABIN // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/58.webp" alt="Azure Sapphire leather craft" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Glacier Leather Tailoring</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/84.webp" data-lightbox-caption="Azure Sapphire — Crisp Sky Terminal Arrival" data-lightbox-tag="EXTERIOR // BRIGHT">
+        <div class="gallery-thumb-box"><img src="../images/84.webp" alt="Azure Sapphire terminal arrival" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Private Terminal Arrival</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <!-- OPTIONAL NIGHT OPS TAB ONLY (12): 1, 23, 54, 60, 61, 62, 68, 69, 70, 71, 74, 86 -->
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/1.webp" data-lightbox-caption="Night Ops 01 — Nocturnal Runway Staging" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/1.webp" alt="Night Ops runway staging" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Nocturnal Runway Staging</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/23.webp" data-lightbox-caption="Night Ops 02 — Twilight Ramp Departure" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/23.webp" alt="Night Ops twilight ramp" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Twilight Ramp Departure</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/54.webp" data-lightbox-caption="Night Ops 03 — Evening Hangar Reveal" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/54.webp" alt="Night Ops hangar reveal" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Evening Hangar Reveal</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/60.webp" data-lightbox-caption="Night Ops 04 — Cabin Ambient Starlight" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/60.webp" alt="Night Ops cabin starlight" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Cabin Ambient Starlight</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/61.webp" data-lightbox-caption="Night Ops 05 — Illuminated Flight Deck Avionics" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/61.webp" alt="Night Ops flight deck" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Illuminated Flight Deck</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/62.webp" data-lightbox-caption="Night Ops 06 — Red-Eye Transatlantic Lounge" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/62.webp" alt="Night Ops transatlantic lounge" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Red-Eye Transatlantic Lounge</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/68.webp" data-lightbox-caption="Night Ops 07 — Private FBO Evening Boarding" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/68.webp" alt="Night Ops FBO boarding" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Private FBO Boarding</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/69.webp" data-lightbox-caption="Night Ops 08 — Sapphire Hull Night Reflections" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/69.webp" alt="Night Ops hull reflections" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Sapphire Hull Reflections</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/70.webp" data-lightbox-caption="Night Ops 09 — Late-Hour Executive Suite" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/70.webp" alt="Night Ops executive suite" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Late-Hour Executive Suite</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/71.webp" data-lightbox-caption="Night Ops 10 — Midnight Apron Positioning" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/71.webp" alt="Night Ops apron positioning" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Midnight Apron Positioning</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/74.webp" data-lightbox-caption="Night Ops 11 — Runway Edge Lighting" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/74.webp" alt="Night Ops runway edge" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Runway Edge Lighting</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+      <figure class="gallery-item is-hidden" data-category="night" data-lightbox-src="../images/86.webp" data-lightbox-caption="Night Ops 12 — Diplomatic Night Dispatch" data-lightbox-tag="NIGHT OPS">
+        <div class="gallery-thumb-box"><img src="../images/86.webp" alt="Night Ops diplomatic dispatch" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Diplomatic Night Dispatch</span><span class="gallery-caption-tag">Night Ops</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- CONTINUE EXPLORING THE FLEET -->
+  <section class="section-band-soft">
+    <div class="section-wrap">
+      <span class="section-kicker">EXPLORE THE FULL FLEET</span>
+      <h2 class="section-heading">Sister Aircraft Portals</h2>
+      <div class="fleet-cross-grid">
+        <a href="../atelier/index.html" class="fleet-mini-card">
+          <img src="../frames/atelier/0095.webp" alt="Atelier Emerald jet" loading="lazy" />
+          <div class="fleet-mini-body">
+            <span class="fleet-mini-kicker">PORTAL 02 // RACING EMERALD</span>
+            <h3 class="fleet-mini-title">Atelier Emerald</h3>
+            <p class="fleet-mini-desc">Sunlit Ivory, British Racing Emerald &amp; Walnut Brass — 6,450 NM Alpine Specialist.</p>
+          </div>
+        </a>
+        <a href="../aurum/index.html" class="fleet-mini-card">
+          <img src="../frames/aurum/0095.webp" alt="Aurum Horizon pearl white jet" loading="lazy" />
+          <div class="fleet-mini-body">
+            <span class="fleet-mini-kicker">PORTAL 03 // PEARL VVIP</span>
+            <h3 class="fleet-mini-title">Aurum Horizon</h3>
+            <p class="fleet-mini-desc">Pearl White &amp; Cashmere Sand Golden Amber Sovereign VVIP — 7,500 NM.</p>
+          </div>
+        </a>
+        <a href="../index.html" class="fleet-mini-card">
+          <img src="../images/32.webp" alt="AERO ATELIER Fleet Hub" loading="lazy" />
+          <div class="fleet-mini-body">
+            <span class="fleet-mini-kicker">MASTER FLEET HUB</span>
+            <h3 class="fleet-mini-title">Compare All 3 Jets</h3>
+            <p class="fleet-mini-desc">Return to the AERO ATELIER hub for side-by-side fleet matrix &amp; global corridors.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIGHT FOOTER -->
+  <footer class="aero-footer">
+    <div class="aero-footer-inner">
+      <a href="../index.html" class="aero-brand">
+        <span class="aero-brand-mark">✈</span>
+        <span class="aero-brand-text">
+          <span class="aero-brand-name">AERO ATELIER</span>
+          <span class="aero-brand-tag">Azure Sapphire Portal</span>
+        </span>
+      </a>
+      <div class="footer-links">
+        <a href="../index.html">Fleet Hub</a>
+        <a href="../atelier/index.html">Atelier Emerald</a>
+        <a href="../aurum/index.html">Aurum Horizon</a>
+        <a href="#" data-open-charter="Azure Sapphire — Ultra-Long-Range">Charter Inquiry</a>
+      </div>
+      <div class="footer-note">
+        <span>© AERO ATELIER Private Aviation. White-Label Flagship Portal.</span>
+        <span>Azure Sapphire · 201-Frame 60FPS HTML5 Canvas Engine</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BRIGHT MUSEUM-MAT LIGHTBOX -->
+  <div class="aero-lightbox" id="aeroLightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+    <div class="lightbox-shell">
+      <div class="lightbox-topbar">
+        <span class="lightbox-counter" id="lightboxCounter">01 / 13</span>
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close lightbox">×</button>
+      </div>
+      <div class="lightbox-media-wrap">
+        <button type="button" class="lightbox-arrow prev" id="lightboxPrev" aria-label="Previous image">‹</button>
+        <img id="lightboxImg" src="" alt="" />
+        <button type="button" class="lightbox-arrow next" id="lightboxNext" aria-label="Next image">›</button>
+      </div>
+      <div class="lightbox-footer">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+        <div class="lightbox-tag" id="lightboxTag"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHITE-LABEL CHARTER MODAL -->
+  <div class="aero-modal-backdrop" id="charterModal" role="dialog" aria-modal="true" aria-labelledby="charterModalTitle">
+    <div class="aero-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">AZURE SAPPHIRE FLIGHT DESK</span>
+          <h3 class="modal-title" id="charterModalTitle">Private Charter Inquiry</h3>
+        </div>
+        <button type="button" class="lightbox-close" id="charterClose" aria-label="Close modal">×</button>
+      </div>
+      <form class="modal-form" id="charterForm">
+        <div class="field-group">
+          <label for="charterAircraft">Selected Aircraft</label>
+          <select id="charterAircraft" name="aircraft">
+            <option value="Azure Sapphire — Ultra-Long-Range" selected>Azure Sapphire — Ultra-Long-Range (7,700 NM)</option>
+            <option value="Atelier Emerald — Transatlantic Atelier">Atelier Emerald — Alpine &amp; Transatlantic (6,450 NM)</option>
+            <option value="Aurum Horizon — Pearl-White VVIP">Aurum Horizon — Pearl-White VVIP (7,500 NM)</option>
+          </select>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group"><label for="charterDeparture">Departure City / ICAO</label><input id="charterDeparture" name="departure" type="text" placeholder="e.g. Geneva (LSGG)" required /></div>
+          <div class="field-group"><label for="charterArrival">Arrival City / ICAO</label><input id="charterArrival" name="arrival" type="text" placeholder="e.g. Tokyo (RJTT)" required /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group"><label for="charterDate">Target Departure Date</label><input id="charterDate" name="date" type="date" required /></div>
+          <div class="field-group">
+            <label for="charterPassengers">Passengers</label>
+            <select id="charterPassengers" name="passengers">
+              <option value="1–4">1–4 Guests</option>
+              <option value="5–8" selected>5–8 Guests</option>
+              <option value="9–16">9–16 Guests (Full Salon)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group"><label for="charterName">Principal / Coordinator Name</label><input id="charterName" name="name" type="text" placeholder="Full Name" required /></div>
+          <div class="field-group"><label for="charterEmail">Private Email</label><input id="charterEmail" name="email" type="email" placeholder="office@domain.com" required /></div>
+        </div>
+        <div class="field-group"><label for="charterNotes">Mission &amp; Cabin Preferences</label><textarea id="charterNotes" name="notes" rows="2" placeholder="Dining, berth setup, FBO vehicle ramp transfer..."></textarea></div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:0.95rem;">Request Azure Sapphire Dossier</button>
+      </form>
+      <div class="modal-confirmation" id="charterConfirmation">
+        <div class="confirm-badge">✓</div>
+        <div class="preloader-kicker" id="charterConfirmRef">FLIGHT DOSSIER REF</div>
+        <h4 class="modal-title" style="margin-top:0.3rem;">Azure Sapphire Brief Logged</h4>
+        <p class="section-lead" id="charterConfirmSummary" style="margin:0.85rem auto 1.5rem; font-size:0.92rem;"></p>
+        <button type="button" class="btn-primary" id="charterResetBtn">Continue Exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.AERO_PORTAL_CONFIG = {
+      frameBasePath: '../frames/sapphire',
+      totalFrames: 201,
+      chapters: [
+        {
+          phase: 'CHAPTER 01 // STRATOSPHERE ASCENT',
+          title: 'Azure Sapphire Above Bright Clouds',
+          desc: 'Deep royal sapphire metallic fuselage climbing cleanly above sunlit cirrus into whisper-smooth FL450 cruise.',
+          alt: 'FL450', mach: 'M 0.88', range: '7,700 NM',
+          metrics: [{ label: 'Range', value: '7,700 NM' }, { label: 'Climb', value: '18 min FL410' }, { label: 'Wingspan', value: '104.0 ft' }]
+        },
+        {
+          phase: 'CHAPTER 02 // AERODYNAMIC SWEEP',
+          title: 'Swept Transonic Wing Architecture',
+          desc: 'Supercritical transonic wings and sculpted silver-accented winglets deliver Mach 0.925 capability with minimal drag.',
+          alt: 'FL480', mach: 'M 0.90', range: '7,700 NM',
+          metrics: [{ label: 'Max Mach', value: '0.925' }, { label: 'Thrust', value: '37,800 lbf' }, { label: 'Noise', value: '47 dBA' }]
+        },
+        {
+          phase: 'CHAPTER 03 // SKY WHITE SANCTUARY',
+          title: 'Four-Zone Ice Mist Cabin',
+          desc: 'Sixteen panoramic oval viewports bathe hand-stitched glacier leather and brushed silver tables in natural daylight.',
+          alt: 'FL510', mach: 'M 0.925', range: '14,260 km',
+          metrics: [{ label: 'Cabin Alt', value: '2,900 ft' }, { label: 'Zones', value: '4 Suites' }, { label: 'Berths', value: '8 Full-Flat' }]
+        },
+        {
+          phase: 'CHAPTER 04 // NON-STOP REACH',
+          title: 'Intercontinental Flagship Arrival',
+          desc: 'Direct point-to-point missions from Geneva to Tokyo or New York to Dubai with private terminal tarmac access.',
+          alt: 'FL510', mach: 'M 0.90', range: '15.5 hrs',
+          metrics: [{ label: 'Endurance', value: '15.5 hrs' }, { label: 'Baggage', value: '195 cu ft' }, { label: 'Dispatch', value: '24/7 FBO' }]
+        }
+      ]
+    };
+  </script>
+  <script src="../shared/engine.js"></script>
+</body>
+</html>

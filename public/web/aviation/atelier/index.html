@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATELIER EMERALD // AERO ATELIER Private Aviation</title>
+  <meta name="description" content="ATELIER EMERALD — Sunlit Ivory, British Racing Emerald, and Walnut &amp; Brass alpine transatlantic flagship jet with 201-frame 60FPS HTML5 Canvas scrubbing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/engine.css" />
+</head>
+<body data-theme="atelier">
+  <!-- SUNLIT IVORY PRELOADER -->
+  <div class="aero-preloader" id="aeroPreloader">
+    <div class="preloader-card">
+      <div class="preloader-kicker">AERO ATELIER // FLAGSHIP 02</div>
+      <h1 class="preloader-title">ATELIER EMERALD</h1>
+      <p class="preloader-sub">Preparing 201-Frame British Racing Emerald 60FPS Stage</p>
+      <div class="preloader-track"><div class="preloader-fill" id="preloaderFill"></div></div>
+      <div class="preloader-meta">
+        <span id="preloaderFrames">0 / 201 FRAMES</span>
+        <span id="preloaderPct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION -->
+  <header class="aero-nav">
+    <div class="aero-nav-inner">
+      <a href="../index.html" class="aero-brand">
+        <span class="aero-brand-mark" aria-hidden="true">✈</span>
+        <span class="aero-brand-text">
+          <span class="aero-brand-name">ATELIER EMERALD</span>
+          <span class="aero-brand-tag">AERO ATELIER · 02</span>
+        </span>
+      </a>
+
+      <nav class="aero-nav-links" aria-label="Aircraft Portal Navigation">
+        <a href="../index.html" class="aero-nav-link">← Fleet Hub</a>
+        <a href="../sapphire/index.html" class="aero-nav-link">Azure Sapphire</a>
+        <a href="./index.html" class="aero-nav-link active">Atelier Emerald</a>
+        <a href="../aurum/index.html" class="aero-nav-link">Aurum Horizon</a>
+        <a href="#gallery" class="aero-nav-link">Gallery</a>
+      </nav>
+
+      <div class="aero-nav-actions">
+        <a href="#specs" class="btn-outline">Flight Specs</a>
+        <button type="button" class="btn-primary" data-open-charter="Atelier Emerald — Transatlantic Atelier">Charter Emerald</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="../index.html" class="aero-nav-link">← Back to Master Fleet Hub</a>
+    <a href="../sapphire/index.html" class="aero-nav-link">01 · Azure Sapphire</a>
+    <a href="./index.html" class="aero-nav-link active">02 · Atelier Emerald</a>
+    <a href="../aurum/index.html" class="aero-nav-link">03 · Aurum Horizon</a>
+    <a href="#specs" class="aero-nav-link">Alpine &amp; Transatlantic Specs</a>
+    <a href="#gallery" class="aero-nav-link">Atelier Visual Archive</a>
+    <button type="button" class="btn-primary" style="margin-top:0.5rem;" data-open-charter="Atelier Emerald — Transatlantic Atelier">Charter Atelier Emerald</button>
+  </div>
+
+  <!-- 60FPS SCROLL-SCRUBBING CANVAS STAGE -->
+  <section class="scroll-stage-wrapper" id="scrollStage">
+    <div class="scroll-stage-sticky">
+      <div class="canvas-frame-shell">
+        <canvas id="aeroCanvas"></canvas>
+        <div class="canvas-light-veil"></div>
+
+        <!-- Top Frosted HUD -->
+        <div class="hud-top-bar">
+          <div class="hud-pill">
+            <span class="hud-dot"></span>
+            <span>ATELIER EMERALD · ALPINE &amp; TRANSATLANTIC</span>
+          </div>
+          <div class="hud-pill">
+            <span>SUNLIT IVORY · RACING EMERALD · WALNUT BRASS</span>
+          </div>
+        </div>
+
+        <!-- Scroll-Synced Editorial Callout -->
+        <div class="hud-story-card">
+          <div class="hud-story-phase" id="hudStoryPhase">CHAPTER 01 // MORNING APRON POISE</div>
+          <h2 class="hud-story-title" id="hudStoryTitle">British Racing Emerald Livery</h2>
+          <p class="hud-story-desc" id="hudStoryDesc">
+            Hand-lacquered emerald fuselage accented by twin champagne-brass cheatlines, built for steep-approach alpine valleys and effortless transatlantic crossings.
+          </p>
+          <div class="hud-story-metrics" id="hudStoryMetrics">
+            <div><div class="hud-metric-label">Range</div><div class="hud-metric-val">6,450 NM</div></div>
+            <div><div class="hud-metric-label">Approach</div><div class="hud-metric-val">Steep 5.5°</div></div>
+            <div><div class="hud-metric-label">Ceiling</div><div class="hud-metric-val">51,000 ft</div></div>
+          </div>
+        </div>
+
+        <!-- Right-Side Live Flight Telemetry -->
+        <div class="hud-telemetry-right">
+          <div class="hud-mini-stat"><span>Flight Level</span><strong id="telemetryAlt">FL430</strong></div>
+          <div class="hud-mini-stat"><span>Airspeed</span><strong id="telemetryMach">M 0.88</strong></div>
+          <div class="hud-mini-stat"><span>Runway Min</span><strong id="telemetryRange">4,850 ft</strong></div>
+        </div>
+
+        <!-- Bottom Scrubber & Auto-Cruise -->
+        <div class="hud-scrubber-bar">
+          <button type="button" class="hud-cruise-btn" id="hudCruiseBtn">▶ Auto-Cruise</button>
+          <div class="hud-progress-track" id="hudProgressTrack" title="Click to seek flight timeline">
+            <div class="hud-progress-fill" id="hudProgressFill"></div>
+          </div>
+          <span class="hud-frame-readout" id="hudFrameReadout">FRAME 0001 / 0201</span>
+          <span class="hud-scroll-hint">Scroll to Inspect ↓</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNICAL ARCHITECTURE & FLIGHT ENVELOPE -->
+  <section id="specs" class="section-wrap">
+    <span class="section-kicker">BESPOKE ALPINE &amp; GRAND TOURER ENVELOPE</span>
+    <h2 class="section-heading">Heritage Craft Meets High-Altitude Performance</h2>
+    <p class="section-lead">
+      Atelier Emerald unites grand-touring craftsmanship — sunlit ivory leathers, book-matched European walnut, and satin brass fittings — with certified steep-approach short-runway mastery.
+    </p>
+
+    <div class="specs-grid">
+      <div class="spec-card">
+        <div class="spec-label">Non-Stop Range</div>
+        <div class="spec-value">6,450 NM</div>
+        <div class="spec-note">London → Aspen or Geneva → São Paulo non-stop</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">High-Speed Cruise</div>
+        <div class="spec-value">Mach 0.90</div>
+        <div class="spec-note">Swift transatlantic &amp; continental hop cadence</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Steep-Approach</div>
+        <div class="spec-value">Gstaad / Aspen</div>
+        <div class="spec-note">Short-field certified for Lugano, St. Moritz &amp; London City</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Atelier Cabin</div>
+        <div class="spec-value">14 Guests</div>
+        <div class="spec-note">3 sunlit zones · 6 tailored sleeper berths · wine humidor</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BESPOKE MATERIALITY FEATURE -->
+  <section class="section-band-soft">
+    <div class="section-wrap">
+      <div class="editorial-split reverse">
+        <div>
+          <span class="section-kicker">SUNLIT IVORY · WALNUT &amp; BRASS ATELIER</span>
+          <h2 class="section-heading">A Private Alpine Salon in the Sky</h2>
+          <p class="section-lead">
+            Every surface inside Atelier Emerald is tailored like a bespoke coachbuilt motorcar — supple sunlit ivory hides, open-pore smoked walnut credenzas, and satin brass switchgear.
+          </p>
+          <ul class="feature-list">
+            <li><span class="feature-check">✓</span><span><strong>Book-Matched Walnut Joinery:</strong> Hand-finished European walnut dining tables and folding executive consoles.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Heated Ski &amp; Luggage Vault:</strong> Full-access pressurized aft compartment built for alpine winter gear and bespoke trunks.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Sommelier Temperature Cellar:</strong> Dual-zone champagne &amp; Bordeaux storage paired with espresso and fine tea service.</span></li>
+          </ul>
+          <div style="margin-top:1.75rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" data-open-charter="Atelier Emerald — Transatlantic Atelier">Reserve Atelier Emerald</button>
+            <a href="#gallery" class="btn-outline">Explore 16 Atelier Plates</a>
+          </div>
+        </div>
+        <div class="editorial-frame" data-lightbox-src="../images/15.webp" data-lightbox-caption="Atelier Emerald — Sunlit Ivory &amp; Walnut Cabin Salon" data-lightbox-tag="INTERIOR ATELIER">
+          <img src="../images/15.webp" alt="Atelier Emerald sunlit ivory and walnut cabin" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURATED ATELIER GALLERY (16 IMAGES) -->
+  <section id="gallery" class="section-wrap">
+    <div class="gallery-header-row">
+      <div>
+        <span class="section-kicker">ATELIER EMERALD ARCHIVE</span>
+        <h2 class="section-heading">Sunlit Livery &amp; Cabin Craftsmanship</h2>
+        <p class="section-lead">
+          Sixteen sunlit editorial studies showcasing British Racing Emerald exterior elegance, warm ivory upholstery, and brass-accented details.
+        </p>
+      </div>
+
+      <div class="gallery-tabs" role="tablist" aria-label="Atelier Emerald Gallery Filter">
+        <button type="button" class="gallery-tab active" data-filter="all-bright">All Studies (16)</button>
+        <button type="button" class="gallery-tab" data-filter="exterior">Emerald Livery (7)</button>
+        <button type="button" class="gallery-tab" data-filter="cabin">Ivory &amp; Walnut Cabin (9)</button>
+      </div>
+    </div>
+
+    <div class="gallery-grid">
+      <!-- 16 CURATED IMAGES: 30, 31, 15, 81, 24, 26, 28, 11, 12, 6, 20, 50, 82, 83, 40, 35 -->
+      <figure class="gallery-item featured-wide" data-category="exterior" data-lightbox-src="../images/30.webp" data-lightbox-caption="Atelier Emerald — British Racing Emerald Morning Apron" data-lightbox-tag="LIVERY // EXTERIOR">
+        <div class="gallery-thumb-box"><img src="../images/30.webp" alt="Atelier Emerald exterior livery" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">British Racing Emerald Apron</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/31.webp" data-lightbox-caption="Atelier Emerald — Champagne Brass Cheatline Study" data-lightbox-tag="LIVERY // EXTERIOR">
+        <div class="gallery-thumb-box"><img src="../images/31.webp" alt="Atelier Emerald brass cheatline" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Champagne Brass Cheatline</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/15.webp" data-lightbox-caption="Atelier Emerald — Sunlit Ivory Main Club Cabin" data-lightbox-tag="CABIN // ATELIER">
+        <div class="gallery-thumb-box"><img src="../images/15.webp" alt="Atelier Emerald main cabin" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Sunlit Ivory Main Salon</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/81.webp" data-lightbox-caption="Atelier Emerald — Walnut &amp; Brass Lounge Architecture" data-lightbox-tag="CABIN // ATELIER">
+        <div class="gallery-thumb-box"><img src="../images/81.webp" alt="Atelier Emerald lounge architecture" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Walnut &amp; Brass Lounge</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/24.webp" data-lightbox-caption="Atelier Emerald — Alpine Horizon Departure" data-lightbox-tag="LIVERY // EXTERIOR">
+        <div class="gallery-thumb-box"><img src="../images/24.webp" alt="Atelier Emerald alpine departure" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Alpine Horizon Departure</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/26.webp" data-lightbox-caption="Atelier Emerald — Sculpted Engine Cowling Detail" data-lightbox-tag="LIVERY // EXTERIOR">
+        <div class="gallery-thumb-box"><img src="../images/26.webp" alt="Atelier Emerald engine cowling" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Sculpted Engine Cowling</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/28.webp" data-lightbox-caption="Atelier Emerald — Sunlit T-Tail &amp; Fin Geometry" data-lightbox-tag="LIVERY // EXTERIOR">
+        <div class="gallery-thumb-box"><img src="../images/28.webp" alt="Atelier Emerald tail geometry" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Sunlit T-Tail Geometry</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/11.webp" data-lightbox-caption="Atelier Emerald — Hand-Stitched Saddle Leather Armchair" data-lightbox-tag="CABIN // ATELIER">
+        <div class="gallery-thumb-box"><img src="../images/11.webp" alt="Atelier Emerald leather armchair" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Saddle Leather Club Seat</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/12.webp" data-lightbox-caption="Atelier Emerald — Private Conference Dining Suite" data-lightbox-tag="CABIN // ATELIER">
+        <div class="gallery-thumb-box"><img src="../images/12.webp" alt="Atelier Emerald conference dining" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Conference Dining Suite</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/6.webp" data-lightbox-caption="Atelier Emerald — Aft Stateroom Daylight Rest" data-lightbox-tag="CABIN // ATELIER">
+        <div class="gallery-thumb-box"><img src="../images/6.webp" alt="Atelier Emerald aft stateroom" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Aft Stateroom Retreat</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/20.webp" data-lightbox-caption="Atelier Emerald — Brushed Brass Sidewall Controls" data-lightbox-tag="CABIN // ATELIER">
+        <div class="gallery-thumb-box"><img src="../images/20.webp" alt="Atelier Emerald brass details" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Brushed Brass Sidewall Trim</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/50.webp" data-lightbox-caption="Atelier Emerald — Culinary Galley &amp; Espresso Bar" data-lightbox-tag="CABIN // ATELIER">
+        <div class="gallery-thumb-box"><img src="../images/50.webp" alt="Atelier Emerald culinary galley" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Culinary Galley &amp; Bar</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/82.webp" data-lightbox-caption="Atelier Emerald — Bespoke Emerald &amp; Ivory Suite" data-lightbox-tag="CABIN // ATELIER">
+        <div class="gallery-thumb-box"><img src="../images/82.webp" alt="Atelier Emerald bespoke suite" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Emerald &amp; Ivory Suite</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/83.webp" data-lightbox-caption="Atelier Emerald — Panoramic Daylight Divan" data-lightbox-tag="CABIN // ATELIER">
+        <div class="gallery-thumb-box"><img src="../images/83.webp" alt="Atelier Emerald daylight divan" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Panoramic Daylight Divan</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/40.webp" data-lightbox-caption="Atelier Emerald — High-Altitude Alpine Cruise" data-lightbox-tag="LIVERY // EXTERIOR">
+        <div class="gallery-thumb-box"><img src="../images/40.webp" alt="Atelier Emerald high altitude cruise" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">High-Altitude Alpine Cruise</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/35.webp" data-lightbox-caption="Atelier Emerald — Private Ramp Boarding Stairs" data-lightbox-tag="LIVERY // EXTERIOR">
+        <div class="gallery-thumb-box"><img src="../images/35.webp" alt="Atelier Emerald private ramp" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Private Ramp Boarding</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- CONTINUE EXPLORING THE FLEET -->
+  <section class="section-band-soft">
+    <div class="section-wrap">
+      <span class="section-kicker">EXPLORE THE FULL FLEET</span>
+      <h2 class="section-heading">Sister Aircraft Portals</h2>
+      <div class="fleet-cross-grid">
+        <a href="../sapphire/index.html" class="fleet-mini-card">
+          <img src="../frames/sapphire/0095.webp" alt="Azure Sapphire jet" loading="lazy" />
+          <div class="fleet-mini-body">
+            <span class="fleet-mini-kicker">PORTAL 01 // ROYAL SAPPHIRE</span>
+            <h3 class="fleet-mini-title">Azure Sapphire</h3>
+            <p class="fleet-mini-desc">Sky White &amp; Ice Mist Ultra-Long-Range Intercontinental Flagship — 7,700 NM.</p>
+          </div>
+        </a>
+        <a href="../aurum/index.html" class="fleet-mini-card">
+          <img src="../frames/aurum/0095.webp" alt="Aurum Horizon pearl white jet" loading="lazy" />
+          <div class="fleet-mini-body">
+            <span class="fleet-mini-kicker">PORTAL 03 // PEARL VVIP</span>
+            <h3 class="fleet-mini-title">Aurum Horizon</h3>
+            <p class="fleet-mini-desc">Pearl White &amp; Cashmere Sand Golden Amber Sovereign VVIP — 7,500 NM.</p>
+          </div>
+        </a>
+        <a href="../index.html" class="fleet-mini-card">
+          <img src="../images/30.webp" alt="AERO ATELIER Fleet Hub" loading="lazy" />
+          <div class="fleet-mini-body">
+            <span class="fleet-mini-kicker">MASTER FLEET HUB</span>
+            <h3 class="fleet-mini-title">Compare All 3 Jets</h3>
+            <p class="fleet-mini-desc">Return to the AERO ATELIER hub for side-by-side fleet matrix &amp; global corridors.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIGHT FOOTER -->
+  <footer class="aero-footer">
+    <div class="aero-footer-inner">
+      <a href="../index.html" class="aero-brand">
+        <span class="aero-brand-mark">✈</span>
+        <span class="aero-brand-text">
+          <span class="aero-brand-name">AERO ATELIER</span>
+          <span class="aero-brand-tag">Atelier Emerald Portal</span>
+        </span>
+      </a>
+      <div class="footer-links">
+        <a href="../index.html">Fleet Hub</a>
+        <a href="../sapphire/index.html">Azure Sapphire</a>
+        <a href="../aurum/index.html">Aurum Horizon</a>
+        <a href="#" data-open-charter="Atelier Emerald — Transatlantic Atelier">Charter Inquiry</a>
+      </div>
+      <div class="footer-note">
+        <span>© AERO ATELIER Private Aviation. White-Label Flagship Portal.</span>
+        <span>Atelier Emerald · 201-Frame 60FPS HTML5 Canvas Engine</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BRIGHT MUSEUM-MAT LIGHTBOX -->
+  <div class="aero-lightbox" id="aeroLightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+    <div class="lightbox-shell">
+      <div class="lightbox-topbar">
+        <span class="lightbox-counter" id="lightboxCounter">01 / 16</span>
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close lightbox">×</button>
+      </div>
+      <div class="lightbox-media-wrap">
+        <button type="button" class="lightbox-arrow prev" id="lightboxPrev" aria-label="Previous image">‹</button>
+        <img id="lightboxImg" src="" alt="" />
+        <button type="button" class="lightbox-arrow next" id="lightboxNext" aria-label="Next image">›</button>
+      </div>
+      <div class="lightbox-footer">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+        <div class="lightbox-tag" id="lightboxTag"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHITE-LABEL CHARTER MODAL -->
+  <div class="aero-modal-backdrop" id="charterModal" role="dialog" aria-modal="true" aria-labelledby="charterModalTitle">
+    <div class="aero-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">ATELIER EMERALD FLIGHT DESK</span>
+          <h3 class="modal-title" id="charterModalTitle">Private Charter Inquiry</h3>
+        </div>
+        <button type="button" class="lightbox-close" id="charterClose" aria-label="Close modal">×</button>
+      </div>
+      <form class="modal-form" id="charterForm">
+        <div class="field-group">
+          <label for="charterAircraft">Selected Aircraft</label>
+          <select id="charterAircraft" name="aircraft">
+            <option value="Atelier Emerald — Transatlantic Atelier" selected>Atelier Emerald — Alpine &amp; Transatlantic (6,450 NM)</option>
+            <option value="Azure Sapphire — Ultra-Long-Range">Azure Sapphire — Ultra-Long-Range (7,700 NM)</option>
+            <option value="Aurum Horizon — Pearl-White VVIP">Aurum Horizon — Pearl-White VVIP (7,500 NM)</option>
+          </select>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group"><label for="charterDeparture">Departure City / ICAO</label><input id="charterDeparture" name="departure" type="text" placeholder="e.g. London Farnborough (EGLF)" required /></div>
+          <div class="field-group"><label for="charterArrival">Arrival City / ICAO</label><input id="charterArrival" name="arrival" type="text" placeholder="e.g. Aspen (KASE)" required /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group"><label for="charterDate">Target Departure Date</label><input id="charterDate" name="date" type="date" required /></div>
+          <div class="field-group">
+            <label for="charterPassengers">Passengers</label>
+            <select id="charterPassengers" name="passengers">
+              <option value="1–4">1–4 Guests</option>
+              <option value="5–8" selected>5–8 Guests</option>
+              <option value="9–14">9–14 Guests (Full Cabin)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group"><label for="charterName">Principal / Coordinator Name</label><input id="charterName" name="name" type="text" placeholder="Full Name" required /></div>
+          <div class="field-group"><label for="charterEmail">Private Email</label><input id="charterEmail" name="email" type="email" placeholder="office@domain.com" required /></div>
+        </div>
+        <div class="field-group"><label for="charterNotes">Alpine Transfer &amp; Catering Notes</label><textarea id="charterNotes" name="notes" rows="2" placeholder="Ski equipment stowage, chalet helicopter transfer, sommelier selection..."></textarea></div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:0.95rem;">Request Atelier Emerald Dossier</button>
+      </form>
+      <div class="modal-confirmation" id="charterConfirmation">
+        <div class="confirm-badge">✓</div>
+        <div class="preloader-kicker" id="charterConfirmRef">FLIGHT DOSSIER REF</div>
+        <h4 class="modal-title" style="margin-top:0.3rem;">Atelier Emerald Brief Logged</h4>
+        <p class="section-lead" id="charterConfirmSummary" style="margin:0.85rem auto 1.5rem; font-size:0.92rem;"></p>
+        <button type="button" class="btn-primary" id="charterResetBtn">Continue Exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.AERO_PORTAL_CONFIG = {
+      frameBasePath: '../frames/atelier',
+      totalFrames: 201,
+      chapters: [
+        {
+          phase: 'CHAPTER 01 // MORNING APRON POISE',
+          title: 'British Racing Emerald Livery',
+          desc: 'Deep hand-rubbed racing emerald lacquer paired with twin champagne-brass cheatlines glowing in crisp morning sunlight.',
+          alt: 'APRON', mach: 'TAXI', range: '6,450 NM',
+          metrics: [{ label: 'Range', value: '6,450 NM' }, { label: 'Runway', value: '4,850 ft' }, { label: 'Livery', value: 'Emerald' }]
+        },
+        {
+          phase: 'CHAPTER 02 // ALPINE AGILITY',
+          title: 'Steep-Approach Short-Field Mastery',
+          desc: 'Certified for 5.5° steep-approach mountain runways — connecting London, Geneva, Gstaad, St. Moritz, and Aspen directly.',
+          alt: 'FL430', mach: 'M 0.88', range: '11,945 km',
+          metrics: [{ label: 'Approach', value: '5.5° Cert' }, { label: 'Max Mach', value: '0.90' }, { label: 'Ceiling', value: '51,000 ft' }]
+        },
+        {
+          phase: 'CHAPTER 03 // WALNUT & BRASS SALON',
+          title: 'Sunlit Ivory Bespoke Interior',
+          desc: 'Coachbuilt European walnut tables, satin brass hardware, and hand-stitched sunlit ivory leather across three quiet living zones.',
+          alt: 'FL470', mach: 'M 0.89', range: '12.5 hrs',
+          metrics: [{ label: 'Cabin Alt', value: '3,200 ft' }, { label: 'Guests', value: '14 Pax' }, { label: 'Berths', value: '6 Beds' }]
+        },
+        {
+          phase: 'CHAPTER 04 // TRANSATLANTIC ARRIVAL',
+          title: 'Chalet-to-Tarmac Concierge',
+          desc: 'Heated aft luggage vault for winter alpine equipment and seamless ramp-side helicopter synchronization upon touchdown.',
+          alt: 'FL510', mach: 'M 0.90', range: '24/7 FBO',
+          metrics: [{ label: 'Baggage', value: '175 cu ft' }, { label: 'Cellar', value: 'Dual-Zone' }, { label: 'Dispatch', value: 'Global' }]
+        }
+      ]
+    };
+  </script>
+  <script src="../shared/engine.js"></script>
+</body>
+</html>

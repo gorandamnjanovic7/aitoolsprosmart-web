@@ -24,6 +24,16 @@ import { APPS_MENU_ITEMS } from './apps/appsRegistry';
 // ============================================================================
 const TURNKEY_KITS_MENU = [
   {
+    title: 'Private Aviation 60FPS Fleet (4 Portals)',
+    subtitle: '603 WebP 60FPS Frames • 63 Sunlit Visuals • 3 Jets + Hub',
+    price: '$490 Source / $990 Turnkey',
+    path: '/web/aviation/index.html',
+    external: true,
+    badge: 'LIVE • 60FPS',
+    icon: Plane,
+    status: 'LIVE'
+  },
+  {
     title: 'Private Aviation Kit',
     subtitle: 'Aero Privé React UI + 60 Jet Files + 3 PSD',
     price: '$349 / $1,490',

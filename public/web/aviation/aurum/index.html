@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURUM HORIZON // AERO ATELIER Private Aviation</title>
+  <meta name="description" content="AURUM HORIZON — Pearl White &amp; Cashmere Sand Golden Amber Sovereign VVIP jet portal with 201-frame 60FPS HTML5 Canvas scroll scrubbing and 21 sunlit studies." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/engine.css" />
+</head>
+<body data-theme="aurum">
+  <!-- PEARL WHITE & CASHMERE PRELOADER -->
+  <div class="aero-preloader" id="aeroPreloader">
+    <div class="preloader-card">
+      <div class="preloader-kicker">AERO ATELIER // FLAGSHIP 03</div>
+      <h1 class="preloader-title">AURUM HORIZON</h1>
+      <p class="preloader-sub">Loading 201-Frame Pearl-White Golden-Hour VVIP Stage</p>
+      <div class="preloader-track"><div class="preloader-fill" id="preloaderFill"></div></div>
+      <div class="preloader-meta">
+        <span id="preloaderFrames">0 / 201 FRAMES</span>
+        <span id="preloaderPct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION -->
+  <header class="aero-nav">
+    <div class="aero-nav-inner">
+      <a href="../index.html" class="aero-brand">
+        <span class="aero-brand-mark" aria-hidden="true">✈</span>
+        <span class="aero-brand-text">
+          <span class="aero-brand-name">AURUM HORIZON</span>
+          <span class="aero-brand-tag">AERO ATELIER · 03</span>
+        </span>
+      </a>
+
+      <nav class="aero-nav-links" aria-label="Aircraft Portal Navigation">
+        <a href="../index.html" class="aero-nav-link">← Fleet Hub</a>
+        <a href="../sapphire/index.html" class="aero-nav-link">Azure Sapphire</a>
+        <a href="../atelier/index.html" class="aero-nav-link">Atelier Emerald</a>
+        <a href="./index.html" class="aero-nav-link active">Aurum Horizon</a>
+        <a href="#gallery" class="aero-nav-link">Gallery</a>
+      </nav>
+
+      <div class="aero-nav-actions">
+        <a href="#specs" class="btn-outline">Flight Specs</a>
+        <button type="button" class="btn-primary" data-open-charter="Aurum Horizon — Pearl-White VVIP">Charter Aurum</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="../index.html" class="aero-nav-link">← Back to Master Fleet Hub</a>
+    <a href="../sapphire/index.html" class="aero-nav-link">01 · Azure Sapphire</a>
+    <a href="../atelier/index.html" class="aero-nav-link">02 · Atelier Emerald</a>
+    <a href="./index.html" class="aero-nav-link active">03 · Aurum Horizon</a>
+    <a href="#specs" class="aero-nav-link">VVIP Flight Envelope</a>
+    <a href="#gallery" class="aero-nav-link">21-Plate Golden Hour Gallery</a>
+    <button type="button" class="btn-primary" style="margin-top:0.5rem;" data-open-charter="Aurum Horizon — Pearl-White VVIP">Charter Aurum Horizon</button>
+  </div>
+
+  <!-- 60FPS SCROLL-SCRUBBING CANVAS STAGE -->
+  <section class="scroll-stage-wrapper" id="scrollStage">
+    <div class="scroll-stage-sticky">
+      <div class="canvas-frame-shell">
+        <canvas id="aeroCanvas"></canvas>
+        <div class="canvas-light-veil"></div>
+
+        <!-- Top Frosted HUD -->
+        <div class="hud-top-bar">
+          <div class="hud-pill">
+            <span class="hud-dot"></span>
+            <span>AURUM HORIZON · SOVEREIGN VVIP RESIDENCE</span>
+          </div>
+          <div class="hud-pill">
+            <span>PEARL WHITE · CASHMERE SAND · GOLDEN AMBER</span>
+          </div>
+        </div>
+
+        <!-- Scroll-Synced Editorial Callout -->
+        <div class="hud-story-card">
+          <div class="hud-story-phase" id="hudStoryPhase">CHAPTER 01 // GOLDEN-HOUR GLIDE</div>
+          <h2 class="hud-story-title" id="hudStoryTitle">Pearl-White Above Amber Clouds</h2>
+          <p class="hud-story-desc" id="hudStoryDesc">
+            Luminous pearl-white fuselage bathed in golden sunset light above the stratosphere, housing a four-zone cashmere sand VVIP sky residence.
+          </p>
+          <div class="hud-story-metrics" id="hudStoryMetrics">
+            <div><div class="hud-metric-label">Range</div><div class="hud-metric-val">7,500 NM</div></div>
+            <div><div class="hud-metric-label">Suite</div><div class="hud-metric-val">Master Bed</div></div>
+            <div><div class="hud-metric-label">Cabin Alt</div><div class="hud-metric-val">2,850 ft</div></div>
+          </div>
+        </div>
+
+        <!-- Right-Side Live Flight Telemetry -->
+        <div class="hud-telemetry-right">
+          <div class="hud-mini-stat"><span>Flight Level</span><strong id="telemetryAlt">FL470</strong></div>
+          <div class="hud-mini-stat"><span>Airspeed</span><strong id="telemetryMach">M 0.90</strong></div>
+          <div class="hud-mini-stat"><span>VVIP Guests</span><strong id="telemetryRange">18 Pax</strong></div>
+        </div>
+
+        <!-- Bottom Scrubber & Auto-Cruise -->
+        <div class="hud-scrubber-bar">
+          <button type="button" class="hud-cruise-btn" id="hudCruiseBtn">▶ Auto-Cruise</button>
+          <div class="hud-progress-track" id="hudProgressTrack" title="Click to seek flight timeline">
+            <div class="hud-progress-fill" id="hudProgressFill"></div>
+          </div>
+          <span class="hud-frame-readout" id="hudFrameReadout">FRAME 0001 / 0201</span>
+          <span class="hud-scroll-hint">Scroll to Glide ↓</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNICAL ARCHITECTURE & FLIGHT ENVELOPE -->
+  <section id="specs" class="section-wrap">
+    <span class="section-kicker">SOVEREIGN VVIP FLIGHT ENVELOPE</span>
+    <h2 class="section-heading">A Sunlit Sky Residence Without Borders</h2>
+    <p class="section-lead">
+      Aurum Horizon brings residential serenity to 51,000 feet — uniting pearl-white exterior purity with Cashmere Sand textiles, warm travertine accents, and Golden Amber ambient illumination.
+    </p>
+
+    <div class="specs-grid">
+      <div class="spec-card">
+        <div class="spec-label">Non-Stop Range</div>
+        <div class="spec-value">7,500 NM</div>
+        <div class="spec-note">New York → Dubai or Riyadh → Los Angeles direct</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Whisper Cabin Alt</div>
+        <div class="spec-value">2,850 ft</div>
+        <div class="spec-note">Lowest-fatigue pressurization in private aviation</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">VVIP Configuration</div>
+        <div class="spec-value">18 Guests</div>
+        <div class="spec-note">Private master bedroom, en-suite shower &amp; 9 berths</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Fine-Dining Galley</div>
+        <div class="spec-value">Full Chef Deck</div>
+        <div class="spec-note">Steam convection, porcelain service &amp; crew rest suite</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BESPOKE VVIP CABIN FEATURE -->
+  <section class="section-band-soft">
+    <div class="section-wrap">
+      <div class="editorial-split">
+        <div class="editorial-frame" data-lightbox-src="../images/72.webp" data-lightbox-caption="Aurum Horizon — Cashmere Sand VVIP Master Lounge" data-lightbox-tag="VVIP SANCTUARY">
+          <img src="../images/72.webp" alt="Aurum Horizon cashmere sand VVIP lounge" loading="lazy" />
+        </div>
+        <div>
+          <span class="section-kicker">PEARL WHITE &amp; CASHMERE SAND ATELIER</span>
+          <h2 class="section-heading">Golden-Hour Calm Across Continents</h2>
+          <p class="section-lead">
+            Tailored for sovereign principals and multi-generational family travel, Aurum Horizon offers a hushed private master stateroom, walk-in rain shower, and sunlit dining room for eight.
+          </p>
+          <ul class="feature-list">
+            <li><span class="feature-check">✓</span><span><strong>Dedicated Master Stateroom:</strong> Full-size queen berth wrapped in Belgian cashmere throws with acoustic pocket doors.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Golden Amber &amp; Travertine Detailing:</strong> Warm satin champagne-gold bezels paired with honed light limestone vanity surfaces.</span></li>
+            <li><span class="feature-check">✓</span><span><strong>Global Diplomatic FBO Clearance:</strong> Seamless slot coordination, tarmac limousine escort, and bespoke inflight culinary team.</span></li>
+          </ul>
+          <div style="margin-top:1.75rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" data-open-charter="Aurum Horizon — Pearl-White VVIP">Reserve Aurum Horizon</button>
+            <a href="#gallery" class="btn-outline">Explore 21 Sunlit Plates</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURATED VVIP GALLERY (21 IMAGES; 59 SKIPPED) -->
+  <section id="gallery" class="section-wrap">
+    <div class="gallery-header-row">
+      <div>
+        <span class="section-kicker">AURUM HORIZON VISUAL ARCHIVE</span>
+        <h2 class="section-heading">Twenty-One Golden-Hour VVIP Studies</h2>
+        <p class="section-lead">
+          Inspect every pearl-white exterior angle, cashmere lounge, private master stateroom, and fine-dining detail inside our luminous museum-mat lightbox.
+        </p>
+      </div>
+
+      <div class="gallery-tabs" role="tablist" aria-label="Aurum Horizon Gallery Filter">
+        <button type="button" class="gallery-tab active" data-filter="all-bright">All Studies (21)</button>
+        <button type="button" class="gallery-tab" data-filter="exterior">Pearl Exterior (8)</button>
+        <button type="button" class="gallery-tab" data-filter="cabin">Cashmere Cabin (13)</button>
+      </div>
+    </div>
+
+    <div class="gallery-grid">
+      <!-- 21 CURATED IMAGES: 75, 29, 72, 78, 22, 5, 17, 16, 13, 10, 19, 2, 21, 85, 79, 80, 34, 37, 38, 41, 36 -->
+      <figure class="gallery-item featured-wide" data-category="exterior" data-lightbox-src="../images/75.webp" data-lightbox-caption="Aurum Horizon — Pearl-White VVIP Golden Horizon" data-lightbox-tag="EXTERIOR // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/75.webp" alt="Aurum Horizon pearl white VVIP" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Pearl-White Golden Horizon</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/29.webp" data-lightbox-caption="Aurum Horizon — Sunlit Apron Flagship Stance" data-lightbox-tag="EXTERIOR // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/29.webp" alt="Aurum Horizon sunlit apron" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Sunlit Apron Flagship Stance</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/72.webp" data-lightbox-caption="Aurum Horizon — Cashmere Sand Main Residence" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/72.webp" alt="Aurum Horizon cashmere main residence" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Cashmere Sand Residence</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/78.webp" data-lightbox-caption="Aurum Horizon — Golden Amber Fine Dining Salon" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/78.webp" alt="Aurum Horizon dining salon" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Golden Amber Dining Salon</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/22.webp" data-lightbox-caption="Aurum Horizon — Swept Wingtip in Warm Daylight" data-lightbox-tag="EXTERIOR // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/22.webp" alt="Aurum Horizon wingtip daylight" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Swept Wingtip in Daylight</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/5.webp" data-lightbox-caption="Aurum Horizon — Private Master Bedroom Suite" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/5.webp" alt="Aurum Horizon master bedroom" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Private Master Stateroom</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/17.webp" data-lightbox-caption="Aurum Horizon — Panoramic Cloudline Seating" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/17.webp" alt="Aurum Horizon panoramic seating" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Panoramic Cloudline Seating</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/16.webp" data-lightbox-caption="Aurum Horizon — Silk Carpet &amp; Executive Divan" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/16.webp" alt="Aurum Horizon executive divan" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Silk Carpet &amp; Divan</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/13.webp" data-lightbox-caption="Aurum Horizon — Sunlit Ivory Lounge Corridor" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/13.webp" alt="Aurum Horizon lounge corridor" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Sunlit Lounge Corridor</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/10.webp" data-lightbox-caption="Aurum Horizon — Executive Conference &amp; Study" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/10.webp" alt="Aurum Horizon conference study" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Executive Conference Study</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/19.webp" data-lightbox-caption="Aurum Horizon — Champagne Service &amp; Crystal" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/19.webp" alt="Aurum Horizon champagne service" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Champagne &amp; Crystal Service</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/2.webp" data-lightbox-caption="Aurum Horizon — Warm Amber Sidewall Illumination" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/2.webp" alt="Aurum Horizon amber illumination" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Warm Amber Illumination</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/21.webp" data-lightbox-caption="Aurum Horizon — Bespoke Cashmere Leather Craft" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/21.webp" alt="Aurum Horizon leather craft" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Cashmere Leather Tailoring</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/85.webp" data-lightbox-caption="Aurum Horizon — Pearl Fuselage Departure Roll" data-lightbox-tag="EXTERIOR // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/85.webp" alt="Aurum Horizon departure roll" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Pearl Fuselage Departure</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/79.webp" data-lightbox-caption="Aurum Horizon — Aft Sanctuary &amp; En-Suite Bath" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/79.webp" alt="Aurum Horizon aft sanctuary" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Aft Sanctuary &amp; Bath</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/80.webp" data-lightbox-caption="Aurum Horizon — Chef Galley &amp; Porcelain Service" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/80.webp" alt="Aurum Horizon chef galley" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Chef Galley &amp; Porcelain</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/34.webp" data-lightbox-caption="Aurum Horizon — Golden-Hour Wing &amp; Horizon" data-lightbox-tag="EXTERIOR // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/34.webp" alt="Aurum Horizon golden hour wing" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Golden-Hour Wing Profile</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/37.webp" data-lightbox-caption="Aurum Horizon — Sovereign Tarmac Boarding" data-lightbox-tag="EXTERIOR // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/37.webp" alt="Aurum Horizon tarmac boarding" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Sovereign Tarmac Boarding</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/38.webp" data-lightbox-caption="Aurum Horizon — Stratospheric Cloud Crest" data-lightbox-tag="EXTERIOR // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/38.webp" alt="Aurum Horizon cloud crest" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Stratospheric Cloud Crest</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="cabin" data-lightbox-src="../images/41.webp" data-lightbox-caption="Aurum Horizon — Private Observation Lounge" data-lightbox-tag="CABIN // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/41.webp" alt="Aurum Horizon observation lounge" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Observation Sky Lounge</span><span class="gallery-caption-tag">Cabin</span></figcaption>
+      </figure>
+
+      <figure class="gallery-item" data-category="exterior" data-lightbox-src="../images/36.webp" data-lightbox-caption="Aurum Horizon — Sunset Private Terminal Arrival" data-lightbox-tag="EXTERIOR // VVIP">
+        <div class="gallery-thumb-box"><img src="../images/36.webp" alt="Aurum Horizon terminal arrival" loading="lazy" /></div>
+        <figcaption class="gallery-caption-row"><span class="gallery-caption-title">Private Terminal Arrival</span><span class="gallery-caption-tag">Exterior</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- CONTINUE EXPLORING THE FLEET -->
+  <section class="section-band-soft">
+    <div class="section-wrap">
+      <span class="section-kicker">EXPLORE THE FULL FLEET</span>
+      <h2 class="section-heading">Sister Aircraft Portals</h2>
+      <div class="fleet-cross-grid">
+        <a href="../sapphire/index.html" class="fleet-mini-card">
+          <img src="../frames/sapphire/0095.webp" alt="Azure Sapphire jet" loading="lazy" />
+          <div class="fleet-mini-body">
+            <span class="fleet-mini-kicker">PORTAL 01 // ROYAL SAPPHIRE</span>
+            <h3 class="fleet-mini-title">Azure Sapphire</h3>
+            <p class="fleet-mini-desc">Sky White &amp; Ice Mist Ultra-Long-Range Intercontinental Flagship — 7,700 NM.</p>
+          </div>
+        </a>
+        <a href="../atelier/index.html" class="fleet-mini-card">
+          <img src="../frames/atelier/0095.webp" alt="Atelier Emerald jet" loading="lazy" />
+          <div class="fleet-mini-body">
+            <span class="fleet-mini-kicker">PORTAL 02 // RACING EMERALD</span>
+            <h3 class="fleet-mini-title">Atelier Emerald</h3>
+            <p class="fleet-mini-desc">Sunlit Ivory, British Racing Emerald &amp; Walnut Brass — 6,450 NM Alpine Specialist.</p>
+          </div>
+        </a>
+        <a href="../index.html" class="fleet-mini-card">
+          <img src="../images/75.webp" alt="AERO ATELIER Fleet Hub" loading="lazy" />
+          <div class="fleet-mini-body">
+            <span class="fleet-mini-kicker">MASTER FLEET HUB</span>
+            <h3 class="fleet-mini-title">Compare All 3 Jets</h3>
+            <p class="fleet-mini-desc">Return to the AERO ATELIER hub for side-by-side fleet matrix &amp; global corridors.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIGHT FOOTER -->
+  <footer class="aero-footer">
+    <div class="aero-footer-inner">
+      <a href="../index.html" class="aero-brand">
+        <span class="aero-brand-mark">✈</span>
+        <span class="aero-brand-text">
+          <span class="aero-brand-name">AERO ATELIER</span>
+          <span class="aero-brand-tag">Aurum Horizon Portal</span>
+        </span>
+      </a>
+      <div class="footer-links">
+        <a href="../index.html">Fleet Hub</a>
+        <a href="../sapphire/index.html">Azure Sapphire</a>
+        <a href="../atelier/index.html">Atelier Emerald</a>
+        <a href="#" data-open-charter="Aurum Horizon — Pearl-White VVIP">Charter Inquiry</a>
+      </div>
+      <div class="footer-note">
+        <span>© AERO ATELIER Private Aviation. White-Label Flagship Portal.</span>
+        <span>Aurum Horizon · 201-Frame 60FPS HTML5 Canvas Engine</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BRIGHT MUSEUM-MAT LIGHTBOX -->
+  <div class="aero-lightbox" id="aeroLightbox" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+    <div class="lightbox-shell">
+      <div class="lightbox-topbar">
+        <span class="lightbox-counter" id="lightboxCounter">01 / 21</span>
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close lightbox">×</button>
+      </div>
+      <div class="lightbox-media-wrap">
+        <button type="button" class="lightbox-arrow prev" id="lightboxPrev" aria-label="Previous image">‹</button>
+        <img id="lightboxImg" src="" alt="" />
+        <button type="button" class="lightbox-arrow next" id="lightboxNext" aria-label="Next image">›</button>
+      </div>
+      <div class="lightbox-footer">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+        <div class="lightbox-tag" id="lightboxTag"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHITE-LABEL CHARTER MODAL -->
+  <div class="aero-modal-backdrop" id="charterModal" role="dialog" aria-modal="true" aria-labelledby="charterModalTitle">
+    <div class="aero-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">AURUM HORIZON FLIGHT DESK</span>
+          <h3 class="modal-title" id="charterModalTitle">Private Charter Inquiry</h3>
+        </div>
+        <button type="button" class="lightbox-close" id="charterClose" aria-label="Close modal">×</button>
+      </div>
+      <form class="modal-form" id="charterForm">
+        <div class="field-group">
+          <label for="charterAircraft">Selected Aircraft</label>
+          <select id="charterAircraft" name="aircraft">
+            <option value="Aurum Horizon — Pearl-White VVIP" selected>Aurum Horizon — Pearl-White VVIP (7,500 NM)</option>
+            <option value="Azure Sapphire — Ultra-Long-Range">Azure Sapphire — Ultra-Long-Range (7,700 NM)</option>
+            <option value="Atelier Emerald — Transatlantic Atelier">Atelier Emerald — Alpine &amp; Transatlantic (6,450 NM)</option>
+          </select>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group"><label for="charterDeparture">Departure City / ICAO</label><input id="charterDeparture" name="departure" type="text" placeholder="e.g. New York Teterboro (KTEB)" required /></div>
+          <div class="field-group"><label for="charterArrival">Arrival City / ICAO</label><input id="charterArrival" name="arrival" type="text" placeholder="e.g. Dubai Al Maktoum (OMDW)" required /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group"><label for="charterDate">Target Departure Date</label><input id="charterDate" name="date" type="date" required /></div>
+          <div class="field-group">
+            <label for="charterPassengers">Passengers</label>
+            <select id="charterPassengers" name="passengers">
+              <option value="1–6">1–6 Guests (Master Suite + Salon)</option>
+              <option value="7–12" selected>7–12 Guests (Full Residence)</option>
+              <option value="13–18">13–18 Guests (VVIP Delegation)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group"><label for="charterName">Principal / Coordinator Name</label><input id="charterName" name="name" type="text" placeholder="Full Name" required /></div>
+          <div class="field-group"><label for="charterEmail">Private Email</label><input id="charterEmail" name="email" type="email" placeholder="office@domain.com" required /></div>
+        </div>
+        <div class="field-group"><label for="charterNotes">Inflight Chef, Master Suite &amp; Diplomatic Notes</label><textarea id="charterNotes" name="notes" rows="2" placeholder="Fine dining menu, master stateroom linens, diplomatic ramp access..."></textarea></div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:0.95rem;">Request Aurum Horizon Dossier</button>
+      </form>
+      <div class="modal-confirmation" id="charterConfirmation">
+        <div class="confirm-badge">✓</div>
+        <div class="preloader-kicker" id="charterConfirmRef">FLIGHT DOSSIER REF</div>
+        <h4 class="modal-title" style="margin-top:0.3rem;">Aurum Horizon Brief Logged</h4>
+        <p class="section-lead" id="charterConfirmSummary" style="margin:0.85rem auto 1.5rem; font-size:0.92rem;"></p>
+        <button type="button" class="btn-primary" id="charterResetBtn">Continue Exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.AERO_PORTAL_CONFIG = {
+      frameBasePath: '../frames/aurum',
+      totalFrames: 201,
+      chapters: [
+        {
+          phase: 'CHAPTER 01 // GOLDEN-HOUR GLIDE',
+          title: 'Pearl-White Above Amber Clouds',
+          desc: 'Sunlit pearl-white wings sweeping across golden sunset clouds at FL470 with serene, whisper-quiet cabin acoustics.',
+          alt: 'FL470', mach: 'M 0.90', range: '7,500 NM',
+          metrics: [{ label: 'Range', value: '7,500 NM' }, { label: 'Max Mach', value: '0.925' }, { label: 'Livery', value: 'Pearl VVIP' }]
+        },
+        {
+          phase: 'CHAPTER 02 // CASHMERE RESIDENCE',
+          title: 'Four-Zone Sovereign Sky Lounge',
+          desc: 'Warm Cashmere Sand upholstery, custom Belgian wool rugs, and Golden Amber brushed trim tailored for 18 VVIP guests.',
+          alt: 'FL490', mach: 'M 0.91', range: '13,890 km',
+          metrics: [{ label: 'Cabin Alt', value: '2,850 ft' }, { label: 'Zones', value: '4 + Suite' }, { label: 'Berths', value: '9 Beds' }]
+        },
+        {
+          phase: 'CHAPTER 03 // MASTER STATEROOM',
+          title: 'Private Suite &amp; En-Suite Rain Shower',
+          desc: 'Full queen sleeping suite with acoustic bulkhead separation, travertine vanity, and dedicated inflight chef galley.',
+          alt: 'FL510', mach: 'M 0.925', range: '15.0 hrs',
+          metrics: [{ label: 'Master Bed', value: 'Full Queen' }, { label: 'Shower', value: 'En-Suite' }, { label: 'Crew Rest', value: 'Dedicated' }]
+        },
+        {
+          phase: 'CHAPTER 04 // DIPLOMATIC ARRIVAL',
+          title: 'Global Private Terminal Protocol',
+          desc: 'Direct non-stop corridors between New York, Geneva, Riyadh, Dubai, and Singapore with private tarmac handover.',
+          alt: 'FL510', mach: 'M 0.90', range: '24/7 FBO',
+          metrics: [{ label: 'Baggage', value: '210 cu ft' }, { label: 'Satcom', value: 'Dual LEO' }, { label: 'Service', value: 'VVIP Crew' }]
+        }
+      ]
+    };
+  </script>
+  <script src="../shared/engine.js"></script>
+</body>
+</html>

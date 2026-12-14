@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AERO ATELIER // Private Aviation Fleet</title>
+  <meta name="description" content="AERO ATELIER Private Aviation Fleet — Explore Azure Sapphire, Atelier Emerald, and Aurum Horizon across three interactive 60FPS sunlit editorial aircraft portals." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/engine.css" />
+  <style>
+    /* Master Fleet Hub — Sunlit Sky White (#F8FAFC / #FFFFFF), Marine Navy (#0D2B4E), Champagne Gold (#C59B57) */
+    .hub-hero {
+      padding-top: clamp(6.4rem, 10vw, 8.2rem);
+      padding-bottom: clamp(3.5rem, 6vw, 5.2rem);
+      background:
+        radial-gradient(circle at 12% 16%, rgba(197, 155, 87, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(15, 76, 129, 0.09), transparent 45%),
+        linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 65%, #F1F5F9 100%);
+      border-bottom: 1px solid rgba(13, 43, 78, 0.08);
+    }
+
+    .hub-hero-grid {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 clamp(1.1rem, 3.5vw, 3rem);
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: center;
+    }
+
+    .hub-hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.8rem, 5.5vw, 4.9rem);
+      font-weight: 500;
+      line-height: 1.02;
+      color: #0D2B4E;
+      letter-spacing: -0.015em;
+      margin-top: 1.15rem;
+    }
+
+    .hub-hero-title em {
+      font-style: italic;
+      color: #A47B36;
+    }
+
+    .hub-hero-lead {
+      margin-top: 1.25rem;
+      font-size: clamp(0.98rem, 1.35vw, 1.12rem);
+      color: #3B526B;
+      max-width: 580px;
+      line-height: 1.72;
+    }
+
+    .hub-hero-cta-row {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .hub-kpi-strip {
+      margin-top: 2.5rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid rgba(13, 43, 78, 0.10);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .hub-kpi strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 600;
+      color: #0D2B4E;
+      line-height: 1.05;
+    }
+
+    .hub-kpi span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #64748B;
+      margin-top: 0.3rem;
+    }
+
+    /* Interactive 3-Jet Sunlit Preview Stage */
+    .hub-stage-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(13, 43, 78, 0.10);
+      border-radius: 30px;
+      padding: 0.85rem;
+      box-shadow: 0 30px 80px rgba(13, 43, 78, 0.11);
+    }
+
+    .hub-stage-visual {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: #F1F5F9;
+    }
+
+    .hub-stage-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .hub-stage-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #0D2B4E;
+      box-shadow: 0 8px 22px rgba(13, 43, 78, 0.10);
+    }
+
+    .hub-stage-switcher {
+      margin-top: 0.85rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+    }
+
+    .hub-switch-btn {
+      padding: 0.75rem 0.85rem;
+      border-radius: 16px;
+      border: 1px solid rgba(13, 43, 78, 0.10);
+      background: #F8FAFC;
+      text-align: left;
+      transition: all 0.22s ease;
+    }
+
+    .hub-switch-btn:hover {
+      background: #FFFFFF;
+      border-color: rgba(197, 155, 87, 0.5);
+    }
+
+    .hub-switch-btn.active {
+      background: #FFFFFF;
+      border-color: #C59B57;
+      box-shadow: 0 10px 26px rgba(13, 43, 78, 0.08);
+    }
+
+    .hub-switch-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 0.4rem;
+    }
+
+    .hub-switch-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0D2B4E;
+      display: block;
+    }
+
+    .hub-switch-meta {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: #64748B;
+      margin-top: 0.15rem;
+      display: block;
+    }
+
+    /* Three Flagship Portal Cards */
+    .fleet-trio-grid {
+      margin-top: 2.8rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.65rem;
+    }
+
+    .fleet-portal-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(13, 43, 78, 0.10);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(13, 43, 78, 0.08);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+    }
+
+    .fleet-portal-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 32px 76px rgba(13, 43, 78, 0.13);
+      border-color: rgba(197, 155, 87, 0.55);
+    }
+
+    .portal-card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #F1F5F9;
+    }
+
+    .portal-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fleet-portal-card:hover .portal-card-media img {
+      transform: scale(1.06);
+    }
+
+    .portal-card-pill {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      padding: 0.38rem 0.82rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 18px rgba(13, 43, 78, 0.10);
+    }
+
+    .portal-card-body {
+      padding: 1.65rem 1.7rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .portal-palette-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(13, 43, 78, 0.14);
+    }
+
+    .portal-card-title {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 600;
+      color: #0D2B4E;
+      line-height: 1.08;
+    }
+
+    .portal-card-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #9E7837;
+      margin-top: 0.3rem;
+    }
+
+    .portal-card-desc {
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      color: #3B526B;
+      line-height: 1.65;
+    }
+
+    .portal-mini-specs {
+      margin-top: 1.25rem;
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      background: #F8FAFC;
+      border: 1px solid rgba(13, 43, 78, 0.08);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .portal-mini-specs span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #64748B;
+    }
+
+    .portal-mini-specs strong {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #0D2B4E;
+    }
+
+    .portal-thumb-strip {
+      margin-top: 1rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+
+    .portal-thumb-strip img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(13, 43, 78, 0.08);
+    }
+
+    .portal-card-actions {
+      margin-top: 1.35rem;
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    /* Fleet Comparison Matrix */
+    .matrix-shell {
+      margin-top: 2.4rem;
+      background: #FFFFFF;
+      border: 1px solid rgba(13, 43, 78, 0.10);
+      border-radius: 26px;
+      box-shadow: 0 22px 60px rgba(13, 43, 78, 0.07);
+      overflow-x: auto;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      padding: 1.15rem 1.35rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(13, 43, 78, 0.08);
+      font-size: 0.88rem;
+    }
+
+    .matrix-table thead th {
+      background: #F8FAFC;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #0D2B4E;
+    }
+
+    .matrix-table thead th:first-child {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #64748B;
+    }
+
+    .matrix-table tbody tr:hover {
+      background: rgba(197, 155, 87, 0.05);
+    }
+
+    .matrix-table tbody td:first-child {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #64748B;
+    }
+
+    .matrix-tag {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+    }
+
+    /* Route Pairs Grid */
+    .routes-grid {
+      margin-top: 2.2rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+
+    .route-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(13, 43, 78, 0.09);
+      border-radius: 20px;
+      padding: 1.45rem;
+      box-shadow: 0 14px 36px rgba(13, 43, 78, 0.06);
+    }
+
+    .route-codes {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #9E7837;
+    }
+
+    .route-cities {
+      font-family: var(--font-serif);
+      font-size: 1.48rem;
+      font-weight: 600;
+      color: #0D2B4E;
+      margin-top: 0.35rem;
+    }
+
+    .route-meta {
+      margin-top: 0.7rem;
+      font-size: 0.82rem;
+      color: #3B526B;
+    }
+
+    @media (max-width: 1120px) {
+      .hub-hero-grid { grid-template-columns: 1fr; }
+      .fleet-trio-grid { grid-template-columns: 1fr; }
+      .routes-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .hub-kpi-strip { grid-template-columns: 1fr 1fr; }
+      .hub-stage-switcher { grid-template-columns: 1fr; }
+      .routes-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="aero-nav">
+    <div class="aero-nav-inner">
+      <a href="./index.html" class="aero-brand">
+        <span class="aero-brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        </span>
+        <span class="aero-brand-text">
+          <span class="aero-brand-name">AERO ATELIER</span>
+          <span class="aero-brand-tag">Private Aviation Fleet</span>
+        </span>
+      </a>
+
+      <nav class="aero-nav-links" aria-label="Fleet Navigation">
+        <a href="./index.html" class="aero-nav-link active">Fleet Hub</a>
+        <a href="./sapphire/index.html" class="aero-nav-link">Azure Sapphire</a>
+        <a href="./atelier/index.html" class="aero-nav-link">Atelier Emerald</a>
+        <a href="./aurum/index.html" class="aero-nav-link">Aurum Horizon</a>
+        <a href="#fleet-matrix" class="aero-nav-link">Comparison Matrix</a>
+      </nav>
+
+      <div class="aero-nav-actions">
+        <a href="#fleet-collection" class="btn-outline">Explore Fleet</a>
+        <button type="button" class="btn-primary" data-open-charter="Azure Sapphire — Ultra-Long-Range">Charter Inquiry</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="./index.html" class="aero-nav-link active">Master Fleet Hub</a>
+    <a href="./sapphire/index.html" class="aero-nav-link">01 · Azure Sapphire (60FPS)</a>
+    <a href="./atelier/index.html" class="aero-nav-link">02 · Atelier Emerald (60FPS)</a>
+    <a href="./aurum/index.html" class="aero-nav-link">03 · Aurum Horizon (60FPS)</a>
+    <a href="#fleet-matrix" class="aero-nav-link">Fleet Comparison Matrix</a>
+    <button type="button" class="btn-primary" style="margin-top:0.5rem;" data-open-charter="Azure Sapphire — Ultra-Long-Range">Request Private Charter</button>
+  </div>
+
+  <!-- SUNLIT MASTER HERO -->
+  <section class="hub-hero">
+    <div class="hub-hero-grid">
+      <div>
+        <span class="section-kicker">AERO ATELIER // PRIVATE AVIATION FLEET</span>
+        <h1 class="hub-hero-title">
+          Three Flagship Jets.<br />
+          <em>Above the Sunlit Horizon.</em>
+        </h1>
+        <p class="hub-hero-lead">
+          Welcome to the AERO ATELIER private aviation collection — three bespoke ultra-long-range and VVIP flagship aircraft presented through luminous 60FPS scroll-synchronized flight portals, cabin ateliers, and global charter dispatch.
+        </p>
+
+        <div class="hub-hero-cta-row">
+          <a href="#fleet-collection" class="btn-primary">Launch 60FPS Jet Portals ↓</a>
+          <a href="#fleet-matrix" class="btn-outline">Compare Fleet Envelope</a>
+          <button type="button" class="btn-outline" data-open-charter="Fleet Advisory — Multi-Leg Charter">Flight Desk Inquiry</button>
+        </div>
+
+        <div class="hub-kpi-strip">
+          <div class="hub-kpi">
+            <strong>603</strong>
+            <span>60FPS WebP Canvas Frames</span>
+          </div>
+          <div class="hub-kpi">
+            <strong>7,700 NM</strong>
+            <span>Non-Stop Flagship Range</span>
+          </div>
+          <div class="hub-kpi">
+            <strong>Mach 0.925</strong>
+            <span>High-Speed Cruise</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Live Jet Preview Stage -->
+      <div class="hub-stage-card">
+        <div class="hub-stage-visual">
+          <img id="hubStageImg" src="./frames/sapphire/0095.webp" alt="Azure Sapphire Flagship Jet above sunlit clouds" />
+          <div class="hub-stage-badge" id="hubStageBadge">01 // AZURE SAPPHIRE • 60FPS READY</div>
+        </div>
+
+        <div class="hub-stage-switcher" role="tablist" aria-label="Flagship Jet Quick Switcher">
+          <button type="button" class="hub-switch-btn active" data-jet-img="./frames/sapphire/0095.webp" data-jet-badge="01 // AZURE SAPPHIRE • 60FPS READY" data-jet-url="./sapphire/index.html">
+            <span class="hub-switch-name"><span class="hub-switch-dot" style="background:#0F4C81"></span>Azure Sapphire</span>
+            <span class="hub-switch-meta">7,700 NM · Royal Blue</span>
+          </button>
+          <button type="button" class="hub-switch-btn" data-jet-img="./frames/atelier/0095.webp" data-jet-badge="02 // ATELIER EMERALD • 60FPS READY" data-jet-url="./atelier/index.html">
+            <span class="hub-switch-name"><span class="hub-switch-dot" style="background:#0E5A44"></span>Atelier Emerald</span>
+            <span class="hub-switch-meta">6,450 NM · Racing Green</span>
+          </button>
+          <button type="button" class="hub-switch-btn" data-jet-img="./frames/aurum/0095.webp" data-jet-badge="03 // AURUM HORIZON • 60FPS READY" data-jet-url="./aurum/index.html">
+            <span class="hub-switch-name"><span class="hub-switch-dot" style="background:#C69244"></span>Aurum Horizon</span>
+            <span class="hub-switch-meta">7,500 NM · Pearl VVIP</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THREE FLAGSHIP PORTALS COLLECTION -->
+  <section id="fleet-collection" class="section-wrap">
+    <span class="section-kicker">INTERACTIVE 60FPS AIRCRAFT PORTALS</span>
+    <h2 class="section-heading">Select Your Flagship Aircraft</h2>
+    <p class="section-lead">
+      Each standalone aircraft portal features a dedicated 201-frame HTML5 Canvas 60FPS scroll experience, synchronized flight telemetry, curated sunlit cabin galleries, and instant private charter dispatch.
+    </p>
+
+    <div class="fleet-trio-grid">
+      <!-- 01. AZURE SAPPHIRE -->
+      <article class="fleet-portal-card">
+        <div class="portal-card-media">
+          <img src="./images/32.webp" alt="Azure Sapphire Ultra-Long-Range Jet" loading="lazy" />
+          <span class="portal-card-pill" style="color:#0F4C81;">PORTAL 01 • 201 FRAMES</span>
+        </div>
+        <div class="portal-card-body">
+          <div class="portal-palette-bar" aria-label="Azure Sapphire Palette">
+            <span class="swatch" style="background:#F3F8FF" title="Ice Mist"></span>
+            <span class="swatch" style="background:#0F4C81" title="Royal Sapphire"></span>
+            <span class="swatch" style="background:#94A3B8" title="Brushed Silver"></span>
+          </div>
+          <h3 class="portal-card-title">Azure Sapphire</h3>
+          <div class="portal-card-sub">Ultra-Long-Range Intercontinental Flagship</div>
+          <p class="portal-card-desc">
+            Gloss royal sapphire fuselage paired with crisp Sky White &amp; Ice Mist lounge architecture, panoramic oval viewports, and an optional Night Ops gallery dossier.
+          </p>
+          <div class="portal-mini-specs">
+            <div><span>Range</span><strong>7,700 NM</strong></div>
+            <div><span>Max Mach</span><strong>0.925</strong></div>
+            <div><span>Guests</span><strong>16 / 8 Beds</strong></div>
+          </div>
+          <div class="portal-thumb-strip">
+            <img src="./images/14.webp" alt="Azure Sapphire cabin detail" loading="lazy" />
+            <img src="./images/77.webp" alt="Azure Sapphire lounge" loading="lazy" />
+            <img src="./images/25.webp" alt="Azure Sapphire flight deck" loading="lazy" />
+          </div>
+          <div class="portal-card-actions">
+            <a href="./sapphire/index.html" class="btn-primary" style="flex:1; background:linear-gradient(135deg,#0F4C81,#2563EB);">Enter Sapphire Portal →</a>
+            <button type="button" class="btn-outline" data-open-charter="Azure Sapphire — Ultra-Long-Range">Charter</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02. ATELIER EMERALD -->
+      <article class="fleet-portal-card">
+        <div class="portal-card-media">
+          <img src="./images/30.webp" alt="Atelier Emerald Alpine Grand Tourer" loading="lazy" />
+          <span class="portal-card-pill" style="color:#0E5A44;">PORTAL 02 • 201 FRAMES</span>
+        </div>
+        <div class="portal-card-body">
+          <div class="portal-palette-bar" aria-label="Atelier Emerald Palette">
+            <span class="swatch" style="background:#FAF8F3" title="Sunlit Ivory"></span>
+            <span class="swatch" style="background:#0E5A44" title="British Racing Emerald"></span>
+            <span class="swatch" style="background:#C5A059" title="Walnut & Brass"></span>
+          </div>
+          <h3 class="portal-card-title">Atelier Emerald</h3>
+          <div class="portal-card-sub">Alpine &amp; Transatlantic Bespoke Atelier</div>
+          <p class="portal-card-desc">
+            British Racing Emerald exterior livery meeting sunlit ivory saddle leather, book-matched walnut veneers, and brushed champagne brass cabinetry for steep-approach alpine runways.
+          </p>
+          <div class="portal-mini-specs">
+            <div><span>Range</span><strong>6,450 NM</strong></div>
+            <div><span>Max Mach</span><strong>0.90</strong></div>
+            <div><span>Guests</span><strong>14 / 6 Beds</strong></div>
+          </div>
+          <div class="portal-thumb-strip">
+            <img src="./images/31.webp" alt="Atelier Emerald livery" loading="lazy" />
+            <img src="./images/15.webp" alt="Atelier Emerald cabin" loading="lazy" />
+            <img src="./images/81.webp" alt="Atelier Emerald salon" loading="lazy" />
+          </div>
+          <div class="portal-card-actions">
+            <a href="./atelier/index.html" class="btn-primary" style="flex:1; background:linear-gradient(135deg,#0E5A44,#1B7A5D);">Enter Atelier Portal →</a>
+            <button type="button" class="btn-outline" data-open-charter="Atelier Emerald — Transatlantic Atelier">Charter</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03. AURUM HORIZON -->
+      <article class="fleet-portal-card">
+        <div class="portal-card-media">
+          <img src="./images/75.webp" alt="Aurum Horizon Pearl-White VVIP Sanctuary" loading="lazy" />
+          <span class="portal-card-pill" style="color:#9B6D29;">PORTAL 03 • 201 FRAMES</span>
+        </div>
+        <div class="portal-card-body">
+          <div class="portal-palette-bar" aria-label="Aurum Horizon Palette">
+            <span class="swatch" style="background:#FDFBF7" title="Pearl White"></span>
+            <span class="swatch" style="background:#F5EFE6" title="Cashmere Sand"></span>
+            <span class="swatch" style="background:#C69244" title="Golden Amber"></span>
+          </div>
+          <h3 class="portal-card-title">Aurum Horizon</h3>
+          <div class="portal-card-sub">Pearl-White Sovereign VVIP Residence</div>
+          <p class="portal-card-desc">
+            Luminous pearl-white fuselage with golden-hour cashmere sand interiors, private master stateroom suite, full fine-dining galley, and 21 sunlit VVIP visual studies.
+          </p>
+          <div class="portal-mini-specs">
+            <div><span>Range</span><strong>7,500 NM</strong></div>
+            <div><span>Max Mach</span><strong>0.925</strong></div>
+            <div><span>Guests</span><strong>18 / 9 Beds</strong></div>
+          </div>
+          <div class="portal-thumb-strip">
+            <img src="./images/29.webp" alt="Aurum Horizon exterior" loading="lazy" />
+            <img src="./images/72.webp" alt="Aurum Horizon suite" loading="lazy" />
+            <img src="./images/78.webp" alt="Aurum Horizon dining" loading="lazy" />
+          </div>
+          <div class="portal-card-actions">
+            <a href="./aurum/index.html" class="btn-primary" style="flex:1; background:linear-gradient(135deg,#B07C32,#D4A050);">Enter Aurum Portal →</a>
+            <button type="button" class="btn-outline" data-open-charter="Aurum Horizon — Pearl-White VVIP">Charter</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- FLEET COMPARISON MATRIX -->
+  <section id="fleet-matrix" class="section-band-soft">
+    <div class="section-wrap">
+      <span class="section-kicker">ARCHITECTURAL SPECIFICATION MATRIX</span>
+      <h2 class="section-heading">Side-by-Side Fleet Telemetry</h2>
+      <p class="section-lead">
+        Compare mission range, flight envelope, cabin architecture, and bespoke finish across all three AERO ATELIER aircraft before launching your charter brief.
+      </p>
+
+      <div class="matrix-shell">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Specification</th>
+              <th>Azure Sapphire</th>
+              <th>Atelier Emerald</th>
+              <th>Aurum Horizon</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Aircraft Mission Class</td>
+              <td><span class="matrix-tag" style="background:rgba(15,76,129,0.10);color:#0F4C81;">Ultra-Long-Range</span></td>
+              <td><span class="matrix-tag" style="background:rgba(14,90,68,0.10);color:#0E5A44;">Alpine &amp; Transatlantic</span></td>
+              <td><span class="matrix-tag" style="background:rgba(198,146,68,0.16);color:#9B6D29;">Sovereign VVIP</span></td>
+            </tr>
+            <tr>
+              <td>Non-Stop Range (NBAA)</td>
+              <td><strong>7,700 NM</strong> (14,260 km)</td>
+              <td><strong>6,450 NM</strong> (11,945 km)</td>
+              <td><strong>7,500 NM</strong> (13,890 km)</td>
+            </tr>
+            <tr>
+              <td>High-Speed Cruise</td>
+              <td>Mach 0.90 · Max 0.925</td>
+              <td>Mach 0.88 · Max 0.90</td>
+              <td>Mach 0.90 · Max 0.925</td>
+            </tr>
+            <tr>
+              <td>Service Ceiling</td>
+              <td>51,000 ft (FL510)</td>
+              <td>51,000 ft (FL510)</td>
+              <td>51,000 ft (FL510)</td>
+            </tr>
+            <tr>
+              <td>Cabin Altitude @ FL410</td>
+              <td>2,900 ft Whisper Cabin</td>
+              <td>3,200 ft Mountain-Fresh</td>
+              <td>2,850 ft Whisper Cabin</td>
+            </tr>
+            <tr>
+              <td>Living Zones &amp; Berths</td>
+              <td>4 Zones · 16 Pax / 8 Berths</td>
+              <td>3 Zones · 14 Pax / 6 Berths</td>
+              <td>4 Zones + Master Suite · 18 Pax</td>
+            </tr>
+            <tr>
+              <td>Signature Interior Atelier</td>
+              <td>Sky White Leather &amp; Brushed Silver</td>
+              <td>Sunlit Ivory, Walnut &amp; Champagne Brass</td>
+              <td>Pearl Cashmere, Travertine &amp; Warm Amber</td>
+            </tr>
+            <tr>
+              <td>Steep-Approach Certified</td>
+              <td>London City / Lugano Ready</td>
+              <td>Gstaad / Aspen / St. Moritz Specialist</td>
+              <td>Global Diplomatic FBO Access</td>
+            </tr>
+            <tr>
+              <td>Interactive 60FPS Portal</td>
+              <td><a href="./sapphire/index.html" class="btn-outline" style="padding:0.48rem 0.95rem;font-size:0.68rem;">Launch Sapphire →</a></td>
+              <td><a href="./atelier/index.html" class="btn-outline" style="padding:0.48rem 0.95rem;font-size:0.68rem;">Launch Atelier →</a></td>
+              <td><a href="./aurum/index.html" class="btn-outline" style="padding:0.48rem 0.95rem;font-size:0.68rem;">Launch Aurum →</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- NON-STOP CITY PAIRS -->
+  <section class="section-wrap">
+    <span class="section-kicker">NON-STOP INTERCONTINENTAL REACH</span>
+    <h2 class="section-heading">Direct Sunlit Corridors</h2>
+    <p class="section-lead">
+      Engineered for effortless point-to-point missions linking Europe, the Middle East, North America, and Asia-Pacific with zero technical fuel stops.
+    </p>
+
+    <div class="routes-grid">
+      <div class="route-card">
+        <div class="route-codes">LSGG → RJTT</div>
+        <div class="route-cities">Geneva to Tokyo</div>
+        <p class="route-meta">11h 45m Non-Stop · Recommended: <strong>Azure Sapphire</strong></p>
+      </div>
+      <div class="route-card">
+        <div class="route-codes">EGLF → KASE</div>
+        <div class="route-cities">London to Aspen</div>
+        <p class="route-meta">9h 30m Steep Approach · Recommended: <strong>Atelier Emerald</strong></p>
+      </div>
+      <div class="route-card">
+        <div class="route-codes">KTEB → OMDW</div>
+        <div class="route-cities">New York to Dubai</div>
+        <p class="route-meta">12h 15m Master Suite · Recommended: <strong>Aurum Horizon</strong></p>
+      </div>
+      <div class="route-card">
+        <div class="route-codes">LSZH → WSSL</div>
+        <div class="route-cities">Zurich to Singapore</div>
+        <p class="route-meta">12h 10m Ultra-Long-Range · Recommended: <strong>Azure Sapphire</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIGHT FOOTER -->
+  <footer class="aero-footer">
+    <div class="aero-footer-inner">
+      <a href="./index.html" class="aero-brand">
+        <span class="aero-brand-mark" aria-hidden="true">✈</span>
+        <span class="aero-brand-text">
+          <span class="aero-brand-name">AERO ATELIER</span>
+          <span class="aero-brand-tag">Private Aviation Fleet</span>
+        </span>
+      </a>
+      <div class="footer-links">
+        <a href="./sapphire/index.html">Azure Sapphire</a>
+        <a href="./atelier/index.html">Atelier Emerald</a>
+        <a href="./aurum/index.html">Aurum Horizon</a>
+        <a href="#fleet-matrix">Comparison Matrix</a>
+        <a href="#" data-open-charter="Fleet Advisory — Multi-Leg Charter">Flight Operations Desk</a>
+      </div>
+      <div class="footer-note">
+        <span>© AERO ATELIER Private Aviation. White-Label Fleet Architecture.</span>
+        <span>24/7 Flight Dispatch · Geneva · London · Dubai · New York</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WHITE-LABEL CHARTER INQUIRY MODAL -->
+  <div class="aero-modal-backdrop" id="charterModal" role="dialog" aria-modal="true" aria-labelledby="charterModalTitle">
+    <div class="aero-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">24/7 PRIVATE FLIGHT DESK</span>
+          <h3 class="modal-title" id="charterModalTitle">Private Charter Inquiry</h3>
+        </div>
+        <button type="button" class="lightbox-close" id="charterClose" aria-label="Close modal">×</button>
+      </div>
+
+      <form class="modal-form" id="charterForm">
+        <div class="field-group">
+          <label for="charterAircraft">Preferred Flagship Aircraft</label>
+          <select id="charterAircraft" name="aircraft">
+            <option value="Azure Sapphire — Ultra-Long-Range">Azure Sapphire — Ultra-Long-Range (7,700 NM)</option>
+            <option value="Atelier Emerald — Transatlantic Atelier">Atelier Emerald — Alpine &amp; Transatlantic (6,450 NM)</option>
+            <option value="Aurum Horizon — Pearl-White VVIP">Aurum Horizon — Pearl-White VVIP (7,500 NM)</option>
+            <option value="Fleet Advisory — Multi-Leg Charter">Fleet Advisory — Multi-Leg / Acquisition Inquiry</option>
+          </select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="charterDeparture">Departure City / ICAO</label>
+            <input id="charterDeparture" name="departure" type="text" placeholder="e.g. Geneva (LSGG)" required />
+          </div>
+          <div class="field-group">
+            <label for="charterArrival">Destination City / ICAO</label>
+            <input id="charterArrival" name="arrival" type="text" placeholder="e.g. Dubai (OMDW)" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="charterDate">Target Departure Date</label>
+            <input id="charterDate" name="date" type="date" required />
+          </div>
+          <div class="field-group">
+            <label for="charterPassengers">Passenger Count</label>
+            <select id="charterPassengers" name="passengers">
+              <option value="1–4">1–4 Guests (Executive Suite)</option>
+              <option value="5–8" selected>5–8 Guests (Private Lounge)</option>
+              <option value="9–14">9–14 Guests (Full Cabin)</option>
+              <option value="15–18">15–18 Guests (VVIP Delegation)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="charterName">Principal / Coordinator Name</label>
+            <input id="charterName" name="name" type="text" placeholder="Full Name" required />
+          </div>
+          <div class="field-group">
+            <label for="charterEmail">Private Email or Direct Line</label>
+            <input id="charterEmail" name="email" type="email" placeholder="concierge@yourfamilyoffice.com" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="charterNotes">Bespoke Catering, Ground Transfer &amp; Cabin Notes</label>
+          <textarea id="charterNotes" name="notes" rows="2" placeholder="Optional helicopter transfer, fine dining preferences, berth configuration..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%; padding:0.95rem;">Dispatch Charter Dossier Request</button>
+      </form>
+
+      <div class="modal-confirmation" id="charterConfirmation">
+        <div class="confirm-badge">✓</div>
+        <div class="preloader-kicker" id="charterConfirmRef">FLIGHT DOSSIER REF: AA-000000</div>
+        <h4 class="modal-title" style="margin-top:0.3rem;">Mission Brief Logged</h4>
+        <p class="section-lead" id="charterConfirmSummary" style="margin:0.85rem auto 1.5rem; font-size:0.92rem;"></p>
+        <button type="button" class="btn-primary" id="charterResetBtn">Return to Fleet Hub</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./shared/engine.js"></script>
+  <script>
+    // Interactive 3-Jet Preview Switcher on Master Hub
+    (function () {
+      const img = document.getElementById('hubStageImg');
+      const badge = document.getElementById('hubStageBadge');
+      const btns = document.querySelectorAll('.hub-switch-btn');
+      if (!img || !btns.length) return;
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          img.src = btn.dataset.jetImg;
+          if (badge) badge.textContent = btn.dataset.jetBadge;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

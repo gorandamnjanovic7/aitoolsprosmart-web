@@ -73,6 +73,7 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
     groupTitle: 'NEW • 60fps Scroll-Exploded Luxury Web Portals',
     links: [
       { label: 'All 60fps Luxury Portals, Specs & Pricing ($490 / $990 / $1,990)', route: '/ui-ux/showcases', price: '$490 – $1,990' },
+      { label: 'LIVE DEMO: Private Aviation 60FPS Fleet (4 Portals)', route: '/web/aviation/index.html', price: 'LIVE • 60FPS' },
       { label: 'LIVE DEMO: Superyachts 60FPS Fleet (5 Portals)', route: '/web/superyachts/index.html', price: 'LIVE • 60FPS' },
       { label: 'LIVE DEMO: Swiss Chronograph 60fps Watch Portal', route: '/web/watches/index.html', price: '60fps Live' },
       { label: 'LIVE DEMO: Signature Architectural Villas Portal', route: '/web/villas/index.html', price: '60fps Live' },
@@ -244,6 +245,17 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
     demoUrl: '/web/superyachts/index.html',
     image: '/web/superyachts/preview.webp',
     keywords: '60fps superyacht superyachts yacht yachts jahte fleet portals aura twilight nocturne royale solaris horizon azurea coast champagne sovereign'
+  },
+  {
+    id: 'showcase_60fps_aviation',
+    categoryGroup: 'showcases',
+    type: '60FPS LIVE • 4-PORTAL FLEET',
+    title: 'Private Aviation 60FPS Fleet (4 Portals) — 603 WebP Frames',
+    price: '490.00 / $990 Turnkey',
+    route: '/ui-ux/showcases',
+    demoUrl: '/web/aviation/index.html',
+    image: '/web/aviation/preview.webp',
+    keywords: '60fps aviation avioni private jet jets charter aero atelier azure sapphire atelier emerald aurum horizon fleet portals'
   },
   {
     id: 'stock_berza_1',

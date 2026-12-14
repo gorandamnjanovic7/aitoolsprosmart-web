@@ -128,20 +128,39 @@ const SHOWCASES = [
   },
   {
     id: 'aviation',
-    badge: 'IN 150MP PRODUCTION',
-    category: 'PRIVATE AVIATION',
-    title: 'Ultra-Long-Range Jet & Cabin Engineering Portal',
+    deliveryVaultId: 'v10-60fps-aviation-fleet',
+    // External delivery archive: v10-60fps-aviation-fleet-turnkey.zip (63.80 MB)
+    // Primary lookup: Firestore doc `v8_stock_vault_links/v10-60fps-aviation-fleet` -> { zipLink }
+    // Guaranteed fallback below so paid buyers and Admin always unlock the download link immediately.
+    zipLink: 'https://drive.google.com/file/d/1uNWQBFyzwzF7FnKnt6s_H3b_iUajJJ41/view?usp=sharing',
+    badge: '60FPS LIVE • 4 PORTALS',
+    category: 'PRIVATE AVIATION FLEET',
+    title: 'Private Aviation 60FPS Fleet (4 Portals)',
     startingPrice: '$490',
     description:
-      'Upcoming standalone 60fps flagship portal showcasing cabin cross-sections, avionics HUD telemetry, and private terminal charter booking architecture.',
-    url: '#',
-    previewImg: '',
+      'Sunlit, color-rich standalone 60FPS aviation fleet hub & 3 flagship jet portals — Azure Sapphire, Atelier Emerald, and Aurum Horizon — with 603 WebP scroll-scrubbed frames, 63 daylight visuals, optional Night Ops tab, and white-label Charter Inquiry concierge.',
+    url: '/web/aviation/index.html',
+    previewImg: '/web/aviation/preview.webp',
     icon: Plane,
-    accent: 'from-indigo-500/15 via-slate-500/5 to-transparent',
-    borderAccent: 'border-white/10',
-    pillColor: 'bg-amber-500/20 text-amber-300 border border-amber-400/30',
-    specs: ['3 Jet Categories', 'Cabin HUD Callouts', 'Flight Concierge'],
-    status: 'SOON'
+    accent: 'from-sky-400/25 via-amber-400/15 to-transparent',
+    borderAccent: 'hover:border-sky-400/80',
+    pillColor: 'bg-emerald-400 text-black',
+    specs: [
+      '603 WebP 60FPS Frames',
+      '63 High-Res Jet Visuals',
+      '4 Bright Luxury Portals',
+      'White-Label Static Build'
+    ],
+    vesselsLabel: '4 Direct Bright 60FPS Portals:',
+    vessels: [
+      { name: 'Master Fleet Hub', href: '/web/aviation/index.html' },
+      { name: 'Azure Sapphire', href: '/web/aviation/sapphire/index.html' },
+      { name: 'Atelier Emerald', href: '/web/aviation/atelier/index.html' },
+      { name: 'Aurum Horizon', href: '/web/aviation/aurum/index.html' }
+    ],
+    ctaLabel: 'Launch 60FPS Live Demo',
+    includesSummary: 'Includes: 603 WebP Frames + 63 High-Res Visuals + 4 Bright Portals + README',
+    status: 'LIVE'
   }
 ];
 
@@ -544,7 +563,7 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                     {item.vessels && item.vessels.length > 0 && (
                       <div className="mt-4 pt-3 border-t border-white/5">
                         <div className="text-[9px] font-black uppercase tracking-[0.18em] text-sky-300/90 mb-2">
-                          5 Direct Scroll-Exploded Portals:
+                          {item.vesselsLabel || `${item.vessels.length} Direct Scroll-Exploded Portals:`}
                         </div>
                         <div className="flex flex-wrap gap-1.5">
                           {item.vessels.map((vessel) => (
