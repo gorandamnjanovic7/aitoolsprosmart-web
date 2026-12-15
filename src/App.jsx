@@ -159,8 +159,13 @@ const SowProfitArchitectApp = React.lazy(() => import('./apps/v10-sow-profit-arc
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
-  if (window.location.hash) { window.history.replaceState(null, '', window.location.pathname); }
-  window.scrollTo(0, 0);
+  const preserveHashes = ['#white-label-concierge', '#v10-enterprise-multi-agent-tier', '#corporate-quote'];
+  if (window.location.hash && !preserveHashes.includes(window.location.hash)) {
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search || ''}`);
+    window.scrollTo(0, 0);
+  } else if (!window.location.hash) {
+    window.scrollTo(0, 0);
+  }
 }
 
 let currentAudio = null; 

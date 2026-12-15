@@ -3,7 +3,7 @@
 // ROUTE: /ai-agents
 // ============================================================================
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { 
   Bot, Briefcase, Cpu, Maximize, Zap, ScanLine, Sparkles, Award, 
@@ -24,6 +24,7 @@ import {
   V10AdminDownloadBtn
 } from '../dodatno/V10AdminMediaGuard';
 import V10HermesHunterModal from '../dodatno/V10HermesHunterModal';
+import V10WhiteLabelConciergeShowcase from './V10WhiteLabelConciergeShowcase';
 
 const upscalers = [
   { path: '/v8-standard-16mp', name: '16MP Standard', desc: 'V8 Engine', icon: ImageIcon, color: 'text-blue-500', bg: 'bg-blue-500/20', hover: 'group-hover:bg-blue-500/40', border: 'border-blue-500/30' },
@@ -782,9 +783,23 @@ export default function AIAgentsShowcase() {
     }
   ]);
 
+  const location = useLocation();
+
   useEffect(() => {
+    const hash = location.hash || (typeof window !== 'undefined' ? window.location.hash : '');
+    if (hash) {
+      const targetId = hash.replace(/^#/, '');
+      const timer = setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 120);
+      return () => clearTimeout(timer);
+    }
     window.scrollTo(0, 0);
-  }, []);
+    return undefined;
+  }, [location.hash]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -2750,6 +2765,9 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </p>
 
             <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-3">
+              <a href="#white-label-concierge" className="px-5 py-3.5 bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-emerald-300 hover:brightness-110 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_32px_rgba(212,175,55,0.55)] transition transform hover:scale-105 cursor-pointer">
+                ⚡ 100% White-Label AI + WhatsApp ($490 – $1,990)
+              </a>
               <a href="#v10-enterprise-multi-agent-tier" className="px-5 py-3.5 bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_30px_rgba(251,191,36,0.55)] transition transform hover:scale-105 cursor-pointer">
                 👑 Enterprise 3-Agent Systems ($5.9k - $14.5k)
               </a>
@@ -2812,6 +2830,10 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 <div className="text-[11px] text-slate-400">Instant .ZIP or 5-10d Custom Build</div>
               </div>
             </div>
+          </div>
+
+          <div className="mb-16">
+            <V10WhiteLabelConciergeShowcase />
           </div>
 
           <div className="mb-16 relative z-10 rounded-3xl p-6 sm:p-10 bg-gradient-to-b from-amber-500/10 via-[#060b18] to-[#040711] border-2 border-amber-500/40 shadow-[0_0_70px_rgba(245,158,11,0.12)]">

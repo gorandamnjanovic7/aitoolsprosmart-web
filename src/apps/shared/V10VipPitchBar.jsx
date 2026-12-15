@@ -2,9 +2,17 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } fro
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import {
-  ArrowRight, Check, Copy, Crown, ExternalLink, Film, Grid3X3,
-  Layers, Link2, MessageSquare, Sparkles, X
+  Activity, ArrowRight, BellRing, Check, Copy, Crown, ExternalLink, Film, Grid3X3,
+  Layers, Link2, MessageSquare, Send, Sparkles, X
 } from 'lucide-react';
+import {
+  DEFAULT_N8N_WHATSAPP_WEBHOOK,
+  fireVipOpenAlertOnce,
+  getActiveWhatsappWebhookUrl,
+  readRecentWhatsappActivity,
+  sendV10WhatsappAlert,
+  subscribeWhatsappActivity,
+} from './v10WhatsappAlert';
 
 export const VIP_SESSION_KEY = 'v10_vip_session';
 const VIP_EVENT_NAME = 'v10-vip-session-updated';
@@ -229,11 +237,18 @@ export function useVipSession() {
     if (vipParam) {
       const industryParam = params.get('industry') || 'agency';
       const saved = saveVipSession(vipParam, industryParam);
-      if (saved) setSession(saved);
+      if (saved) {
+        setSession(saved);
+        void fireVipOpenAlertOnce({
+          vipCompany: saved.clientName,
+          industry: saved.industry,
+          page: `${location.pathname}${location.search || ''}`,
+        });
+      }
     } else {
       setSession(readVipSession());
     }
-  }, [location.search]);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     const handleEvent = (e) => {
@@ -415,15 +430,48 @@ export function V10VipPitchGeneratorModal({ isOpen, onClose, isAdmin = false }) 
   const [industry, setIndustry] = useState('watches');
   const [landingPath, setLandingPath] = useState('/');
   const [copiedKey, setCopiedKey] = useState('');
+  const [isPingingWhatsapp, setIsPingingWhatsapp] = useState(false);
+  const [pingResult, setPingResult] = useState(null);
+  const [recentActivity, setRecentActivity] = useState(() => readRecentWhatsappActivity());
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    setRecentActivity(readRecentWhatsappActivity());
+    const unsub = subscribeWhatsappActivity((list) => setRecentActivity(list));
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose?.();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      unsub();
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [isOpen, onClose]);
+
+  const handleSendTestWhatsappPing = async () => {
+    if (isPingingWhatsapp) return;
+    setIsPingingWhatsapp(true);
+    setPingResult(null);
+    const cleanName = sanitizeVipClientName(clientName) || 'Admin Diagnostic';
+    const res = await sendV10WhatsappAlert({
+      event: 'hermes_chat',
+      vipCompany: cleanName,
+      industry,
+      page: landingPath || '/',
+      userMessage: `[ADMIN TEST WHATSAPP PING] Live Railway n8n verification for ${cleanName} (${industry}) on ${landingPath}.`,
+      hermesReply: 'V10 Admin diagnostic ping dispatched successfully.',
+      tier: 'Admin Test Ping',
+      email: B2B_CONTACT_EMAIL,
+    });
+    setPingResult({
+      ok: res.ok,
+      status: res.status,
+      endpoint: res.endpoint,
+      timestamp: res.timestamp,
+    });
+    setRecentActivity(readRecentWhatsappActivity());
+    setIsPingingWhatsapp(false);
+  };
 
   const generatedUrl = useMemo(
     () => buildVipPitchUrl({ clientName, industry, landingPath }),
@@ -581,6 +629,97 @@ export function V10VipPitchGeneratorModal({ isOpen, onClose, isAdmin = false }) 
             <pre className="whitespace-pre-wrap font-sans text-xs text-zinc-200 leading-relaxed bg-black/60 rounded-xl p-3 border border-white/10 max-h-44 overflow-y-auto">
               {generatedDm}
             </pre>
+          </div>
+
+          {/* Admin 1-Click Test WhatsApp Ping + Compact Recent Activity Log */}
+          <div className="rounded-2xl border border-emerald-400/35 bg-emerald-950/15 p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 flex items-center gap-1.5">
+                  <BellRing className="w-3.5 h-3.5" /> Live Railway n8n WhatsApp Webhook
+                </span>
+                <p className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
+                  {getActiveWhatsappWebhookUrl() || DEFAULT_N8N_WHATSAPP_WEBHOOK}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="v10-admin-test-whatsapp-btn"
+                disabled={isPingingWhatsapp}
+                onClick={handleSendTestWhatsappPing}
+                className="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 shadow-md cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>{isPingingWhatsapp ? 'Pinging n8n...' : 'Send Test WhatsApp Ping'}</span>
+              </button>
+            </div>
+
+            {pingResult && (
+              <div
+                data-testid="v10-admin-test-whatsapp-status"
+                className={`rounded-xl px-3 py-2 text-[11px] font-bold flex items-center justify-between gap-2 border ${
+                  pingResult.ok
+                    ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200'
+                    : 'bg-amber-500/15 border-amber-400/50 text-amber-200'
+                }`}
+              >
+                <span>
+                  {pingResult.ok
+                    ? `✓ WhatsApp Ping Delivered (HTTP ${pingResult.status})`
+                    : `Webhook responded HTTP ${pingResult.status || 'Network/CORS'} — logged to activity & Firestore fallback`}
+                </span>
+                <span className="font-mono text-[10px] opacity-80">
+                  {new Date(pingResult.timestamp).toLocaleTimeString()}
+                </span>
+              </div>
+            )}
+
+            <div data-testid="v10-admin-recent-activity" className="space-y-1.5">
+              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-zinc-400">
+                <span className="flex items-center gap-1">
+                  <Activity className="w-3 h-3 text-emerald-400" />
+                  Recent WhatsApp Alert Activity ({recentActivity.length})
+                </span>
+                <span className="font-mono text-[9.5px] text-zinc-500">vip_open · hermes_chat · quote_pdf</span>
+              </div>
+              {recentActivity.length === 0 ? (
+                <div className="rounded-xl bg-black/50 border border-white/10 px-3 py-2 text-[11px] text-zinc-500">
+                  No WhatsApp alerts logged yet in this browser. Click &ldquo;Send Test WhatsApp Ping&rdquo; to verify live delivery.
+                </div>
+              ) : (
+                <div className="max-h-32 overflow-y-auto space-y-1 pr-1">
+                  {recentActivity.slice(0, 6).map((item) => (
+                    <div
+                      key={item.id || item.timestamp}
+                      className="rounded-lg bg-black/55 border border-white/10 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10.5px]"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`px-1.5 py-0.5 rounded font-mono text-[9px] font-black uppercase shrink-0 ${
+                            item.event === 'vip_open'
+                              ? 'bg-[#D4AF37]/20 text-[#F3E5AB]'
+                              : item.event === 'quote_pdf'
+                              ? 'bg-cyan-500/20 text-cyan-300'
+                              : 'bg-emerald-500/20 text-emerald-300'
+                          }`}
+                        >
+                          {item.event}
+                        </span>
+                        <span className="font-bold text-white truncate">
+                          {item.vipCompany || item.tier || 'Visitor'}
+                        </span>
+                        <span className="text-zinc-400 truncate hidden sm:inline">
+                          {item.tier || item.userMessage}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[9.5px] text-zinc-400 shrink-0">
+                        {item.ok ? `✓ ${item.status}` : `• ${item.status || 'log'}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

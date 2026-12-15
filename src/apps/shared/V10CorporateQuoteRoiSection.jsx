@@ -7,6 +7,7 @@ import {
 import { APPS_REGISTRY } from '../appsRegistry';
 import { VectorPdfBuilder, triggerDownload } from './vectorPdf';
 import { readVipSession } from './V10VipPitchBar';
+import { sendV10WhatsappAlert } from './v10WhatsappAlert';
 
 const ANNUAL_AGENCY_SUITE_PRICE = 1490;
 const MONTHLY_AGENCY_PASS_PRICE = 199;
@@ -490,11 +491,25 @@ export function V10CorporateQuoteRoiSection({ openCheckoutForTier, openCheckoutF
     setQuoteModalOpen(true);
   };
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search || '');
+    if (params.get('openQuote') === '1') {
+      const vip = readVipSession();
+      if (vip?.clientName) setCompanyName(vip.clientName);
+      setQuoteRef(generateQuoteReference());
+      setLastPdfMeta(null);
+      setQuoteModalOpen(true);
+    }
+  }, []);
+
   const handleGeneratePdf = (e) => {
     if (e) e.preventDefault();
+    const vip = readVipSession();
+    const resolvedCompany = companyName.trim() || vip?.clientName || 'Executive Agency Partner';
     const res = buildCorporateProformaQuotePdf({
       quoteRef,
-      companyName: companyName.trim() || 'Executive Agency Partner',
+      companyName: resolvedCompany,
       billingAddress: billingAddress.trim() || 'International Commercial Billing',
       vatId: vatId.trim(),
       buyerName: buyerName.trim() || 'Procurement Lead',
@@ -507,6 +522,16 @@ export function V10CorporateQuoteRoiSection({ openCheckoutForTier, openCheckoutF
       quoteRef: res.quoteRef,
       filename: res.filename,
       sizeKb: (res.sizeBytes / 1024).toFixed(1),
+    });
+    void sendV10WhatsappAlert({
+      event: 'quote_pdf',
+      vipCompany: resolvedCompany,
+      industry: vip?.industry || 'agency',
+      page: typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search || ''}` : '/apps',
+      userMessage: `Corporate Proforma Quote PDF downloaded (${res.quoteRef}) for ${selectedTier.shortTitle} ($${selectedTier.price}). Buyer: ${buyerName.trim() || 'Procurement Lead'}${vatId.trim() ? ` | VAT: ${vatId.trim()}` : ''}`,
+      hermesReply: `Generated 2-page Vector PDF (${res.filename})`,
+      tier: `${selectedTier.shortTitle} ($${selectedTier.price})`,
+      email: buyerEmail.trim(),
     });
   };
 
@@ -739,9 +764,10 @@ export function V10CorporateQuoteRoiSection({ openCheckoutForTier, openCheckoutF
     <>
       {/* Interactive Agency ROI & Savings Calculator + Corporate Quote Trigger */}
       <section
+        id="corporate-quote"
         aria-label="Agency ROI Calculator and Corporate Proforma Quote"
         data-testid="v10-roi-calculator-section"
-        className="mt-6 rounded-3xl border border-[#D4AF37]/35 bg-gradient-to-br from-[#0e121d] via-[#0b0f18] to-[#13110c] p-5 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+        className="mt-6 rounded-3xl border border-[#D4AF37]/35 bg-gradient-to-br from-[#0e121d] via-[#0b0f18] to-[#13110c] p-5 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.45)] scroll-mt-24"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
           <div className="max-w-2xl">

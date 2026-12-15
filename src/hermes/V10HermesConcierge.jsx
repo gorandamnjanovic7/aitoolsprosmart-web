@@ -10,10 +10,12 @@ import {
   Sparkles, X, Send, ArrowUpRight, FileText, Mail, Copy, Check,
   MessageSquare, Compass, MessageCircle, ExternalLink, RotateCcw,
   Maximize2, Minimize2, Search, ShieldCheck, ChevronRight, CheckCircle2,
-  Play, Layers, Briefcase
+  Play, Layers, Briefcase, Crown, Zap
 } from 'lucide-react';
 import { EMBEDDED_ARIA_AVATAR_DATA_URI } from './ariaAvatarData';
 import { APPS_REGISTRY } from '../apps/appsRegistry';
+import { readVipSession, VIP_INDUSTRIES } from '../apps/shared/V10VipPitchBar';
+import { sendV10WhatsappAlert } from '../apps/shared/v10WhatsappAlert';
 
 const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 
@@ -1220,6 +1222,26 @@ function buildSmartConversationalResponse(userText) {
   };
 }
 
+function buildInitialGreeting(vipSession) {
+  if (vipSession?.clientName) {
+    const indMeta = VIP_INDUSTRIES[vipSession.industry] || VIP_INDUSTRIES.agency;
+    return {
+      role: 'assistant',
+      text: `Welcome, ${vipSession.clientName} team! I'm Aria, your private Visionary Factory V10 Executive Concierge tailored for ${indMeta.label}. Use the VIP quick-actions below to jump straight into your curated /apps studios, generate a pre-filled Corporate Proforma PDF Quote, license this AI + WhatsApp system 100% White-Label, or connect on Direct Executive WhatsApp.`,
+      assets: [],
+      followUps: [],
+      showQuoteButton: false,
+    };
+  }
+  return {
+    role: 'assistant',
+    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Whether you're exploring our 5 ready-now 60FPS luxury websites on /ui-ux/showcases (including the new Private Aviation Fleet & Superyachts), 150MP commercial mockups & stock vaults, or 100% White-Label AI + WhatsApp systems — tell me your industry (in any language) and I'll match the best fit. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
+    assets: [],
+    followUps: [],
+    showQuoteButton: false,
+  };
+}
+
 function HermesConciergeCore({ currentPath, onNavigate }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -1229,16 +1251,43 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
   const [isLoading, setIsLoading] = useState(false);
   const [lastAssets, setLastAssets] = useState([]);
   const [emailCopied, setEmailCopied] = useState(false);
+  const [vipSession, setVipSession] = useState(() => readVipSession());
 
-  const initialGreeting = {
-    role: 'assistant',
-    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Whether you're exploring our 5 ready-now 60FPS luxury websites on /ui-ux/showcases (including the new Private Aviation Fleet & Superyachts), 150MP commercial mockups & stock vaults, or white-label AI tools — tell me your industry (in any language) and I'll match the best fit. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
-    assets: [],
-    followUps: [],
-    showQuoteButton: false
-  };
-  const [messages, setMessages] = useState([initialGreeting]);
+  const vipIndustryMeta = vipSession
+    ? VIP_INDUSTRIES[vipSession.industry] || VIP_INDUSTRIES.agency
+    : null;
+
+  const [messages, setMessages] = useState(() => [buildInitialGreeting(readVipSession())]);
   const scrollRef = useRef(null);
+
+  useEffect(() => {
+    const syncVip = () => {
+      const next = readVipSession();
+      setVipSession(next);
+      setMessages((prev) => {
+        if (prev.length === 1 && prev[0]?.role === 'assistant') {
+          return [buildInitialGreeting(next)];
+        }
+        return prev;
+      });
+    };
+
+    const handleOpenDemo = () => {
+      const next = readVipSession();
+      setVipSession(next);
+      setActiveTab('chat');
+      setMessages([buildInitialGreeting(next)]);
+      setIsOpen(true);
+    };
+
+    syncVip();
+    window.addEventListener('v10-vip-session-updated', syncVip);
+    window.addEventListener('v10-open-hermes-demo', handleOpenDemo);
+    return () => {
+      window.removeEventListener('v10-vip-session-updated', syncVip);
+      window.removeEventListener('v10-open-hermes-demo', handleOpenDemo);
+    };
+  }, [currentPath]);
 
   useEffect(() => {
     if (scrollRef.current && activeTab === 'chat') {
@@ -1267,8 +1316,15 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       }
       return;
     }
+    const [pathOnly, hashFrag] = target.split('#');
     onNavigate(target);
     setIsOpen(false);
+    if (hashFrag && typeof window !== 'undefined') {
+      setTimeout(() => {
+        const el = document.getElementById(hashFrag);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, pathOnly === currentPath ? 60 : 220);
+    }
   };
 
   const sendMessageToHermes = async (customText) => {
@@ -1351,22 +1407,45 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
           showQuoteButton: Boolean(data?.showQuoteButton || smartLocal.showQuoteButton)
         }
       ]);
+      const activeVip = readVipSession();
+      void sendV10WhatsappAlert({
+        event: 'hermes_chat',
+        vipCompany: activeVip?.clientName || '',
+        industry: activeVip?.industry || '',
+        page: typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search || ''}` : currentPath,
+        userMessage: text,
+        hermesReply: replyText.slice(0, 600),
+        tier: '',
+        email: '',
+      });
     } catch (_) {
       const polishedLocalAssets = (smartLocal.assets || []).map((a) => ({
         ...a,
         image: enrichCardThumbnail(a)
       }));
       if (polishedLocalAssets.length > 0) setLastAssets(polishedLocalAssets);
+      const localReplyText = sanitizeOfficialEmail(smartLocal.reply);
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          text: sanitizeOfficialEmail(smartLocal.reply),
+          text: localReplyText,
           assets: polishedLocalAssets,
           followUps: smartLocal.followUps || [],
           showQuoteButton: smartLocal.showQuoteButton
         }
       ]);
+      const activeVip = readVipSession();
+      void sendV10WhatsappAlert({
+        event: 'hermes_chat',
+        vipCompany: activeVip?.clientName || '',
+        industry: activeVip?.industry || '',
+        page: typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search || ''}` : currentPath,
+        userMessage: text,
+        hermesReply: localReplyText.slice(0, 600),
+        tier: '',
+        email: '',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -1450,6 +1529,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             whileHover={{ y: -3, scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => setIsOpen(true)}
+            data-testid="v10-hermes-launcher"
             className="fixed bottom-5 right-5 z-[9995] group flex items-center gap-3.5 pl-2.5 pr-5 py-2.5 rounded-full bg-[#070B14]/95 backdrop-blur-2xl border border-amber-300/35 hover:border-amber-300/80 shadow-[0_22px_55px_rgba(0,0,0,0.9),0_0_36px_rgba(212,175,55,0.28)] cursor-pointer text-left"
           >
             <div className="relative w-[68px] h-[68px] sm:w-[78px] sm:h-[78px] rounded-full bg-gradient-to-br from-amber-300 via-[#F59E0B] to-cyan-400 p-[2.5px] shadow-[0_0_28px_rgba(245,158,11,0.5)] shrink-0">
@@ -1460,14 +1540,20 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             <div className="flex flex-col pr-1">
               <div className="flex items-center gap-2">
                 <span className="text-[14px] sm:text-[15px] font-extrabold tracking-wide text-white">
-                  Aria • Concierge
+                  {vipSession ? `Aria • ${vipSession.clientName}` : 'Aria • Concierge'}
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/35 text-[9.5px] font-black uppercase tracking-wider text-emerald-300">
-                  Online
+                <span className={`px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider border ${
+                  vipSession
+                    ? 'bg-[#D4AF37]/20 border-[#D4AF37]/60 text-[#F3E5AB]'
+                    : 'bg-emerald-400/15 border-emerald-300/35 text-emerald-300'
+                }`}>
+                  {vipSession ? 'VIP Desk' : 'Online'}
                 </span>
               </div>
               <span className="text-[11.5px] font-medium text-slate-300 group-hover:text-amber-200 transition-colors mt-0.5">
-                Explore 5× 60FPS portals &amp; 150MP assets →
+                {vipSession && vipIndustryMeta
+                  ? `Private ${vipIndustryMeta.shortLabel} Concierge & Quotes →`
+                  : 'Explore 5× 60FPS portals & 150MP assets →'}
               </span>
             </div>
           </motion.button>
@@ -1480,6 +1566,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            data-testid="v10-hermes-window"
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
@@ -1532,7 +1619,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setMessages([initialGreeting]);
+                      setMessages([buildInitialGreeting(vipSession)]);
                       setActiveTab('chat');
                     }}
                     title="Start fresh chat"
@@ -1597,7 +1684,67 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             {/* ============================================================ */}
             {activeTab === 'chat' && (
               <div ref={scrollRef} className="hermes-scroll flex-1 px-4 py-4 overflow-y-auto space-y-4 text-left">
-                {messages.length === 1 && (
+                {vipSession && vipIndustryMeta && (
+                  <div
+                    data-testid="v10-hermes-vip-panel"
+                    className="rounded-2xl border border-[#D4AF37]/45 bg-gradient-to-br from-[#19140a] via-[#0c101b] to-[#081312] p-3 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#F3E5AB]">
+                        <Crown size={12} className="text-[#D4AF37]" />
+                        <span>VIP Brief · {vipSession.clientName}</span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F3E5AB] text-[9px] font-black uppercase">
+                        {vipIndustryMeta.shortLabel}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        data-testid="v10-vip-chip-apps"
+                        onClick={() =>
+                          handleNavigateAndClose(`/apps?vipIndustry=${encodeURIComponent(vipIndustryMeta.id)}&vipFocus=1`)
+                        }
+                        className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-[#D4AF37]/20 border border-[#D4AF37]/35 text-left text-[10.5px] font-bold text-[#F3E5AB] transition cursor-pointer flex items-center justify-between gap-1"
+                      >
+                        <span className="truncate">Tailored /apps Studios</span>
+                        <ArrowUpRight size={11} className="shrink-0" />
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="v10-vip-chip-quote"
+                        onClick={() =>
+                          handleNavigateAndClose(`/apps?vipIndustry=${encodeURIComponent(vipIndustryMeta.id)}&openQuote=1#corporate-quote`)
+                        }
+                        className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-cyan-500/20 border border-cyan-400/35 text-left text-[10.5px] font-bold text-cyan-200 transition cursor-pointer flex items-center justify-between gap-1"
+                      >
+                        <span className="truncate">Pre-Filled PDF Quote</span>
+                        <FileText size={11} className="shrink-0" />
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="v10-vip-chip-whitelabel"
+                        onClick={() => handleNavigateAndClose('/ai-agents#white-label-concierge')}
+                        className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-amber-400/20 border border-amber-400/35 text-left text-[10.5px] font-bold text-amber-200 transition cursor-pointer flex items-center justify-between gap-1"
+                      >
+                        <span className="truncate">White-Label AI ($490+)</span>
+                        <Zap size={11} className="shrink-0" />
+                      </button>
+                      <a
+                        href={`${OFFICIAL_WHATSAPP}?text=${encodeURIComponent(`Hi Goran, I am visiting from ${vipSession.clientName} (${vipIndustryMeta.label}) via our private VIP link and would like to speak directly.`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid="v10-vip-chip-whatsapp"
+                        className="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-left text-[10.5px] font-bold text-emerald-200 transition flex items-center justify-between gap-1"
+                      >
+                        <span className="truncate">Direct Executive WhatsApp</span>
+                        <MessageSquare size={11} className="shrink-0" />
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                {messages.length === 1 && !vipSession && (
                   <div className="grid grid-cols-2 gap-2 pb-1">
                     {QUICK_STARTER_CHIPS.map((chip) => (
                       <button
@@ -1918,7 +2065,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                   {[
                     'Instant white-label .ZIP delivery (clean React/Vite source + static dist/ build)',
                     'Perpetual worldwide IP-safe commercial & agency client resale licensing',
-                    'Custom White-Label AI Concierge trained on your brand ($1,900 one-time)',
+                    '100% White-Label VIP AI Concierge + 24/7 WhatsApp Lead Engine ($490 / $990 / $1,990 one-time)',
                     'Free 150MP master quality sample sent on request via info@aitoolsprosmart.com',
                     'Zero monthly SaaS fees — host static 60FPS portals at $0/month'
                   ].map((feat) => (
@@ -1944,10 +2091,10 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleNavigateAndClose('/ai-agents')}
-                    className="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
+                    onClick={() => handleNavigateAndClose('/ai-agents#white-label-concierge')}
+                    className="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-[#D4AF37]/40 text-[#F3E5AB] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
                   >
-                    <span>Explore 29+ White-Label AI Systems</span>
+                    <span>⚡ License 100% White-Label AI + WhatsApp ($490–$1,990)</span>
                     <ArrowUpRight size={14} />
                   </button>
                   <a
@@ -1974,6 +2121,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
               <div className="flex items-center gap-2 bg-white/[0.05] focus-within:bg-white/[0.08] border border-white/[0.1] focus-within:border-amber-300/60 rounded-2xl pl-3.5 pr-1.5 py-1.5 transition-all">
                 <input
                   type="text"
+                  data-testid="v10-hermes-chat-input"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask Aria about 60FPS sites, mockups, pricing (any language)..."
@@ -1981,12 +2129,21 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                 />
                 <button
                   type="submit"
+                  data-testid="v10-hermes-chat-send"
                   disabled={isLoading || !input.trim()}
                   className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 text-slate-950 flex items-center justify-center shadow-md hover:brightness-110 transition cursor-pointer disabled:opacity-35"
                 >
                   <Send size={14} />
                 </button>
               </div>
+              <button
+                type="button"
+                data-testid="v10-hermes-footer-whitelabel-link"
+                onClick={() => handleNavigateAndClose('/ai-agents#white-label-concierge')}
+                className="mt-2 w-full py-1.5 px-2.5 rounded-xl bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 border border-[#D4AF37]/30 text-[10.5px] font-bold text-[#F3E5AB] hover:text-white text-center transition cursor-pointer truncate"
+              >
+                ⚡ License this AI + WhatsApp Concierge 100% White-Label for your brand or agency →
+              </button>
             </form>
           </motion.div>
         )}

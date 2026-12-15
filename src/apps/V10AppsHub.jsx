@@ -9,6 +9,8 @@ import { useV10AppEntitlement } from './shared/useV10AppEntitlement';
 import { APPS_CATEGORIES, APPS_INTENT_CHIPS, APPS_REGISTRY } from './appsRegistry';
 import { V10CorporateQuoteRoiSection } from './shared/V10CorporateQuoteRoiSection';
 import { useVipSession } from './shared/V10VipPitchBar';
+import { V10WhiteLabelAppsBanner } from '../aiagents/V10WhiteLabelConciergeShowcase';
+import V10HermesConcierge from '../hermes/V10HermesConcierge';
 
 const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 
@@ -348,6 +350,9 @@ export default function V10AppsHub() {
               openCheckoutForTier={openCheckoutForTier}
               openCheckoutForProduct={openCheckoutForProduct}
             />
+
+            {/* Featured 100% White-Label VIP AI Sales Concierge & 24/7 WhatsApp Lead Engine Banner */}
+            <V10WhiteLabelAppsBanner />
 
             {/* Quick Problem-Finder Search + 1-Click "I need to..." Intent Chips */}
             <div className="mt-6 rounded-2xl border border-white/10 bg-[#0d111a]/95 p-4 sm:p-5 flex flex-col gap-3.5">
@@ -766,6 +771,7 @@ export default function V10AppsHub() {
               </div>
             </div>
           )}
+          <V10HermesConcierge />
         </div>
       )}
     </V10StudioShell>
