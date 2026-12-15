@@ -463,6 +463,8 @@ export function saveBridgedHeroToSession(captureResult, meta = {}) {
 
   for (const dataUrl of candidates) {
     try {
+      window.sessionStorage.removeItem('v10_bridge_hero_url');
+      window.sessionStorage.removeItem('v10_bridge_bundle_meta');
       window.sessionStorage.setItem(V10_BRIDGE_HERO_KEY, dataUrl);
       window.sessionStorage.setItem(V10_BRIDGE_META_KEY, JSON.stringify(payloadMeta));
       return true;

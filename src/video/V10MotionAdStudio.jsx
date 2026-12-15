@@ -11,6 +11,7 @@
 // ============================================================================
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import {
   Film, Sparkles, ShieldCheck, Lock, Info, X, Plus, Trash2, Edit,
@@ -1456,10 +1457,27 @@ export default function V10MotionAdStudio() {
   const [tierSelectionMap, setTierSelectionMap] = useState({});
 
   // EXECUTIVE B2B VAULT FILTER & SEARCH STATE
+  const location = useLocation();
   const [activeCategoryTab, setActiveCategoryTab] = useState('all');
   const [activeAspectFilter, setActiveAspectFilter] = useState('all');
   const [activeIndustryFilter, setActiveIndustryFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search || '');
+    const ind = (params.get('industry') || '').toLowerCase();
+    const vipMap = {
+      watches: 'horology_luxury',
+      automotive: 'automotive_marine',
+      yachts: 'automotive_marine',
+      culinary: 'hospitality_dining',
+      architecture: 'hospitality_dining',
+      agency: 'all',
+    };
+    if (ind && Object.prototype.hasOwnProperty.call(vipMap, ind)) {
+      setActiveIndustryFilter(vipMap[ind]);
+    }
+  }, [location.search]);
 
   // ADMIN PANEL PACKAGE BUILDER STATE (DEFAULTS TO 5-VIDEO PACK READY FOR VAULTS)
   const [editingItemId, setEditingItemId] = useState(null);

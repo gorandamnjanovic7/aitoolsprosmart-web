@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight, ArrowUpRight, BookOpen, Building2, Check, Crown, HelpCircle,
   KeyRound, Mail, PlayCircle, Search, ShieldCheck, Sparkles, X
@@ -7,6 +7,8 @@ import {
 import { V10StudioShell, B2B_SUPPORT_EMAIL } from './shared/V10StudioShell';
 import { useV10AppEntitlement } from './shared/useV10AppEntitlement';
 import { APPS_CATEGORIES, APPS_INTENT_CHIPS, APPS_REGISTRY } from './appsRegistry';
+import { V10CorporateQuoteRoiSection } from './shared/V10CorporateQuoteRoiSection';
+import { useVipSession } from './shared/V10VipPitchBar';
 
 const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 
@@ -70,11 +72,29 @@ const SUITE_PRODUCTS = {
 };
 
 export default function V10AppsHub() {
+  const location = useLocation();
+  const { session: vipSession, industryMeta: vipIndustryMeta } = useVipSession();
   const [category, setCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeIntentId, setActiveIntentId] = useState('');
+  const [vipOnlyFilter, setVipOnlyFilter] = useState(false);
   const [guideModalApp, setGuideModalApp] = useState(null);
   const catalogRef = useRef(null);
+
+  const vipMatchIds = useMemo(
+    () => new Set(vipIndustryMeta?.appsStudioIds || []),
+    [vipIndustryMeta]
+  );
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search || '');
+    if (params.get('vipFocus') === '1' && vipIndustryMeta?.appsStudioIds?.length) {
+      setCategory('All');
+      setActiveIntentId('');
+      setSearchQuery('');
+      setVipOnlyFilter(true);
+    }
+  }, [location.search, vipIndustryMeta]);
 
   const entitlement = useV10AppEntitlement('apps-suite', [
     SUITE_PRODUCTS.pro.paketId,
@@ -103,6 +123,7 @@ export default function V10AppsHub() {
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return APPS_REGISTRY.filter((app) => {
+      if (vipOnlyFilter && vipMatchIds.size > 0 && !vipMatchIds.has(app.id)) return false;
       if (activeIntentId && app.id !== activeIntentId) return false;
       if (category !== 'All' && app.category !== category) return false;
       if (!q) return true;
@@ -124,9 +145,10 @@ export default function V10AppsHub() {
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [category, searchQuery, activeIntentId]);
+  }, [category, searchQuery, activeIntentId, vipOnlyFilter, vipMatchIds]);
 
   const handleIntentClick = (chip) => {
+    setVipOnlyFilter(false);
     if (activeIntentId === chip.studioId) {
       setActiveIntentId('');
       setSearchQuery('');
@@ -139,11 +161,13 @@ export default function V10AppsHub() {
   };
 
   const handleSelectCategory = (catId) => {
+    setVipOnlyFilter(false);
     setActiveIntentId('');
     setCategory(catId);
   };
 
   const resetFilters = () => {
+    setVipOnlyFilter(false);
     setCategory('All');
     setSearchQuery('');
     setActiveIntentId('');
@@ -165,7 +189,7 @@ export default function V10AppsHub() {
       products={SUITE_PRODUCTS}
       entitlement={entitlement}
     >
-      {({ isProUnlocked, isAdmin, openLicenseModal, openCheckoutForTier }) => (
+      {({ isProUnlocked, isAdmin, openLicenseModal, openCheckoutForTier, openCheckoutForProduct }) => (
         <div className="flex-1 bg-[radial-gradient(ellipse_at_top,#131b2b_0%,#07090e_60%)] min-w-0 overflow-x-clip">
           {/* Top Hero + Quick Problem-Finder + 3-Option Buying Clarity Strip */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-6">
@@ -319,6 +343,12 @@ export default function V10AppsHub() {
               </div>
             </div>
 
+            {/* Interactive Agency ROI Calculator & Corporate Proforma Quote Vector PDF */}
+            <V10CorporateQuoteRoiSection
+              openCheckoutForTier={openCheckoutForTier}
+              openCheckoutForProduct={openCheckoutForProduct}
+            />
+
             {/* Quick Problem-Finder Search + 1-Click "I need to..." Intent Chips */}
             <div className="mt-6 rounded-2xl border border-white/10 bg-[#0d111a]/95 p-4 sm:p-5 flex flex-col gap-3.5">
               <div className="flex flex-col md:flex-row md:items-center gap-3">
@@ -400,18 +430,43 @@ export default function V10AppsHub() {
                 data-v10-cat-tab="All"
                 onClick={() => handleSelectCategory('All')}
                 className={`shrink-0 px-3.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border flex items-center gap-2 ${
-                  category === 'All' && !activeIntentId
+                  category === 'All' && !activeIntentId && !vipOnlyFilter
                     ? 'bg-emerald-400 text-black border-emerald-200 shadow-lg'
                     : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <span>All Studios</span>
                 <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
-                  category === 'All' && !activeIntentId ? 'bg-black/15 text-black' : 'bg-black/50 text-emerald-300'
+                  category === 'All' && !activeIntentId && !vipOnlyFilter ? 'bg-black/15 text-black' : 'bg-black/50 text-emerald-300'
                 }`}>
                   {categoryCounts.All}
                 </span>
               </button>
+
+              {vipSession && vipIndustryMeta && vipMatchIds.size > 0 && (
+                <button
+                  type="button"
+                  data-v10-cat-tab="vip-picks"
+                  onClick={() => {
+                    setActiveIntentId('');
+                    setCategory('All');
+                    setVipOnlyFilter((v) => !v);
+                  }}
+                  className={`shrink-0 px-3.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer border flex items-center gap-2 ${
+                    vipOnlyFilter
+                      ? 'bg-[#D4AF37] text-black border-[#F3E5AB] shadow-lg'
+                      : 'bg-[#D4AF37]/15 text-[#F3E5AB] border-[#D4AF37]/50 hover:bg-[#D4AF37]/25'
+                  }`}
+                >
+                  <Crown className="w-3.5 h-3.5" />
+                  <span>VIP Picks ({vipIndustryMeta.shortLabel})</span>
+                  <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+                    vipOnlyFilter ? 'bg-black/15 text-black' : 'bg-black/50 text-[#F3E5AB]'
+                  }`}>
+                    {vipMatchIds.size}
+                  </span>
+                </button>
+              )}
 
               {APPS_CATEGORIES.map((cat) => {
                 const isSelected = category === cat.id && !activeIntentId;
@@ -459,11 +514,17 @@ export default function V10AppsHub() {
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filtered.map((app) => {
                   const Icon = app.icon;
+                  const isVipMatch = Boolean(vipSession && vipMatchIds.has(app.id));
                   return (
                     <article
                       key={app.id}
                       data-v10-studio-card={app.id}
-                      className="group rounded-2xl border border-white/10 bg-[#0d1119]/95 hover:border-amber-400/60 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 shadow-[0_18px_50px_rgba(0,0,0,0.5)] min-w-0"
+                      data-vip-match={isVipMatch ? 'true' : undefined}
+                      className={`group rounded-2xl border bg-[#0d1119]/95 hover:border-amber-400/60 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 shadow-[0_18px_50px_rgba(0,0,0,0.5)] min-w-0 ${
+                        isVipMatch
+                          ? 'border-[#D4AF37]/70 ring-1 ring-[#D4AF37]/35 shadow-[0_18px_55px_rgba(212,175,55,0.18)]'
+                          : 'border-white/10'
+                      }`}
                     >
                       {/* 16:9 1200x675 Visual Header */}
                       <Link to={app.path} className="relative aspect-[16/9] overflow-hidden bg-black block">
@@ -500,6 +561,12 @@ export default function V10AppsHub() {
                         <span className="absolute bottom-2.5 right-3 px-2.5 py-1 rounded-lg bg-black/85 border border-amber-400/40 text-[10px] font-black text-amber-300 tracking-wide">
                           {app.price}
                         </span>
+                        {isVipMatch && (
+                          <span className="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-lg bg-[#D4AF37] text-black text-[9.5px] font-black uppercase tracking-wider flex items-center gap-1 shadow-lg">
+                            <Crown className="w-3 h-3" />
+                            <span>VIP Pick · {vipIndustryMeta?.shortLabel}</span>
+                          </span>
+                        )}
                       </Link>
 
                       {/* Card Body */}

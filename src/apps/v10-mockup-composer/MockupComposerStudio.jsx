@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Download, FolderOpen, Grid, Image as ImageIcon, Layers, RotateCcw, Save,
-  Search, Sliders, Sparkles, Upload, Eye, EyeOff, CheckCircle2, Crown, ShieldCheck
+  Search, Sliders, Sparkles, Upload, Eye, EyeOff, CheckCircle2, Crown, ShieldCheck, X
 } from 'lucide-react';
 import {
   DEMO_ARTWORKS,
@@ -14,6 +15,11 @@ import {
 } from './perspectiveEngine';
 import { triggerDownload } from '../shared/vectorPdf';
 import { V10StockMasterBadge } from '../shared/V10AssetLibrary';
+import {
+  clearAllStudioBridgeSession,
+  loadBridgeImageGracefully,
+  readActiveStudioBridge,
+} from '../shared/v10StudioBridge';
 
 const BLEND_MODES = [
   { value: 'source-over', label: 'Normal (Direct Print)' },
@@ -61,31 +67,37 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
   const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState('');
   const [bridgedVideoMeta, setBridgedVideoMeta] = useState(null);
+  const [bridgedBundleMeta, setBridgedBundleMeta] = useState(null);
 
   const notify = useCallback((msg) => {
     setToast(msg);
     setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3400);
   }, []);
 
-  // Auto-load bridged hero frame from /video-ads 1-Click Hero Frame Grabber
+  // Auto-load bridged hero from /video-ads (dataURL) OR /stock & /stock-2 (remote URL + bundle meta)
   useEffect(() => {
-    try {
-      const bridgedDataUrl = window.sessionStorage.getItem('v10_bridge_hero_dataurl');
-      if (bridgedDataUrl && bridgedDataUrl.startsWith('data:image/')) {
-        let meta = null;
-        try {
-          const rawMeta = window.sessionStorage.getItem('v10_bridge_hero_meta');
-          if (rawMeta) meta = JSON.parse(rawMeta);
-        } catch {
-          meta = null;
-        }
-        setCustomArtworkDataUrl(bridgedDataUrl);
-        setArtworkName(meta?.title ? `${meta.title} (Video Frame)` : 'Bridged Video Hero Frame (sRGB)');
-        setBridgedVideoMeta(meta || { title: 'Bridged Video Hero Frame' });
-        notify(`Mounted bridged video frame "${meta?.title || '4K Still'}" onto 3D Billboard Mockup.`);
-      }
-    } catch {
-      // Ignore storage access restrictions gracefully
+    const activeBridge = readActiveStudioBridge();
+    if (!activeBridge) return;
+    if (activeBridge.source === 'stock' && activeBridge.src) {
+      setCustomArtworkDataUrl(activeBridge.src);
+      setArtworkName(
+        activeBridge.bundleMeta?.title
+          ? `${activeBridge.bundleMeta.title} (/stock Preview)`
+          : 'V10 /stock 150MP Bundle Preview'
+      );
+      setBridgedVideoMeta(null);
+      setBridgedBundleMeta(activeBridge.bundleMeta);
+      notify(`Mounted live preview from "${activeBridge.bundleMeta?.title || 'V10 /stock Bundle'}" onto 3D Billboard Mockup.`);
+    } else if (activeBridge.source === 'video' && activeBridge.src) {
+      setCustomArtworkDataUrl(activeBridge.src);
+      setArtworkName(
+        activeBridge.videoMeta?.title
+          ? `${activeBridge.videoMeta.title} (Video Frame)`
+          : 'Bridged Video Hero Frame (sRGB)'
+      );
+      setBridgedBundleMeta(null);
+      setBridgedVideoMeta(activeBridge.videoMeta);
+      notify(`Mounted bridged video frame "${activeBridge.videoMeta?.title || '4K Still'}" onto 3D Billboard Mockup.`);
     }
   }, [notify]);
 
@@ -114,8 +126,8 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
   useEffect(() => {
     let active = true;
     if (customArtworkDataUrl) {
-      loadImageElement(customArtworkDataUrl)
-        .then((img) => { if (active) setArtworkSource(img); })
+      loadBridgeImageGracefully(customArtworkDataUrl)
+        .then(({ img }) => { if (active) setArtworkSource(img); })
         .catch(() => notify('Invalid artwork image.'));
       return () => { active = false; };
     }
@@ -312,6 +324,42 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
       {/* Left Rail — Full Harvested V10 Surfaces & Artwork */}
       <aside className="w-full lg:w-80 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
+        {bridgedBundleMeta && customArtworkDataUrl && (
+          <div
+            data-testid="v10-bridge-bundle-pill"
+            className="rounded-xl border border-[#D4AF37]/60 bg-gradient-to-r from-[#1a150a] via-[#13100a] to-[#0f131b] p-2.5 flex items-start justify-between gap-2 shadow-[0_8px_24px_rgba(212,175,55,0.16)]"
+          >
+            <Link
+              to={bridgedBundleMeta.returnUrl || '/stock'}
+              className="min-w-0 flex-1 group"
+            >
+              <div className="text-[9.5px] font-black uppercase tracking-wider text-[#F3E5AB] flex items-center gap-1">
+                <Crown className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                <span>Live /stock Preview Mounted</span>
+              </div>
+              <div className="text-[10.5px] font-bold text-white group-hover:text-[#F3E5AB] transition-colors mt-1 leading-snug">
+                Testing Live Preview from &ldquo;{bridgedBundleMeta.title}&rdquo; ·{' '}
+                <span className="text-[#D4AF37] underline underline-offset-2">
+                  Unlock Full 150MP Print Master on {bridgedBundleMeta.returnUrl || '/stock'} →
+                </span>
+              </div>
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                clearAllStudioBridgeSession();
+                setBridgedBundleMeta(null);
+                setCustomArtworkDataUrl('');
+                setArtworkName('Aurelia Horology (Demo)');
+              }}
+              title="Reset artwork"
+              className="p-1 rounded-md bg-white/10 hover:bg-rose-500 text-zinc-200 hover:text-white cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {bridgedVideoMeta && customArtworkDataUrl && (
           <div
             data-testid="v10-mockup-bridged-banner"

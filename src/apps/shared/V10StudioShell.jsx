@@ -3,12 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
   ArrowRight, Check, ChevronDown, ChevronUp, Crown, ExternalLink, Grid3X3,
-  HelpCircle, Home, Mail, Search, ShieldCheck, Sparkles, X
+  HelpCircle, Home, Link2, Mail, Search, ShieldCheck, Sparkles, X
 } from 'lucide-react';
 import { auth } from '../../firebase';
 import LoginRequiredModal from '../../LoginRequiredModal';
 import V8SecureCheckout from '../../V8SecureCheckout';
 import { APPS_CATEGORIES, APPS_REGISTRY, getStudioByPath } from '../appsRegistry';
+import { V10VipPitchBar, V10VipPitchGeneratorModal } from './V10VipPitchBar';
 
 export const B2B_SUPPORT_EMAIL = 'info@aitoolsprosmart.com';
 
@@ -31,6 +32,7 @@ export function V10StudioShell({
   const [switcherQuery, setSwitcherQuery] = useState('');
   const [purchase, setPurchase] = useState(null);
   const [portalTarget, setPortalTarget] = useState(null);
+  const [vipModalOpen, setVipModalOpen] = useState(false);
 
   const activeStudio = useMemo(() => getStudioByPath(appPath), [appPath]);
   const [guideOpen, setGuideOpen] = useState(true);
@@ -41,13 +43,17 @@ export function V10StudioShell({
     setSwitcherQuery('');
   }, [appPath]);
 
-  const openCheckoutForTier = useCallback((tierKey) => {
-    const product = products?.[tierKey] || products?.pro;
+  const openCheckoutForProduct = useCallback((product) => {
     if (!product) return;
     setLicenseModalOpen(false);
     const current = auth.currentUser?.isAnonymous ? null : auth.currentUser;
     setPurchase({ product, uid: current?.uid || '' });
-  }, [products]);
+  }, []);
+
+  const openCheckoutForTier = useCallback((tierKey) => {
+    const product = products?.[tierKey] || products?.pro;
+    openCheckoutForProduct(product);
+  }, [products, openCheckoutForProduct]);
 
   const closePurchase = useCallback(() => setPurchase(null), []);
 
@@ -256,6 +262,19 @@ export function V10StudioShell({
 
           {headerActions}
 
+          {isAdmin && (
+            <button
+              type="button"
+              data-testid="v10-admin-vip-btn"
+              onClick={() => setVipModalOpen(true)}
+              title="Open Admin 1-Click VIP Pitch Link & LinkedIn DM Builder"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#F3E5AB] text-[10px] font-black uppercase tracking-wider hover:bg-[#D4AF37] hover:text-black transition-colors cursor-pointer shrink-0"
+            >
+              <Link2 className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">VIP Pitch Link</span>
+            </button>
+          )}
+
           {isAdmin ? (
             <button
               type="button"
@@ -287,6 +306,9 @@ export function V10StudioShell({
           )}
         </div>
       </header>
+
+      {/* Shared Executive VIP Client Concierge Bar (0px overlap below sticky header) */}
+      <V10VipPitchBar variant="studio" />
 
       {/* Collapsible 3-Step Studio Onboarding Bar */}
       {activeStudio && guideOpen && (
@@ -362,6 +384,8 @@ export function V10StudioShell({
               isAdmin,
               openLicenseModal: () => setLicenseModalOpen(true),
               openCheckoutForTier,
+              openCheckoutForProduct,
+              openVipGenerator: () => setVipModalOpen(true),
             })
           : children}
       </main>
@@ -471,6 +495,15 @@ export function V10StudioShell({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Admin-Only 1-Click VIP Pitch Generator Modal */}
+      {isAdmin && (
+        <V10VipPitchGeneratorModal
+          isOpen={vipModalOpen}
+          onClose={() => setVipModalOpen(false)}
+          isAdmin={isAdmin}
+        />
       )}
 
       {/* Auth Gate for Checkout */}

@@ -5,6 +5,8 @@
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import { saveStockBridgeToSession } from '../apps/shared/v10StudioBridge';
 import {
   X, ChevronDown, ChevronUp, ChevronLeft, ChevronRight,
   Search, Sparkles, Layers, Crown, ArrowRight, ArrowLeft,
@@ -278,8 +280,25 @@ export const FullScreenLightbox = ({
   const [webHeroActive, setWebHeroActive] = useState(false);
   const [colorSpecActive, setColorSpecActive] = useState(false);
 
+  const navigate = useNavigate();
   const imgWrapperRef = useRef(null);
   const activeThumbRef = useRef(null);
+
+  const handleLightboxBridge = (targetRoute) => {
+    if (!currentUrl) return;
+    const cleanTitle = String(title || 'V10 150MP Bundle').replace(/\s*—\s*(THUMBNAILS|PREVIEW)$/i, '').trim();
+    const isVault2 = title.toUpperCase().includes('VAULT II') || window.location.pathname.startsWith('/stock-2');
+    const saved = saveStockBridgeToSession({
+      imageUrl: currentUrl,
+      title: cleanTitle,
+      division: isVault2 ? 'Stock Vault II' : 'Stock Vault I',
+      returnUrl: isVault2 ? '/stock-2' : '/stock',
+    });
+    if (!saved) return;
+    onClose?.();
+    window.scrollTo(0, 0);
+    navigate(targetRoute);
+  };
 
   const { mixItems, isSceneInMix, toggleSceneInMix } = useV10CustomMixVault();
 
@@ -512,6 +531,25 @@ export const FullScreenLightbox = ({
               </button>
             ))}
           </div>
+
+          {/* 1-Click Studio Bridge inside Lightbox Preview */}
+          <button
+            type="button"
+            onClick={() => handleLightboxBridge('/apps/ad-campaign-engine')}
+            className="px-3 py-2 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wider border-2 flex items-center gap-1.5 transition-all cursor-pointer bg-[#0B1E18] hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 border-emerald-400/60"
+          >
+            <Layers size={13} strokeWidth={2.6} />
+            <span>18 Ad Formats →</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleLightboxBridge('/apps/mockup-composer')}
+            className="px-3 py-2 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wider border-2 flex items-center gap-1.5 transition-all cursor-pointer bg-[#1A160B] hover:bg-[#C5A059] text-[#F3E5AB] hover:text-slate-950 border-[#C5A059]/70"
+          >
+            <Sparkles size={13} strokeWidth={2.6} />
+            <span>3D Billboard →</span>
+          </button>
 
           <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }} className="bg-[#C5A059] hover:bg-[#D4AF37] text-[#0B0E14] p-2.5 rounded-full font-black transition-all hover:scale-105 cursor-pointer shadow-2xl">
             <X size={20} strokeWidth={2.6} />

@@ -127,6 +127,7 @@ import V10ClientPitchPage from './dodatno/V10ClientPitchPage';
 
 //VIDEO
 import V10MotionAdStudio from './video/V10MotionAdStudio';
+import { V10VipPitchBar } from './apps/shared/V10VipPitchBar';
 
 
 
@@ -688,6 +689,7 @@ function AppContent({ appsData, refreshData }) {
         {!isPublicMenuRoute && <V8AdminLiveNotifier />}
         {!isPublicMenuRoute && <V8UnlockModal />}
         <div className={`flex-1 text-left ${isPublicMenuRoute ? '' : 'pt-20'}`}>
+          {!isPublicMenuRoute && <V10VipPitchBar variant="platform" />}
                             <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<V8PageWrapper><HomePage apps={appsData} openCheckout={handleOpenCheckout} /></V8PageWrapper>} />

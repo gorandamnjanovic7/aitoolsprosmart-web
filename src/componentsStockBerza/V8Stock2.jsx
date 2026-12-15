@@ -20,6 +20,10 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { v8Toast } from '../v8Utils';
 import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import {
+  pickVerifiedBundlePreviewUrl,
+  saveStockBridgeToSession
+} from '../apps/shared/v10StudioBridge';
 
 import V8SecureCheckout from '../V8SecureCheckout';
 import LoginRequiredModal from '../LoginRequiredModal';
@@ -326,6 +330,29 @@ const V8Stock2Base = () => {
     const saved = localStorage.getItem('v10_vault2_10groups_tab');
     return VAULT2_TABS.some(t => t.id === saved) ? saved : 'all';
   });
+
+  const handleBridgeToStudio = (paket, matchedTab, targetRoute, studioLabel) => {
+    const verifiedUrl = pickVerifiedBundlePreviewUrl(paket);
+    if (!verifiedUrl) {
+      v8Toast.error('No preview image available for this bundle yet.');
+      return;
+    }
+    const ok = saveStockBridgeToSession({
+      imageUrl: verifiedUrl,
+      title: paket?.nazivEn || formatPaketDisplayTitle(paket) || 'V10 Optical Vault Bundle',
+      division: matchedTab?.shortLabel || 'Stock Vault II',
+      returnUrl: '/stock-2',
+      paketId: paket?.id || ''
+    });
+    if (!ok) {
+      v8Toast.error('Unable to prepare studio preview in browser storage.');
+      return;
+    }
+    trackV8Action('stock2_to_studio_bridge', { studio: targetRoute, bundle: paket?.nazivEn || paket?.id });
+    v8Toast.success(`Loaded "${paket?.nazivEn || 'Bundle Preview'}" → ${studioLabel}`);
+    window.scrollTo(0, 0);
+    navigate(targetRoute);
+  };
 
   useEffect(() => {
     localStorage.setItem('v10_vault2_10groups_tab', activeTab);
@@ -1148,6 +1175,28 @@ const V8Stock2Base = () => {
                     </div>
 
                     <FormattedVaultDescription rawText={paket.opisEn || buildVault2Description(paket.format || '', isPaket45Scenes(paket))} />
+
+                    {/* 1-Click /stock-2 -> V10 Studios Reverse Bridge */}
+                    <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-2" data-testid="v10-stock-studio-bridge-row">
+                      <button
+                        type="button"
+                        data-testid="v10-stock-bridge-ad-engine"
+                        onClick={() => handleBridgeToStudio(paket, matchedTab, '/apps/ad-campaign-engine', '18-Format Ad Engine')}
+                        className="px-3.5 py-2.5 rounded-xl bg-[#0B1420] hover:bg-emerald-500/20 border border-emerald-400/40 hover:border-emerald-300 text-emerald-200 hover:text-white text-[10.5px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      >
+                        <Layers size={13} className="text-emerald-400 shrink-0" />
+                        <span>Test in 18 Ad Formats →</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="v10-stock-bridge-mockup"
+                        onClick={() => handleBridgeToStudio(paket, matchedTab, '/apps/mockup-composer', '3D Billboard Mockup Studio')}
+                        className="px-3.5 py-2.5 rounded-xl bg-[#15120B] hover:bg-[#C5A059]/20 border border-[#C5A059]/45 hover:border-[#F3E5AB] text-[#F3E5AB] hover:text-white text-[10.5px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      >
+                        <Sparkles size={13} className="text-[#C5A059] shrink-0" />
+                        <span>Preview on 3D Billboard →</span>
+                      </button>
+                    </div>
 
                     <div className="mt-auto">
                       {!isFreePkg && (

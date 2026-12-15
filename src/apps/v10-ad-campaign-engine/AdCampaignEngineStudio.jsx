@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  CheckCircle2, Crown, Download, Eye, FileArchive, FileJson, FolderOpen,
+  ArrowRight, CheckCircle2, Crown, Download, Eye, FileArchive, FileJson, FolderOpen,
   Image as ImageIcon, LayoutGrid, Loader2, ShieldCheck, Sliders, Sparkles, Upload, X
 } from 'lucide-react';
 import {
@@ -14,6 +15,11 @@ import {
 } from './adFormats';
 import { triggerDownload } from '../shared/vectorPdf';
 import { V10AssetPicker, V10StockMasterBadge } from '../shared/V10AssetLibrary';
+import {
+  clearAllStudioBridgeSession,
+  loadBridgeImageGracefully,
+  readActiveStudioBridge,
+} from '../shared/v10StudioBridge';
 
 const GROUPS = ['All 18', 'Meta & Social', 'Google Display', 'LinkedIn & X', 'Video & CTV', 'DOOH & Billboard'];
 
@@ -114,31 +120,32 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
   const [dragOver, setDragOver] = useState(false);
   const [toast, setToast] = useState('');
   const [bridgedVideoMeta, setBridgedVideoMeta] = useState(null);
+  const [bridgedBundleMeta, setBridgedBundleMeta] = useState(null);
 
   const notify = useCallback((msg) => {
     setToast(msg);
     setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3600);
   }, []);
 
-  // Auto-load bridged hero frame from /video-ads 1-Click Hero Frame Grabber
+  // Auto-load bridged hero from /video-ads (dataURL) OR /stock & /stock-2 (remote URL + bundle meta)
   useEffect(() => {
-    try {
-      const bridgedDataUrl = window.sessionStorage.getItem('v10_bridge_hero_dataurl');
-      if (bridgedDataUrl && bridgedDataUrl.startsWith('data:image/')) {
-        let meta = null;
-        try {
-          const rawMeta = window.sessionStorage.getItem('v10_bridge_hero_meta');
-          if (rawMeta) meta = JSON.parse(rawMeta);
-        } catch {
-          meta = null;
-        }
-        setActiveSampleId('video-bridge');
-        setHeroSrc(bridgedDataUrl);
-        setBridgedVideoMeta(meta || { title: 'Bridged Video Hero Frame' });
-        notify(`Loaded bridged video frame "${meta?.title || '4K Still'}" across all 18 ad formats.`);
+    const activeBridge = readActiveStudioBridge();
+    if (!activeBridge) return;
+    if (activeBridge.source === 'stock' && activeBridge.src) {
+      setActiveSampleId('stock-bridge');
+      setHeroSrc(activeBridge.src);
+      setBridgedVideoMeta(null);
+      setBridgedBundleMeta(activeBridge.bundleMeta);
+      if (activeBridge.bundleMeta?.division) {
+        setBrandBadge(activeBridge.bundleMeta.division.toUpperCase());
       }
-    } catch {
-      // Ignore storage access restrictions gracefully
+      notify(`Loaded live preview from "${activeBridge.bundleMeta?.title || 'V10 /stock Bundle'}" across all 18 ad formats.`);
+    } else if (activeBridge.source === 'video' && activeBridge.src) {
+      setActiveSampleId('video-bridge');
+      setHeroSrc(activeBridge.src);
+      setBridgedBundleMeta(null);
+      setBridgedVideoMeta(activeBridge.videoMeta);
+      notify(`Loaded bridged video frame "${activeBridge.videoMeta?.title || '4K Still'}" across all 18 ad formats.`);
     }
   }, [notify]);
 
@@ -159,16 +166,17 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
     [headline, subheadline, ctaText, brandBadge, focalX, focalY, paletteId, customAccent, typographyId, scrimDirection, scrimStrength]
   );
 
-  // Load hero image
+  // Load hero image (graceful CORS handling for remote /stock previews)
   useEffect(() => {
-    if (!heroSrc) return;
+    if (!heroSrc) return undefined;
     let active = true;
-    const img = new Image();
-    if (!heroSrc.startsWith('data:') && !heroSrc.startsWith('blob:')) {
-      img.crossOrigin = 'anonymous';
-    }
-    img.onload = () => { if (active) setHeroImg(img); };
-    img.src = heroSrc;
+    loadBridgeImageGracefully(heroSrc)
+      .then(({ img }) => {
+        if (active) setHeroImg(img);
+      })
+      .catch(() => {
+        // Keep current heroImg if remote load fails
+      });
     return () => { active = false; };
   }, [heroSrc]);
 
@@ -309,6 +317,41 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
     >
       {/* Left Control Sidebar */}
       <aside className="w-full lg:w-[360px] xl:w-[390px] shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0b0e16] p-4 flex flex-col gap-4 overflow-y-auto min-w-0">
+        {bridgedBundleMeta && activeSampleId === 'stock-bridge' && (
+          <div
+            data-testid="v10-bridge-bundle-pill"
+            className="rounded-2xl border border-[#D4AF37]/60 bg-gradient-to-r from-[#1a150a] via-[#13100a] to-[#0f131b] p-3 flex items-start justify-between gap-2 shadow-[0_8px_28px_rgba(212,175,55,0.16)]"
+          >
+            <Link
+              to={bridgedBundleMeta.returnUrl || '/stock'}
+              className="min-w-0 flex-1 group"
+            >
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#F3E5AB] flex items-center gap-1.5">
+                <Crown className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                <span>Live /stock Preview Active</span>
+              </div>
+              <div className="text-[11px] font-bold text-white group-hover:text-[#F3E5AB] transition-colors mt-1 leading-snug">
+                Testing Live Preview from &ldquo;{bridgedBundleMeta.title}&rdquo; ·{' '}
+                <span className="text-[#D4AF37] underline underline-offset-2 inline-flex items-center gap-0.5">
+                  Unlock Full 150MP Print Master on {bridgedBundleMeta.returnUrl || '/stock'} →
+                </span>
+              </div>
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                clearAllStudioBridgeSession();
+                setBridgedBundleMeta(null);
+                applySample(V10_HERO_SAMPLES[0]);
+              }}
+              title="Reset to default preset"
+              className="p-1.5 rounded-lg bg-white/10 hover:bg-rose-500 text-slate-300 hover:text-white cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {bridgedVideoMeta && activeSampleId === 'video-bridge' && (
           <div
             data-testid="v10-ad-engine-bridged-banner"
