@@ -40,6 +40,13 @@ import V10CustomMixVaultDrawer, {
   MAX_MIX_SCENES,
   MIX_PRICE_STANDARD
 } from '../dodatno/V10CustomMixVaultDrawer';
+import V10CorporateQuoteGuideModal from '../dodatno/V10CorporateQuoteGuideModal';
+import V10IPClearancePreviewModal from '../dodatno/V10IPClearancePreviewModal';
+import {
+  EXCLUSIVE_BUYOUT_PRICE,
+  subscribeRetiredAssetIds,
+  isAssetRetired
+} from '../dodatno/V10B2BConversionEngine';
 import {
   toFastWebp,
   FormattedVaultDescription,
@@ -366,10 +373,15 @@ const computeDefaultEnterprisePrice = (standardCena) => {
 };
 
 const resolveStockLicenseMeta = (licenseTier = 'standard') => {
-  const isEnt = licenseTier === 'enterprise';
-  const licenseTitle = isEnt ? 'GLOBAL ENTERPRISE LICENSE' : 'STANDARD COMMERCIAL LICENSE';
+  const isBuyout = licenseTier === 'buyout';
+  const isEnt = licenseTier === 'enterprise' || isBuyout;
+  const licenseTitle = isBuyout
+    ? 'EXCLUSIVE MARKET BUYOUT — RETIRED FROM STORE'
+    : isEnt
+    ? 'GLOBAL ENTERPRISE LICENSE'
+    : 'STANDARD COMMERCIAL LICENSE';
   const licensePdf = isEnt ? '/PREMIUM ENTERPRISE LICENSE.pdf' : '/V8_COMMERCIAL_LICENSE.pdf';
-  return { isEnt, licenseTitle, licensePdf };
+  return { isEnt, isBuyout, licenseTitle, licensePdf };
 };
 const V8StockBerzaBase = () => {
   const navigate = useNavigate();
@@ -384,8 +396,14 @@ const V8StockBerzaBase = () => {
   useV10AntiTheftShield(isAdmin);
 
   const [selectedLicenses, setSelectedLicenses] = useState({});
+  const [retiredAssetIds, setRetiredAssetIds] = useState(() => new Set());
   const [liveTesterPaket, setLiveTesterPaket] = useState(null);
   const [activeAgencyPass, setActiveAgencyPass] = useState({ active: false, tier: null, limit: 0, label: '', downloadedIds: [] });
+
+  useEffect(() => {
+    const unsub = subscribeRetiredAssetIds(setRetiredAssetIds);
+    return () => unsub();
+  }, []);
 
   const {
     mixItems,
@@ -730,7 +748,7 @@ const V8StockBerzaBase = () => {
   };
 
   const buildOrderMeta = (paket, licenseTier = 'standard', customPriceOverride = null) => {
-    const { isEnt, licenseTitle } = resolveStockLicenseMeta(licenseTier);
+    const { isEnt, isBuyout, licenseTitle } = resolveStockLicenseMeta(licenseTier);
     const displayTitle = formatPaketDisplayTitle(paket);
     const baseFull = paket.volume ? `${displayTitle} (${paket.volume})` : displayTitle;
     const pid = String(paket.id || '');
@@ -743,15 +761,34 @@ const V8StockBerzaBase = () => {
       : isUpgrade
       ? `${baseFull} — [UPGRADE TO ${licenseTitle}]`
       : `${baseFull} — [${licenseTitle}]`;
-    const finalPrice = customPriceOverride !== null ? customPriceOverride : (isEnt ? getEnterpriseCena(paket) : getStandardCena(paket));
+    const finalPrice =
+      customPriceOverride !== null
+        ? customPriceOverride
+        : isBuyout
+        ? EXCLUSIVE_BUYOUT_PRICE
+        : isEnt
+        ? getEnterpriseCena(paket)
+        : getStandardCena(paket);
     return { fullName, finalPrice, isSpecial, isUpgrade, licenseTitle };
   };
 
   const otvoriCheckoutIliPaddle = async (user, paket, licenseTier = 'standard', customPriceOverride = null) => {
     if (!user || !paket) return;
     const { fullName, finalPrice, isSpecial, isUpgrade } = buildOrderMeta(paket, licenseTier, customPriceOverride);
-    if (!isUpgrade && !isSpecial && paket.paddleLink && paket.paddleLink.trim() !== '') { window.location.href = paket.paddleLink; return; }
-    setCheckoutData({ isOpen: true, paketId: paket.id, name: fullName, price: finalPrice, licenseTier, previewUrl: paket.previewUrl || '/v8-secure-blue.webp' });
+    if (!isUpgrade && !isSpecial && licenseTier !== 'buyout' && paket.paddleLink && paket.paddleLink.trim() !== '') { window.location.href = paket.paddleLink; return; }
+    setCheckoutData({
+      isOpen: true,
+      paketId: paket.id,
+      name: fullName,
+      price: finalPrice,
+      licenseTier,
+      previewUrl: paket.previewUrl || '/v8-secure-blue.webp',
+      preselectedCrossSell: Boolean(paket.preselectedCrossSell),
+      crossSellOfferOverride: paket.crossSellOfferOverride || null,
+      quoteCode: paket.mixCode || '',
+      quoteItems: paket.scenes || [],
+      sourceCollection: paket._sourceCol || 'v8_stock_paketi'
+    });
   };
 
   const prijavaIKupovina = async (paket, licenseTier = 'standard', customPriceOverride = null) => {
@@ -1385,13 +1422,14 @@ const V8StockBerzaBase = () => {
               const cardSlotCount = getPaketPreviewSlotCount(paket);
               const isObsidianHero = detectedId.startsWith('obsidian_');
               const activeLic = getActiveCardLicense(paket.id);
-              const { isEnt: isCardEnt, licensePdf: activeLicensePdf } = resolveStockLicenseMeta(activeLic);
+              const { isEnt: isCardEnt, isBuyout: isCardBuyout, licensePdf: activeLicensePdf } = resolveStockLicenseMeta(activeLic);
+              const isRetired = isAssetRetired(paket, retiredAssetIds);
               const stdPrice = getStandardCena(paket);
               const entPrice = getEnterpriseCena(paket);
-              const isCurrentTierOwned = isFreePkg || isPassUnlocked || (isCardEnt ? ownedTiers.enterprise : (ownedTiers.standard || ownedTiers.enterprise));
-              const isUpgradeEligible = !isFreePkg && !isPassUnlocked && isCardEnt && ownedTiers.standard && !ownedTiers.enterprise;
+              const isCurrentTierOwned = isFreePkg || isPassUnlocked || (!isCardBuyout && (isCardEnt ? ownedTiers.enterprise : (ownedTiers.standard || ownedTiers.enterprise)));
+              const isUpgradeEligible = !isFreePkg && !isPassUnlocked && !isCardBuyout && isCardEnt && ownedTiers.standard && !ownedTiers.enterprise;
               const upgradeDiff = Math.max(0, parseFloat(entPrice) - parseFloat(stdPrice)).toFixed(2);
-              const displayedPrice = isFreePkg ? '0.00' : isUpgradeEligible ? upgradeDiff : (isCardEnt ? entPrice : stdPrice);
+              const displayedPrice = isFreePkg ? '0.00' : isCardBuyout ? EXCLUSIVE_BUYOUT_PRICE : isUpgradeEligible ? upgradeDiff : (isCardEnt ? entPrice : stdPrice);
               const canSeeSelectedPdf = !isFreePkg && (isAdmin || isPassUnlocked || (isCardEnt ? ownedTiers.enterprise : (ownedTiers.standard || ownedTiers.enterprise)));
               const coverMixUid = `stock1_${paket.id}_COVER`;
               const coverMixObj = {
@@ -1455,7 +1493,14 @@ const V8StockBerzaBase = () => {
                       <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4 pointer-events-none">
                         <span className="px-3.5 py-1.5 rounded-full bg-[#0B0E14]/90 border border-[#C5A059]/60 text-[10px] font-black uppercase tracking-widest text-[#F3E5AB] flex items-center gap-1.5"><Search size={13} className="text-[#C5A059]" /> Inspect + 3x/5x Loupe + Mix</span>
                       </div>
-                      <V10ScenePickButton selected={isSceneInMix(coverMixUid)} onToggle={() => toggleSceneInMix(coverMixObj)} className="absolute bottom-3 left-3" />
+                      {isRetired && (
+                        <div className="absolute inset-0 z-30 bg-[#0B0E14]/70 backdrop-blur-[2px] flex items-center justify-center p-4 pointer-events-none">
+                          <span className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-[#C5A059] text-[#0B0E14] font-black text-[11px] uppercase tracking-[0.18em] shadow-[0_0_35px_rgba(197,160,89,0.75)] flex items-center gap-2 border-2 border-white/60">
+                            <Lock size={14} strokeWidth={2.8} /> EXCLUSIVE BUYOUT — RETIRED FROM MARKET
+                          </span>
+                        </div>
+                      )}
+                      <V10ScenePickButton disabled={isRetired} selected={isSceneInMix(coverMixUid)} onToggle={() => toggleSceneInMix(coverMixObj)} className="absolute bottom-3 left-3" />
                       <button type="button" onClick={(e) => { e.stopPropagation(); setLiveTesterPaket(paket); }} className="absolute bottom-3 right-3 z-30 px-3.5 py-2 rounded-xl bg-[#0B0E14]/90 hover:bg-[#C5A059] text-[#F3E5AB] hover:text-[#0B0E14] border border-[#C5A059]/70 text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 cursor-pointer">
                         <Sparkles size={13} /> Test Your Logo / Text
                       </button>
@@ -1486,7 +1531,7 @@ const V8StockBerzaBase = () => {
                             className="w-full aspect-square rounded-xl overflow-hidden cursor-zoom-in border border-white/15 hover:border-[#F3E5AB] transition-colors duration-300 bg-[#080A0F] relative group"
                           >
                             <img src={toFastWebp(thumb, 420)} loading="lazy" draggable={isAdmin} onContextMenu={(e) => !isAdmin && e.preventDefault()} alt={`Asset ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out select-none" />
-                            <V10ScenePickButton compact selected={isSceneInMix(slotMixUid)} onToggle={() => toggleSceneInMix(slotMixObj)} className="absolute top-1 left-1" />
+                            <V10ScenePickButton compact disabled={isRetired} selected={isSceneInMix(slotMixUid)} onToggle={() => toggleSceneInMix(slotMixObj)} className="absolute top-1 left-1" />
                             <V10AdminDownloadBtn
                               isAdmin={isAdmin}
                               compact
@@ -1544,42 +1589,83 @@ const V8StockBerzaBase = () => {
                     </div>
 
                     <div className="mt-auto">
-                      {!isFreePkg && (
+                      {!isFreePkg && !isRetired && (
                         <div className="mb-5 p-3.5 rounded-2xl bg-[#0B0E14] border border-[#C5A059]/35">
-                          <div className="flex items-center justify-between mb-2.5 px-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
                             <span className="text-[10px] font-black uppercase tracking-wider text-[#F3E5AB]">SELECT COMMERCIAL LICENSE TIER:</span>
-                            <span className="text-[10px] font-bold text-slate-300 flex items-center gap-1"><Lock size={11} className="text-[#C5A059]" /> PDF Unlocks After Payment</span>
+                            <V10IPClearancePreviewModal
+                              productName={formatPaketDisplayTitle(paket)}
+                              licenseTier={activeLic}
+                              assetIds={[paket.id]}
+                              compact
+                            />
                           </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <button type="button" onClick={() => setCardLicense(paket.id, 'standard')} className={`p-3.5 rounded-xl border text-left cursor-pointer flex flex-col justify-between ${!isCardEnt ? 'bg-[#182235] border-[#C5A059]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
-                              <div className="flex items-center justify-between"><span className="text-[11px] font-black uppercase text-white">Standard Commercial</span><span className="text-sm font-black text-[#F3E5AB]">${stdPrice}</span></div>
-                              <div className="text-[11px] text-slate-300 mt-1">1 Project / 1 Client • Web &amp; Print ≤5K</div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button type="button" onClick={() => setCardLicense(paket.id, 'standard')} className={`p-3 rounded-xl border text-left cursor-pointer flex flex-col justify-between ${activeLic === 'standard' ? 'bg-[#182235] border-[#C5A059]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
+                              <div className="flex items-center justify-between gap-1"><span className="text-[10.5px] font-black uppercase text-white">Standard</span><span className="text-sm font-black text-[#F3E5AB]">${stdPrice}</span></div>
+                              <div className="text-[10px] text-slate-300 mt-1">1 Client • Print ≤5K</div>
                             </button>
-                            <button type="button" onClick={() => setCardLicense(paket.id, 'enterprise')} className={`p-3.5 rounded-xl border text-left cursor-pointer flex flex-col justify-between ${isCardEnt ? 'bg-gradient-to-br from-[#231E15] to-[#171E2E] border-[#F3E5AB]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
-                              <div className="flex items-center justify-between"><span className="text-[11px] font-black uppercase text-[#F3E5AB] flex items-center gap-1"><Crown size={12} className="text-[#C5A059]" /> Global Enterprise</span><span className="text-sm font-black text-[#F3E5AB]">${entPrice}</span></div>
-                              <div className="text-[11px] text-slate-200 mt-1">Unlimited Clients • TV, OOH &amp; Packaging</div>
+                            <button type="button" onClick={() => setCardLicense(paket.id, 'enterprise')} className={`p-3 rounded-xl border text-left cursor-pointer flex flex-col justify-between ${activeLic === 'enterprise' ? 'bg-gradient-to-br from-[#231E15] to-[#171E2E] border-[#F3E5AB]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
+                              <div className="flex items-center justify-between gap-1"><span className="text-[10.5px] font-black uppercase text-[#F3E5AB] flex items-center gap-1"><Crown size={11} className="text-[#C5A059]" /> Enterprise</span><span className="text-sm font-black text-[#F3E5AB]">${entPrice}</span></div>
+                              <div className="text-[10px] text-slate-200 mt-1">Unlimited OOH &amp; TV</div>
+                            </button>
+                            <button type="button" onClick={() => setCardLicense(paket.id, 'buyout')} className={`p-3 rounded-xl border text-left cursor-pointer flex flex-col justify-between ${isCardBuyout ? 'bg-gradient-to-br from-[#3A280A] to-[#1C1407] border-amber-300 shadow-[0_0_18px_rgba(245,158,11,0.3)]' : 'bg-[#151109] border-amber-500/40 hover:border-amber-300'}`}>
+                              <div className="flex items-center justify-between gap-1"><span className="text-[10.5px] font-black uppercase text-amber-300 flex items-center gap-1"><Lock size={11} className="text-amber-400" /> Buyout</span><span className="text-sm font-black text-amber-300">$1,290</span></div>
+                              <div className="text-[10px] text-amber-100/85 mt-1">Retires From Store</div>
                             </button>
                           </div>
                         </div>
                       )}
 
+                      {isRetired && (
+                        <div className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-[#2D210B] via-[#3A2B10] to-[#2D210B] border-2 border-[#C5A059] text-center">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.16em] text-[#F3E5AB]">
+                            <Crown size={15} className="text-amber-400" /> EXCLUSIVE BUYOUT — RETIRED FROM MARKET
+                          </span>
+                          <p className="text-[11px] text-amber-100/85 mt-1">
+                            Permanently retired by an exclusive corporate licensee. No longer available for public purchase.
+                          </p>
+                        </div>
+                      )}
+
                       <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="text-center sm:text-left">
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-300 block mb-0.5">{isFreePkg ? 'Complimentary Sample' : isCardEnt ? 'Global Enterprise Rights' : 'Standard Commercial Rights'}</span>
-                          <span className="text-3xl sm:text-4xl font-black text-[#F3E5AB]">${displayedPrice}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-300 block mb-0.5">{isRetired ? 'Permanently Retired' : isFreePkg ? 'Complimentary Sample' : isCardBuyout ? 'Exclusive Buyout (Retired)' : isCardEnt ? 'Global Enterprise Rights' : 'Standard Commercial Rights'}</span>
+                          <span className="text-3xl sm:text-4xl font-black text-[#F3E5AB]">{isRetired ? 'RETIRED' : `$${displayedPrice}`}</span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2.5 justify-center">
+                        <div className="flex flex-wrap items-center gap-2 justify-center">
+                          {!isRetired && !isFreePkg && (
+                            <V10CorporateQuoteGuideModal
+                              compactButton
+                              paketId={paket.id}
+                              defaultEmail={currentUser?.email || ''}
+                              defaultTier={activeLic}
+                              priceStandard={stdPrice}
+                              priceEnterprise={entPrice}
+                              priceBuyout={EXCLUSIVE_BUYOUT_PRICE}
+                              packageTitleOverride={formatPaketDisplayTitle(paket)}
+                              previewUrl={paket.previewUrl || '/v8-secure-blue.webp'}
+                              buttonLabel="Quote PDF"
+                              className="py-4"
+                            />
+                          )}
                           <button type="button" onClick={() => setLiveTesterPaket(paket)} className="px-4 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest bg-[#182030] hover:bg-[#C5A059] text-[#F3E5AB] hover:text-[#0B0E14] border border-[#C5A059]/50 flex items-center gap-1.5 cursor-pointer"><Sparkles size={14} /> Test Logo</button>
 
-                          {activeAgencyPass.active && !isCurrentTierOwned && !isAdmin && (
+                          {!isRetired && activeAgencyPass.active && !isCurrentTierOwned && !isAdmin && (
                             <button type="button" onClick={async () => { const res = await consumeAgencyPassCredit(currentUser.uid, paket.id, activeAgencyPass); if (!res.ok) { v8Toast.error(res.reason); return; } setActiveAgencyPass(prev => ({ ...prev, downloadedIds: [...prev.downloadedIds, paket.id] })); otvoriSiguranDownload(paket); }} className="px-5 py-4 rounded-xl font-black text-xs uppercase bg-emerald-600 text-white flex items-center gap-2 cursor-pointer">
                               <DownloadCloud size={16} /> Pass ({Math.max(0, activeAgencyPass.limit - activeAgencyPass.downloadedIds.length)})
                             </button>
                           )}
 
-                          <button type="button" onClick={() => { if (isAdmin || isCurrentTierOwned) otvoriSiguranDownload(paket); else if (isUpgradeEligible) prijavaIKupovina(paket, 'enterprise', upgradeDiff); else prijavaIKupovina(paket, activeLic, null); }} className={`px-7 py-4 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 cursor-pointer shadow-lg ${!isAdmin && isCurrentTierOwned ? 'bg-emerald-600 text-white' : 'bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14]'}`}>
-                            {(isAdmin || isCurrentTierOwned) ? <><DownloadCloud size={16} /> Download ZIP</> : isUpgradeEligible ? <><Crown size={15} /> Upgrade (+${upgradeDiff})</> : isCardEnt ? <><Crown size={15} /> Buy Enterprise</> : <><Diamond size={15} /> Buy Standard</>}
-                          </button>
+                          {isRetired && !isAdmin && !isCurrentTierOwned ? (
+                            <button type="button" disabled className="px-6 py-4 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 bg-[#1A160E] text-[#C5A059] border border-[#C5A059]/50 cursor-not-allowed opacity-85">
+                              <Lock size={15} /> Retired From Market
+                            </button>
+                          ) : (
+                            <button type="button" onClick={() => { if (isAdmin || isCurrentTierOwned) otvoriSiguranDownload(paket); else if (isUpgradeEligible) prijavaIKupovina(paket, 'enterprise', upgradeDiff); else prijavaIKupovina(paket, activeLic, null); }} className={`px-7 py-4 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 cursor-pointer shadow-lg ${!isAdmin && isCurrentTierOwned ? 'bg-emerald-600 text-white' : 'bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14]'}`}>
+                              {(isAdmin || isCurrentTierOwned) ? <><DownloadCloud size={16} /> Download ZIP</> : isCardBuyout ? <><Lock size={15} /> Buy Exclusive ($1,290)</> : isUpgradeEligible ? <><Crown size={15} /> Upgrade (+${upgradeDiff})</> : isCardEnt ? <><Crown size={15} /> Buy Enterprise</> : <><Diamond size={15} /> Buy Standard</>}
+                            </button>
+                          )}
 
                           {canSeeSelectedPdf && (
                             <a href={isPassUnlocked ? '/PREMIUM ENTERPRISE LICENSE.pdf' : activeLicensePdf} download target="_blank" rel="noopener noreferrer" className="px-4 py-4 rounded-xl font-black text-[10px] uppercase bg-[#1A2232] text-[#F3E5AB] border border-[#C5A059]/50 flex items-center gap-1.5"><FileText size={14} /> PDF</a>
@@ -1659,7 +1745,7 @@ const V8StockBerzaBase = () => {
       )}
 
       <AnimatePresence>
-        {checkoutData.isOpen && <V8SecureCheckout isOpen={checkoutData.isOpen} paketId={checkoutData.paketId} productName={checkoutData.name} price={checkoutData.price} licenseTier={checkoutData.licenseTier} projectImage={checkoutData.previewUrl || '/v8-secure-blue.webp'} onClose={() => setCheckoutData({ isOpen: false, paketId: null, name: '', price: 0, licenseTier: 'standard', previewUrl: '' })} />}
+        {checkoutData.isOpen && <V8SecureCheckout isOpen={checkoutData.isOpen} paketId={checkoutData.paketId} productName={checkoutData.name} price={checkoutData.price} licenseTier={checkoutData.licenseTier} projectImage={checkoutData.previewUrl || '/v8-secure-blue.webp'} preselectedCrossSell={checkoutData.preselectedCrossSell} crossSellOfferOverride={checkoutData.crossSellOfferOverride} quoteCode={checkoutData.quoteCode} quoteItems={checkoutData.quoteItems} sourceCollection={checkoutData.sourceCollection} onClose={() => setCheckoutData({ isOpen: false, paketId: null, name: '', price: 0, licenseTier: 'standard', previewUrl: '' })} />}
       </AnimatePresence>
     </div>
   );

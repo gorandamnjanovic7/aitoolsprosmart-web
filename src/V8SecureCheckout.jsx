@@ -14,6 +14,19 @@ import {
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { isV10AdminUser } from './dodatno/V10AdminMediaGuard';
 import { resolveVaultDownloadUrl } from './utils/v10CatalogUtils';
+import V10CorporateQuoteGuideModal from './dodatno/V10CorporateQuoteGuideModal';
+import V10IPClearancePreviewModal from './dodatno/V10IPClearancePreviewModal';
+import {
+  EXCLUSIVE_BUYOUT_PRICE,
+  EXCLUSIVE_BUYOUT_NUMERIC,
+  VIP_CROSS_SELL_PRICE,
+  resolveSmartCrossSellOffer,
+  resolveCrossSellDownloadUrl,
+  recordExclusiveBuyoutRetirement,
+  issueClearanceCertificateRecord,
+  generateIPClearanceCertificatePdf,
+  getLicenseTierDisplayName
+} from './dodatno/V10B2BConversionEngine';
 
 const countryList = [
   "Australia", "Austria", "Belgium", "Canada", "Denmark", "Finland", "France", "Germany", "Ireland", "Italy", "Japan", "Luxembourg", "Netherlands", "New Zealand", "Norway", "Qatar", "Saudi Arabia", "Singapore", "Spain", "Sweden", "Switzerland", "United Arab Emirates", "United Kingdom", "United States", "Other", "Serbia"
@@ -22,7 +35,7 @@ const countryList = [
 const getBackendUrl = () => "https://aitoolsprosmart-becend-production.up.railway.app";
 const N8N_WHATSAPP_WEBHOOK = "https://aitools-n8n.app.n8n.cloud/webhook/v10-sale-alert";
 const TIER_ICONS = [Rocket, Briefcase, Crown, Package];
-const VIP_ORDER_BUMP_PRICE = 99;
+const VIP_ORDER_BUMP_PRICE = VIP_CROSS_SELL_PRICE;
 
 const isFirebasePaymentConfirmed = (data) => {
   if (!data) return false;
@@ -48,7 +61,13 @@ const V8SecureCheckout = ({
   licenseTier = null,
   availableTiers = [],
   projectImage = "/v8-secure-blue.webp",
-  selectedProjects = []
+  selectedProjects = [],
+  preselectedCrossSell = false,
+  crossSellOfferOverride = null,
+  quoteCode = "",
+  buyerCompany = "",
+  quoteItems = [],
+  sourceCollection = ""
 }) => {
   const [user, setUser] = useState(null);
 
@@ -57,10 +76,14 @@ const V8SecureCheckout = ({
 
   const [selectedTier, setSelectedTier] = useState(defaultTierId);
   const [paymentMethod, setPaymentMethod] = useState('card');
-  const [orderBumpSelected, setOrderBumpSelected] = useState(false);
+  const [orderBumpSelected, setOrderBumpSelected] = useState(Boolean(preselectedCrossSell));
+  const [exclusiveBuyoutUpgraded, setExclusiveBuyoutUpgraded] = useState(
+    String(licenseTier || '').toLowerCase() === 'buyout'
+  );
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [companyField, setCompanyField] = useState(buyerCompany || '');
   const [email, setEmail] = useState('');
   const [country, setCountry] = useState('');
 
@@ -70,32 +93,63 @@ const V8SecureCheckout = ({
 
   const [firebaseVerifiedPaid, setFirebaseVerifiedPaid] = useState(false);
   const [verifiedDownloadUrl, setVerifiedDownloadUrl] = useState(null);
+  const [verifiedCrossSellUrl, setVerifiedCrossSellUrl] = useState(null);
+  const [issuedCertificate, setIssuedCertificate] = useState(null);
+  const [buyoutRetiredConfirmed, setBuyoutRetiredConfirmed] = useState(false);
   const [pendingVerificationRef, setPendingVerificationRef] = useState(null);
   const [adminUnlocking, setAdminUnlocking] = useState(false);
   const [adminBypassUnlocked, setAdminBypassUnlocked] = useState(false);
   const isAdmin = isV10AdminUser(user);
 
   const activeTierObj = hasMultipleTiers ? availableTiers.find(t => t.id === selectedTier) : null;
-  const baseActivePrice = hasMultipleTiers ? activeTierObj?.price : price;
+  const rawBasePrice = hasMultipleTiers ? activeTierObj?.price : price;
   const baseActiveName = hasMultipleTiers ? activeTierObj?.name : productName;
   const activeIsMonthly = hasMultipleTiers ? Boolean(activeTierObj?.isMonthly) : false;
   const activePlanId = hasMultipleTiers ? activeTierObj?.planId : null;
 
-  const canShowOrderBump = !activeIsMonthly && (parseFloat(baseActivePrice) || 0) > 0;
+  const isBuyoutLicense =
+    exclusiveBuyoutUpgraded ||
+    String(licenseTier || '').toLowerCase() === 'buyout' ||
+    /EXCLUSIVE.*BUYOUT|RETIRE/i.test(String(baseActiveName || ''));
+
+  const baseActivePrice = isBuyoutLicense ? EXCLUSIVE_BUYOUT_PRICE : rawBasePrice;
+
+  const smartCrossSellOffer =
+    crossSellOfferOverride ||
+    resolveSmartCrossSellOffer({
+      productName: baseActiveName,
+      scenes: quoteItems,
+      selectedProjects
+    });
+
+  const canShowOrderBump = !activeIsMonthly && (parseFloat(baseActivePrice) || 0) > 0 && Boolean(smartCrossSellOffer);
+  const canToggleExclusiveBuyout =
+    !activeIsMonthly &&
+    (parseFloat(rawBasePrice) || 0) > 0 &&
+    (parseFloat(rawBasePrice) || 0) < EXCLUSIVE_BUYOUT_NUMERIC &&
+    String(licenseTier || '').toLowerCase() !== 'buyout';
+
   const activePrice = (
     (parseFloat(baseActivePrice) || 0) + (canShowOrderBump && orderBumpSelected ? VIP_ORDER_BUMP_PRICE : 0)
   ).toFixed(2);
-  const activeName =
-    canShowOrderBump && orderBumpSelected
-      ? `${baseActiveName} + [VIP 4K VIDEO LOOPS & PRIORITY PACK +$${VIP_ORDER_BUMP_PRICE}]`
-      : baseActiveName;
+  const effectiveLicenseTier = isBuyoutLicense
+    ? 'buyout'
+    : licenseTier
+    ? licenseTier
+    : (/ENTERPRISE|BESPOKE/i.test(String(baseActiveName || '')) || (!/STANDARD COMMERCIAL/i.test(String(baseActiveName || '')) && parseFloat(rawBasePrice) >= 299))
+    ? 'enterprise'
+    : 'standard';
 
-  const isEnterpriseLicense = licenseTier
-    ? licenseTier === 'enterprise'
-    : (/ENTERPRISE|BESPOKE/i.test(String(baseActiveName || '')) || (!/STANDARD COMMERCIAL/i.test(String(baseActiveName || '')) && parseFloat(baseActivePrice) >= 299));
-  const resolvedLicenseName = isEnterpriseLicense
-    ? 'Global Enterprise License (Unlimited Clients, TV & OOH)'
-    : 'Standard Commercial License (Single-Project Rights)';
+  const activeName =
+    (isBuyoutLicense && !/EXCLUSIVE.*BUYOUT/i.test(String(baseActiveName || ''))
+      ? `${baseActiveName} — [EXCLUSIVE MARKET BUYOUT — RETIRED]`
+      : baseActiveName) +
+    (canShowOrderBump && orderBumpSelected && smartCrossSellOffer
+      ? ` + [VIP ADD-ON: ${smartCrossSellOffer.shortTitle} +$${VIP_ORDER_BUMP_PRICE}]`
+      : '');
+
+  const isEnterpriseLicense = effectiveLicenseTier === 'enterprise' || isBuyoutLicense;
+  const resolvedLicenseName = getLicenseTierDisplayName(effectiveLicenseTier);
   const resolvedLicensePdf = isEnterpriseLicense
     ? '/PREMIUM ENTERPRISE LICENSE.pdf'
     : '/V8_COMMERCIAL_LICENSE.pdf';
@@ -184,15 +238,70 @@ const V8SecureCheckout = ({
       setLoading(false);
       setSuccess(false);
       setShowPayPalModal(false);
-      setOrderBumpSelected(false);
+      setOrderBumpSelected(Boolean(preselectedCrossSell));
+      setExclusiveBuyoutUpgraded(String(licenseTier || '').toLowerCase() === 'buyout');
       setFirebaseVerifiedPaid(false);
       setVerifiedDownloadUrl(null);
+      setVerifiedCrossSellUrl(null);
+      setIssuedCertificate(null);
+      setBuyoutRetiredConfirmed(false);
       setPendingVerificationRef(null);
       setAdminUnlocking(false);
       setAdminBypassUnlocked(false);
       if (hasMultipleTiers) setSelectedTier(defaultTierId);
+    } else {
+      setOrderBumpSelected(Boolean(preselectedCrossSell));
+      setExclusiveBuyoutUpgraded(String(licenseTier || '').toLowerCase() === 'buyout');
+      if (buyerCompany) setCompanyField(buyerCompany);
     }
-  }, [isOpen, defaultTierId, hasMultipleTiers]);
+  }, [isOpen, defaultTierId, hasMultipleTiers, preselectedCrossSell, licenseTier, buyerCompany]);
+
+  const finalizePostPurchaseFulfillment = async (orderIdRef = '') => {
+    const assetIdsList = [
+      paketId,
+      ...(Array.isArray(quoteItems) ? quoteItems.map((it) => it.uid || it.paketId).filter(Boolean) : []),
+      ...(Array.isArray(selectedProjects) ? selectedProjects.map((p) => p.id).filter(Boolean) : [])
+    ].filter(Boolean);
+
+    // 1. Unlock Cross-Sell Google Drive Delivery if selected
+    if (canShowOrderBump && orderBumpSelected && smartCrossSellOffer) {
+      const addonUrl = await resolveCrossSellDownloadUrl(smartCrossSellOffer);
+      if (addonUrl) setVerifiedCrossSellUrl(addonUrl);
+    }
+
+    // 2. Issue & Record Official IP-Safe & Legal Clearance Certificate (V10-CERT-XXXX)
+    let certRecord = issuedCertificate;
+    if (!certRecord) {
+      certRecord = await issueClearanceCertificateRecord({
+        buyerName: `${firstName} ${lastName}`.trim() || user?.displayName || 'Authorized Commercial Licensee',
+        buyerCompany: companyField.trim(),
+        buyerEmail: email || user?.email || '',
+        productName: activeName,
+        paketId: paketId || quoteCode || 'V10-ASSET',
+        assetIds: assetIdsList,
+        licenseTier: effectiveLicenseTier,
+        orderId: orderIdRef || pendingVerificationRef?.docId || '',
+        quoteCode,
+        crossSellOffer: canShowOrderBump && orderBumpSelected ? smartCrossSellOffer : null
+      });
+      setIssuedCertificate(certRecord);
+    }
+
+    // 3. If $1,290 Exclusive Market Buyout -> Immediately Retire Asset/Bundle From Public Store
+    if (isBuyoutLicense && !buyoutRetiredConfirmed) {
+      await recordExclusiveBuyoutRetirement({
+        paketId: paketId || quoteCode || '',
+        assetIds: assetIdsList,
+        productName: baseActiveName,
+        buyerEmail: email || user?.email || '',
+        buyerCompany: companyField.trim() || `${firstName} ${lastName}`.trim(),
+        orderId: orderIdRef || pendingVerificationRef?.docId || '',
+        certificateId: certRecord?.certificateId || '',
+        sourceCollection
+      });
+      setBuyoutRetiredConfirmed(true);
+    }
+  };
 
   useEffect(() => {
     if (!pendingVerificationRef?.collectionName || !pendingVerificationRef?.docId) return;
@@ -206,9 +315,10 @@ const V8SecureCheckout = ({
         const safeUrl = await fetchProtectedZipAfterPaid(data);
         if (safeUrl) {
           setVerifiedDownloadUrl(safeUrl);
-          setFirebaseVerifiedPaid(true);
-          triggerGoogleAnalyticsPurchase(pendingVerificationRef.docId, activePrice);
         }
+        setFirebaseVerifiedPaid(true);
+        await finalizePostPurchaseFulfillment(pendingVerificationRef.docId);
+        triggerGoogleAnalyticsPurchase(pendingVerificationRef.docId, activePrice);
       }
     });
 
@@ -223,6 +333,7 @@ const V8SecureCheckout = ({
       setVerifiedDownloadUrl(safeUrl || null);
       setAdminBypassUnlocked(true);
       setFirebaseVerifiedPaid(true);
+      await finalizePostPurchaseFulfillment(`ADMIN_${Date.now()}`);
       setSuccess(true);
     } finally {
       setAdminUnlocking(false);
@@ -379,11 +490,17 @@ const V8SecureCheckout = ({
                       })
                     ) : (
                       <div className={`text-left p-6 rounded-2xl border shadow-[0_10px_20px_rgba(59,130,246,0.05)] relative overflow-hidden ${
-                        isEnterpriseLicense ? 'bg-amber-50/60 border-amber-400' : 'bg-blue-50 border-blue-300'
+                        isBuyoutLicense
+                          ? 'bg-gradient-to-br from-amber-100/90 via-amber-50 to-yellow-50 border-amber-500 ring-2 ring-amber-400/50'
+                          : isEnterpriseLicense
+                          ? 'bg-amber-50/60 border-amber-400'
+                          : 'bg-blue-50 border-blue-300'
                       }`}>
-                        <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${isEnterpriseLicense ? 'bg-amber-500' : 'bg-blue-500'}`}></div>
+                        <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${isBuyoutLicense ? 'bg-amber-600' : isEnterpriseLicense ? 'bg-amber-500' : 'bg-blue-500'}`}></div>
                         <div className="flex items-center gap-3 mb-2.5">
-                          {isEnterpriseLicense ? (
+                          {isBuyoutLicense ? (
+                            <Lock className="w-6 h-6 text-amber-700 shrink-0" />
+                          ) : isEnterpriseLicense ? (
                             <Crown className="w-6 h-6 text-amber-600 shrink-0" />
                           ) : (
                             <ShieldCheck className="w-6 h-6 text-blue-600 shrink-0" />
@@ -392,41 +509,110 @@ const V8SecureCheckout = ({
                         </div>
 
                         <p className={`text-[10px] font-black uppercase tracking-widest mb-2 ml-9 ${
-                          isEnterpriseLicense ? 'text-amber-800' : 'text-blue-800'
+                          isBuyoutLicense ? 'text-amber-900' : isEnterpriseLicense ? 'text-amber-800' : 'text-blue-800'
                         }`}>
                           {resolvedLicenseName}
                         </p>
 
                         <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-3 ml-9">
-                          <Lock className="w-3.5 h-3.5 text-emerald-600" /> Instant Unlock After Payment Verification
+                          <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                          {isBuyoutLicense ? 'Immediate Retirement From Store Upon Settlement' : 'Instant Unlock After Payment Verification'}
                         </p>
 
                         <div className="text-slate-900 font-black text-3xl ml-9">${activePrice}</div>
                       </div>
                     )}
 
-                    {/* 🔥 VIP B2B ORDER BUMP (+$99) 🔥 */}
-                    {canShowOrderBump && !success && (
+                    {/* EXCLUSIVE MARKET BUYOUT ($1,290 — RETIRE FROM STORE) UPGRADE OPTION */}
+                    {canToggleExclusiveBuyout && !success && (
+                      <label
+                        className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer select-none flex items-start gap-3 ${
+                          exclusiveBuyoutUpgraded
+                            ? 'bg-amber-100/80 border-amber-600 shadow-md'
+                            : 'bg-amber-50/40 border-amber-300 hover:border-amber-500'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={exclusiveBuyoutUpgraded}
+                          onChange={(e) => setExclusiveBuyoutUpgraded(e.target.checked)}
+                          className="mt-1 w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0"
+                        />
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-950">
+                            <Crown className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                            Exclusive Market Buyout — $1,290 (Retire From Store)
+                          </div>
+                          <p className="text-[11px] text-slate-700 leading-snug">
+                            Full Exclusive Commercial Buyout — immediately retires this asset/bundle from the public store so no competitor can buy it.
+                          </p>
+                        </div>
+                      </label>
+                    )}
+
+                    {/* PRE-PURCHASE IP-SAFE CERTIFICATE SPECIMEN + OFFICIAL B2B QUOTE PDF */}
+                    {!success && (
+                      <div className="flex flex-col gap-2">
+                        <V10CorporateQuoteGuideModal
+                          compactButton
+                          lightTheme
+                          paketId={paketId || ''}
+                          scenes={quoteItems}
+                          mixCode={quoteCode}
+                          defaultEmail={email || user?.email || ''}
+                          defaultTier={effectiveLicenseTier}
+                          priceStandard={String(rawBasePrice || 149)}
+                          priceEnterprise={String(Math.max(Number(rawBasePrice || 149), 349))}
+                          priceBuyout={EXCLUSIVE_BUYOUT_PRICE}
+                          packageTitleOverride={baseActiveName || 'Visionary Factory V10 Bundle'}
+                          previewUrl={projectImage}
+                          crossSellOffer={smartCrossSellOffer}
+                          crossSellSelected={orderBumpSelected}
+                          buttonLabel="Download Official B2B Quote (PDF)"
+                          className="w-full"
+                        />
+                        <V10IPClearancePreviewModal
+                          productName={baseActiveName || 'Visionary Factory V10 Bundle'}
+                          licenseTier={effectiveLicenseTier}
+                          assetIds={paketId ? [paketId] : []}
+                          compact
+                          lightTheme
+                          className="w-full justify-center"
+                        />
+                      </div>
+                    )}
+
+                    {/* SMART ONE-CLICK VIP CROSS-SELL ("ORDER BUMP" +$99) */}
+                    {canShowOrderBump && !success && smartCrossSellOffer && (
                       <label
                         className={`p-4 rounded-2xl border-2 transition-all cursor-pointer select-none flex items-start gap-3 ${
                           orderBumpSelected
-                            ? 'bg-amber-50 border-amber-500 shadow-md'
-                            : 'bg-slate-50 border-dashed border-amber-400/80 hover:bg-amber-50/40'
+                            ? 'bg-emerald-50 border-emerald-500 shadow-md'
+                            : 'bg-slate-50 border-dashed border-amber-400/90 hover:bg-amber-50/40'
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={orderBumpSelected}
                           onChange={(e) => setOrderBumpSelected(e.target.checked)}
-                          className="mt-1 w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0"
+                          className="mt-1 w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0"
                         />
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-900">
-                            <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                            ADD 3 MATCHING 4K WEBM HERO VIDEO LOOPS (+${VIP_ORDER_BUMP_PRICE})
+                        <div className="space-y-1 flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="flex items-center gap-1.5 text-[10.5px] font-black uppercase tracking-wider text-amber-900">
+                              <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                              {smartCrossSellOffer.badge}
+                            </span>
+                            <span className="text-xs font-black text-emerald-700 shrink-0">
+                              +${VIP_ORDER_BUMP_PRICE}{' '}
+                              <span className="line-through text-slate-400 text-[10px]">${smartCrossSellOffer.regularPrice}</span>
+                            </span>
                           </div>
-                          <p className="text-[11px] text-slate-700 leading-snug font-medium">
-                            Upgrade your campaign with <strong>3 seamless 4K motion hero loops</strong> matched to this aesthetic + 1 custom size/ratio crop adjustment on demand.
+                          <div className="text-xs font-black text-slate-900 leading-snug">
+                            {smartCrossSellOffer.title}
+                          </div>
+                          <p className="text-[11px] text-slate-600 leading-snug font-medium">
+                            {smartCrossSellOffer.description} Both Google Drive .ZIP packages unlock immediately upon payment.
                           </p>
                         </div>
                       </label>
@@ -494,19 +680,36 @@ const V8SecureCheckout = ({
                           <h2 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-widest mb-2 text-center">
                             {adminBypassUnlocked ? 'ADMIN MASTER UNLOCK' : 'PAYMENT VERIFIED'}
                           </h2>
-                          <p className="text-emerald-600 text-xs font-bold mb-6 text-center">
+                          <p className="text-emerald-600 text-xs font-bold mb-5 text-center">
                             {adminBypassUnlocked
-                              ? 'Owner Bypass Active • Direct Vault & License Unlocked'
-                              : 'Firebase Ledger Confirmed • Asset & License Unlocked'}
+                              ? 'Owner Bypass Active • Direct Vault & Legal Clearance Unlocked'
+                              : buyoutRetiredConfirmed
+                              ? 'Exclusive Market Buyout Confirmed • Asset Permanently Retired From Store'
+                              : 'Firebase Ledger Confirmed • Master ZIP & IP Clearance Certificate Unlocked'}
                           </p>
                           <div className="flex flex-col gap-3 w-full items-center">
                             {verifiedDownloadUrl && (
                               <a href={verifiedDownloadUrl} target="_blank" rel="noopener noreferrer" className="w-full justify-center px-8 py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-black uppercase tracking-widest text-[11px] shadow-lg transition-all hover:scale-105 flex items-center gap-3">
-                                <Download size={16} /> DOWNLOAD MASTER ZIP
+                                <Download size={16} /> DOWNLOAD PRIMARY MASTER ZIP
                               </a>
                             )}
-                            <a href={resolvedLicensePdf} download target="_blank" rel="noopener noreferrer" className="w-full justify-center px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-md transition-all flex items-center gap-2">
-                              <FileText size={14} /> DOWNLOAD {isEnterpriseLicense ? 'ENTERPRISE' : 'STANDARD'} LICENSE PDF
+                            {verifiedCrossSellUrl && orderBumpSelected && smartCrossSellOffer && (
+                              <a href={verifiedCrossSellUrl} target="_blank" rel="noopener noreferrer" className="w-full justify-center px-6 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-black uppercase tracking-widest text-[10.5px] shadow-lg transition-all hover:scale-105 flex items-center gap-2">
+                                <Sparkles size={15} /> DOWNLOAD VIP +$99 ADD-ON ({smartCrossSellOffer.shortTitle})
+                              </a>
+                            )}
+                            {issuedCertificate && (
+                              <button
+                                type="button"
+                                onClick={() => generateIPClearanceCertificatePdf(issuedCertificate, { isSpecimen: false })}
+                                className="w-full justify-center px-6 py-3.5 bg-[#0B111E] hover:bg-slate-800 text-[#F3E5AB] border-2 border-[#C5A059] rounded-xl font-black uppercase tracking-widest text-[10.5px] shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                              >
+                                <ShieldCheck size={15} className="text-emerald-400" />
+                                DOWNLOAD IP-SAFE CLEARANCE CERTIFICATE ({issuedCertificate.certificateId})
+                              </button>
+                            )}
+                            <a href={resolvedLicensePdf} download target="_blank" rel="noopener noreferrer" className="w-full justify-center px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 rounded-xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center gap-2">
+                              <FileText size={14} /> DOWNLOAD {isBuyoutLicense ? 'EXCLUSIVE BUYOUT' : isEnterpriseLicense ? 'ENTERPRISE' : 'STANDARD'} EULA PDF
                             </a>
                           </div>
                         </motion.div>
@@ -566,6 +769,11 @@ const V8SecureCheckout = ({
                           <label className="text-[10px] font-black uppercase tracking-widest text-slate-700">Last Name</label>
                           <input type="text" value={lastName} onChange={e => setLastName(e.target.value)} required className="bg-slate-50 border border-slate-300 text-slate-900 p-3 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-semibold" />
                         </div>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-700">Company / Agency Name (For Certificate)</label>
+                        <input type="text" value={companyField} onChange={e => setCompanyField(e.target.value)} placeholder="Optional for individuals, recommended for B2B" className="bg-slate-50 border border-slate-300 text-slate-900 p-3 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10 transition-all font-semibold" />
                       </div>
 
                       <div className="flex flex-col gap-1.5">

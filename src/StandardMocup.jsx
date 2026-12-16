@@ -32,6 +32,13 @@ import V10CustomMixVaultDrawer, {
   MAX_MIX_SCENES,
   MIX_PRICE_STANDARD
 } from './dodatno/V10CustomMixVaultDrawer';
+import V10CorporateQuoteGuideModal from './dodatno/V10CorporateQuoteGuideModal';
+import V10IPClearancePreviewModal from './dodatno/V10IPClearancePreviewModal';
+import {
+  EXCLUSIVE_BUYOUT_PRICE,
+  subscribeRetiredAssetIds,
+  isAssetRetired
+} from './dodatno/V10B2BConversionEngine';
 import {
   toFastWebp,
   FullScreenLightbox,
@@ -244,7 +251,14 @@ export default function StandardMocup() {
   // Aktivira blokadu desnog klika, prevlačenja i preuzimanja slika za sve koji nisu Admin
   useV10AntiTheftShield(isAdmin);
 
-  const [checkoutData, setCheckoutData] = useState({ isOpen: false, id: '', name: '', price: 0, desc: '', previewUrl: '' });
+  const [checkoutData, setCheckoutData] = useState({ isOpen: false, id: '', name: '', price: 0, desc: '', previewUrl: '', licenseTier: 'standard' });
+  const [retiredAssetIds, setRetiredAssetIds] = useState(() => new Set());
+  const [selectedMockupTiers, setSelectedMockupTiers] = useState({});
+
+  useEffect(() => {
+    const unsub = subscribeRetiredAssetIds(setRetiredAssetIds);
+    return () => unsub();
+  }, []);
   const [loginRequiredData, setLoginRequiredData] = useState({ isOpen: false, paket: null, name: '', price: 0, customPriceOverride: null });
   const [liveTesterPaket, setLiveTesterPaket] = useState(null);
 
@@ -480,13 +494,29 @@ export default function StandardMocup() {
     } catch (error) { console.error(error); }
   };
 
-  const otvoriCheckoutIliPaddle = async (user, paket, customPriceOverride = null) => {
+  const otvoriCheckoutIliPaddle = async (user, paket, customPriceOverride = null, licenseTier = 'standard') => {
     if (!user || !paket) return;
-    const fullName = paket.volume ? `${paket.nazivEn} - ${paket.volume}` : paket.nazivEn;
-    const finalPrice = customPriceOverride !== null ? getGlobalCena(customPriceOverride) : getGlobalCena(paket.cena);
+    const isBuyout = licenseTier === 'buyout';
+    const isEnt = licenseTier === 'enterprise' || isBuyout;
+    const baseStd = getGlobalCena(paket.cena);
+    const entPrice = (Math.round(parseFloat(baseStd || 199) * 1.85) || 349).toFixed(2);
+    const fullNameBase = paket.volume ? `${paket.nazivEn} - ${paket.volume}` : paket.nazivEn;
+    const fullName = isBuyout
+      ? `${fullNameBase} — [EXCLUSIVE MARKET BUYOUT — RETIRED FROM STORE]`
+      : isEnt
+      ? `${fullNameBase} — [GLOBAL ENTERPRISE LICENSE]`
+      : fullNameBase;
+    const finalPrice =
+      customPriceOverride !== null
+        ? getGlobalCena(customPriceOverride)
+        : isBuyout
+        ? EXCLUSIVE_BUYOUT_PRICE
+        : isEnt
+        ? entPrice
+        : baseStd;
 
     await snimiKupcaUPayoneerBazu(user, paket, finalPrice);
-    if (!customPriceOverride && paket.paddleLink && paket.paddleLink.trim() !== '') {
+    if (!customPriceOverride && !isBuyout && paket.paddleLink && paket.paddleLink.trim() !== '') {
       window.location.href = paket.paddleLink;
       return;
     }
@@ -496,30 +526,48 @@ export default function StandardMocup() {
       id: paket.id,
       name: fullName,
       price: finalPrice,
-      desc: 'Full Commercial License & IP-Safe Cleanup',
-      previewUrl: paket.previewUrl || '/v8-secure-blue.webp'
+      licenseTier,
+      desc: isBuyout
+        ? 'Full Exclusive Commercial Buyout — Retires Asset From Public Store'
+        : isEnt
+        ? 'Global Enterprise Unlimited Commercial License'
+        : 'Full Commercial License & IP-Safe Cleanup',
+      previewUrl: paket.previewUrl || '/v8-secure-blue.webp',
+      preselectedCrossSell: Boolean(paket.preselectedCrossSell),
+      crossSellOfferOverride: paket.crossSellOfferOverride || null,
+      quoteCode: paket.mixCode || '',
+      quoteItems: paket.scenes || []
     });
   };
 
-  const prijavaIKupovina = async (paket, _licTier = 'standard', customPriceOverride = null) => {
+  const prijavaIKupovina = async (paket, licTier = 'standard', customPriceOverride = null) => {
     if (paket.isFree || paket.cena === '0.00' || parseFloat(paket.cena) === 0) {
       trackV8Action('free_asset_download', { asset_name: paket.nazivEn });
       v8Toast.success('🚀 ACCESS GRANTED: Downloading Free V8 Asset...');
       await otvoriSiguranDownload(paket);
       return;
     }
-    if (kupljeniPaketiIds.includes(paket.id)) {
+    if (kupljeniPaketiIds.includes(paket.id) && licTier !== 'buyout') {
       trackV8Action('owned_asset_download', { asset_name: paket.nazivEn });
       v8Toast.success('🚀 DOWNLOADING PURCHASED ASSET...');
       await otvoriSiguranDownload(paket);
       return;
     }
+    const baseStd = getGlobalCena(paket.cena);
+    const entPrice = (Math.round(parseFloat(baseStd || 199) * 1.85) || 349).toFixed(2);
     const fullName = paket.volume ? `${paket.nazivEn} - ${paket.volume}` : paket.nazivEn;
-    const finalPrice = customPriceOverride !== null ? getGlobalCena(customPriceOverride) : getGlobalCena(paket.cena);
+    const finalPrice =
+      customPriceOverride !== null
+        ? getGlobalCena(customPriceOverride)
+        : licTier === 'buyout'
+        ? EXCLUSIVE_BUYOUT_PRICE
+        : licTier === 'enterprise'
+        ? entPrice
+        : baseStd;
     const userNow = currentUser || auth.currentUser;
-    trackV8Action('checkout_initiated', { event_category: 'B2B_Sales', item_name: fullName, value: Number(finalPrice), currency: 'USD' });
-    if (userNow) { await otvoriCheckoutIliPaddle(userNow, paket, customPriceOverride); return; }
-    setLoginRequiredData({ isOpen: true, paket, name: fullName, price: finalPrice, customPriceOverride });
+    trackV8Action('checkout_initiated', { event_category: 'B2B_Sales', item_name: fullName, license_tier: licTier, value: Number(finalPrice), currency: 'USD' });
+    if (userNow) { await otvoriCheckoutIliPaddle(userNow, paket, customPriceOverride, licTier); return; }
+    setLoginRequiredData({ isOpen: true, paket, name: fullName, price: finalPrice, customPriceOverride, licenseTier: licTier });
   };
 
   const pokreniBespoke950Narudzbinu = async () => {
@@ -798,6 +846,19 @@ export default function StandardMocup() {
       <>
         {paketiZaRender.map((paket) => {
           const isOwned = kupljeniPaketiIds?.includes(paket.id) || paket.isFree || parseFloat(paket.cena) === 0;
+          const isRetired = isAssetRetired(paket, retiredAssetIds);
+          const isFreeMockup = paket.isFree || parseFloat(paket.cena) === 0;
+          const activeMockupTier = selectedMockupTiers[paket.id] || 'standard';
+          const stdMockupPrice = getGlobalCena(paket.cena);
+          const entMockupPrice = (Math.round(parseFloat(stdMockupPrice || 199) * 1.85) || 349).toFixed(2);
+          const displayedMockupPrice =
+            isFreeMockup
+              ? '0.00'
+              : activeMockupTier === 'buyout'
+              ? EXCLUSIVE_BUYOUT_PRICE
+              : activeMockupTier === 'enterprise'
+              ? entMockupPrice
+              : stdMockupPrice;
           const coverMixUid = `mockup_${paket.id}_COVER`;
           const coverMixObj = {
             uid: coverMixUid,
@@ -874,7 +935,15 @@ export default function StandardMocup() {
                     </span>
                   </div>
 
-                  <V10ScenePickButton selected={isSceneInMix(coverMixUid)} onToggle={() => toggleSceneInMix(coverMixObj)} className="absolute bottom-3 left-3" />
+                  {isRetired && (
+                    <div className="absolute inset-0 z-30 bg-[#0B0E14]/72 backdrop-blur-[2px] flex items-center justify-center p-4 pointer-events-none">
+                      <span className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-[#C5A059] text-[#0B0E14] font-black text-[11px] uppercase tracking-[0.18em] shadow-[0_0_35px_rgba(197,160,89,0.75)] flex items-center gap-2 border-2 border-white/60">
+                        <Lock size={14} strokeWidth={2.8} /> EXCLUSIVE BUYOUT — RETIRED FROM MARKET
+                      </span>
+                    </div>
+                  )}
+
+                  <V10ScenePickButton disabled={isRetired} selected={isSceneInMix(coverMixUid)} onToggle={() => toggleSceneInMix(coverMixObj)} className="absolute bottom-3 left-3" />
 
                   <button
                     type="button"
@@ -910,7 +979,7 @@ export default function StandardMocup() {
                           onDragStart={(e) => !isAdmin && e.preventDefault()}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out select-none"
                         />
-                        <V10ScenePickButton compact selected={isSceneInMix(item.meta.uid)} onToggle={() => toggleSceneInMix(item.meta)} className="absolute top-1 left-1" />
+                        <V10ScenePickButton compact disabled={isRetired} selected={isSceneInMix(item.meta.uid)} onToggle={() => toggleSceneInMix(item.meta)} className="absolute top-1 left-1" />
                         <V10AdminDownloadBtn
                           isAdmin={isAdmin}
                           compact
@@ -941,24 +1010,81 @@ export default function StandardMocup() {
                   <span className="text-[9px] md:text-[10px] text-emerald-400 font-black uppercase tracking-widest">INCLUDES FULL COMMERCIAL RIGHTS LICENSE &amp; 100% IP-SAFE METADATA CLEANUP</span>
                 </div>
 
-                <p className="text-[10px] md:text-[11px] text-slate-300 font-bold uppercase tracking-widest mb-8 leading-relaxed whitespace-pre-line">{paket.opisEn}</p>
+                <p className="text-[10px] md:text-[11px] text-slate-300 font-bold uppercase tracking-widest mb-5 leading-relaxed whitespace-pre-line">{paket.opisEn}</p>
+
+                {!isFreeMockup && !isRetired && (
+                  <div className="mb-5 p-3 rounded-2xl bg-[#0B0E14] border border-[#C5A059]/35">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+                      <span className="text-[9.5px] font-black uppercase tracking-wider text-[#F3E5AB]">LICENSE TIER:</span>
+                      <V10IPClearancePreviewModal
+                        productName={paket.nazivEn || 'V10 Commercial Mockup'}
+                        licenseTier={activeMockupTier}
+                        assetIds={[paket.id]}
+                        compact
+                      />
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <button type="button" onClick={() => setSelectedMockupTiers(prev => ({ ...prev, [paket.id]: 'standard' }))} className={`p-2.5 rounded-xl border text-left cursor-pointer ${activeMockupTier === 'standard' ? 'bg-[#182235] border-[#C5A059]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
+                        <div className="text-[10px] font-black uppercase text-white">Standard</div>
+                        <div className="text-xs font-black text-[#F3E5AB]">${stdMockupPrice}</div>
+                      </button>
+                      <button type="button" onClick={() => setSelectedMockupTiers(prev => ({ ...prev, [paket.id]: 'enterprise' }))} className={`p-2.5 rounded-xl border text-left cursor-pointer ${activeMockupTier === 'enterprise' ? 'bg-[#231E15] border-[#F3E5AB]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
+                        <div className="text-[10px] font-black uppercase text-[#F3E5AB]">Enterprise</div>
+                        <div className="text-xs font-black text-[#F3E5AB]">${entMockupPrice}</div>
+                      </button>
+                      <button type="button" onClick={() => setSelectedMockupTiers(prev => ({ ...prev, [paket.id]: 'buyout' }))} className={`p-2.5 rounded-xl border text-left cursor-pointer ${activeMockupTier === 'buyout' ? 'bg-[#3A280A] border-amber-300' : 'bg-[#151109] border-amber-500/40'}`}>
+                        <div className="text-[10px] font-black uppercase text-amber-300">Buyout</div>
+                        <div className="text-xs font-black text-amber-300">$1,290</div>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {isRetired && (
+                  <div className="mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-[#2D210B] via-[#3A2B10] to-[#2D210B] border-2 border-[#C5A059] text-center">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-[#F3E5AB]">
+                      <Lock size={13} className="text-amber-400" /> EXCLUSIVE BUYOUT — RETIRED FROM MARKET
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-end justify-between gap-3 mt-auto pt-6 border-t border-white/10">
                   <div>
-                    <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1"><ShieldCheck size={10} className="text-emerald-400" /> FULL COMMERCIAL RIGHTS</p>
-                    <p className={`text-3xl md:text-4xl font-black ${mainColorClass} drop-shadow-md`}>${getGlobalCena(paket.cena)}</p>
+                    <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1"><ShieldCheck size={10} className="text-emerald-400" /> {isRetired ? 'PERMANENTLY RETIRED' : activeMockupTier === 'buyout' ? 'EXCLUSIVE MARKET BUYOUT' : activeMockupTier === 'enterprise' ? 'GLOBAL ENTERPRISE RIGHTS' : 'FULL COMMERCIAL RIGHTS'}</p>
+                    <p className={`text-3xl md:text-4xl font-black ${mainColorClass} drop-shadow-md`}>{isRetired ? 'RETIRED' : `$${displayedMockupPrice}`}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {!isRetired && !isFreeMockup && (
+                      <V10CorporateQuoteGuideModal
+                        compactButton
+                        paketId={paket.id}
+                        defaultEmail={currentUser?.email || ''}
+                        defaultTier={activeMockupTier}
+                        priceStandard={stdMockupPrice}
+                        priceEnterprise={entMockupPrice}
+                        priceBuyout={EXCLUSIVE_BUYOUT_PRICE}
+                        packageTitleOverride={paket.nazivEn || 'V10 Commercial Mockup'}
+                        previewUrl={paket.previewUrl || '/v8-secure-blue.webp'}
+                        buttonLabel="Quote PDF"
+                        className="py-4"
+                      />
+                    )}
                     <button type="button" onClick={() => setLiveTesterPaket(paket)} className="px-4 py-4 rounded-xl font-black text-[10px] md:text-[11px] uppercase tracking-wider bg-[#121722] hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/50 transition-all flex items-center gap-1.5 cursor-pointer">
                       <Sparkles size={14} /> TEST LOGO
                     </button>
-                    <button
-                      onClick={() => { if (isAdmin || isOwned) otvoriSiguranDownload(paket); else prijavaIKupovina(paket); }}
-                      className={`px-6 py-4 rounded-xl font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all flex items-center gap-2 hover:scale-105 cursor-pointer ${(!isAdmin && isOwned) ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#121722]' : btnBg}`}
-                    >
-                      {(isAdmin || isOwned) ? <><DownloadCloud size={16} /> DOWNLOAD</> : <><Diamond size={16} /> GET ACCESS</>}
-                    </button>
+                    {isRetired && !isAdmin && !isOwned ? (
+                      <button type="button" disabled className="px-5 py-4 rounded-xl font-black text-[11px] uppercase tracking-widest bg-[#1A160E] text-[#C5A059] border border-[#C5A059]/50 cursor-not-allowed flex items-center gap-1.5">
+                        <Lock size={14} /> RETIRED
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => { if (isAdmin || (isOwned && activeMockupTier !== 'buyout')) otvoriSiguranDownload(paket); else prijavaIKupovina(paket, activeMockupTier, null); }}
+                        className={`px-6 py-4 rounded-xl font-black text-[11px] md:text-[13px] uppercase tracking-widest transition-all flex items-center gap-2 hover:scale-105 cursor-pointer ${(!isAdmin && isOwned && activeMockupTier !== 'buyout') ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-[#121722]' : btnBg}`}
+                      >
+                        {(isAdmin || (isOwned && activeMockupTier !== 'buyout')) ? <><DownloadCloud size={16} /> DOWNLOAD</> : activeMockupTier === 'buyout' ? <><Lock size={15} /> BUY EXCLUSIVE ($1,290)</> : <><Diamond size={16} /> GET ACCESS</>}
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -1061,7 +1187,7 @@ export default function StandardMocup() {
           packageName={loginRequiredData.name}
           price={loginRequiredData.price}
           onLoginSuccess={async (user) => {
-            if (loginRequiredData.paket) await otvoriCheckoutIliPaddle(user, loginRequiredData.paket, loginRequiredData.customPriceOverride);
+            if (loginRequiredData.paket) await otvoriCheckoutIliPaddle(user, loginRequiredData.paket, loginRequiredData.customPriceOverride, loginRequiredData.licenseTier || 'standard');
             setLoginRequiredData({ isOpen: false, paket: null, name: '', price: 0, customPriceOverride: null });
           }}
         />
@@ -1071,11 +1197,16 @@ export default function StandardMocup() {
             <V8SecureCheckout
               isOpen={checkoutData.isOpen}
               paketId={checkoutData.id || null}
-              onClose={() => setCheckoutData({ isOpen: false, id: '', name: '', price: 0, desc: '', previewUrl: '' })}
+              onClose={() => setCheckoutData({ isOpen: false, id: '', name: '', price: 0, desc: '', previewUrl: '', licenseTier: 'standard' })}
               productName={checkoutData.name}
               price={checkoutData.price}
+              licenseTier={checkoutData.licenseTier || 'standard'}
               projectImage={checkoutData.previewUrl || '/v8-secure-blue.webp'}
-              availableTiers={[{ id: checkoutData.id || 'single_mockup', name: checkoutData.name, desc: checkoutData.desc || 'Full Commercial License & IP-Safe Cleanup', price: checkoutData.price, isMonthly: false }]}
+              preselectedCrossSell={checkoutData.preselectedCrossSell}
+              crossSellOfferOverride={checkoutData.crossSellOfferOverride}
+              quoteCode={checkoutData.quoteCode}
+              quoteItems={checkoutData.quoteItems}
+              sourceCollection="v8_standard_mockups"
             />
           )}
         </AnimatePresence>

@@ -2,7 +2,7 @@
 // START OF FILE: src/App.jsx
 // ============================================================================
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import { Globe, Award, ChevronDown, Layers, Image as ImageIcon, Zap, Settings, ShieldAlert, Lock, LogOut, User, Video, MonitorPlay, CheckCircle, ChevronUp, Bitcoin, CreditCard, DollarSign, X, Palette } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -124,6 +124,7 @@ import UniqueKeywords, { HIDDEN_UNIQUE_VAULT_ROUTE } from './hide/UniqueKeywords
 
 
 import V10ClientPitchPage from './dodatno/V10ClientPitchPage';
+import V10QuoteReloadHandler from './dodatno/V10QuoteReloadHandler';
 
 //VIDEO
 import V10MotionAdStudio from './video/V10MotionAdStudio';
@@ -571,17 +572,31 @@ function AppContent({ appsData, refreshData }) {
   const normalizeCheckoutArgs = useCallback((productOrObj, price, zipLink = '', paketId = null) => {
     if (productOrObj && typeof productOrObj === 'object') {
       return {
-        name: productOrObj.name || productOrObj.title || 'V10 Package',
+        name: productOrObj.name || productOrObj.productName || productOrObj.title || 'V10 Package',
         price: productOrObj.price ?? price ?? '',
         zipLink: productOrObj.zipLink || zipLink || '',
-        paketId: productOrObj.paketId || productOrObj.id || paketId || null
+        paketId: productOrObj.paketId || productOrObj.id || paketId || null,
+        licenseTier: productOrObj.licenseTier || null,
+        preselectedCrossSell: Boolean(productOrObj.preselectedCrossSell),
+        crossSellOfferOverride: productOrObj.crossSellOfferOverride || null,
+        quoteCode: productOrObj.quoteCode || '',
+        buyerCompany: productOrObj.buyerCompany || '',
+        quoteItems: productOrObj.quoteItems || [],
+        projectImage: productOrObj.projectImage || '/v8-secure-blue.webp'
       };
     }
     return {
       name: productOrObj || 'V10 Package',
       price: price ?? '',
       zipLink: zipLink || '',
-      paketId: paketId || null
+      paketId: paketId || null,
+      licenseTier: null,
+      preselectedCrossSell: false,
+      crossSellOfferOverride: null,
+      quoteCode: '',
+      buyerCompany: '',
+      quoteItems: [],
+      projectImage: '/v8-secure-blue.webp'
     };
   }, []);
 
@@ -715,8 +730,9 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/raw-reality" element={<V8PageWrapper><V8RawRealityEngine /></V8PageWrapper>} />
               <Route path="/saas-protocol" element={<V8PageWrapper><SaaSProtocolPage openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
               
-              {/* OBE PUTANJE ZA MOCKUPE (stara navigacija + novi Google SEO linkovi) */}
-              <Route path="/standard-mocup" element={<V8PageWrapper><StandardMocup /></V8PageWrapper>} />
+              {/* SAFETY REDIRECT ZA STARI TYPO + GLAVNA GOOGLE SEO PUTANJA ZA MOCKUPE */}
+              <Route path="/standard-mocup" element={<Navigate to="/standard-mockup" replace />} />
+              <Route path="/standard-mocup/*" element={<Navigate to="/standard-mockup" replace />} />
               <Route path="/standard-mockup" element={<V8PageWrapper><StandardMocup /></V8PageWrapper>} />
               
               <Route path="/seedance" element={<V8PageWrapper><CinematikPromptEngine initialEngine="SEEDANCE 2.0" openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
@@ -854,14 +870,10 @@ function AppContent({ appsData, refreshData }) {
           packageName={loginRequiredData.name}
           price={loginRequiredData.price}
           onLoginSuccess={() => {
-            openSecureCheckout(
-              loginRequiredData.name,
-              loginRequiredData.price,
-              loginRequiredData.zipLink,
-              loginRequiredData.paketId
-            );
+            openSecureCheckout(loginRequiredData);
           }}
         />
+        <V10QuoteReloadHandler onOpenCheckout={handleOpenCheckout} />
         <AnimatePresence>
           {checkoutData.isOpen && (
             <V8SecureCheckout 
@@ -870,6 +882,13 @@ function AppContent({ appsData, refreshData }) {
               productName={checkoutData.name} 
               price={checkoutData.price} 
               zipLink={checkoutData.zipLink}
+              licenseTier={checkoutData.licenseTier}
+              preselectedCrossSell={checkoutData.preselectedCrossSell}
+              crossSellOfferOverride={checkoutData.crossSellOfferOverride}
+              quoteCode={checkoutData.quoteCode}
+              buyerCompany={checkoutData.buyerCompany}
+              quoteItems={checkoutData.quoteItems}
+              projectImage={checkoutData.projectImage}
               onClose={handleCloseCheckout} 
             />
           )}

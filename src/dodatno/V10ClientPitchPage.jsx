@@ -22,12 +22,18 @@ import V8SecureCheckout from '../V8SecureCheckout';
 import LoginRequiredModal from '../LoginRequiredModal';
 import { FullScreenLightbox, toFastWebp } from './V10StockSharedUI';
 import V10CorporateQuoteGuideModal from './V10CorporateQuoteGuideModal';
+import V10IPClearancePreviewModal from './V10IPClearancePreviewModal';
 import {
   useV10CustomMixVault,
   MIX_PRICE_STANDARD,
   MIX_PRICE_ENTERPRISE,
+  MIX_PRICE_BUYOUT,
   MAX_MIX_SCENES
 } from './V10CustomMixVaultDrawer';
+import {
+  VIP_CROSS_SELL_PRICE,
+  resolveSmartCrossSellOffer
+} from './V10B2BConversionEngine';
 
 const VENDOR_WHATSAPP_NUMBER = '38164820496';
 
@@ -42,6 +48,7 @@ export default function V10ClientPitchPage() {
   const [currentUser, setCurrentUser] = useState(null);
 
   const [licenseTier, setLicenseTier] = useState('standard');
+  const [crossSellSelected, setCrossSellSelected] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [lightboxState, setLightboxState] = useState({ isOpen: false, currentIndex: 0 });
 
@@ -136,8 +143,22 @@ export default function V10ClientPitchPage() {
   const sceneUrls = scenes.map((s) => s.imageUrl).filter(Boolean);
   const priceStd = pitchData.priceStandard || MIX_PRICE_STANDARD;
   const priceEnt = pitchData.priceEnterprise || MIX_PRICE_ENTERPRISE;
-  const activePrice = licenseTier === 'enterprise' ? priceEnt : priceStd;
-  const licLabel = licenseTier === 'enterprise' ? 'GLOBAL ENTERPRISE LICENSE' : 'STANDARD COMMERCIAL LICENSE';
+  const priceBuyout = pitchData.priceBuyout || MIX_PRICE_BUYOUT;
+  const baseActivePrice =
+    licenseTier === 'buyout' ? priceBuyout : licenseTier === 'enterprise' ? priceEnt : priceStd;
+  const smartCrossSell = resolveSmartCrossSellOffer({
+    scenes,
+    productName: pitchData.projectTitle || 'Approved Campaign Pitch'
+  });
+  const activePrice = (
+    Number(baseActivePrice) + (crossSellSelected && smartCrossSell ? Number(smartCrossSell.price || VIP_CROSS_SELL_PRICE) : 0)
+  ).toFixed(2);
+  const licLabel =
+    licenseTier === 'buyout'
+      ? 'EXCLUSIVE MARKET BUYOUT — RETIRED FROM STORE'
+      : licenseTier === 'enterprise'
+      ? 'GLOBAL ENTERPRISE LICENSE'
+      : 'STANDARD COMMERCIAL LICENSE';
 
   const fullOrderTitle = `APPROVED PITCH [${pitchData.mixCode || pitchId.toUpperCase()}] — ${pitchData.projectTitle || 'Custom Vault'} (${scenes.length} Scenes) [${licLabel}]`;
 
@@ -164,9 +185,12 @@ export default function V10ClientPitchPage() {
       isOpen: true,
       paketId: `v10_pitch_${pitchId}`,
       name: fullOrderTitle,
-      price: activePrice,
+      price: baseActivePrice,
       licenseTier,
-      previewUrl: scenes[0]?.imageUrl || '/v8-secure-blue.webp'
+      previewUrl: scenes[0]?.imageUrl || '/v8-secure-blue.webp',
+      preselectedCrossSell: crossSellSelected,
+      crossSellOfferOverride: smartCrossSell,
+      quoteItems: scenes
     });
   };
 
@@ -367,21 +391,38 @@ export default function V10ClientPitchPage() {
             </p>
           </div>
 
-          {/* 🔥 KORAK 1 I NA PITCH TABLI: KLIJENT MOŽE SAM SEBI DA SKINE PRO-FORMA PREDRAČUN I SPECIMEN UGOVOR 🔥 */}
           <V10CorporateQuoteGuideModal
             scenes={scenes}
             mixCode={pitchData.mixCode || pitchId.toUpperCase()}
+            isMix={true}
             defaultEmail={currentUser?.email || pitchData.creatorEmail || ''}
+            defaultTier={licenseTier}
             priceStandard={priceStd}
             priceEnterprise={priceEnt}
+            priceBuyout={priceBuyout}
+            crossSellOffer={smartCrossSell}
+            crossSellSelected={crossSellSelected}
             packageTitleOverride={`${pitchData.projectTitle || 'Approved Campaign Pitch'} (${scenes.length} Master 150MP Scenes) [${pitchData.mixCode || pitchId.toUpperCase()}]`}
+            buttonLabel="Download Official B2B Quote (PDF)"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-black uppercase tracking-widest text-[#F3E5AB]">
+              Select Commercial License Tier:
+            </span>
+            <V10IPClearancePreviewModal
+              productName={pitchData.projectTitle || 'Approved Campaign Pitch'}
+              licenseTier={licenseTier}
+              assetIds={scenes.map((s) => s.uid || s.paketId).filter(Boolean)}
+              compact
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <button
               type="button"
               onClick={() => setLicenseTier('standard')}
-              className={`p-5 rounded-2xl border text-left transition cursor-pointer ${
+              className={`p-5 rounded-2xl border-2 text-left transition cursor-pointer ${
                 licenseTier === 'standard'
                   ? 'bg-[#182235] border-[#C5A059] shadow-[0_0_25px_rgba(197,160,89,0.22)]'
                   : 'bg-[#0B0E14] border-white/10 opacity-80 hover:opacity-100'
@@ -389,7 +430,7 @@ export default function V10ClientPitchPage() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs sm:text-sm font-black uppercase text-white flex items-center gap-1.5">
-                  <Diamond size={15} className="text-[#C5A059]" /> Standard Commercial License
+                  <Diamond size={15} className="text-[#C5A059]" /> Standard Commercial
                 </span>
                 <span className="text-xl font-black text-[#F3E5AB]">${priceStd}</span>
               </div>
@@ -401,7 +442,7 @@ export default function V10ClientPitchPage() {
             <button
               type="button"
               onClick={() => setLicenseTier('enterprise')}
-              className={`p-5 rounded-2xl border text-left transition cursor-pointer ${
+              className={`p-5 rounded-2xl border-2 text-left transition cursor-pointer ${
                 licenseTier === 'enterprise'
                   ? 'bg-gradient-to-br from-[#231E15] to-[#171E2E] border-[#F3E5AB] shadow-[0_0_25px_rgba(197,160,89,0.3)]'
                   : 'bg-[#0B0E14] border-white/10 opacity-80 hover:opacity-100'
@@ -409,7 +450,7 @@ export default function V10ClientPitchPage() {
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs sm:text-sm font-black uppercase text-[#F3E5AB] flex items-center gap-1.5">
-                  <Crown size={15} className="text-[#C5A059]" /> Global Enterprise License
+                  <Crown size={15} className="text-[#C5A059]" /> Global Enterprise
                 </span>
                 <span className="text-xl font-black text-[#F3E5AB]">${priceEnt}</span>
               </div>
@@ -417,7 +458,58 @@ export default function V10ClientPitchPage() {
                 Unlimited Worldwide Print, City OOH Billboards, Packaging, Broadcast TV &amp; Multi-Client Agency Rights.
               </p>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setLicenseTier('buyout')}
+              className={`p-5 rounded-2xl border-2 text-left transition cursor-pointer ${
+                licenseTier === 'buyout'
+                  ? 'bg-gradient-to-br from-[#3A280A] via-[#261A09] to-[#141008] border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.38)]'
+                  : 'bg-[#120F09] border-amber-500/40 hover:border-amber-300'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs sm:text-sm font-black uppercase text-amber-300 flex items-center gap-1.5">
+                  <ShieldCheck size={15} className="text-amber-400" /> Exclusive Buyout
+                </span>
+                <span className="text-xl font-black text-amber-300">$1,290</span>
+              </div>
+              <p className="text-xs text-amber-100/90 mt-1.5 font-semibold">
+                Full Exclusive Commercial Buyout — Immediately Retires Asset/Bundle From Public Store.
+              </p>
+            </button>
           </div>
+
+          {smartCrossSell && (
+            <label
+              className={`block p-4 rounded-2xl border-2 cursor-pointer transition ${
+                crossSellSelected
+                  ? 'bg-emerald-950/50 border-emerald-400'
+                  : 'bg-[#0B0E14] border-dashed border-amber-400/70 hover:border-emerald-400'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={crossSellSelected}
+                  onChange={(e) => setCrossSellSelected(e.target.checked)}
+                  className="mt-1 w-4 h-4 accent-emerald-400 cursor-pointer shrink-0"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-[#F3E5AB]">
+                      {smartCrossSell.badge}
+                    </span>
+                    <span className="text-xs font-black text-emerald-300">
+                      +${VIP_CROSS_SELL_PRICE} <span className="line-through text-slate-400 text-[10px]">${smartCrossSell.regularPrice}</span>
+                    </span>
+                  </div>
+                  <div className="text-xs sm:text-sm font-black text-white mt-0.5">{smartCrossSell.title}</div>
+                  <p className="text-[11px] text-slate-300 mt-0.5">{smartCrossSell.description}</p>
+                </div>
+              </div>
+            </label>
+          )}
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-white/10">
             <button
@@ -471,6 +563,9 @@ export default function V10ClientPitchPage() {
             price={checkoutData.price}
             licenseTier={checkoutData.licenseTier}
             projectImage={checkoutData.previewUrl}
+            preselectedCrossSell={checkoutData.preselectedCrossSell}
+            crossSellOfferOverride={checkoutData.crossSellOfferOverride}
+            quoteItems={checkoutData.quoteItems}
             onClose={() => setCheckoutData((prev) => ({ ...prev, isOpen: false }))}
           />
         )}

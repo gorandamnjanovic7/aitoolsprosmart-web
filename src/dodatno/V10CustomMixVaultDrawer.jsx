@@ -1,23 +1,31 @@
 // ============================================================================
 // FAJL: src/dodatno/V10CustomMixVaultDrawer.jsx
-// NAMENA: "Build Your Custom 20-Scene Vault ($349 / $590)" + B2B Client Pitch Link
-//         + Samostalni B2B Pro-Forma Quote & Specimen Studio sa vodičem za kupce
+// NAMENA: "Build Your Custom 20-Scene Vault ($349 / $590 / $1,290 Exclusive Buyout)"
+//         + B2B Pro-Forma Quote PDF (V10-MIX-XXXX) + Smart +$99 VIP Cross-Sell
+//         + Pre-Purchase Specimen IP-Safe Certificate + B2B Client Pitch Link
 // ============================================================================
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Plus, Check, Layers, X, Trash2, Crown, Diamond, MessageCircle,
-  Mail, Copy, ChevronUp, Sparkles, ShieldCheck, Share2, ExternalLink
+  Mail, Copy, ChevronUp, Sparkles, ShieldCheck, Share2, ExternalLink, Lock
 } from 'lucide-react';
 import { db } from '../firebase';
 import { collection, addDoc, setDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { v8Toast } from '../v8Utils';
 import { trackV8Action } from '../utils/analytics';
 import V10CorporateQuoteGuideModal from './V10CorporateQuoteGuideModal';
+import V10IPClearancePreviewModal from './V10IPClearancePreviewModal';
+import {
+  EXCLUSIVE_BUYOUT_PRICE,
+  VIP_CROSS_SELL_PRICE,
+  resolveSmartCrossSellOffer
+} from './V10B2BConversionEngine';
 
 export const MAX_MIX_SCENES = 20;
 export const MIX_PRICE_STANDARD = '349.00';
 export const MIX_PRICE_ENTERPRISE = '590.00';
+export const MIX_PRICE_BUYOUT = EXCLUSIVE_BUYOUT_PRICE;
 
 const STORAGE_KEY = 'v10_custom_20_mix_vault_v1';
 const SYNC_EVENT = 'v10_custom_mix_vault_sync';
@@ -45,9 +53,6 @@ const writeStoredMixItems = (items) => {
   }
 };
 
-// ============================================================================
-// HOOK ZA DELJENJE ISTE KORPE IZMEĐU /stock, /stock-2, /standard-mockup I /pitch
-// ============================================================================
 export function useV10CustomMixVault() {
   const [mixItems, setMixItems] = useState(() => readStoredMixItems());
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -146,15 +151,14 @@ export function useV10CustomMixVault() {
   };
 }
 
-// ============================================================================
-// DUGME "+ MIX" NA SVAKOJ SLIČICI I GLAVNOJ SLICI PAKETA
-// ============================================================================
 export function V10ScenePickButton({
   selected = false,
   onToggle,
   compact = false,
+  disabled = false,
   className = ''
 }) {
+  if (disabled) return null;
   return (
     <button
       type="button"
@@ -186,9 +190,6 @@ export function V10ScenePickButton({
   );
 }
 
-// ============================================================================
-// INFO BANER ZA VRH STRANICE (OBJAŠNJAVA KLIJENTU MIX & MATCH ZA $349)
-// ============================================================================
 export function V10CustomMixPromoStrip({ mixCount = 0, onOpenDrawer }) {
   return (
     <div className="w-full max-w-[1200px] mx-auto mb-10 rounded-2xl bg-gradient-to-r from-[#0f1726] via-[#172338] to-[#0f1726] border border-[#C5A059]/50 p-4 sm:p-5 shadow-[0_15px_40px_rgba(0,0,0,0.5)] flex flex-col md:flex-row items-center justify-between gap-4">
@@ -198,13 +199,13 @@ export function V10CustomMixPromoStrip({ mixCount = 0, onOpenDrawer }) {
         </div>
         <div>
           <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#F3E5AB]">
-            <Sparkles size={12} className="text-[#C5A059]" /> B2B Mix &amp; Match + Shareable Client Pitch Deck + Pro-Forma Quote
+            <Sparkles size={12} className="text-[#C5A059]" /> B2B Mix &amp; Match • $1,290 Exclusive Buyout • Official Pro-Forma PDF Quotes
           </div>
           <h3 className="text-sm sm:text-base font-black uppercase tracking-wide text-white mt-0.5">
-            Build a Custom 20-Scene 150MP Vault (${MIX_PRICE_STANDARD}), Share a Pitch Link, or Download a B2B Quote PDF
+            Build a Custom 20-Scene 150MP Vault (${MIX_PRICE_STANDARD}), Retire Exclusively ($1,290), or Download a B2B Quote PDF
           </h3>
           <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5">
-            Click <strong className="text-[#F3E5AB]">+ Mix</strong> on any cover or thumbnail to pick up to {MAX_MIX_SCENES} scenes, generate an instant Pro-Forma Invoice for CFO/Legal review, or send a live Pitch Link to your client.
+            Click <strong className="text-[#F3E5AB]">+ Mix</strong> on any cover or thumbnail to pick up to {MAX_MIX_SCENES} scenes, save a 14-day Pro-Forma Quote (<code className="text-cyan-300">V10-MIX-XXXX</code>), or share a live Pitch Link.
           </p>
         </div>
       </div>
@@ -221,9 +222,6 @@ export function V10CustomMixPromoStrip({ mixCount = 0, onOpenDrawer }) {
   );
 }
 
-// ============================================================================
-// PLUTAJUĆA FIOKA + MODAL SA PITCH LINKOM + B2B PRO-FORMA QUOTE STUDIJOM
-// ============================================================================
 export default function V10CustomMixVaultDrawer({
   mixItems = [],
   isOpen = false,
@@ -235,12 +233,12 @@ export default function V10CustomMixVaultDrawer({
   onCheckoutCustomMix
 }) {
   const [licenseTier, setLicenseTier] = useState('standard');
+  const [crossSellSelected, setCrossSellSelected] = useState(false);
   const [clientEmail, setClientEmail] = useState(currentUserEmail || '');
   const [clientNotes, setClientNotes] = useState('');
   const [copied, setCopied] = useState(false);
   const [isSavingOrder, setIsSavingOrder] = useState(false);
 
-  // State za "Client Pitch Deck / Moodboard Link"
   const [showPitchPanel, setShowPitchPanel] = useState(false);
   const [pitchProjectName, setPitchProjectName] = useState('');
   const [pitchAgencyName, setPitchAgencyName] = useState('');
@@ -255,7 +253,25 @@ export default function V10CustomMixVaultDrawer({
   }, [currentUserEmail, clientEmail]);
 
   const count = mixItems.length;
-  const activePrice = licenseTier === 'enterprise' ? MIX_PRICE_ENTERPRISE : MIX_PRICE_STANDARD;
+  const basePrice =
+    licenseTier === 'buyout'
+      ? MIX_PRICE_BUYOUT
+      : licenseTier === 'enterprise'
+      ? MIX_PRICE_ENTERPRISE
+      : MIX_PRICE_STANDARD;
+
+  const smartCrossSell = useMemo(
+    () =>
+      resolveSmartCrossSellOffer({
+        scenes: mixItems,
+        productName: `Custom ${count}-Scene 150MP Mix Vault`
+      }),
+    [mixItems, count]
+  );
+
+  const activeTotalNum =
+    Number(basePrice) + (crossSellSelected && smartCrossSell ? Number(smartCrossSell.price || VIP_CROSS_SELL_PRICE) : 0);
+  const activePrice = activeTotalNum.toFixed(2);
   const progressPct = Math.min(100, Math.round((count / MAX_MIX_SCENES) * 100));
 
   const mixCode = useMemo(() => {
@@ -272,7 +288,9 @@ export default function V10CustomMixVaultDrawer({
 
   const buildMixManifestText = () => {
     const licName =
-      licenseTier === 'enterprise'
+      licenseTier === 'buyout'
+        ? `EXCLUSIVE MARKET BUYOUT — RETIRED FROM STORE ($${MIX_PRICE_BUYOUT})`
+        : licenseTier === 'enterprise'
         ? `GLOBAL ENTERPRISE LICENSE ($${MIX_PRICE_ENTERPRISE})`
         : `STANDARD COMMERCIAL LICENSE ($${MIX_PRICE_STANDARD})`;
 
@@ -281,6 +299,10 @@ export default function V10CustomMixVaultDrawer({
       `====================================================`,
       `• Selected Scenes: ${count} / ${MAX_MIX_SCENES} (150MP Master + 4K UHD + WebP)`,
       `• License Tier: ${licName}`,
+      crossSellSelected && smartCrossSell
+        ? `• VIP Bundle Add-On (+$${VIP_CROSS_SELL_PRICE}): ${smartCrossSell.title}`
+        : null,
+      `• Total USD: $${activePrice}`,
       clientEmail.trim() ? `• Client Email: ${clientEmail.trim()}` : null,
       clientNotes.trim() ? `• Agency Notes: ${clientNotes.trim()}` : null,
       `----------------------------------------------------`,
@@ -307,6 +329,8 @@ export default function V10CustomMixVaultDrawer({
         email: (clientEmail || currentUserEmail || 'pending_checkout_client').trim().toLowerCase(),
         notes: clientNotes.trim(),
         licenseTier,
+        basePrice,
+        crossSellOffer: crossSellSelected && smartCrossSell ? smartCrossSell : null,
         price: activePrice,
         sceneCount: count,
         scenes: mixItems.map((item, idx) => ({
@@ -346,6 +370,7 @@ export default function V10CustomMixVaultDrawer({
         recommendedLicense: licenseTier,
         priceStandard: MIX_PRICE_STANDARD,
         priceEnterprise: MIX_PRICE_ENTERPRISE,
+        priceBuyout: MIX_PRICE_BUYOUT,
         sceneCount: count,
         scenes: mixItems.map((item, idx) => ({
           order: idx + 1,
@@ -406,19 +431,26 @@ export default function V10CustomMixVaultDrawer({
       .map((x) => `${x.paketTitle?.slice(0, 18) || 'Pkg'}[${x.slotLabel}]`)
       .join(', ');
 
+    const buyoutSuffix = licenseTier === 'buyout' ? ' — [EXCLUSIVE MARKET BUYOUT — RETIRED]' : '';
     const customPaketPayload = {
       id: `v10_custom_mix_${mixCode.toLowerCase()}`,
-      nazivEn: `CUSTOM ${count}-SCENE 150MP MIX VAULT [${mixCode}]`,
+      nazivEn: `CUSTOM ${count}-SCENE 150MP MIX VAULT [${mixCode}]${buyoutSuffix}`,
       volume: `${count}/${MAX_MIX_SCENES} HAND-PICKED SCENES (${compactSceneSummary}${count > 6 ? '...' : ''})`,
-      cena: activePrice,
+      cena: basePrice,
       cenaEnterprise: MIX_PRICE_ENTERPRISE,
+      cenaBuyout: MIX_PRICE_BUYOUT,
       previewUrl: mixItems[0]?.imageUrl || '/v8-secure-blue.webp',
-      isFree: false
+      isFree: false,
+      mixCode,
+      scenes: mixItems,
+      preselectedCrossSell: crossSellSelected,
+      crossSellOfferOverride: smartCrossSell
     };
 
     if (onClose) onClose();
     if (onCheckoutCustomMix) {
-      onCheckoutCustomMix(customPaketPayload, licenseTier, activePrice);
+      // Pass basePrice so V8SecureCheckout cleanly applies the preselected +$99 cross-sell without double-counting
+      onCheckoutCustomMix(customPaketPayload, licenseTier, basePrice);
     }
   };
 
@@ -539,7 +571,7 @@ export default function V10CustomMixVaultDrawer({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
+            <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5">
               {count === 0 ? (
                 <div className="text-center py-14 bg-[#0b0f17] rounded-2xl border border-dashed border-white/15 p-6">
                   <Layers className="w-12 h-12 text-[#C5A059] mx-auto mb-3" />
@@ -555,7 +587,7 @@ export default function V10CustomMixVaultDrawer({
                 </div>
               ) : (
                 <>
-                  {/* SAFIRNO-PLAVI GENERATOR "CLIENT PITCH DECK / MOODBOARD LINK" */}
+                  {/* CLIENT PITCH DECK / MOODBOARD LINK */}
                   <div className="rounded-2xl bg-gradient-to-r from-[#0C1B36] via-[#0F2447] to-[#0C1B36] border-2 border-sky-400/55 p-4 sm:p-5 shadow-[0_12px_35px_rgba(0,0,0,0.5)]">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
@@ -647,14 +679,6 @@ export default function V10CustomMixVaultDrawer({
                               >
                                 <ExternalLink size={12} /> Open Board
                               </a>
-                              <a
-                                href={`https://wa.me/?text=${encodeURIComponent(`Hi! Here is our curated 150MP visual moodboard for "${pitchProjectName || 'our campaign'}": ${generatedPitchUrl}`)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="px-3 py-2 rounded-lg bg-[#162844] hover:bg-emerald-400 text-emerald-300 hover:text-slate-950 border border-emerald-400/40 font-black text-[10px] uppercase tracking-wider flex items-center gap-1 transition"
-                              >
-                                <MessageCircle size={12} /> Share to Client
-                              </a>
                             </div>
                           </div>
                         )}
@@ -662,7 +686,7 @@ export default function V10CustomMixVaultDrawer({
                     )}
                   </div>
 
-                  {/* MREŽA OD 20 SLOTOVA */}
+                  {/* 20-SCENE GRID */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
                     {Array.from({ length: MAX_MIX_SCENES }).map((_, idx) => {
                       const item = mixItems[idx];
@@ -692,13 +716,20 @@ export default function V10CustomMixVaultDrawer({
                     })}
                   </div>
 
-                  {/* 🔥 KORAK 1: B2B PRO-FORMA QUOTE & SPECIMEN LICENSE STUDIO SA OBJAŠNJENJEM ZA KUPCE 🔥 */}
+                  {/* AUTOMATED B2B PRO-FORMA QUOTE GENERATOR (PDF + SAVED CART CODE V10-MIX-XXXX) */}
                   <V10CorporateQuoteGuideModal
                     scenes={mixItems}
                     mixCode={mixCode}
+                    isMix={true}
                     defaultEmail={clientEmail || currentUserEmail}
+                    defaultTier={licenseTier}
                     priceStandard={MIX_PRICE_STANDARD}
                     priceEnterprise={MIX_PRICE_ENTERPRISE}
+                    priceBuyout={MIX_PRICE_BUYOUT}
+                    crossSellOffer={smartCrossSell}
+                    crossSellSelected={crossSellSelected}
+                    previewUrl={mixItems[0]?.imageUrl || '/v8-secure-blue.webp'}
+                    buttonLabel="Download Official B2B Quote (PDF)"
                   />
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#0b0f17] border border-white/10 rounded-2xl p-4">
@@ -712,23 +743,83 @@ export default function V10CustomMixVaultDrawer({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button type="button" onClick={() => setLicenseTier('standard')} className={`p-4 rounded-2xl border text-left transition cursor-pointer ${licenseTier === 'standard' ? 'bg-[#182235] border-[#C5A059] shadow-[0_0_20px_rgba(197,160,89,0.2)]' : 'bg-[#0b0f17] border-white/10 opacity-75 hover:opacity-100'}`}>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5"><Diamond size={14} className="text-[#C5A059]" /> Standard Commercial Mix</span>
-                        <span className="text-lg font-black text-[#F3E5AB]">${MIX_PRICE_STANDARD}</span>
-                      </div>
-                      <p className="text-[11px] text-slate-300 mt-1">Up to {MAX_MIX_SCENES} scenes in 150MP + 4K + WebP • 1 Client / 1 Project</p>
-                    </button>
+                  {/* 3-TIER LICENSE SELECTOR + IP-SAFE CERTIFICATE SPECIMEN PREVIEW */}
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-black uppercase tracking-widest text-[#F3E5AB]">
+                        Select Commercial License Tier (3 Tiers):
+                      </span>
+                      <V10IPClearancePreviewModal
+                        productName={`Custom ${count}-Scene 150MP Mix Vault [${mixCode}]`}
+                        licenseTier={licenseTier}
+                        assetIds={mixItems.map((x) => x.uid)}
+                        compact
+                      />
+                    </div>
 
-                    <button type="button" onClick={() => setLicenseTier('enterprise')} className={`p-4 rounded-2xl border text-left transition cursor-pointer ${licenseTier === 'enterprise' ? 'bg-gradient-to-br from-[#231E15] to-[#171E2E] border-[#F3E5AB] shadow-[0_0_25px_rgba(197,160,89,0.28)]' : 'bg-[#0b0f17] border-white/10 opacity-75 hover:opacity-100'}`}>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase tracking-wider text-[#F3E5AB] flex items-center gap-1.5"><Crown size={14} className="text-[#C5A059]" /> Global Enterprise Mix</span>
-                        <span className="text-lg font-black text-[#F3E5AB]">${MIX_PRICE_ENTERPRISE}</span>
-                      </div>
-                      <p className="text-[11px] text-slate-200 mt-1">Unlimited Multi-Client Agency Rights • OOH Billboards, Print &amp; TV Broadcast</p>
-                    </button>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <button type="button" onClick={() => setLicenseTier('standard')} className={`p-4 rounded-2xl border-2 text-left transition cursor-pointer ${licenseTier === 'standard' ? 'bg-[#182235] border-[#C5A059] shadow-[0_0_20px_rgba(197,160,89,0.2)]' : 'bg-[#0b0f17] border-white/10 opacity-80 hover:opacity-100'}`}>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5"><Diamond size={14} className="text-[#C5A059]" /> Standard Mix</span>
+                          <span className="text-lg font-black text-[#F3E5AB]">${MIX_PRICE_STANDARD}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-300 mt-1.5">Up to {MAX_MIX_SCENES} scenes in 150MP + 4K + WebP • 1 Client / 1 Project (Print ≤5K)</p>
+                      </button>
+
+                      <button type="button" onClick={() => setLicenseTier('enterprise')} className={`p-4 rounded-2xl border-2 text-left transition cursor-pointer ${licenseTier === 'enterprise' ? 'bg-gradient-to-br from-[#231E15] to-[#171E2E] border-[#F3E5AB] shadow-[0_0_25px_rgba(197,160,89,0.28)]' : 'bg-[#0b0f17] border-white/10 opacity-80 hover:opacity-100'}`}>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-black uppercase tracking-wider text-[#F3E5AB] flex items-center gap-1.5"><Crown size={14} className="text-[#C5A059]" /> Global Enterprise</span>
+                          <span className="text-lg font-black text-[#F3E5AB]">${MIX_PRICE_ENTERPRISE}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-200 mt-1.5">Unlimited Multi-Client Agency Rights • OOH Billboards, Packaging &amp; Broadcast TV</p>
+                      </button>
+
+                      <button type="button" onClick={() => setLicenseTier('buyout')} className={`p-4 rounded-2xl border-2 text-left transition cursor-pointer relative overflow-hidden ${licenseTier === 'buyout' ? 'bg-gradient-to-br from-[#3A280A] via-[#261A09] to-[#141008] border-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.38)]' : 'bg-[#120F09] border-amber-500/40 hover:border-amber-300'}`}>
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5"><Lock size={13} className="text-amber-400" /> Exclusive Buyout</span>
+                          <span className="text-lg font-black text-amber-300">$1,290</span>
+                        </div>
+                        <p className="text-[11px] text-amber-100/90 mt-1.5 font-semibold">Full Exclusive Commercial Buyout — Immediately Retires Asset/Bundle From Public Store</p>
+                      </button>
+                    </div>
                   </div>
+
+                  {/* SMART ONE-CLICK VIP CROSS-SELL ("ORDER BUMP" +$99) DIRECTLY ABOVE CHECKOUT CTA */}
+                  {smartCrossSell && (
+                    <label
+                      className={`block p-4 rounded-2xl border-2 transition cursor-pointer select-none ${
+                        crossSellSelected
+                          ? 'bg-gradient-to-r from-emerald-950/70 via-[#0F2420] to-emerald-950/70 border-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.28)]'
+                          : 'bg-[#0C1524] border-dashed border-amber-400/75 hover:border-emerald-400/80'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <input
+                          type="checkbox"
+                          checked={crossSellSelected}
+                          onChange={(e) => setCrossSellSelected(e.target.checked)}
+                          className="mt-1 w-4 h-4 accent-emerald-400 rounded cursor-pointer shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#F3E5AB]">
+                              <Sparkles size={13} className="text-amber-400 shrink-0" />
+                              {smartCrossSell.badge}
+                            </span>
+                            <span className="text-xs font-black text-emerald-300">
+                              +${VIP_CROSS_SELL_PRICE} <span className="line-through text-slate-400 font-semibold text-[10px]">${smartCrossSell.regularPrice}</span>
+                            </span>
+                          </div>
+                          <div className="text-xs sm:text-sm font-black text-white mt-0.5">
+                            {smartCrossSell.title}
+                          </div>
+                          <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                            {smartCrossSell.description} Both Google Drive .ZIP packages unlock together on settlement.
+                          </p>
+                        </div>
+                      </div>
+                    </label>
+                  )}
                 </>
               )}
             </div>
@@ -737,10 +828,10 @@ export default function V10CustomMixVaultDrawer({
               <div className="px-5 sm:px-7 py-4 bg-[#0b0f17] border-t border-white/10 flex flex-col lg:flex-row items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
                   <button type="button" onClick={handleSendWhatsApp} className="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shadow">
-                    <MessageCircle size={14} /> WhatsApp Manifest
+                    <MessageCircle size={14} /> WhatsApp
                   </button>
                   <button type="button" onClick={handleSendEmail} className="px-3.5 py-2.5 rounded-xl bg-[#182234] hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 border border-cyan-400/40 font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition">
-                    <Mail size={14} /> Email Manifest
+                    <Mail size={14} /> Email
                   </button>
                   <button type="button" onClick={handleCopyManifest} className="px-3 py-2.5 rounded-xl bg-[#151c28] hover:bg-slate-700 text-slate-200 border border-white/10 font-bold text-[10px] uppercase tracking-wider flex items-center gap-1 cursor-pointer transition">
                     <Copy size={13} className="text-[#C5A059]" /> {copied ? 'Copied!' : 'Copy List'}

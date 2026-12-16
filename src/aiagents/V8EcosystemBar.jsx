@@ -8,7 +8,7 @@ const MAIN_CATEGORIES = [
   { name: '🛥️ Superyachts (5)', path: '/yacht-page-1', match: ['yacht'] },
   { name: '⌚ Fine Watchmaking (4)', path: '/watch-page-1', match: ['watch', 'abyss', 'atelier-horology', 'meridian', 'lumen'] },
   { name: '🎨 UI/UX Vault', path: '/ui-ux/vault', match: ['/ui-ux'] },
-  { name: '🖼️ 150MP Mockups & Stock', path: '/standard-mocup', match: ['/standard-mocup', '/stock'] },
+  { name: '🖼️ 150MP Mockups & Stock', path: '/standard-mockup', match: ['/standard-mockup', '/standard-mocup', '/stock'] },
   { name: '📄 PDF Translator', path: '/pdf-translator', match: ['/pdf-translator'] },
   { name: '🤖 AI Agents (30+)', path: '/ai-agents', match: ['/ai-agents'] },
   { name: '🔐 B2B Client Portal ($1.9k)', path: '/client-portal', match: ['/client-portal'] },

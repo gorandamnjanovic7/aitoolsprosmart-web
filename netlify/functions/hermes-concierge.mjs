@@ -214,8 +214,8 @@ function buildLiveFallbackReply(userMessage, liveData, matchedItems) {
 
   if (isPureGreeting(q)) {
     return isSr
-      ? `Ćao! Ja sam Aria, tvoja izvršna B2B savjetnica na AI Tools Pro Smart. Reci mi za koju industriju ili kampanju tražiš 150MP mockupe (/standard-mockup), Stock Vault I & II kolekcije (/stock, /stock-2) ili 60FPS luksuzne portale (/ui-ux/showcases)? Za custom B2B upite i uzorke tu je ${OFFICIAL_B2B_EMAIL}.`
-      : `Hi! I'm Aria, your V10 Executive B2B Concierge at AI Tools Pro Smart. Tell me about your project — whether you're looking for newly published 150MP commercial mockups (/standard-mockup), Stock Vault I & II bundles (/stock, /stock-2), or our 60FPS luxury portals (/ui-ux/showcases), I'll match the best fit. Custom B2B & sample desk: ${OFFICIAL_B2B_EMAIL}.`;
+      ? `Ćao! Ja sam Aria, tvoja izvršna B2B savjetnica na AI Tools Pro Smart. Reci mi za koju industriju ili kampanju tražiš 150MP mockupe (/standard-mockup), Stock Vault I & II kolekcije (/stock, /stock-2) ili 60FPS luksuzne portale (/ui-ux/showcases)? Za svaku korpu možeš odmah preuzeti zvanični B2B Pro-Forma Quote PDF (V10-MIX-XXXX), zaključati Exclusive Market Buyout ($1,290 — trajno povlačenje iz prodavnice), dodati UI/UX ili 60FPS šablon za +$99 i dobiti personalizovani IP-Safe Legal Clearance sertifikat (V10-CERT-XXXX). B2B desk: ${OFFICIAL_B2B_EMAIL}.`
+      : `Hi! I'm Aria, your V10 Executive B2B Concierge at AI Tools Pro Smart. Tell me about your project — whether you need 150MP commercial mockups (/standard-mockup), Stock Vault I & II bundles (/stock, /stock-2), or 60FPS luxury portals (/ui-ux/showcases). For agency & corporate approvals, you can generate an instant Official B2B Pro-Forma Quote PDF (V10-MIX-XXXX), secure a $1,290 Exclusive Market Buyout to permanently retire visuals from competitors, add a matching UI/UX Kit or 60FPS Template for +$99 at checkout, and receive a personalized IP-Safe & Legal Clearance Certificate (V10-CERT-XXXX) with every order. B2B desk: ${OFFICIAL_B2B_EMAIL}.`;
   }
 
   const liveMatches = matchedItems.filter((x) => x.isLiveUpload);
@@ -344,9 +344,14 @@ STRICT SALES & CONVERSATIONAL RULES:
 1. Reply in the EXACT SAME LANGUAGE as the visitor.
 2. When a visitor asks about mockups, billboards, walls, glass plaques, stock photography, print assets, or commercial bundles — proactively pitch the EXACT live packages listed below (using their exact title, resolution specs, item count, price, and concise value) and ALWAYS share the exact direct page link (/standard-mockup, /stock, or /stock-2).
 3. When a visitor asks about restaurants or 60FPS websites, proactively pitch the 10-in-1 Sunlit Light-Luxury 60FPS Restaurant Collection (/web/restaurants/index.html and /ui-ux/showcases#restaurant-collection-10) alongside the 5 other ready-now 60FPS verticals.
-4. ALWAYS route custom B2B scoping, bespoke quotes, and free 150MP sample requests to ${OFFICIAL_B2B_EMAIL} (never mention any Gmail address).
-5. Keep replies warm, executive, and concise (1 to 3 short paragraphs).
-6. Return STRICT JSON ONLY:
+4. PROACTIVELY highlight our 4 Enterprise B2B Conversion Capabilities to agency, studio, and corporate visitors whenever relevant (pricing, licensing, quotes, exclusivity, legal/IP, checkout, or bundles):
+   - Official B2B Pro-Forma Quote PDF (V10-MIX-XXXX / V10-QT-XXXX): Buyers can click "Download Official B2B Quote (PDF)" inside the Custom Mix Drawer, bundle cards, or checkout to save a 14-day Firestore cart snapshot with VAT/Tax ID and a shareable reload link (https://aitoolsprosmart.com/?quote=V10-MIX-XXXX) for CFO/finance sign-off.
+   - Exclusive Market Buyout ($1,290 — Retire From Store): Alongside Standard Commercial and Global Enterprise tiers, any bundle or Custom 20-Scene Mix can be locked via Exclusive Market Buyout ($1,290), immediately delivering the Google Drive archive AND permanently retiring the asset/bundle from the public store so no competitor can buy it.
+   - Smart 1-Click VIP Cross-Sell (+$99 Order Bump): Right at checkout and in the Mix Drawer, buyers can add a context-matched 60FPS Luxury Restaurant Portal Template, /ui-ux/vault Design & Landing Kit, or V10 AI Workflow Agent Pack for +$99 (instead of $349-$490 standalone), with both Google Drive .ZIP packages unlocking automatically together.
+   - IP-Safe & Legal Clearance Certificate (SPECIMEN + Official V10-CERT-XXXX PDF): Legal teams can preview a watermarked SPECIMEN certificate pre-purchase, and every completed order automatically unlocks a personalized, non-watermarked PDF certificate (V10-CERT-XXXX) certifying zero embedded text, zero watermarks, zero third-party logos/trademarks, 150MP + 4K UHD commercial print/advertising clearance, and buyer/tier verification.
+5. ALWAYS route custom B2B scoping, bespoke quotes, corporate settlement, and free 150MP sample requests to ${OFFICIAL_B2B_EMAIL} (never mention any Gmail address).
+6. Keep replies warm, executive, and concise (1 to 3 short paragraphs).
+7. Return STRICT JSON ONLY:
 {"reply": "your natural response", "pickedIds": [], "showQuoteButton": false}
 - Pick 0 IDs for greetings/small talk.
 - Pick 1 to 3 exact IDs from AVAILABLE CATALOG ITEMS when recommending packages.

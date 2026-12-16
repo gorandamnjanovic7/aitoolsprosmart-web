@@ -12,6 +12,9 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { isV10AdminUser } from '../dodatno/V10AdminMediaGuard';
+import V10CorporateQuoteGuideModal from '../dodatno/V10CorporateQuoteGuideModal';
+import V10IPClearancePreviewModal from '../dodatno/V10IPClearancePreviewModal';
+import { EXCLUSIVE_BUYOUT_PRICE } from '../dodatno/V10B2BConversionEngine';
 import { v8Toast } from '../v8Utils';
 import { RESTAURANT_MASTER_BUNDLE, RESTAURANT_PORTALS } from './restaurantPortalsData';
 
@@ -1244,6 +1247,29 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                     <span>ADMIN: INSTANT DOWNLOAD (.ZIP) — BYPASS PAYMENT</span>
                   </button>
                 )}
+
+                {/* Official B2B Quote PDF + Specimen IP Clearance Preview */}
+                <div className="flex flex-col sm:flex-row items-center gap-2.5">
+                  <V10CorporateQuoteGuideModal
+                    compactButton
+                    paketId={activeShowcaseObj?.deliveryVaultId || activeShowcaseObj?.id || 'v10_showcase'}
+                    defaultTier={activeTier.numericPrice >= 1290 ? 'buyout' : 'enterprise'}
+                    priceStandard={String(activeTier.numericPrice || 490)}
+                    priceEnterprise={String(Math.max(Number(activeTier.numericPrice || 490), 990))}
+                    priceBuyout={EXCLUSIVE_BUYOUT_PRICE}
+                    packageTitleOverride={`${activeShowcaseObj?.title || 'V10 60FPS Luxury Showcase'} — ${activeTier.name}`}
+                    previewUrl={activeShowcaseObj?.preview || '/v8-secure-blue.webp'}
+                    buttonLabel="Download Official B2B Quote (PDF)"
+                    className="w-full sm:flex-1 py-3"
+                  />
+                  <V10IPClearancePreviewModal
+                    productName={`${activeShowcaseObj?.title || 'V10 60FPS Luxury Showcase'} — ${activeTier.name}`}
+                    licenseTier={activeTier.numericPrice >= 1290 ? 'buyout' : 'enterprise'}
+                    assetIds={[activeShowcaseObj?.deliveryVaultId || activeShowcaseObj?.id || 'v10_showcase']}
+                    compact
+                    className="w-full sm:w-auto justify-center py-3"
+                  />
+                </div>
 
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">

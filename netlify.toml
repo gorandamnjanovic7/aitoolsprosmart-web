@@ -1,7 +1,21 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   command = "npm run build"
   publish = "dist"
   functions = "netlify/functions"
+
+[[redirects]]
+  from = "/standard-mocup"
+  to = "/standard-mockup"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/standard-mocup/*"
+  to = "/standard-mockup"
+  status = 301
+  force = true
 
 [[redirects]]
   from = "/*"

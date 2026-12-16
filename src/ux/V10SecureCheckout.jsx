@@ -5,9 +5,19 @@ import { db, auth } from '../firebase';
 import { collection, addDoc, serverTimestamp, doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth'; 
 import { motion, AnimatePresence } from 'framer-motion'; 
-import { ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon, Download, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Building2, UserCircle, Folder, Check } from 'lucide-react';
+import { ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon, Download, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Building2, UserCircle, Folder, Check, Sparkles } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js"; 
 import { isV10AdminUser } from '../dodatno/V10AdminMediaGuard';
+import V10CorporateQuoteGuideModal from '../dodatno/V10CorporateQuoteGuideModal';
+import V10IPClearancePreviewModal from '../dodatno/V10IPClearancePreviewModal';
+import {
+  EXCLUSIVE_BUYOUT_PRICE,
+  VIP_CROSS_SELL_PRICE,
+  resolveSmartCrossSellOffer,
+  resolveCrossSellDownloadUrl,
+  issueClearanceCertificateRecord,
+  generateIPClearanceCertificatePdf
+} from '../dodatno/V10B2BConversionEngine';
 
 const countryList = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Guatemala", "Guinea", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Mauritania", "Mauritius", "Mexico", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Somalia", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sudan", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Togo", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe", "Other"
@@ -59,16 +69,32 @@ const V10SecureCheckout = ({
   const [isCryptoPaid, setIsCryptoPaid] = useState(false);
   const [adminUnlocking, setAdminUnlocking] = useState(false);
   const [adminResolvedProjects, setAdminResolvedProjects] = useState(null);
+  const [orderBumpSelected, setOrderBumpSelected] = useState(false);
+  const [verifiedCrossSellUrl, setVerifiedCrossSellUrl] = useState(null);
+  const [issuedCertificate, setIssuedCertificate] = useState(null);
   const isAdmin = isV10AdminUser(user);
 
   const activeTierObj = hasMultipleTiers ? availableTiers.find(t => t.id === selectedTier) : null;
-  const activePrice = hasMultipleTiers ? activeTierObj?.price : displayPrice;
-  const activeName = hasMultipleTiers ? activeTierObj?.name : displayName;
+  const baseActivePrice = hasMultipleTiers ? activeTierObj?.price : displayPrice;
+  const baseActiveName = hasMultipleTiers ? activeTierObj?.name : displayName;
   const activeIsMonthly = hasMultipleTiers ? activeTierObj?.isMonthly : false;
   const activePlanId = hasMultipleTiers ? activeTierObj?.planId : null;
 
-  const safePrice = activePrice || 0;
-  const safeName = activeName || "V10 Asset";
+  const smartCrossSellOffer = resolveSmartCrossSellOffer({
+    productName: baseActiveName,
+    selectedProjects,
+    route: '/ui-ux/vault'
+  });
+  const canShowOrderBump = !activeIsMonthly && (Number(baseActivePrice) || 0) > 0 && Boolean(smartCrossSellOffer);
+
+  const safePrice = Number(
+    ((Number(baseActivePrice) || 0) + (canShowOrderBump && orderBumpSelected ? VIP_CROSS_SELL_PRICE : 0)).toFixed(2)
+  );
+  const safeName =
+    (baseActiveName || "V10 Asset") +
+    (canShowOrderBump && orderBumpSelected && smartCrossSellOffer
+      ? ` + [VIP ADD-ON: ${smartCrossSellOffer.shortTitle} +$${VIP_CROSS_SELL_PRICE}]`
+      : '');
 
   const cleanProjects = (selectedProjects || []).map(p => ({
     id: p?.id || "unknown",
@@ -114,6 +140,7 @@ const V10SecureCheckout = ({
       setLoading(false); setSuccess(false); setShowPaymentModal(false); 
       setDownloadUrl(null); setCryptoOrderId(null); setIsCryptoPaid(false);
       setAdminUnlocking(false); setAdminResolvedProjects(null);
+      setOrderBumpSelected(false); setVerifiedCrossSellUrl(null); setIssuedCertificate(null);
       setCompanyName(''); setFirstName(''); setLastName(''); 
       setVatNumber(''); setAddress(''); setCity(''); setZipCode('');
       if (hasMultipleTiers) setSelectedTier(defaultTierId);
@@ -194,6 +221,22 @@ const V10SecureCheckout = ({
         setAdminResolvedProjects(enriched);
       }
       setDownloadUrl(zipLink || '');
+      if (canShowOrderBump && orderBumpSelected && smartCrossSellOffer) {
+        const addonUrl = await resolveCrossSellDownloadUrl(smartCrossSellOffer);
+        if (addonUrl) setVerifiedCrossSellUrl(addonUrl);
+      }
+      const certRec = await issueClearanceCertificateRecord({
+        buyerName: `${firstName} ${lastName}`.trim() || user?.displayName || 'Authorized Commercial Licensee',
+        buyerCompany: companyName.trim(),
+        buyerEmail: email || user?.email || '',
+        productName: safeName,
+        paketId: selectedTier || 'v10_uiux_vault',
+        assetIds: cleanProjects.map((p) => p.id).filter(Boolean),
+        licenseTier: safePrice >= 1200 ? 'buyout' : 'enterprise',
+        orderId: `UIUX_ADMIN_${Date.now()}`,
+        crossSellOffer: canShowOrderBump && orderBumpSelected ? smartCrossSellOffer : null
+      });
+      setIssuedCertificate(certRec);
       setPaymentMethod('card');
       setSuccess(true);
     } finally {
@@ -414,6 +457,67 @@ const V10SecureCheckout = ({
                         </div>
                       )}
 
+                      {!success && (
+                        <div className="flex flex-col gap-2">
+                          <V10CorporateQuoteGuideModal
+                            compactButton
+                            lightTheme
+                            paketId={selectedTier || 'v10_uiux_vault'}
+                            scenes={cleanProjects.map((p, idx) => ({ uid: p.id, paketTitle: p.title, storeSection: 'UI/UX VAULT', slotLabel: `#${idx + 1}` }))}
+                            defaultEmail={email || user?.email || ''}
+                            defaultTier={safePrice >= 1200 ? 'buyout' : 'enterprise'}
+                            priceStandard={String(baseActivePrice || 349)}
+                            priceEnterprise={String(Math.max(Number(baseActivePrice || 349), 590))}
+                            priceBuyout={EXCLUSIVE_BUYOUT_PRICE}
+                            packageTitleOverride={baseActiveName || 'V10 Master UI/UX Vault'}
+                            previewUrl={projectImage}
+                            crossSellOffer={smartCrossSellOffer}
+                            crossSellSelected={orderBumpSelected}
+                            buttonLabel="Download Official B2B Quote (PDF)"
+                            className="w-full"
+                          />
+                          <V10IPClearancePreviewModal
+                            productName={baseActiveName || 'V10 Master UI/UX Vault'}
+                            licenseTier={safePrice >= 1200 ? 'buyout' : 'enterprise'}
+                            assetIds={cleanProjects.map((p) => p.id)}
+                            compact
+                            lightTheme
+                            className="w-full justify-center"
+                          />
+                        </div>
+                      )}
+
+                      {canShowOrderBump && !success && smartCrossSellOffer && (
+                        <label
+                          className={`p-4 rounded-2xl border-2 transition-all cursor-pointer select-none flex items-start gap-3 ${
+                            orderBumpSelected
+                              ? 'bg-emerald-50 border-emerald-500 shadow-md'
+                              : 'bg-slate-50 border-dashed border-amber-400/90 hover:bg-amber-50/40'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={orderBumpSelected}
+                            onChange={(e) => setOrderBumpSelected(e.target.checked)}
+                            className="mt-1 w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0"
+                          />
+                          <div className="space-y-1 flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="flex items-center gap-1.5 text-[10.5px] font-black uppercase tracking-wider text-amber-900">
+                                <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                {smartCrossSellOffer.badge}
+                              </span>
+                              <span className="text-xs font-black text-emerald-700 shrink-0">
+                                +${VIP_CROSS_SELL_PRICE}{' '}
+                                <span className="line-through text-slate-400 text-[10px]">${smartCrossSellOffer.regularPrice}</span>
+                              </span>
+                            </div>
+                            <div className="text-xs font-black text-slate-900 leading-snug">{smartCrossSellOffer.title}</div>
+                            <p className="text-[11px] text-slate-600 leading-snug font-medium">{smartCrossSellOffer.description}</p>
+                          </div>
+                        </label>
+                      )}
+
                       {selectedProjects && selectedProjects.length > 0 && (
                         <div className="mt-1 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50">
                           <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-600 mb-3 border-b border-slate-200 pb-2 flex items-center gap-2">
@@ -568,6 +672,39 @@ const V10SecureCheckout = ({
                                     </div>
                                   </a>
                                 )}
+                                {verifiedCrossSellUrl && orderBumpSelected && smartCrossSellOffer && (
+                                  <a
+                                    href={verifiedCrossSellUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-3 w-full px-4 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-black uppercase tracking-widest text-[10.5px] flex items-center justify-center gap-2 shadow-md"
+                                  >
+                                    <Sparkles className="w-4 h-4" /> DOWNLOAD VIP +$99 ADD-ON ({smartCrossSellOffer.shortTitle})
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const cert =
+                                      issuedCertificate ||
+                                      (await issueClearanceCertificateRecord({
+                                        buyerName: `${firstName} ${lastName}`.trim() || user?.displayName || 'Authorized Commercial Licensee',
+                                        buyerCompany: companyName.trim(),
+                                        buyerEmail: email || user?.email || '',
+                                        productName: safeName,
+                                        paketId: selectedTier || 'v10_uiux_vault',
+                                        assetIds: cleanProjects.map((p) => p.id).filter(Boolean),
+                                        licenseTier: safePrice >= 1200 ? 'buyout' : 'enterprise',
+                                        crossSellOffer: canShowOrderBump && orderBumpSelected ? smartCrossSellOffer : null
+                                      }));
+                                    setIssuedCertificate(cert);
+                                    generateIPClearanceCertificatePdf(cert, { isSpecimen: false });
+                                  }}
+                                  className="mt-3 w-full px-4 py-3.5 bg-[#0B111E] hover:bg-slate-800 text-[#F3E5AB] border-2 border-[#C5A059] rounded-xl font-black uppercase tracking-widest text-[10.5px] flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                                >
+                                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                                  DOWNLOAD IP-SAFE CLEARANCE CERTIFICATE PDF
+                                </button>
                               </div>
                             </div>
 
