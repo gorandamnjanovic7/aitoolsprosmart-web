@@ -52,6 +52,17 @@ export const VISUAL_THUMBS = {
   watches60: '/web/watches/preview.webp',
   villas60: '/web/villas/preview.webp',
   jewelry60: '/web/jewelry/preview.webp',
+  restaurants60: '/web/restaurants/preview.webp',
+  restaurant01: '/web/restaurants/thumbs/portal-01.webp',
+  restaurant02: '/web/restaurants/thumbs/portal-02.webp',
+  restaurant03: '/web/restaurants/thumbs/portal-03.webp',
+  restaurant04: '/web/restaurants/thumbs/portal-04.webp',
+  restaurant05: '/web/restaurants/thumbs/portal-05.webp',
+  restaurant06: '/web/restaurants/thumbs/portal-06.webp',
+  restaurant07: '/web/restaurants/thumbs/portal-07.webp',
+  restaurant08: '/web/restaurants/thumbs/portal-08.webp',
+  restaurant09: '/web/restaurants/thumbs/portal-09.webp',
+  restaurant10: '/web/restaurants/thumbs/portal-10.webp',
   stock1: '/og/og-stock-vault-1.jpg',
   stock2: '/og/og-stock-vault-2.jpg',
   ancient: '/v8_roman/roman_1.webp',
@@ -113,9 +124,20 @@ function CartoonFemaleAvatar({ className = 'w-16 h-16' }) {
 // ============================================================================
 export const V10_COMPLETE_SITE_DIRECTORY = [
   {
-    groupTitle: 'READY NOW • 5 Flagship 60FPS Turnkey Luxury Portals + Sub-Portals',
+    groupTitle: 'READY NOW • 6 Flagship 60FPS Turnkey Luxury Portals + 10-in-1 Restaurants',
     links: [
-      { label: '60FPS Luxury Web Portals Hub & Pricing ($490 / $990 / $1,990)', route: '/ui-ux/showcases', price: '$490 – $1,990' },
+      { label: '60FPS Luxury Web Portals Hub & Pricing ($490 / $990 / $1,490 / $1,990)', route: '/ui-ux/showcases', price: '$490 – $1,990' },
+      { label: 'LIVE DEMO: 10-in-1 Sunlit Luxury Restaurants Master Hub (All 10 Portals)', route: '/web/restaurants/index.html', price: '$1,490 Bundle' },
+      { label: 'LIVE DEMO: Restaurant 01 — Villa Verde (Italian Haute Cuisine • Drone 60FPS)', route: '/web/restaurants/index.html#/portal-01', price: '$490 Single' },
+      { label: 'LIVE DEMO: Restaurant 02 — Maison L’Orangerie (French Gastronomie • Drone 60FPS)', route: '/web/restaurants/index.html#/portal-02', price: '$490 Single' },
+      { label: 'LIVE DEMO: Restaurant 03 — Kuroshio Kaiseki (Japanese Omakase • Drone 60FPS)', route: '/web/restaurants/index.html#/portal-03', price: '$490 Single' },
+      { label: 'LIVE DEMO: Restaurant 04 — Aurelia Littoral (Mediterranean Coast • Drone 60FPS)', route: '/web/restaurants/index.html#/portal-04', price: '$490 Single' },
+      { label: 'LIVE DEMO: Restaurant 05 — Vespera Water Pavilion (Botanical Fusion • Drone 60FPS)', route: '/web/restaurants/index.html#/portal-05', price: '$490 Single' },
+      { label: 'LIVE DEMO: Restaurant 06 — Chalet Solstice (Alpine Hearth • Drone 60FPS)', route: '/web/restaurants/index.html#/portal-06', price: '$490 Single' },
+      { label: 'LIVE DEMO: Restaurant 07 — Imperial Jade Courtyard (Chinese Haute • Slider)', route: '/web/restaurants/index.html#/portal-07', price: '$490 Single' },
+      { label: 'LIVE DEMO: Restaurant 08 — Palazzo Mattone (Artisanal Italian • Slider)', route: '/web/restaurants/index.html#/portal-08', price: '$490 Single' },
+      { label: 'LIVE DEMO: Restaurant 09 — L’Hôtel Particulier (French Grand Salon • Slider)', route: '/web/restaurants/index.html#/portal-09', price: '$490 Single' },
+      { label: 'LIVE DEMO: Restaurant 10 — Vault 127 • Silk & Ember (Global Fusion • Slider)', route: '/web/restaurants/index.html#/portal-10', price: '$490 Single' },
       { label: 'LIVE DEMO: Private Aviation 60FPS Fleet Hub (4 Sunlit Portals)', route: '/web/aviation/index.html', price: 'LIVE • 60FPS' },
       { label: 'LIVE DEMO: Aviation Sub-Portal — Azure Sapphire', route: '/web/aviation/sapphire/index.html', price: '60FPS Jet' },
       { label: 'LIVE DEMO: Aviation Sub-Portal — Atelier Emerald', route: '/web/aviation/atelier/index.html', price: '60FPS Jet' },
@@ -273,6 +295,53 @@ const TOTAL_INDEXED_PAGES = V10_COMPLETE_SITE_DIRECTORY.reduce((sum, g) => sum +
 // ============================================================================
 export const FULL_V10_ECOSYSTEM_INDEX = [
   {
+    id: 'showcase_60fps_restaurants_master',
+    categoryGroup: 'showcases',
+    type: '60FPS LIVE • 10-IN-1 MASTER BUNDLE',
+    title: '10-in-1 Sunlit Luxury Restaurants 60FPS Collection (Master Hub + All 10 Portals)',
+    specs: '6 Aerial Drone Heroes + 4 Cinema Sliders • Single-Portal Compiler • Unlimited Agency Rights',
+    price: '$1,490 Master / $490 Single',
+    route: '/ui-ux/showcases#restaurant-collection-10',
+    kitRoute: '/ui-ux/showcases#restaurant-collection-10',
+    demoUrl: '/web/restaurants/index.html',
+    image: VISUAL_THUMBS.restaurants60,
+    subPortals: [
+      { label: 'Master Hub', url: '/web/restaurants/index.html' },
+      { label: '01 Villa Verde', url: '/web/restaurants/index.html#/portal-01' },
+      { label: '02 L’Orangerie', url: '/web/restaurants/index.html#/portal-02' },
+      { label: '03 Kuroshio', url: '/web/restaurants/index.html#/portal-03' },
+      { label: '04 Aurelia', url: '/web/restaurants/index.html#/portal-04' },
+      { label: '05 Vespera', url: '/web/restaurants/index.html#/portal-05' },
+      { label: '06 Solstice', url: '/web/restaurants/index.html#/portal-06' },
+      { label: '07 Imperial Jade', url: '/web/restaurants/index.html#/portal-07' },
+      { label: '08 Palazzo Mattone', url: '/web/restaurants/index.html#/portal-08' },
+      { label: '09 L’Hôtel Particulier', url: '/web/restaurants/index.html#/portal-09' },
+      { label: '10 Vault 127', url: '/web/restaurants/index.html#/portal-10' }
+    ],
+    keywords: '60fps restaurant restaurants restoran restorani fine dining gastronomie michelin hospitality light luxury sunlit master bundle 10-in-1 villa verde orangerie kuroshio kaiseki aurelia littoral vespera pavilion chalet solstice imperial jade palazzo mattone hotel particulier vault 127 silk ember /web/restaurants'
+  },
+  {
+    id: 'showcase_60fps_restaurants_single',
+    categoryGroup: 'showcases',
+    type: '60FPS SINGLE RESTAURANT PORTALS (01–10)',
+    title: 'Individual Light-Luxury 60FPS Restaurant Websites (Portals 01–10)',
+    specs: 'Standalone React/Vite Source + Static dist/ + Drone Video/Slider + White-Label License',
+    price: '$490 Source / $990 Turnkey',
+    route: '/ui-ux/showcases#restaurant-collection-10',
+    kitRoute: '/ui-ux/showcases#restaurant-collection-10',
+    demoUrl: '/web/restaurants/index.html#/portal-01',
+    image: VISUAL_THUMBS.restaurant01,
+    subPortals: [
+      { label: '01 Italian (Milan)', url: '/web/restaurants/index.html#/portal-01' },
+      { label: '02 French (Paris)', url: '/web/restaurants/index.html#/portal-02' },
+      { label: '03 Japanese (Kyoto)', url: '/web/restaurants/index.html#/portal-03' },
+      { label: '04 Coastal (Riviera)', url: '/web/restaurants/index.html#/portal-04' },
+      { label: '07 Chinese (Shanghai)', url: '/web/restaurants/index.html#/portal-07' },
+      { label: '10 Global (London)', url: '/web/restaurants/index.html#/portal-10' }
+    ],
+    keywords: 'single restaurant portal 01 02 03 04 05 06 07 08 09 10 italian french japanese mediterranean seafood alpine chinese pasta brasserie fusion dining website template 490'
+  },
+  {
     id: 'showcase_60fps_aviation',
     categoryGroup: 'showcases',
     type: '60FPS LIVE • 4-PORTAL JET FLEET',
@@ -392,14 +461,14 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'showcases_60fps_hub',
     categoryGroup: 'showcases',
-    type: 'ALL 5 READY NOW 60FPS PORTALS',
-    title: '60FPS Scroll-Exploded Luxury Websites Hub',
-    specs: 'Instant White-Label .ZIP • React/Vite + dist/ • Commercial Rights',
+    type: 'ALL 6 READY NOW 60FPS VERTICALS',
+    title: '60FPS Scroll-Exploded & Sunlit Luxury Websites Hub',
+    specs: 'Instant White-Label .ZIP • 10 Restaurants + Aviation + Yachts + Watches + Villas + Jewelry',
     price: '$490 – $1,990',
     route: '/ui-ux/showcases',
     kitRoute: '/ui-ux/showcases',
     image: VISUAL_THUMBS.showcases,
-    keywords: 'showcases 60fps scroll exploded luxury portals websites turnkey 490 990 1990'
+    keywords: 'showcases 60fps scroll exploded luxury portals websites turnkey 490 990 1490 1990 restaurants'
   },
   {
     id: 'mockup_billboard',
@@ -824,8 +893,8 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
 ];
 
 const QUICK_STARTER_CHIPS = [
-  { label: '✈️ 60FPS Private Aviation Fleet', prompt: 'Show me the new sunlit Private Aviation 60FPS Fleet and its Sapphire, Atelier, and Aurum portals.' },
-  { label: '✨ All 5 Ready-Now 60FPS Sites', prompt: 'Walk me through all 5 ready-now 60FPS luxury turnkey websites and pricing.' },
+  { label: '🍽️ 10-in-1 60FPS Luxury Restaurants', prompt: 'Show me the new 10-in-1 Sunlit Luxury 60FPS Restaurant Portals, live demos, and single vs Master Agency Bundle pricing.' },
+  { label: '✈️ 60FPS Private Aviation & Yachts', prompt: 'Walk me through all 6 ready-now 60FPS luxury turnkey website collections and pricing.' },
   { label: '🏙️ 150MP Mockups & Stock Vaults', prompt: 'I need 150MP billboards, executive plaques, wall mockups, and commercial stock bundles.' },
   { label: '🤖 AI Agents, PDF & Web Tools', prompt: 'Show me your White-Label AI Agents, PDF Translator, Prompt Generators, and Client Vault.' }
 ];
@@ -844,6 +913,7 @@ function enrichCardThumbnail(asset) {
   if (hay.includes('sapphire')) return VISUAL_THUMBS.aviationSapphire;
   if (hay.includes('atelier') && hay.includes('aviat')) return VISUAL_THUMBS.aviationAtelier;
   if (hay.includes('aurum')) return VISUAL_THUMBS.aviationAurum;
+  if (hay.includes('/web/restaurants') || hay.includes('villa verde') || hay.includes('orangerie') || hay.includes('kuroshio') || hay.includes('aurelia littoral') || hay.includes('vespera') || hay.includes('chalet solstice') || hay.includes('imperial jade') || hay.includes('palazzo mattone') || hay.includes('hotel particulier') || hay.includes('vault 127') || (hay.includes('60fps') && (hay.includes('restaur') || hay.includes('gastronom')))) return VISUAL_THUMBS.restaurants60;
   if (hay.includes('/web/aviation') || (hay.includes('60fps') && (hay.includes('aviat') || hay.includes('jet')))) return VISUAL_THUMBS.aviation60;
   if (hay.includes('/web/superyachts') || (hay.includes('60fps') && hay.includes('yacht'))) return VISUAL_THUMBS.superyachts60;
   if (hay.includes('/web/watches') || hay.includes('watch') || hay.includes('horolog')) return VISUAL_THUMBS.watches60;
@@ -891,7 +961,7 @@ function enrichCardThumbnail(asset) {
 function renderInteractiveMessageText(text, onNavigateAndClose) {
   if (!text) return null;
   const cleaned = sanitizeOfficialEmail(text);
-  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/scope-gatekeeper|scope-gatekeeper|apps\/onboarding-validator|onboarding-validator|apps\/retainer-roi-studio|retainer-roi-studio|apps\/ip-clearance-dossier|ip-clearance-dossier|apps\/campaign-localizer|campaign-localizer|apps\/sow-profit-architect|sow-profit-architect|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
+  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:restaurants|aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases(?:#[a-z0-9-]+)?|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/scope-gatekeeper|scope-gatekeeper|apps\/onboarding-validator|onboarding-validator|apps\/retainer-roi-studio|retainer-roi-studio|apps\/ip-clearance-dossier|ip-clearance-dossier|apps\/campaign-localizer|campaign-localizer|apps\/sow-profit-architect|sow-profit-architect|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
 
   const parts = cleaned.split(tokenRegex);
 
@@ -920,8 +990,13 @@ function renderInteractiveMessageText(text, onNavigateAndClose) {
       const isLiveDemoHtml = cleanRoute.includes('.html') || cleanRoute.startsWith('/web/');
       let label = cleanRoute;
       if (isLiveDemoHtml) {
-        const segs = cleanRoute.split('/').filter(Boolean);
-        const sub = segs[2] && segs[2] !== 'index.html' ? `${segs[1]} / ${segs[2]}` : (segs[1] || cleanRoute);
+        const [basePart, hashPart] = cleanRoute.split('#');
+        const segs = basePart.split('/').filter(Boolean);
+        const sub = hashPart
+          ? `${segs[1]} ${hashPart.replace(/^\//, '')}`
+          : segs[2] && segs[2] !== 'index.html'
+          ? `${segs[1]} / ${segs[2]}`
+          : (segs[1] || cleanRoute);
         label = `Live Demo: ${sub}`;
       }
       return (
@@ -970,7 +1045,7 @@ function buildSmartConversationalResponse(userText) {
   const wantsQuote = /quote|invoice|pro-?forma|predračun|predracun|faktur|ponud|angebot|devis|presupuesto/i.test(lower);
   const byId = (id) => FULL_V10_ECOSYSTEM_INDEX.find((item) => item.id === id);
 
-  const hasProductKeywords = /stock|berza|mockup|mokap|homography|cleanroom|exif|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|roi|apps|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|menu|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout/i.test(lower);
+  const hasProductKeywords = /stock|berza|mockup|mokap|homography|cleanroom|exif|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|roi|apps|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout/i.test(lower);
 
   const followUpsByLang = {
     sr: {
@@ -1024,6 +1099,22 @@ function buildSmartConversationalResponse(userText) {
     };
   }
 
+  // 1b. NEW FLAGSHIP: 10-in-1 Sunlit Light-Luxury 60FPS Restaurant Portals (01–10 + Master Bundle)
+  if (/restoran|restaurant|dining|gastronom|michelin|hospitality|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|chalet solstice|imperial jade|palazzo mattone|hotel particulier|vault 127|silk & ember|qr|menu|meni/i.test(lower)) {
+    const replies = {
+      sr: `Naša najnovija zvijezda za ugostiteljstvo i agencije je 10-in-1 Sunlit Light-Luxury 60FPS Restaurant Collection! Odmah uživo testiraj Master Collection Hub na /web/restaurants/index.html ili bilo koji od 10 luksuznih portala:\n• 01 Villa Verde (Italian • Drone 60FPS): /web/restaurants/index.html#/portal-01\n• 02 Maison L’Orangerie (French • Drone 60FPS): /web/restaurants/index.html#/portal-02\n• 03 Kuroshio Kaiseki (Japanese • Drone 60FPS): /web/restaurants/index.html#/portal-03\n• 04 Aurelia Littoral (Mediterranean • Drone 60FPS): /web/restaurants/index.html#/portal-04\n• 05 Vespera Water Pavilion (Botanical • Drone 60FPS): /web/restaurants/index.html#/portal-05\n• 06 Chalet Solstice (Alpine • Drone 60FPS): /web/restaurants/index.html#/portal-06\n• 07–10 Imperial Jade, Palazzo Mattone, L’Hôtel Particulier & Vault 127 (Auto-Slider): /web/restaurants/index.html#/portal-07 do /web/restaurants/index.html#/portal-10\n\nMožeš kupiti bilo koji pojedinačni restoran ($490 Agency Source / $990 Turnkey) ili uštedjeti $3,410 uz 10-in-1 Master Agency Bundle ($1,490) sa neograničenim agencijskim pravima i instant cloud .ZIP isporukom na /ui-ux/showcases#restaurant-collection-10. Za custom B2B zahtjeve ili besplatan uzorak piši na info@aitoolsprosmart.com.`,
+      de: `Unser neuestes Highlight für Gastronomie und Agenturen ist die 10-in-1 Sunlit Light-Luxury 60FPS Restaurant Collection! Testen Sie live den Master Hub unter /web/restaurants/index.html sowie alle 10 Portale (01 Villa Verde /web/restaurants/index.html#/portal-01 bis 10 Vault 127 /web/restaurants/index.html#/portal-10) — 6 Aerial-Drone-60FPS-Heroes + 4 Cinema-Auto-Slider.\n\nEinzelportal ab $490 Source / $990 Turnkey, oder das 10-in-1 Master Agency Bundle für $1,490 (Sie sparen $3,410, inkl. unbegrenzter Agentur-Kundenlizenz & sofortigem .ZIP-Download) auf /ui-ux/showcases#restaurant-collection-10. Für individuelle B2B-Anfragen oder Muster schreiben Sie an info@aitoolsprosmart.com.`,
+      fr: `Découvrez notre nouvelle collection phare 10-in-1 Sunlit Light-Luxury 60FPS Restaurants ! Explorez le Master Hub sur /web/restaurants/index.html et les 10 sanctuaires culinaires (de 01 Villa Verde /web/restaurants/index.html#/portal-01 et 02 Maison L’Orangerie /web/restaurants/index.html#/portal-02 jusqu’au 10 Vault 127 /web/restaurants/index.html#/portal-10).\n\nDisponible à l’unité ($490 Source / $990 Clé en main) ou en Pack Master Agence 10-en-1 ($1,490 — économisez $3,410) avec livraison .ZIP instantanée sur /ui-ux/showcases#restaurant-collection-10. Demandes B2B & échantillons : info@aitoolsprosmart.com.`,
+      en: `Our newest flagship release for hospitality brands and agencies is the 10-in-1 Sunlit Light-Luxury 60FPS Restaurant Collection! Launch the live Master Hub at /web/restaurants/index.html or jump straight into any of the 10 individual restaurant sanctuaries:\n• Drone View 60FPS Portals (01–06): Villa Verde (/web/restaurants/index.html#/portal-01), Maison L’Orangerie (/web/restaurants/index.html#/portal-02), Kuroshio Kaiseki (/web/restaurants/index.html#/portal-03), Aurelia Littoral (/web/restaurants/index.html#/portal-04), Vespera Water Pavilion (/web/restaurants/index.html#/portal-05), Chalet Solstice (/web/restaurants/index.html#/portal-06)\n• Control-Free Cinema Slider Portals (07–10): Imperial Jade (/web/restaurants/index.html#/portal-07), Palazzo Mattone (/web/restaurants/index.html#/portal-08), L’Hôtel Particulier (/web/restaurants/index.html#/portal-09), Vault 127 • Silk & Ember (/web/restaurants/index.html#/portal-10)\n\nAcquire any single restaurant website ($490 Agency Source / $990 Turnkey Brand Setup) or unlock all 10 portals + Master Hub + single-portal build engine in the 10-in-1 Master Agency Bundle ($1,490 — Save $3,410) with instant cloud .ZIP delivery on /ui-ux/showcases#restaurant-collection-10. For custom B2B scoping or free samples, email info@aitoolsprosmart.com.`
+    };
+    return {
+      reply: replies[lang] || replies.en,
+      assets: [byId('showcase_60fps_restaurants_master'), byId('showcase_60fps_restaurants_single'), byId('utility_qr_menu')].filter(Boolean),
+      followUps: fu.after60fps,
+      showQuoteButton: wantsQuote
+    };
+  }
+
   // 2. Private Aviation 60FPS Fleet + Sub-Portals (Sapphire, Atelier, Aurum)
   if (/aviat|jet|avion|sapphire|atelier|aurum|flugzeug|charter/i.test(lower)) {
     const replies = {
@@ -1057,15 +1148,16 @@ function buildSmartConversationalResponse(userText) {
     };
   }
 
-  // 4. All 5 Ready-Now 60FPS Turnkey Websites / Watches / Villas / Jewelry
+  // 4. All 6 Ready-Now 60FPS Turnkey Websites / Restaurants / Watches / Villas / Jewelry
   if (/showcase|60fps|exploded|boomerang|portal|sajt|website|webseite|site web|sitio web|watch|sat|satov|horolog|uhr|montre|villa|vile|nekretnin|real estate|penthouse|immobil|jewel|nakit|dijamant|diamond|joailler|schmuck/i.test(lower)) {
     const replies = {
-      sr: `Na /ui-ux/showcases te čeka svih 5 READY NOW 60FPS Turnkey luksuznih portala spremnih za instant preuzimanje:\n• Private Aviation 60FPS Fleet (4 portala): /web/aviation/index.html\n• Superyachts 60FPS Fleet (5 portala): /web/superyachts/index.html\n• Swiss Chronograph Watches: /web/watches/index.html\n• Signature Architectural Villas: /web/villas/index.html\n• Maison Lumière Haute Joaillerie: /web/jewelry/index.html\n\nSvi paketi uključuju instant white-label .ZIP isporuku (React/Vite kod + spreman dist/ bez mjesečnih troškova servera) i komercijalnu licencu ($490 Source, $990 Turnkey brendiranje ili $1,990 Bespoke 3D). Za koju nišu praviš projekat?`,
-      de: `Auf /ui-ux/showcases stehen alle 5 sofort einsatzbereiten 60FPS-Turnkey-Luxusportale live zum Testen bereit: Private Aviation Fleet (/web/aviation/index.html), Superyachts Fleet (/web/superyachts/index.html), Swiss Watches (/web/watches/index.html), Architectural Villas (/web/villas/index.html) und Haute Joaillerie (/web/jewelry/index.html).\n\nJedes Paket umfasst eine sofortige White-Label-.ZIP-Lieferung (React/Vite-Quellcode + statischer Build, $0 Hosting) sowie kommerzielle Nutzungsrechte ($490 Source / $990 Turnkey / $1,990 Bespoke). Für individuelle B2B-Projekte erreichen Sie uns unter info@aitoolsprosmart.com.`,
-      fr: `Sur /ui-ux/showcases, découvrez nos 5 portails de luxe 60FPS prêts au déploiement : Private Aviation Fleet (/web/aviation/index.html), Superyachts Fleet (/web/superyachts/index.html), Montres Suisses (/web/watches/index.html), Villas Architecturales (/web/villas/index.html) et Haute Joaillerie (/web/jewelry/index.html).\n\nLivraison .ZIP marque blanche instantanée avec licence commerciale perpétuelle ($490 Source / $990 Clé en main / $1,990 Sur mesure). Contact B2B & échantillons : info@aitoolsprosmart.com.`,
-      en: `All 5 READY NOW 60FPS Turnkey Luxury Portals are live on /ui-ux/showcases — powered by 600–1,205+ WebP scroll-scrubbed frames with $0/month static hosting:\n• Private Aviation Fleet (4 Portals): /web/aviation/index.html\n• Superyachts Fleet (5 Portals): /web/superyachts/index.html\n• Swiss Chronograph Watches: /web/watches/index.html\n• Architectural Villas: /web/villas/index.html\n• Haute Joaillerie: /web/jewelry/index.html\n\nEvery purchase includes instant white-label .ZIP delivery (clean React/Vite source + production dist/) and full commercial & agency resale rights ($490 Source / $990 Turnkey Brand Setup / $1,990 Bespoke 3D). Which vertical fits your client brief best?`
+      sr: `Na /ui-ux/showcases te čeka svih 6 READY NOW 60FPS Turnkey luksuznih kolekcija spremnih za instant .ZIP preuzimanje:\n• NOVO — 10-in-1 Sunlit Luxury Restaurants (10 portala + Master Hub): /web/restaurants/index.html ($490 pojedinačni / $1,490 Master 10-in-1)\n• Private Aviation 60FPS Fleet (4 portala): /web/aviation/index.html\n• Superyachts 60FPS Fleet (5 portala): /web/superyachts/index.html\n• Swiss Chronograph Watches: /web/watches/index.html\n• Signature Architectural Villas: /web/villas/index.html\n• Maison Lumière Haute Joaillerie: /web/jewelry/index.html\n\nSvi paketi uključuju instant white-label .ZIP isporuku (React/Vite kod + spreman dist/ bez mjesečnih troškova servera) i komercijalnu licencu ($490 Source, $990 Turnkey, $1,490 10-in-1 Master Bundle ili $1,990 Bespoke). Za custom B2B upite i besplatne uzorke piši na info@aitoolsprosmart.com.`,
+      de: `Auf /ui-ux/showcases stehen alle 6 sofort einsatzbereiten 60FPS-Turnkey-Luxuskollektionen live bereit: 10-in-1 Sunlit Restaurants (/web/restaurants/index.html — $490 einzeln / $1,490 Master Bundle), Private Aviation Fleet (/web/aviation/index.html), Superyachts Fleet (/web/superyachts/index.html), Swiss Watches (/web/watches/index.html), Architectural Villas (/web/villas/index.html) und Haute Joaillerie (/web/jewelry/index.html).\n\nJedes Paket umfasst eine sofortige White-Label-.ZIP-Lieferung (React/Vite + statischer Build, $0 Hosting) sowie kommerzielle Nutzungsrechte. Für B2B-Anfragen & Muster: info@aitoolsprosmart.com.`,
+      fr: `Sur /ui-ux/showcases, découvrez nos 6 collections de portails de luxe 60FPS prêts au déploiement : 10-in-1 Restaurants (/web/restaurants/index.html — $490 unitaire / $1,490 Pack Master), Private Aviation (/web/aviation/index.html), Superyachts (/web/superyachts/index.html), Montres Suisses (/web/watches/index.html), Villas (/web/villas/index.html) et Haute Joaillerie (/web/jewelry/index.html).\n\nLivraison .ZIP marque blanche instantanée avec licence commerciale perpétuelle. Contact B2B & échantillons : info@aitoolsprosmart.com.`,
+      en: `All 6 READY NOW 60FPS Turnkey Luxury Collections are live on /ui-ux/showcases with $0/month static hosting and instant white-label .ZIP delivery:\n• NEW — 10-in-1 Sunlit Luxury Restaurants (Master Hub + Portals 01–10): /web/restaurants/index.html ($490 Single / $1,490 10-in-1 Master Agency Bundle)\n• Private Aviation Fleet (4 Portals): /web/aviation/index.html\n• Superyachts Fleet (5 Portals): /web/superyachts/index.html\n• Swiss Chronograph Watches: /web/watches/index.html\n• Architectural Villas: /web/villas/index.html\n• Haute Joaillerie: /web/jewelry/index.html\n\nEvery purchase includes clean React/Vite source + ready static dist/ and perpetual commercial & agency resale rights. For custom B2B scoping or free samples, reach our desk at info@aitoolsprosmart.com.`
     };
     let cards = [
+      byId('showcase_60fps_restaurants_master'),
       byId('showcase_60fps_aviation'),
       byId('showcase_60fps_superyachts'),
       byId('showcase_60fps_watches'),
@@ -1211,12 +1303,12 @@ function buildSmartConversationalResponse(userText) {
 
   // 11. Smart Consultative Default
   const fallbackReplies = {
-    sr: `Rado ću ti predložiti tačno ono što ti treba — bilo da tražiš neki od 5 spremnih 60FPS luksuznih portala na /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, High Jewelry), 150MP mockupe i stock (/standard-mockup, /stock, /stock-2), 4K video reklame (/video-ads) ili AI alate (/ai-agents, /pdf-translator). U kojoj industriji posluješ? Za direktne B2B upite i besplatne uzorke tu je i naš desk: info@aitoolsprosmart.com.`,
-    en: `I'd love to tailor the right recommendation for you — whether you're looking at our 5 ready-now 60FPS luxury websites on /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, High Jewelry), 150MP mockups & stock (/standard-mockup, /stock, /stock-2), 4K motion ads (/video-ads), or turnkey AI tools (/ai-agents, /pdf-translator). What industry is your project in? You can also reach our executive desk directly at info@aitoolsprosmart.com for custom B2B briefs or free samples.`
+    sr: `Rado ću ti predložiti tačno ono što ti treba — bilo da tražiš našu novu 10-in-1 kolekciju 60FPS luksuznih restorana (/web/restaurants/index.html), ostale 60FPS luksuzne portale na /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, High Jewelry), 150MP mockupe i stock (/standard-mockup, /stock, /stock-2), 4K video reklame (/video-ads) ili AI alate (/ai-agents, /pdf-translator). U kojoj industriji posluješ? Za direktne B2B upite i besplatne uzorke tu je naš desk: info@aitoolsprosmart.com.`,
+    en: `I'd love to tailor the right recommendation for you — whether you're exploring our new 10-in-1 Sunlit Luxury 60FPS Restaurant Portals (/web/restaurants/index.html), our other 60FPS luxury verticals on /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, High Jewelry), 150MP mockups & stock (/standard-mockup, /stock, /stock-2), 4K motion ads (/video-ads), or turnkey AI tools (/ai-agents, /pdf-translator). What industry is your project in? You can also reach our executive desk directly at info@aitoolsprosmart.com for custom B2B briefs or free samples.`
   };
   return {
     reply: fallbackReplies[lang] || fallbackReplies.en,
-    assets: [byId('showcase_60fps_aviation'), byId('showcase_60fps_superyachts'), byId('stock_berza_1')].filter(Boolean),
+    assets: [byId('showcase_60fps_restaurants_master'), byId('showcase_60fps_aviation'), byId('showcase_60fps_superyachts')].filter(Boolean),
     followUps: fu.general,
     showQuoteButton: wantsQuote
   };
@@ -1235,7 +1327,7 @@ function buildInitialGreeting(vipSession) {
   }
   return {
     role: 'assistant',
-    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Whether you're exploring our 5 ready-now 60FPS luxury websites on /ui-ux/showcases (including the new Private Aviation Fleet & Superyachts), 150MP commercial mockups & stock vaults, or 100% White-Label AI + WhatsApp systems — tell me your industry (in any language) and I'll match the best fit. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
+    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Whether you're exploring our NEW 10-in-1 Sunlit Luxury 60FPS Restaurant Portals (/web/restaurants/index.html), our 5 other 60FPS luxury verticals on /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, Jewelry), 150MP commercial mockups & stock vaults, or White-Label AI systems — tell me your industry (in any language) and I'll match the best fit. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
     assets: [],
     followUps: [],
     showQuoteButton: false,
@@ -1338,7 +1430,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
     setIsLoading(true);
 
     const smartLocal = buildSmartConversationalResponse(text);
-    const mentionsNewestCatalog = /aviat|sapphire|atelier|aurum|superyacht|fleet|my-?vault|client.?portal|ancient|roman|prompt|upscal|60mp|sample|uzorak|zip|white.?label|info@aitoolsprosmart/i.test(text);
+    const mentionsNewestCatalog = /restoran|restaurant|dining|gastronom|michelin|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|aviat|sapphire|atelier|aurum|superyacht|fleet|my-?vault|client.?portal|ancient|roman|prompt|upscal|60mp|sample|uzorak|zip|white.?label|info@aitoolsprosmart/i.test(text);
 
     try {
       const base = resolveBackendBaseUrl();
@@ -1370,7 +1462,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
         data?.engine === 'V10-Human-Direct' ||
         data?.engine === 'V10-Resilient-Fallback';
 
-      const useLocalReply = backendIsFallback || (mentionsNewestCatalog && !/\/web\/aviation/i.test(String(data.reply || '')));
+      const useLocalReply = backendIsFallback || (mentionsNewestCatalog && !/\/web\/(aviation|restaurants)/i.test(String(data.reply || '')));
       const replyText = sanitizeOfficialEmail(useLocalReply ? smartLocal.reply : data.reply);
 
       const sourceAssets =
@@ -1553,7 +1645,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
               <span className="text-[11.5px] font-medium text-slate-300 group-hover:text-amber-200 transition-colors mt-0.5">
                 {vipSession && vipIndustryMeta
                   ? `Private ${vipIndustryMeta.shortLabel} Concierge & Quotes →`
-                  : 'Explore 5× 60FPS portals & 150MP assets →'}
+                  : 'Explore 6× 60FPS portals & 10-in-1 Restaurants →'}
               </span>
             </div>
           </motion.button>
@@ -2086,7 +2178,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                     className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-200 via-amber-300 to-amber-400 hover:brightness-105 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                   >
                     <Layers size={14} />
-                    <span>Explore All 5 Ready-Now 60FPS Portals</span>
+                    <span>Explore All 6 Ready-Now 60FPS Portals</span>
                     <ArrowUpRight size={15} />
                   </button>
                   <button

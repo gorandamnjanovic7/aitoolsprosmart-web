@@ -440,13 +440,19 @@ function harvestLocalPublicAssets() {
       const idx = byCategory.nature.length + 1;
       label = `Oceanic Horizon Study #${String(idx).padStart(2, '0')}`;
       bundle = 'V10 Local Oceanic Nature';
-    } else if (rel.startsWith('v8_hrana/') || rel.startsWith('ice-fruit/')) {
+    } else if (rel.startsWith('v8_hrana/') || rel.startsWith('ice-fruit/') || rel === 'web/restaurants/preview.webp' || rel.startsWith('web/restaurants/thumbs/')) {
       targetCat = 'culinary';
       const idx = byCategory.culinary.length + 1;
-      label = rel.startsWith('ice-fruit/')
+      label = rel.startsWith('web/restaurants/')
+        ? (rel.includes('preview') ? 'Sunlit Luxury Restaurants 10-in-1 Hub' : `60FPS Luxury Restaurant Portal #${String(idx).padStart(2, '0')}`)
+        : rel.startsWith('ice-fruit/')
         ? `Botanical Ice & Citrus #${String(idx).padStart(2, '0')}`
         : `Michelin Plating Study #${String(idx).padStart(2, '0')}`;
-      bundle = rel.startsWith('ice-fruit/') ? 'V10 Beverage & Citrus' : 'V10 Local Michelin Gastronomy';
+      bundle = rel.startsWith('web/restaurants/')
+        ? 'Turnkey 60FPS Restaurants Kit'
+        : rel.startsWith('ice-fruit/')
+        ? 'V10 Beverage & Citrus'
+        : 'V10 Local Michelin Gastronomy';
     } else if (rel.startsWith('vile/') || rel.startsWith('web/villas/')) {
       targetCat = 'architecture';
       const idx = byCategory.architecture.length + 1;

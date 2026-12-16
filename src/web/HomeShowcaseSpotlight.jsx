@@ -11,6 +11,7 @@ import {
   Diamond,
   Anchor,
   Plane,
+  Utensils,
   ArrowUpRight,
   Sparkles,
   Layers,
@@ -123,6 +124,27 @@ const SPOTLIGHT_PORTALS = [
     borderHover: 'hover:border-sky-300',
     badgeClass: 'bg-emerald-400 text-slate-950',
     accentText: 'text-sky-200'
+  },
+  {
+    id: 'restaurants',
+    code: 'PORTAL 06 // 60FPS LIVE',
+    category: 'RESTAURANTS • 10 PORTALS',
+    title: 'Sunlit Luxury Restaurants (10 Portals)',
+    subtitle: '10 Bespoke Light-Luxury Sanctuaries • 6 Drone 60FPS Heroes + 4 Cinema Sliders',
+    price: '$490 / $1,490',
+    isExternalLive: true,
+    directUrl: '/web/restaurants/index.html',
+    btnLabel: 'Launch 10-Portal Hub',
+    images: [
+      '/web/restaurants/preview.webp',
+      '/web/restaurants/thumbs/portal-02.webp',
+      '/web/restaurants/thumbs/portal-04.webp'
+    ],
+    icon: Utensils,
+    glow: 'from-amber-300/25 via-emerald-400/15 to-transparent',
+    borderHover: 'hover:border-amber-300',
+    badgeClass: 'bg-emerald-400 text-slate-950',
+    accentText: 'text-amber-200'
   }
 ];
 
@@ -235,8 +257,8 @@ export default function HomeShowcaseSpotlight() {
           </div>
         </div>
 
-        {/* 5 ANIMIRANE KARTICE: SATOVI, VILE, NAKIT, SUPERJAHTE, AVIJACIJA */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-5">
+        {/* 6 ANIMIRANE KARTICE: SATOVI, VILE, NAKIT, SUPERJAHTE, AVIJACIJA, RESTORANI */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {SPOTLIGHT_PORTALS.map((portal, index) => {
             const Icon = portal.icon;
 

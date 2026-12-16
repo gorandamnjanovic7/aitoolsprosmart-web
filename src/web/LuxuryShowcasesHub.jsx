@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles, Watch, Diamond, Building2, Anchor, Plane,
+  Sparkles, Watch, Diamond, Building2, Anchor, Plane, Utensils,
   ArrowUpRight, Layers, ShieldCheck, Mail, ArrowLeft, Lock,
   Check, Cpu, Zap, Crown, Globe, FileText, Image as ImageIcon,
-  LayoutGrid, Briefcase, X, ChevronDown, Download, Loader2
+  LayoutGrid, Briefcase, X, ChevronDown, Download, Loader2, Film, Images
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -13,6 +13,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { isV10AdminUser } from '../dodatno/V10AdminMediaGuard';
 import { v8Toast } from '../v8Utils';
+import { RESTAURANT_MASTER_BUNDLE, RESTAURANT_PORTALS } from './restaurantPortalsData';
 
 // ============================================================================
 // 1. KATALOG 60FPS STANDALONE SAJTOVA
@@ -160,6 +161,32 @@ const SHOWCASES = [
     ],
     ctaLabel: 'Launch 60FPS Live Demo',
     includesSummary: 'Includes: 603 WebP Frames + 63 High-Res Visuals + 4 Bright Portals + README',
+    status: 'LIVE'
+  },
+  {
+    id: 'restaurants',
+    deliveryVaultId: RESTAURANT_MASTER_BUNDLE.deliveryVaultId,
+    zipLink: RESTAURANT_MASTER_BUNDLE.zipLink,
+    isMasterRestaurantBundle: true,
+    badge: '60FPS LIVE • 10 PORTALS + HUB',
+    category: 'HAUTE GASTRONOMIE • 10-IN-1',
+    title: RESTAURANT_MASTER_BUNDLE.title,
+    startingPrice: '$490 / $1,490',
+    description: RESTAURANT_MASTER_BUNDLE.description,
+    url: RESTAURANT_MASTER_BUNDLE.url,
+    previewImg: RESTAURANT_MASTER_BUNDLE.previewImg,
+    icon: Utensils,
+    accent: 'from-amber-300/25 via-emerald-500/15 to-transparent',
+    borderAccent: 'hover:border-amber-300/80',
+    pillColor: 'bg-emerald-400 text-black',
+    specs: RESTAURANT_MASTER_BUNDLE.specs,
+    vesselsLabel: '10-in-1 Master Hub + 10 Sunlit 60FPS Portals:',
+    vessels: [
+      { name: 'Master 10-in-1 Hub', href: '/web/restaurants/index.html' },
+      ...RESTAURANT_PORTALS.map((p) => ({ name: `${p.num} ${p.name}`, href: p.liveUrl }))
+    ],
+    ctaLabel: 'Launch 10-Portal Live Hub',
+    includesSummary: RESTAURANT_MASTER_BUNDLE.includesSummary,
     status: 'LIVE'
   }
 ];
@@ -329,8 +356,21 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
     return () => unsub();
   }, []);
 
-  const activeTier = PRICING_TIERS.find((t) => t.id === selectedTierId) || PRICING_TIERS[1];
-  const activeShowcaseObj = SHOWCASES.find((s) => s.title === selectedPortal) || null;
+  const allOrderablePortals = [
+    ...SHOWCASES,
+    ...RESTAURANT_PORTALS.map((p) => ({
+      id: p.id,
+      deliveryVaultId: p.deliveryVaultId,
+      zipLink: p.zipLink,
+      title: p.title,
+      status: 'LIVE'
+    }))
+  ];
+
+  const isSelectedMasterRestaurantBundle = selectedPortal === RESTAURANT_MASTER_BUNDLE.title;
+  const modalTiers = isSelectedMasterRestaurantBundle ? RESTAURANT_MASTER_BUNDLE.tiers : PRICING_TIERS;
+  const activeTier = modalTiers.find((t) => t.id === selectedTierId) || modalTiers[0];
+  const activeShowcaseObj = allOrderablePortals.find((s) => s.title === selectedPortal) || null;
 
   const handleAdminInstantDownload = async (showcase) => {
     if (!isAdmin || !showcase) return;
@@ -362,8 +402,15 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
   };
 
   const handleOpenOrderModal = (portalTitle, tierId = 'turnkey-brand') => {
+    const isMasterBundle = portalTitle === RESTAURANT_MASTER_BUNDLE.title;
     if (portalTitle) setSelectedPortal(portalTitle);
-    if (tierId) setSelectedTierId(tierId);
+    if (isMasterBundle) {
+      const validMasterIds = RESTAURANT_MASTER_BUNDLE.tiers.map((t) => t.id);
+      setSelectedTierId(validMasterIds.includes(tierId) ? tierId : 'agency-master-10in1');
+    } else if (tierId) {
+      const validStdIds = PRICING_TIERS.map((t) => t.id);
+      setSelectedTierId(validStdIds.includes(tierId) ? tierId : 'turnkey-brand');
+    }
     setOrderModalOpen(true);
   };
 
@@ -374,7 +421,7 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
 
   const handleDirectCheckout = () => {
     if (typeof openCheckout === 'function') {
-      const selectedShowcase = SHOWCASES.find((s) => s.title === selectedPortal);
+      const selectedShowcase = allOrderablePortals.find((s) => s.title === selectedPortal);
       const paketId = selectedShowcase?.deliveryVaultId || `v10-60fps-${selectedTierId}`;
       const deliveryZipLink = selectedShowcase?.zipLink || '';
       const checkoutProductName = `${selectedPortal} — ${activeTier.name}`;
@@ -467,6 +514,13 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
 
           {/* Quick Navigation Anchor Pills */}
           <div className="mt-7 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => scrollToSection('restaurant-collection-10')}
+              className="px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-[11px] font-black uppercase tracking-widest text-emerald-300 transition-all cursor-pointer"
+            >
+              NEW • 10 Luxury 60FPS Restaurants + Master Hub
+            </button>
             <button
               type="button"
               onClick={() => scrollToSection('what-you-get')}
@@ -641,6 +695,146 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
               </motion.div>
             );
           })}
+        </div>
+
+        {/* ==================================================================== */}
+        {/* SEKCIJA 1B: 10 SUNLIT LUXURY 60FPS RESTAURANTS + 10-IN-1 MASTER HUB */}
+        {/* ==================================================================== */}
+        <div id="restaurant-collection-10" className="mb-24 scroll-mt-32">
+          <div className="rounded-3xl bg-gradient-to-br from-[#101318] via-[#0B0D12] to-[#0A0A0F] border border-amber-400/35 p-6 sm:p-9 shadow-[0_30px_80px_rgba(0,0,0,0.85)]">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-white/10">
+              <div className="max-w-3xl">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-[0.2em] mb-3">
+                  <Utensils className="w-3.5 h-3.5" />
+                  NEW FLAGSHIP RELEASE • 11 COMMERCIAL .ZIP PACKAGES LIVE
+                </div>
+                <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white">
+                  10 Sunlit Light-Luxury <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-emerald-300">60FPS Restaurant Portals</span>
+                </h2>
+                <p className="mt-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                  Acquire any individual restaurant sanctuary standalone (<strong className="text-white">$490 Agency Source</strong> / <strong className="text-white">$990 Turnkey</strong>) or unlock all 10 portals + the Master Collection Hub + single-portal standalone build compiler in the <strong className="text-amber-300">10-in-1 Master Agency Bundle ($1,490 — Save $3,410)</strong>.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <a
+                  href={RESTAURANT_MASTER_BUNDLE.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black font-black text-[11px] uppercase tracking-widest hover:brightness-110 transition-all shadow-[0_0_25px_rgba(249,115,22,0.35)]"
+                >
+                  <span>Launch 10-in-1 Master Hub</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleOpenOrderModal(RESTAURANT_MASTER_BUNDLE.title, 'agency-master-10in1')}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-400 border border-emerald-400/60 text-emerald-300 hover:text-black font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer"
+                >
+                  <Crown className="w-4 h-4" />
+                  <span>Order 10-in-1 Bundle ($1,490)</span>
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    disabled={adminDownloadingId === RESTAURANT_MASTER_BUNDLE.id}
+                    onClick={() => handleAdminInstantDownload(RESTAURANT_MASTER_BUNDLE)}
+                    className="inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-white/[0.06] hover:bg-emerald-500 border border-emerald-400/50 text-emerald-300 hover:text-black font-black text-[10px] uppercase tracking-widest transition-all cursor-pointer disabled:opacity-60"
+                  >
+                    {adminDownloadingId === RESTAURANT_MASTER_BUNDLE.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Download className="w-4 h-4" />
+                    )}
+                    <span>ADMIN: 00 MASTER .ZIP</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* 10 Individual Restaurant Portals Grid */}
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+              {RESTAURANT_PORTALS.map((portal) => (
+                <div
+                  key={portal.id}
+                  className="group rounded-2xl bg-[#07090D] border border-white/10 hover:border-amber-400/60 overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-lg"
+                >
+                  <div>
+                    <div className="relative h-36 w-full overflow-hidden bg-zinc-950">
+                      <img
+                        src={portal.previewImg}
+                        alt={`${portal.name} — ${portal.subtitle}`}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#07090D] via-[#07090D]/20 to-transparent" />
+                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1">
+                        <span className="px-2 py-0.5 rounded-full bg-black/80 border border-amber-400/40 text-amber-300 text-[9px] font-black uppercase tracking-wider">
+                          Portal {portal.num}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/90 text-black text-[8.5px] font-black uppercase tracking-wider">
+                          {portal.heroMode === 'drone' ? <Film className="w-2.5 h-2.5" /> : <Images className="w-2.5 h-2.5" />}
+                          {portal.heroMode === 'drone' ? 'Drone 60FPS' : 'Auto-Slider'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-4">
+                      <div className="text-[9.5px] font-bold uppercase tracking-wider text-amber-300/90 truncate">
+                        {portal.location}
+                      </div>
+                      <h3 className="mt-0.5 text-sm font-black uppercase tracking-wide text-white group-hover:text-amber-200 transition-colors leading-snug">
+                        {portal.name}
+                      </h3>
+                      <p className="mt-1 text-[11px] text-zinc-400 leading-snug">
+                        {portal.subtitle}
+                      </p>
+                      <div className="mt-2.5 flex items-center justify-between text-[10px] font-bold text-zinc-400">
+                        <span>{portal.zipSizeMB} MB .ZIP</span>
+                        <span className="text-white font-black">{portal.singlePrice}+</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-4 pb-4 pt-1 flex flex-col gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <a
+                        href={portal.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-[10px] uppercase tracking-wider transition-all"
+                      >
+                        <span>Live Demo</span>
+                        <ArrowUpRight className="w-3 h-3" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenOrderModal(portal.title, 'agency-source')}
+                        className="flex-1 inline-flex items-center justify-center py-2 px-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.15] border border-white/15 text-zinc-200 hover:text-white font-black text-[10px] uppercase tracking-wider transition-all cursor-pointer"
+                      >
+                        Order {portal.singlePrice}
+                      </button>
+                    </div>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        disabled={adminDownloadingId === portal.id}
+                        onClick={() => handleAdminInstantDownload(portal)}
+                        className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 border border-emerald-400/50 text-emerald-300 hover:text-black font-black text-[9.5px] uppercase tracking-wider transition-all cursor-pointer disabled:opacity-60"
+                      >
+                        {adminDownloadingId === portal.id ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Download className="w-3 h-3" />
+                        )}
+                        <span>ADMIN .ZIP ({portal.num})</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* ==================================================================== */}
@@ -916,14 +1110,31 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                   </label>
                   <select
                     value={selectedPortal}
-                    onChange={(e) => setSelectedPortal(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSelectedPortal(val);
+                      if (val === RESTAURANT_MASTER_BUNDLE.title) {
+                        setSelectedTierId('agency-master-10in1');
+                      } else if (!PRICING_TIERS.some((t) => t.id === selectedTierId)) {
+                        setSelectedTierId('turnkey-brand');
+                      }
+                    }}
                     className="w-full rounded-xl bg-black border border-white/15 px-4 py-3 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400"
                   >
-                    {SHOWCASES.map((s) => (
-                      <option key={s.id} value={s.title}>
-                        {s.title} ({s.status === 'LIVE' ? 'READY NOW' : 'PRE-ORDER / CUSTOM'})
-                      </option>
-                    ))}
+                    <optgroup label="Flagship 60FPS Verticals & Collections">
+                      {SHOWCASES.map((s) => (
+                        <option key={s.id} value={s.title}>
+                          {s.title} ({s.status === 'LIVE' ? 'READY NOW' : 'PRE-ORDER / CUSTOM'})
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Individual 60FPS Sunlit Restaurant Portals (01–10)">
+                      {RESTAURANT_PORTALS.map((p) => (
+                        <option key={p.id} value={p.title}>
+                          {p.title} — Single Source ($490) / Turnkey ($990)
+                        </option>
+                      ))}
+                    </optgroup>
                     <option value="Custom Luxury Niche (Perfumery / Automotive / Fashion)">
                       Custom Luxury Niche (Perfumery / Automotive / Fashion)
                     </option>
@@ -936,8 +1147,8 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                     2. Select Licensing &amp; Setup Tier
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {PRICING_TIERS.map((t) => {
-                      const active = t.id === selectedTierId;
+                    {modalTiers.map((t) => {
+                      const active = t.id === activeTier.id;
                       return (
                         <button
                           key={t.id}
