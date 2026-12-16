@@ -38,6 +38,16 @@ import {
   V10BuyerToolkitSection
 } from './dodatno/V10StockSharedUI';
 import { trackV8Action } from './utils/analytics';
+import {
+  extractDriveFileId,
+  normalizeDriveZipLink,
+  resolveVaultDownloadUrl,
+  buildCatalogSku,
+  inferResolutionSpecs,
+  inferItemCount,
+  normalizeCatalogPackage,
+  sortPackagesByDateDesc
+} from './utils/v10CatalogUtils';
 import V10BeforeAfter150MP from './dodatno/V10BeforeAfter150MP';
 import { useV10AntiTheftShield, V10AdminDownloadBtn } from './dodatno/V10AdminMediaGuard';
 
@@ -288,6 +298,9 @@ export default function StandardMocup() {
   const [novaCena, setNovaCena] = useState('49.99');
   const [noviTip] = useState('Image');
   const [noviOpisEn, setNoviOpisEn] = useState('');
+  const [noviResolutionSpecs, setNoviResolutionSpecs] = useState('150MP Master + 4K UHD');
+  const [noviItemCount, setNoviItemCount] = useState('10');
+  const [noviSku, setNoviSku] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
   const [zipLink, setZipLink] = useState('');
   const [isFree, setIsFree] = useState(false);
@@ -315,8 +328,25 @@ export default function StandardMocup() {
         setKupljeniPaketiIds([]);
       }
     });
-    fetchPaketi();
-    return () => unsub();
+
+    const unsubPaketi = onSnapshot(
+      query(collection(db, 'v8_standard_mockups')),
+      (snap) => {
+        const loaded = snap.docs
+          .map(d => normalizeCatalogPackage(d.data(), d.id, 'v8_standard_mockups'))
+          .filter(p => p.published !== false);
+        setPaketi(sortPackagesByDateDesc(loaded));
+      },
+      (err) => {
+        console.error('Real-time mockup feed error, falling back to getDocs:', err);
+        fetchPaketi();
+      }
+    );
+
+    return () => {
+      unsub();
+      unsubPaketi();
+    };
   }, []);
 
   useEffect(() => {
@@ -352,31 +382,46 @@ export default function StandardMocup() {
   useEffect(() => {
     if (editingPaketId) return;
     if (noviFormat === '150MP BILLBOARD MOCKUPS') {
+      setNoviResolutionSpecs('150MP Master + 4K UHD');
+      setNoviItemCount('20');
       setNoviOpisEn('V10 BILLBOARD MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 20 renders featuring mega-scale outdoor displays and urban billboards in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing for flawless environmental integration, and detailed shadow profiling. An sRGB ICC profile is embedded in every image.\nIdeal for high-visibility luxury ad campaigns, epic city-scale showcases, and extreme macro cropping. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 20 premium visuals, each available in 150 MP and 4K UHD versions.\n- Epic City & Urban Environments engineered for mega-scale brands.\n- Ready for websites, portfolios, investor decks, and advertising campaigns.');
     } else if (noviFormat === '150MP WALL MOCKUPS') {
+      setNoviResolutionSpecs('150MP Master + 4K UHD');
+      setNoviItemCount('20');
       setNoviOpisEn('V10 WALL MOCKUPS BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 20 renders featuring high-end exterior & interior architectural wall displays in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing for flawless indoor/outdoor lighting reflection, and detailed shadow profiling. An sRGB ICC profile is embedded in every image.\nIdeal for luxury retail exhibitions, boutique showcases, and premium waterfront branding. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 20 premium visuals, each available in 150 MP and 4K UHD versions.\n- Luxury Retail & Boutique Environments engineered for prestige.\n- Ready for websites, portfolios, investor decks, and corporate displays.');
     } else if (noviFormat.includes('EXECUTIVE PLAQUES')) {
+      setNoviResolutionSpecs('150MP Master + 4K UHD');
+      setNoviItemCount('10');
       setNoviOpisEn('V10 EXECUTIVE PLAQUES BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 10 renders featuring prestigious corporate awards and executive plaques in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing of glass and metal reflections, and detailed shadow profiling. An sRGB ICC profile is embedded in every image.\nIdeal for showcasing business achievements, prestigious certifications, and executive portfolios. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 10 premium visuals, each available in 150 MP and 4K UHD versions.\n- Prestigious corporate and executive environments.\n- Ready for websites, portfolios, investor decks, and corporate displays.');
     } else if (noviFormat === '150MP UI/UX DESIGN') {
+      setNoviResolutionSpecs('150MP Master + 4K UHD');
+      setNoviItemCount('20');
       setNoviOpisEn('V10 IMAGES BUNDLE — 150 MP MASTER + 4K UHD\nA premium collection of 20 high-end IMAGES and digital product environments in a 16:9 aspect ratio. Each visual is available in two resolutions: 150 MP for large-format applications and detailed presentations, and 4K UHD (3840 × 2160 px) for digital presentations, websites, and displays.\nProcessed through the V10 Master Engine using precision LANCZOS interpolation, UnsharpMask micro-contrast enhancement, custom NumPy processing of glassmorphism elements, and detailed shadow profiling. An sRGB ICC profile is embedded in every image.\nIdeal for showcasing SaaS products, mobile apps, and digital portfolios. No text, watermarks, or logos. Includes a license granting full commercial usage rights and cleaned metadata.\n- 20 premium visuals, each available in 150 MP and 4K UHD versions.\n- High-end digital environments engineered for tech brands.\n- Ready for websites, portfolios, investor decks, and agencies.');
     }
   }, [noviFormat, editingPaketId]);
 
   const fetchPaketi = async () => {
-    const q = query(collection(db, 'v8_standard_mockups'), orderBy('createdAt', 'desc'));
-    const snap = await getDocs(q);
-    setPaketi(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    const snap = await getDocs(query(collection(db, 'v8_standard_mockups')));
+    const loaded = snap.docs
+      .map(d => normalizeCatalogPackage(d.data(), d.id, 'v8_standard_mockups'))
+      .filter(p => p.published !== false);
+    setPaketi(sortPackagesByDateDesc(loaded));
   };
 
   const dohvatiSiguranZipLink = async (paket) => {
     if (!paket) return null;
-    try {
-      const vaultSnap = await getDoc(doc(db, 'v8_mockup_vault_links', paket.id));
-      if (vaultSnap.exists() && vaultSnap.data().zipLink) return vaultSnap.data().zipLink;
-    } catch (err) {
-      console.error('Greška pri čitanju iz mockup sefa:', err);
+    for (const colName of ['v8_mockup_vault_links', 'v8_stock_vault_links']) {
+      try {
+        const vaultSnap = await getDoc(doc(db, colName, paket.id));
+        if (vaultSnap.exists()) {
+          const resolved = resolveVaultDownloadUrl(vaultSnap.data());
+          if (resolved) return resolved;
+        }
+      } catch (err) {
+        console.error(`Greška pri čitanju iz sefa (${colName}):`, err);
+      }
     }
-    return paket.zipLink || null;
+    return resolveVaultDownloadUrl(paket, paket.zipLink) || null;
   };
 
   const otvoriSiguranDownload = async (paket) => {
@@ -392,8 +437,19 @@ export default function StandardMocup() {
     setIsMigratingLinks(true);
     try {
       for (const p of nezasticeniPaketi) {
-        await setDoc(doc(db, 'v8_mockup_vault_links', p.id), { zipLink: p.zipLink.trim(), paketId: p.id, nazivEn: p.nazivEn || '', migratedAt: serverTimestamp() }, { merge: true });
-        await updateDoc(doc(db, 'v8_standard_mockups', p.id), { zipLink: deleteField() });
+        const normalizedUrl = normalizeDriveZipLink(p.zipLink);
+        const driveFileId = extractDriveFileId(normalizedUrl);
+        await setDoc(doc(db, 'v8_mockup_vault_links', p.id), {
+          zipLink: normalizedUrl,
+          ...(driveFileId ? { driveFileId } : {}),
+          paketId: p.id,
+          category: 'mockups',
+          title: p.title || p.nazivEn || '',
+          nazivEn: p.nazivEn || p.title || '',
+          sku: p.sku || buildCatalogSku({ category: 'mockups', title: p.nazivEn || p.title, volume: p.volume }),
+          migratedAt: serverTimestamp()
+        }, { merge: true });
+        await updateDoc(doc(db, 'v8_standard_mockups', p.id), { zipLink: deleteField(), hasDriveVault: true, vaultCollection: 'v8_mockup_vault_links' });
       }
       v8Toast.success(`🔒 Zaštićeno ${nezasticeniPaketi.length} Standard Mockup paketa u tajni sef!`);
       await fetchPaketi();
@@ -512,16 +568,51 @@ export default function StandardMocup() {
   const stoziEdit = () => {
     setEditingPaketId(null); setNoviNazivEn(''); setNoviVolume('');
     setNoviFormat('150MP EXECUTIVE PLAQUES EXTREME'); setNovaKategorijaEn('');
-    setNovaCena('49.99'); setPreviewUrl(''); setZipLink(''); setIsFree(false); setPrimeriUrls([]);
+    setNovaCena('49.99'); setNoviResolutionSpecs('150MP Master + 4K UHD');
+    setNoviItemCount('10'); setNoviSku('');
+    setPreviewUrl(''); setZipLink(''); setIsFree(false); setPrimeriUrls([]);
   };
 
   const dodajPaket = async (e) => {
     e.preventDefault();
-    if (!previewUrl || !zipLink) { v8Toast.error('Image & ZIP needed!'); return; }
+    if (!previewUrl || !zipLink) { v8Toast.error('Image & Google Drive ZIP link needed!'); return; }
+    const cleanTitle = noviNazivEn.trim();
+    const normalizedZipUrl = normalizeDriveZipLink(zipLink);
+    const driveFileId = extractDriveFileId(normalizedZipUrl);
+    const computedResolutionSpecs = inferResolutionSpecs('mockups', noviFormat, noviVolume, noviResolutionSpecs);
+    const computedItemCount = inferItemCount(noviVolume, noviFormat, noviItemCount, noviFormat.includes('EXECUTIVE PLAQUES') ? 10 : 20);
+    const computedSku = buildCatalogSku({
+      category: 'mockups',
+      title: cleanTitle,
+      volume: noviVolume,
+      existingSku: noviSku
+    });
+    const cenaStr = isFree ? '0.00' : novaCena;
+    const numericPrice = isFree ? 0 : (parseFloat(novaCena) || 0);
+
     const paketData = {
-      nazivEn: noviNazivEn.trim(), volume: noviVolume, format: noviFormat,
-      kategorijaEn: novaKategorijaEn.trim(), cena: isFree ? '0.00' : novaCena,
-      tip: noviTip, opisEn: noviOpisEn, previewUrl, isFree, primeri: primeriUrls,
+      title: cleanTitle,
+      nazivEn: cleanTitle,
+      category: 'mockups',
+      route: '/standard-mockup',
+      volume: noviVolume.trim(),
+      format: noviFormat,
+      kategorijaEn: novaKategorijaEn.trim(),
+      resolutionSpecs: computedResolutionSpecs,
+      itemCount: computedItemCount,
+      price: numericPrice,
+      cena: cenaStr,
+      tip: noviTip,
+      description: noviOpisEn,
+      opisEn: noviOpisEn,
+      previewUrl,
+      coverImage: previewUrl,
+      sku: computedSku,
+      isFree,
+      primeri: primeriUrls,
+      vaultCollection: 'v8_mockup_vault_links',
+      hasDriveVault: true,
+      published: true,
       updatedAt: serverTimestamp()
     };
     try {
@@ -529,18 +620,31 @@ export default function StandardMocup() {
       if (editingPaketId) await updateDoc(doc(db, 'v8_standard_mockups', editingPaketId), { ...paketData, zipLink: deleteField() });
       else { const createdRef = await addDoc(collection(db, 'v8_standard_mockups'), { ...paketData, createdAt: serverTimestamp() }); targetId = createdRef.id; }
 
-      await setDoc(doc(db, 'v8_mockup_vault_links', targetId), { zipLink: zipLink.trim(), paketId: targetId, nazivEn: paketData.nazivEn, updatedAt: serverTimestamp() }, { merge: true });
-      v8Toast.success(editingPaketId ? 'Updated & Vault Locked!' : 'Added & Vault Locked!');
+      await setDoc(doc(db, 'v8_mockup_vault_links', targetId), {
+        zipLink: normalizedZipUrl,
+        ...(driveFileId ? { driveFileId } : {}),
+        paketId: targetId,
+        sku: computedSku,
+        category: 'mockups',
+        title: cleanTitle,
+        nazivEn: cleanTitle,
+        resolutionSpecs: computedResolutionSpecs,
+        itemCount: computedItemCount,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      v8Toast.success(editingPaketId ? 'Updated, Vault Locked & Live in Hermes!' : 'Published Live to /standard-mockup & Hermes AI!');
       stoziEdit();
-      fetchPaketi();
     } catch (error) { v8Toast.error(error.message); }
   };
 
   const startEditPaket = async (paket) => {
-    setEditingPaketId(paket.id); setNoviNazivEn(paket.nazivEn || ''); setNoviVolume(paket.volume || '');
+    setEditingPaketId(paket.id); setNoviNazivEn(paket.title || paket.nazivEn || ''); setNoviVolume(paket.volume || '');
     const fmt = (paket.format || '').includes('EXECUTIVE PLAQUES') ? '150MP EXECUTIVE PLAQUES EXTREME' : (paket.format || '150MP EXECUTIVE PLAQUES EXTREME');
     setNoviFormat(fmt); setNovaKategorijaEn(paket.kategorijaEn || ''); setNovaCena(paket.cena || '49.99');
-    setNoviOpisEn(paket.opisEn || ''); setPreviewUrl(paket.previewUrl || ''); setZipLink(paket.zipLink || '');
+    setNoviResolutionSpecs(paket.resolutionSpecs || inferResolutionSpecs('mockups', fmt, paket.volume));
+    setNoviItemCount(String(paket.itemCount || inferItemCount(paket.volume, fmt, null, fmt.includes('EXECUTIVE PLAQUES') ? 10 : 20)));
+    setNoviSku(paket.sku || '');
+    setNoviOpisEn(paket.opisEn || paket.description || ''); setPreviewUrl(paket.previewUrl || paket.coverImage || ''); setZipLink(paket.zipLink || '');
     setIsFree(paket.isFree || false); setPrimeriUrls(paket.primeri || []);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const vaultUrl = await dohvatiSiguranZipLink(paket);
@@ -551,14 +655,18 @@ export default function StandardMocup() {
     if (window.confirm('Are you sure?')) {
       await deleteDoc(doc(db, 'v8_standard_mockups', id));
       await deleteDoc(doc(db, 'v8_mockup_vault_links', id)).catch(() => {});
-      fetchPaketi();
     }
   };
 
   const ultra150_3Paketi = paketi.filter(p => (p.format || '').toUpperCase().includes('150MP BILLBOARD MOCKUPS'));
-  const ultra150_4Paketi = paketi.filter(p => (p.format || '').toUpperCase().includes('150MP WALL MOCKUPS'));
   const ultra150_5Paketi = paketi.filter(p => (p.format || '').toUpperCase().includes('EXECUTIVE PLAQUES'));
   const uiuxPaketi = paketi.filter(p => (p.format || '').toUpperCase().includes('UI/UX'));
+  const ultra150_4Paketi = paketi.filter(p => {
+    const fmt = (p.format || '').toUpperCase();
+    if (fmt.includes('150MP WALL MOCKUPS')) return true;
+    // Fallback: ensure any structured 'mockups' package without a legacy format string still renders
+    return !fmt.includes('150MP BILLBOARD MOCKUPS') && !fmt.includes('EXECUTIVE PLAQUES') && !fmt.includes('UI/UX');
+  });
 
   const renderV8Manifest = () => {
     let title = 'V10 MOCKUP ENGINE'; let subtitleClass = 'text-amber-400'; let borderClass = 'border-amber-500/30';
@@ -1115,8 +1223,31 @@ export default function StandardMocup() {
               </div>
 
               <div className="border-t border-white/10 pt-6 mt-2">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-amber-300">RESOLUTION SPECS</label>
+                    <input type="text" value={noviResolutionSpecs} onChange={(e) => setNoviResolutionSpecs(e.target.value)} placeholder="150MP Master + 4K UHD" className="bg-[#121722] border border-white/15 p-3.5 rounded-xl text-[12px] font-bold text-white outline-none" />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-amber-300">ITEM COUNT (SCENES)</label>
+                    <input type="number" min="1" value={noviItemCount} onChange={(e) => setNoviItemCount(e.target.value)} placeholder="20" className="bg-[#121722] border border-white/15 p-3.5 rounded-xl text-[12px] font-bold text-white outline-none" />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-amber-300">CHECKOUT SKU (AUTO IF BLANK)</label>
+                    <input type="text" value={noviSku} onChange={(e) => setNoviSku(e.target.value)} placeholder={buildCatalogSku({ category: 'mockups', title: noviNazivEn || 'MOCKUP', volume: noviVolume })} className="bg-[#121722] border border-white/15 p-3.5 rounded-xl text-[12px] font-mono font-bold text-amber-200 outline-none uppercase" />
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                  <div className="flex flex-col gap-2"><label className="flex items-center gap-2 text-blue-400 font-black text-[11px] tracking-widest uppercase"><Lock size={14} /> GOOGLE DRIVE (SAVED IN PRIVATE VAULT)</label><input type="url" value={zipLink} onChange={(e) => setZipLink(e.target.value)} placeholder="https://drive.google.com/..." className="bg-[#121722] border border-blue-500/50 p-4 rounded-xl text-[13px] text-white w-full outline-none font-bold" required /></div>
+                  <div className="flex flex-col gap-2">
+                    <label className="flex items-center gap-2 text-blue-400 font-black text-[11px] tracking-widest uppercase"><Lock size={14} /> GOOGLE DRIVE ZIP LINK OR FILE ID (PRIVATE VAULT)</label>
+                    <input type="text" value={zipLink} onChange={(e) => setZipLink(e.target.value)} placeholder="https://drive.google.com/file/d/.../view or File ID" className="bg-[#121722] border border-blue-500/50 p-4 rounded-xl text-[13px] text-white w-full outline-none font-bold" required />
+                    {extractDriveFileId(zipLink) && (
+                      <div className="text-[10px] font-mono font-bold text-emerald-300 flex items-center gap-1.5 px-1">
+                        <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
+                        <span>Drive ID: {extractDriveFileId(zipLink)} • Auto-publishes to /standard-mockup &amp; Hermes AI</span>
+                      </div>
+                    )}
+                  </div>
                   <div className="flex flex-col gap-2"><label className="flex items-center gap-2 text-emerald-400 font-black text-[11px] tracking-widest uppercase"><Zap size={14} /> SECURITY PROTOCOL TYPE</label><button type="button" onClick={() => { const next = !isFree; setIsFree(next); setNovaCena(next ? '0.00' : '49.99'); }} className={`w-full p-4 rounded-xl font-black text-[13px] uppercase border-2 cursor-pointer ${isFree ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-[#121722] border-white/15 text-slate-400'}`}>{isFree ? '⚡ FREE PROTOCOL: ACTIVE DOWNLOAD' : 'SET AS FREE PACKAGE'}</button></div>
                 </div>
 

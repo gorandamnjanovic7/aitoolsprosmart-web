@@ -48,6 +48,16 @@ import {
   V10TopVaultNavigatorBar
 } from '../dodatno/V10StockSharedUI';
 import { trackV8Action } from '../utils/analytics';
+import {
+  extractDriveFileId,
+  normalizeDriveZipLink,
+  resolveVaultDownloadUrl,
+  buildCatalogSku,
+  inferResolutionSpecs,
+  inferItemCount,
+  normalizeCatalogPackage,
+  sortPackagesByDateDesc
+} from '../utils/v10CatalogUtils';
 import V10BeforeAfter150MP from '../dodatno/V10BeforeAfter150MP';
 import { useV10AntiTheftShield, V10AdminDownloadBtn } from '../dodatno/V10AdminMediaGuard';
 
@@ -479,6 +489,9 @@ const V8StockBerzaBase = () => {
   const [novaEnterpriseCena, setNovaEnterpriseCena] = useState('299.00');
   const [noviTip] = useState('Image');
   const [noviOpisEn, setNoviOpisEn] = useState(() => buildUnifiedDescription('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)', false));
+  const [noviResolutionSpecs, setNoviResolutionSpecs] = useState('150MP Master + 4K UHD + WebP');
+  const [noviItemCount, setNoviItemCount] = useState('20');
+  const [noviSku, setNoviSku] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
   const [zipLink, setZipLink] = useState('');
   const [isFree, setIsFree] = useState(false);
@@ -499,19 +512,18 @@ const V8StockBerzaBase = () => {
       }
     });
 
-    const sortByDateDesc = (arr) => {
-      const getMs = (dt) => (!dt ? 0 : dt.toMillis ? dt.toMillis() : dt.seconds ? dt.seconds * 1000 : new Date(dt).getTime() || 0);
-      return [...arr].sort((a, b) => (getMs(b.createdAt) || getMs(b.updatedAt)) - (getMs(a.createdAt) || getMs(a.updatedAt)));
-    };
-
     const unsubPaketi = onSnapshot(query(collection(db, 'v8_stock_paketi')), (snap) => {
-      const ucitani = snap.docs.map(d => ({ id: d.id, _sourceCol: 'v8_stock_paketi', ...d.data() })).filter(p => !isMovedToVault2(p));
-      setVault1Paketi(sortByDateDesc(ucitani));
+      const ucitani = snap.docs
+        .map(d => normalizeCatalogPackage(d.data(), d.id, 'v8_stock_paketi'))
+        .filter(p => p.published !== false && !isMovedToVault2(p));
+      setVault1Paketi(sortPackagesByDateDesc(ucitani));
     });
 
     const unsubMovedFromVault2 = onSnapshot(query(collection(db, 'v8_stock2_paketi')), (snap) => {
-      const prebaceni = snap.docs.map(d => ({ id: d.id, _sourceCol: 'v8_stock2_paketi', ...d.data() })).filter(isMovedFromVault2ActionAuto);
-      setMovedVault2Paketi(sortByDateDesc(prebaceni));
+      const prebaceni = snap.docs
+        .map(d => normalizeCatalogPackage(d.data(), d.id, 'v8_stock2_paketi'))
+        .filter(p => p.published !== false && isMovedFromVault2ActionAuto(p));
+      setMovedVault2Paketi(sortPackagesByDateDesc(prebaceni));
     }, () => {});
 
     getDoc(doc(db, 'v8_settings', 'free_sample_config')).then((snap) => {
@@ -593,16 +605,23 @@ const V8StockBerzaBase = () => {
           : (is45 ? '45x 150MP + 45x 4K + 45x WEBP' : '20x 150MP + 20x 4K + 20x WEBP')
       );
       setNoviOpisEn(buildUnifiedDescription(foundTab.formatCode, is45));
+      setNoviResolutionSpecs(inferResolutionSpecs('stock-1', foundTab.formatCode, is45 ? '45x' : '20x'));
+      setNoviItemCount(is45 ? '45' : '20');
     }
   }, [activeTab, editingPaketId, paketTier]);
 
   const dohvatiSiguranZipLink = async (paket) => {
     if (!paket) return null;
-    try {
-      const s = await getDoc(doc(db, 'v8_stock_vault_links', paket.id));
-      if (s.exists() && s.data().zipLink) return s.data().zipLink;
-    } catch (e) { console.error(e); }
-    return paket.zipLink || null;
+    for (const colName of ['v8_stock_vault_links', 'v8_mockup_vault_links']) {
+      try {
+        const s = await getDoc(doc(db, colName, paket.id));
+        if (s.exists()) {
+          const resolved = resolveVaultDownloadUrl(s.data());
+          if (resolved) return resolved;
+        }
+      } catch (e) { console.error(e); }
+    }
+    return resolveVaultDownloadUrl(paket, paket.zipLink) || null;
   };
 
   const otvoriSiguranDownload = async (paket) => {
@@ -618,8 +637,19 @@ const V8StockBerzaBase = () => {
     setIsMigratingLinks(true);
     try {
       for (const p of nezasticeniPaketi) {
-        await setDoc(doc(db, 'v8_stock_vault_links', p.id), { zipLink: p.zipLink.trim(), paketId: p.id, nazivEn: p.nazivEn || '', migratedAt: serverTimestamp() }, { merge: true });
-        await updateDoc(doc(db, p._sourceCol || 'v8_stock_paketi', p.id), { zipLink: deleteField() });
+        const normalizedUrl = normalizeDriveZipLink(p.zipLink);
+        const driveFileId = extractDriveFileId(normalizedUrl);
+        await setDoc(doc(db, 'v8_stock_vault_links', p.id), {
+          zipLink: normalizedUrl,
+          ...(driveFileId ? { driveFileId } : {}),
+          paketId: p.id,
+          category: 'stock-1',
+          title: p.title || p.nazivEn || '',
+          nazivEn: p.nazivEn || p.title || '',
+          sku: p.sku || buildCatalogSku({ category: 'stock-1', title: p.nazivEn || p.title, volume: p.volume, volTitle: p.volTitle }),
+          migratedAt: serverTimestamp()
+        }, { merge: true });
+        await updateDoc(doc(db, p._sourceCol || 'v8_stock_paketi', p.id), { zipLink: deleteField(), hasDriveVault: true, vaultCollection: 'v8_stock_vault_links' });
       }
       v8Toast.success(`🔒 Zaštićeno ${nezasticeniPaketi.length} paketa u tajni sef!`);
     } catch (err) { alert(err.message); } finally { setIsMigratingLinks(false); }
@@ -817,6 +847,7 @@ const V8StockBerzaBase = () => {
     setEditingPaketId(null); setEditingSourceCol('v8_stock_paketi'); setPaketTier('standard'); setAdminSlotLimit(10); setNoviVolNaslov('VOL. 01');
     setNoviNazivEn(''); setNoviVolume('20x 150MP + 20x 4K + 20x WEBP'); setNoviFormat('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)');
     setNovaKategorijaEn(''); setNovaCena('149.00'); setNovaEnterpriseCena('299.00');
+    setNoviResolutionSpecs('150MP Master + 4K UHD + WebP'); setNoviItemCount('20'); setNoviSku('');
     setNoviOpisEn(buildUnifiedDescription('V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)', false));
     setPreviewUrl(''); setZipLink(''); setIsFree(false); setPrimeriUrls([]);
     setUploadedFileKeys([]); setCoverFileKey('');
@@ -824,20 +855,70 @@ const V8StockBerzaBase = () => {
 
   const dodajPaket = async (e) => {
     e.preventDefault();
-    if (!previewUrl || !zipLink) { v8Toast.error('Cover & ZIP link required!'); return; }
+    if (!previewUrl || !zipLink) { v8Toast.error('Cover & Google Drive ZIP link required!'); return; }
+    const cleanTitle = noviNazivEn.trim();
+    const cleanVolume = noviVolume.trim() || '20x 150MP + 20x 4K + 20x WEBP';
+    const cleanVolTitle = noviVolNaslov.trim();
+    const normalizedZipUrl = normalizeDriveZipLink(zipLink);
+    const driveFileId = extractDriveFileId(normalizedZipUrl);
+    const computedResolutionSpecs = inferResolutionSpecs('stock-1', noviFormat, cleanVolume, noviResolutionSpecs);
+    const computedItemCount = inferItemCount(cleanVolume, noviFormat, noviItemCount, paketTier === 'master' ? 45 : 20);
+    const computedSku = buildCatalogSku({
+      category: 'stock-1',
+      title: cleanTitle,
+      volume: cleanVolume,
+      volTitle: cleanVolTitle,
+      existingSku: noviSku
+    });
+    const cenaStr = isFree ? '0.00' : novaCena;
+    const entCenaStr = isFree ? '0.00' : (novaEnterpriseCena || computeDefaultEnterprisePrice(novaCena));
+    const numericPrice = isFree ? 0 : (parseFloat(novaCena) || 0);
+
     const data = {
-      volTitle: noviVolNaslov.trim(), nazivEn: noviNazivEn.trim(), volume: noviVolume.trim() || '20x 150MP + 20x 4K + 20x WEBP',
-      format: noviFormat, kategorijaEn: novaKategorijaEn.trim(), cena: isFree ? '0.00' : novaCena,
-      cenaEnterprise: isFree ? '0.00' : (novaEnterpriseCena || computeDefaultEnterprisePrice(novaCena)),
-      tip: noviTip, opisEn: noviOpisEn, previewUrl, isFree, previewSlotCount: adminSlotLimit,
-      primeri: Array.from(new Set(primeriUrls)).slice(0, adminSlotLimit), updatedAt: serverTimestamp()
+      volTitle: cleanVolTitle,
+      title: cleanTitle,
+      nazivEn: cleanTitle,
+      category: 'stock-1',
+      route: '/stock',
+      volume: cleanVolume,
+      format: noviFormat,
+      kategorijaEn: novaKategorijaEn.trim(),
+      resolutionSpecs: computedResolutionSpecs,
+      itemCount: computedItemCount,
+      price: numericPrice,
+      cena: cenaStr,
+      cenaEnterprise: entCenaStr,
+      tip: noviTip,
+      description: noviOpisEn,
+      opisEn: noviOpisEn,
+      previewUrl,
+      coverImage: previewUrl,
+      sku: computedSku,
+      isFree,
+      previewSlotCount: adminSlotLimit,
+      primeri: Array.from(new Set(primeriUrls)).slice(0, adminSlotLimit),
+      vaultCollection: 'v8_stock_vault_links',
+      hasDriveVault: true,
+      published: true,
+      updatedAt: serverTimestamp()
     };
     try {
       let tid = editingPaketId;
       if (editingPaketId) await updateDoc(doc(db, editingSourceCol || 'v8_stock_paketi', editingPaketId), { ...data, zipLink: deleteField() });
       else { const r = await addDoc(collection(db, 'v8_stock_paketi'), { ...data, createdAt: serverTimestamp() }); tid = r.id; }
-      await setDoc(doc(db, 'v8_stock_vault_links', tid), { zipLink: zipLink.trim(), paketId: tid, nazivEn: data.nazivEn, updatedAt: serverTimestamp() }, { merge: true });
-      v8Toast.success(editingPaketId ? 'Vault I Package Updated!' : 'Published to Stock Vault I!');
+      await setDoc(doc(db, 'v8_stock_vault_links', tid), {
+        zipLink: normalizedZipUrl,
+        ...(driveFileId ? { driveFileId } : {}),
+        paketId: tid,
+        sku: computedSku,
+        category: 'stock-1',
+        title: cleanTitle,
+        nazivEn: cleanTitle,
+        resolutionSpecs: computedResolutionSpecs,
+        itemCount: computedItemCount,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      v8Toast.success(editingPaketId ? 'Vault I Updated & Synced with Hermes!' : 'Published Live to /stock & Hermes AI!');
       stoziEdit();
     } catch (err) { v8Toast.error(err.message); }
   };
@@ -850,11 +931,14 @@ const V8StockBerzaBase = () => {
     setEditingSourceCol(p._sourceCol || 'v8_stock_paketi');
     setAdminSlotLimit(slots);
     setPaketTier(is45 ? 'master' : stdNum >= 350 ? 'bundle399' : 'standard');
-    setNoviVolNaslov(p.volTitle || 'VOL. 01'); setNoviNazivEn(p.nazivEn || ''); setNoviVolume(p.volume || '20x 150MP + 20x 4K + 20x WEBP');
+    setNoviVolNaslov(p.volTitle || 'VOL. 01'); setNoviNazivEn(p.title || p.nazivEn || ''); setNoviVolume(p.volume || '20x 150MP + 20x 4K + 20x WEBP');
     setNoviFormat(p.format || 'V10 REAL ESTATE & VILLAS (20x 150MP + 4K + WEBP)'); setNovaKategorijaEn(p.kategorijaEn || '');
     setNovaCena(p.cena || '149.00'); setNovaEnterpriseCena(p.cenaEnterprise || computeDefaultEnterprisePrice(p.cena || '149.00'));
-    setNoviOpisEn(p.opisEn || buildUnifiedDescription(p.format || '', is45));
-    setPreviewUrl(p.previewUrl || ''); setIsFree(p.isFree || false); setPrimeriUrls(p.primeri || []); setZipLink(p.zipLink || '');
+    setNoviResolutionSpecs(p.resolutionSpecs || inferResolutionSpecs('stock-1', p.format, p.volume));
+    setNoviItemCount(String(p.itemCount || inferItemCount(p.volume, p.format, null, is45 ? 45 : 20)));
+    setNoviSku(p.sku || '');
+    setNoviOpisEn(p.opisEn || p.description || buildUnifiedDescription(p.format || '', is45));
+    setPreviewUrl(p.previewUrl || p.coverImage || ''); setIsFree(p.isFree || false); setPrimeriUrls(p.primeri || []); setZipLink(p.zipLink || '');
     setUploadedFileKeys((p.primeri || []).map((u, idx) => `existing_${idx}_${u}`));
     setCoverFileKey('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1115,8 +1199,22 @@ const V8StockBerzaBase = () => {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+              <input type="text" value={noviResolutionSpecs} onChange={(e) => setNoviResolutionSpecs(e.target.value)} placeholder="Resolution Specs (e.g. 150MP Master + 4K UHD + WebP)" className="bg-[#0B0E14] border border-white/15 p-3 rounded-xl text-xs font-bold text-white outline-none" />
+              <input type="number" min="1" value={noviItemCount} onChange={(e) => setNoviItemCount(e.target.value)} placeholder="Item Count (20)" className="bg-[#0B0E14] border border-white/15 p-3 rounded-xl text-xs font-bold text-white outline-none" />
+              <input type="text" value={noviSku} onChange={(e) => setNoviSku(e.target.value)} placeholder={`SKU (${buildCatalogSku({ category: 'stock-1', title: noviNazivEn || 'VAULT', volTitle: noviVolNaslov })})`} className="bg-[#0B0E14] border border-[#C5A059]/40 p-3 rounded-xl text-xs font-mono font-bold text-[#F3E5AB] outline-none uppercase" />
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <input type="url" value={zipLink} onChange={(e) => setZipLink(e.target.value)} placeholder="Google Drive ZIP Link (Private Vault)..." className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-xs font-bold text-white outline-none" required />
+              <div className="flex flex-col gap-1.5">
+                <input type="text" value={zipLink} onChange={(e) => setZipLink(e.target.value)} placeholder="Google Drive ZIP Link or File ID (Private Vault)..." className="bg-[#0B0E14] border border-white/15 p-3.5 rounded-xl text-xs font-bold text-white outline-none" required />
+                {extractDriveFileId(zipLink) && (
+                  <div className="text-[10px] font-mono font-bold text-emerald-300 flex items-center gap-1.5 px-1">
+                    <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
+                    <span>Drive ID: {extractDriveFileId(zipLink)} • Auto-syncs to /stock &amp; Hermes AI</span>
+                  </div>
+                )}
+              </div>
               <button type="button" onClick={() => { const n = !isFree; setIsFree(n); setNovaCena(n ? '0.00' : '149.00'); setNovaEnterpriseCena(n ? '0.00' : '299.00'); }} className={`p-3.5 rounded-xl font-extrabold text-xs uppercase border cursor-pointer ${isFree ? 'bg-emerald-600 text-white' : 'bg-[#0B0E14] border-white/15 text-slate-300'}`}>
                 {isFree ? '⚡ FREE PACKAGE ($0.00)' : 'PAID DUAL-LICENSE PACKAGE'}
               </button>

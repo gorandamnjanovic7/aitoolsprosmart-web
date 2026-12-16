@@ -16,6 +16,185 @@ import { EMBEDDED_ARIA_AVATAR_DATA_URI } from './ariaAvatarData';
 import { APPS_REGISTRY } from '../apps/appsRegistry';
 import { readVipSession, VIP_INDUSTRIES } from '../apps/shared/V10VipPitchBar';
 import { sendV10WhatsappAlert } from '../apps/shared/v10WhatsappAlert';
+import { db } from '../firebase';
+import { collection, getDocs } from 'firebase/firestore';
+import { normalizeCatalogPackage } from '../utils/v10CatalogUtils';
+import { toFastWebp } from '../dodatno/V10StockSharedUI';
+
+const LIVE_CATALOG_TTL_MS = 60 * 1000;
+let hermesClientLiveCache = { items: [], fetchedAt: 0, expiresAt: 0 };
+
+function isMovedToVault2Live(d) {
+  const fmt = String(d?.format || '').toUpperCase();
+  return (
+    fmt.includes('V10 CINEMATIC & WORLD') ||
+    fmt.includes('CINEMATIC & LEGACY') ||
+    fmt.includes('150MP ULTRA MYSTIC') ||
+    fmt.includes('150MP ULTRA 2') ||
+    fmt.includes('150MP ANCIENT')
+  );
+}
+
+function isMovedFromVault2ToVault1Live(d) {
+  const fmt = String(d?.format || '').toUpperCase();
+  const titleAndCat = `${d?.kategorijaEn || ''} ${d?.nazivEn || d?.title || ''}`.toUpperCase();
+  return (
+    fmt.startsWith('G08') ||
+    fmt.includes('ACTION SPORT') ||
+    titleAndCat.includes('ACTION, SPORT') ||
+    titleAndCat.includes('ACTION SPORT')
+  );
+}
+
+function mapDocToHermesLiveCard(rawDoc, docId, colName) {
+  if (!rawDoc || rawDoc.published === false) return null;
+  const norm = normalizeCatalogPackage(rawDoc, docId, colName);
+
+  let category = norm.category;
+  let route = norm.route;
+  if (colName === 'v8_stock_paketi' && isMovedToVault2Live(norm)) {
+    category = 'stock-2';
+    route = '/stock-2';
+  } else if (colName === 'v8_stock2_paketi' && isMovedFromVault2ToVault1Live(norm)) {
+    category = 'stock-1';
+    route = '/stock';
+  }
+
+  let typeLabel = category === 'stock-2' ? 'LIVE • STOCK VAULT II' : 'LIVE • STOCK VAULT I';
+  if (category === 'mockups') {
+    const fmt = String(norm.format || '').toUpperCase();
+    if (fmt.includes('BILLBOARD')) typeLabel = 'LIVE • 150MP BILLBOARD MOCKUP';
+    else if (fmt.includes('WALL')) typeLabel = 'LIVE • 150MP WALL MOCKUP';
+    else if (fmt.includes('PLAQUE')) typeLabel = 'LIVE • 150MP GLASS PLAQUE';
+    else typeLabel = 'LIVE • 150MP MOCKUP BUNDLE';
+  }
+
+  const volTitle = String(norm.volTitle || '').trim();
+  const displayTitle =
+    volTitle && !norm.title.toUpperCase().includes(volTitle.toUpperCase())
+      ? `${volTitle} — ${norm.title}`
+      : norm.title;
+
+  const isFree = Boolean(norm.isFree) || parseFloat(norm.cena || '0') === 0;
+  const entPrice = String(norm.cenaEnterprise || '').trim();
+  const priceDisplay = isFree
+    ? 'FREE Sample ($0)'
+    : category === 'mockups'
+    ? `$${norm.cena}`
+    : entPrice
+    ? `$${norm.cena} Std / $${entPrice} Ent`
+    : `$${norm.cena}`;
+
+  const specs = `${norm.itemCount}x Scenes • ${norm.resolutionSpecs}${norm.kategorijaEn ? ` • ${norm.kategorijaEn}` : ''}`;
+  const cleanDesc = String(norm.description || norm.opisEn || '').replace(/\s+/g, ' ').trim();
+  const shortDesc = cleanDesc.length > 180 ? `${cleanDesc.slice(0, 179).trim()}…` : cleanDesc;
+  const sortTs = Math.max(norm.createdAtMs || 0, norm.updatedAtMs || 0);
+
+  return {
+    id: `live_${category}_${docId}`,
+    docId,
+    categoryGroup: 'assets',
+    category,
+    type: typeLabel,
+    title: displayTitle,
+    specs,
+    resolutionSpecs: norm.resolutionSpecs,
+    itemCount: norm.itemCount,
+    price: priceDisplay,
+    description: shortDesc,
+    sku: norm.sku,
+    route,
+    kitRoute: route,
+    image: norm.previewUrl || DEFAULT_THUMB,
+    isLiveUpload: true,
+    sortTs,
+    keywords: `${displayTitle} ${norm.kategorijaEn || ''} ${norm.format || ''} ${norm.volume || ''} ${norm.resolutionSpecs} ${norm.sku || ''} ${shortDesc} ${category} ${route}`.toLowerCase()
+  };
+}
+
+async function loadHermesLiveCatalog({ forceRefresh = false } = {}) {
+  const now = Date.now();
+  if (!forceRefresh && now < hermesClientLiveCache.expiresAt && hermesClientLiveCache.items.length > 0) {
+    return hermesClientLiveCache.items;
+  }
+
+  try {
+    const [mSnap, s1Snap, s2Snap] = await Promise.all([
+      getDocs(collection(db, 'v8_standard_mockups')).catch(() => null),
+      getDocs(collection(db, 'v8_stock_paketi')).catch(() => null),
+      getDocs(collection(db, 'v8_stock2_paketi')).catch(() => null)
+    ]);
+
+    const raw = [];
+    if (mSnap) mSnap.forEach((d) => { const item = mapDocToHermesLiveCard(d.data(), d.id, 'v8_standard_mockups'); if (item) raw.push(item); });
+    if (s1Snap) s1Snap.forEach((d) => { const item = mapDocToHermesLiveCard(d.data(), d.id, 'v8_stock_paketi'); if (item) raw.push(item); });
+    if (s2Snap) s2Snap.forEach((d) => { const item = mapDocToHermesLiveCard(d.data(), d.id, 'v8_stock2_paketi'); if (item) raw.push(item); });
+
+    const dedup = new Map();
+    raw.forEach((item) => {
+      const k = `${item.category}_${item.docId}`;
+      if (!dedup.has(k)) dedup.set(k, item);
+    });
+    const sorted = Array.from(dedup.values()).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0));
+
+    if (sorted.length > 0) {
+      hermesClientLiveCache = { items: sorted, fetchedAt: now, expiresAt: now + LIVE_CATALOG_TTL_MS };
+      return sorted;
+    }
+  } catch (_) {}
+
+  // Secondary fallback: Netlify serverless cached endpoint (/.netlify/functions/hermes-catalog)
+  try {
+    const res = await fetch('/.netlify/functions/hermes-catalog', { signal: AbortSignal.timeout(4500) });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json?.items) && json.items.length > 0) {
+        const filtered = json.items.filter((x) => x.category === 'mockups' || x.category === 'stock-1' || x.category === 'stock-2');
+        hermesClientLiveCache = { items: filtered, fetchedAt: now, expiresAt: now + LIVE_CATALOG_TTL_MS };
+        return filtered;
+      }
+    }
+  } catch (_) {}
+
+  return hermesClientLiveCache.items;
+}
+
+function matchLivePackagesForQuery(userText, livePackages = []) {
+  if (!Array.isArray(livePackages) || livePackages.length === 0) return [];
+  const q = String(userText || '').toLowerCase();
+  const words = q.split(/[^a-z0-9čćžšđ]+/i).filter((w) => w.length > 2);
+
+  const wantsMockups = /mockup|mokap|billboard|bilbord|wall|zid|plaque|plaket|glass|signage/i.test(q);
+  const wantsStock2 = /stock.?2|berza.?2|vault.?2|vault\s*ii|druga|macro|cinema|relic|ancient|imax|sci.?fi|landscape|night/i.test(q);
+  const wantsStock1 = /\bstock\b|berza|print|photo|fotograf|slik|bundle|paket|visual|obsidian|real estate|interior|horolog|beauty|beverage|auto|carbon|luxury|commercial/i.test(q);
+  const wantsNewest = /new|newest|latest|recent|fresh|added|upload|novo|novi|najnovij/i.test(q);
+
+  const scored = livePackages.map((item, idx) => {
+    let score = 0;
+    const hay = `${item.title || ''} ${item.type || ''} ${item.specs || ''} ${item.description || ''} ${item.keywords || ''}`.toLowerCase();
+    for (const w of words) {
+      if (hay.includes(w)) score += 5;
+    }
+    if (wantsMockups && item.category === 'mockups') score += 18;
+    if (wantsStock2 && item.category === 'stock-2') score += 18;
+    if (wantsStock1 && (item.category === 'stock-1' || item.category === 'stock-2')) score += 12;
+    if (wantsNewest) score += 14;
+    if (score > 0 && idx < 6) score += 4;
+    else if (score > 0 && idx < 15) score += 2;
+    return { item, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score || (b.item.sortTs || 0) - (a.item.sortTs || 0));
+  const matched = scored.filter((x) => x.score > 0).slice(0, 4).map((x) => x.item);
+
+  if (matched.length === 0 && (wantsMockups || wantsStock1 || wantsStock2 || wantsNewest)) {
+    const mock = livePackages.find((p) => p.category === 'mockups');
+    const s1 = livePackages.find((p) => p.category === 'stock-1');
+    const s2 = livePackages.find((p) => p.category === 'stock-2');
+    return [mock, s1, s2].filter(Boolean);
+  }
+  return matched;
+}
 
 const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 
@@ -906,7 +1085,11 @@ function sanitizeOfficialEmail(text) {
 
 function enrichCardThumbnail(asset) {
   const img = String(asset?.image || '').trim();
-  // Only accept verified local public/ paths; override external Unsplash / old OG defaults
+  // Accept verified Cloudinary cover URLs for live Firestore-uploaded packages (auto-optimized WebP)
+  if (/^https:\/\/res\.cloudinary\.com\//i.test(img)) {
+    return toFastWebp(img, 640);
+  }
+  // Accept verified local public/ paths; override old generic OG default
   if (img.startsWith('/') && !img.includes('og-cover-v10.jpg')) return img;
 
   const hay = `${asset?.id || ''} ${asset?.title || ''} ${asset?.type || ''} ${asset?.route || ''} ${asset?.demoUrl || ''}`.toLowerCase();
@@ -1038,14 +1221,14 @@ function detectLanguage(text) {
 // ============================================================================
 // ZERO-FAILURE EXECUTIVE B2B CONVERSATIONAL INTENT & RECOMMENDATION ENGINE
 // ============================================================================
-function buildSmartConversationalResponse(userText) {
+function buildSmartConversationalResponse(userText, livePackages = []) {
   const q = String(userText || '').trim();
   const lower = q.toLowerCase();
   const lang = detectLanguage(q);
   const wantsQuote = /quote|invoice|pro-?forma|predračun|predracun|faktur|ponud|angebot|devis|presupuesto/i.test(lower);
   const byId = (id) => FULL_V10_ECOSYSTEM_INDEX.find((item) => item.id === id);
 
-  const hasProductKeywords = /stock|berza|mockup|mokap|homography|cleanroom|exif|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|roi|apps|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout/i.test(lower);
+  const hasProductKeywords = /stock|berza|mockup|mokap|homography|cleanroom|exif|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|roi|apps|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout|print|photo|fotograf|bundle|commercial|new|newest|latest|novo|novi/i.test(lower);
 
   const followUpsByLang = {
     sr: {
@@ -1179,18 +1362,28 @@ function buildSmartConversationalResponse(userText) {
     };
   }
 
-  // 5. Ancient Civilizations / Masterwork / 150MP Mockups & Stock Vaults
-  if (/ancient|roman|relic|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|stakl|stock|berza|slik|masterwork|150mp/i.test(lower)) {
+  // 5. Ancient Civilizations / Masterwork / 150MP Mockups, Stock Vault I & II, Print Assets & Commercial Bundles (LIVE FIRESTORE SYNC)
+  if (/ancient|roman|relic|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|stakl|stock|berza|slik|masterwork|150mp|print|photo|fotograf|commercial.?bundle|new.?bundle|latest.?pack|novi.?paket/i.test(lower)) {
+    const liveMatches = matchLivePackagesForQuery(q, livePackages);
+    const liveLines = liveMatches.slice(0, 3).map(
+      (p) => `• ${p.title} (${p.specs}) — ${p.price} → ${p.route}`
+    );
+
+    const hasLive = liveLines.length > 0;
     const replies = {
-      sr: `Za vrhunske 150MP i 4K komercijalne vizuale bez vodenih žigova i tuđih logotipa imamo kompletan sistem:\n• /standard-mockup — 150MP Billboardi, Executive Wall & Signage mockupi i 3D Glass Plaques (sa Live Logo Testerom).\n• /stock i /stock-2 — Stock Vault I & II sa 150MP Masterwork kolekcijama, Ancient Civilizations & Imperial Relics paketima i Triple Delivery .ZIP arhivom (150MP Print + 4K + WebP) + punom komercijalnom licencom.\n\nZa besplatan 150MP probni uzorak ili prilagođen B2B paket, piši nam direktno na info@aitoolsprosmart.com. Za koju industriju biraš vizuale?`,
-      en: `For ultra-sharp, 100% IP-safe commercial visuals with zero watermarks or third-party marks:\n• /standard-mockup — 150MP OOH Billboards, Executive Wall Signage, and 3D Glass Plaque Mockups (with interactive Live Logo Tester).\n• /stock & /stock-2 — Stock Vault I & II featuring 150MP Masterwork collections, Ancient Civilizations & Imperial Relics, and our Custom 20-Scene Mix Cart.\n\nEvery archive ships via instant white-label .ZIP with Triple Delivery (150MP Print + 4K UHD + WebP) and perpetual worldwide commercial licensing. Need a free 150MP test sample or custom shoot? Email info@aitoolsprosmart.com — what industry are you pitching?`
+      sr: hasLive
+        ? `Evo najaktuelnijih 150MP i 4K paketa direktno iz našeg live Firestore kataloga (instant Google Drive .ZIP isporuka + puna komercijalna licenca):\n${liveLines.join('\n')}\n\nSve aktivne pakete možeš odmah pregledati uživo na /standard-mockup (Mockupi), /stock (Stock Vault I) i /stock-2 (Stock Vault II). Za besplatan 150MP probni uzorak ili prilagođen B2B paket piši direktno na info@aitoolsprosmart.com.`
+        : `Za vrhunske 150MP i 4K komercijalne vizuale bez vodenih žigova i tuđih logotipa imamo kompletan sistem:\n• /standard-mockup — 150MP Billboardi, Executive Wall & Signage mockupi i 3D Glass Plaques (sa Live Logo Testerom).\n• /stock i /stock-2 — Stock Vault I & II sa 150MP Masterwork kolekcijama, Ancient Civilizations & Imperial Relics paketima i Triple Delivery .ZIP arhivom (150MP Print + 4K + WebP) + punom komercijalnom licencom.\n\nZa besplatan 150MP probni uzorak ili prilagođen B2B paket, piši nam direktno na info@aitoolsprosmart.com. Za koju industriju biraš vizuale?`,
+      en: hasLive
+        ? `Here are our top live commercial packages synced directly from our storefront catalog (instant Google Drive .ZIP delivery + perpetual IP-safe commercial license):\n${liveLines.join('\n')}\n\nBrowse every newly published release directly on /standard-mockup (Mockups), /stock (Stock Vault I), and /stock-2 (Stock Vault II). Need a free 150MP quality sample or a custom B2B commission? Email info@aitoolsprosmart.com.`
+        : `For ultra-sharp, 100% IP-safe commercial visuals with zero watermarks or third-party marks:\n• /standard-mockup — 150MP OOH Billboards, Executive Wall Signage, and 3D Glass Plaque Mockups (with interactive Live Logo Tester).\n• /stock & /stock-2 — Stock Vault I & II featuring 150MP Masterwork collections, Ancient Civilizations & Imperial Relics, and our Custom 20-Scene Mix Cart.\n\nEvery archive ships via instant white-label .ZIP with Triple Delivery (150MP Print + 4K UHD + WebP) and perpetual worldwide commercial licensing. Need a free 150MP test sample or custom shoot? Email info@aitoolsprosmart.com — what industry are you pitching?`
     };
-    const cards = /ancient|roman|relic/i.test(lower)
+    const fallbackCards = /ancient|roman|relic/i.test(lower)
       ? [byId('stock_ancient_civilizations'), byId('stock_berza_2'), byId('stock_berza_1')]
       : [byId('mockup_billboard'), byId('mockup_wall'), byId('mockup_glass_plaque'), byId('stock_berza_1')];
     return {
       reply: replies[lang] || replies.en,
-      assets: cards.filter(Boolean),
+      assets: (hasLive ? liveMatches.slice(0, 3) : fallbackCards).filter(Boolean),
       followUps: fu.afterAssets,
       showQuoteButton: wantsQuote
     };
@@ -1301,7 +1494,25 @@ function buildSmartConversationalResponse(userText) {
     };
   }
 
-  // 11. Smart Consultative Default
+  // 11. Check direct title/tag match against live Firestore packages before generic default
+  const directLiveMatches = matchLivePackagesForQuery(q, livePackages);
+  if (directLiveMatches.length > 0 && hasProductKeywords) {
+    const liveSummary = directLiveMatches.slice(0, 3).map(
+      (p) => `• ${p.title} (${p.specs}) — ${p.price} → ${p.route}`
+    ).join('\n');
+    const matchedReply =
+      lang === 'sr'
+        ? `Pronašla sam najrelevantnije aktivne pakete u našem live Firestore katalogu:\n${liveSummary}\n\nSvaki paket uključuje instant Google Drive .ZIP isporuku i punu komercijalnu licencu. Za custom B2B zahtjeve ili besplatne uzorke javi se na info@aitoolsprosmart.com.`
+        : `I found the closest live commercial packages synced directly from our storefront catalog:\n${liveSummary}\n\nEvery bundle ships via instant Google Drive .ZIP with perpetual commercial licensing. For custom B2B scoping or free 150MP samples, email info@aitoolsprosmart.com.`;
+    return {
+      reply: matchedReply,
+      assets: directLiveMatches.slice(0, 3),
+      followUps: fu.afterAssets,
+      showQuoteButton: wantsQuote
+    };
+  }
+
+  // 12. Smart Consultative Default
   const fallbackReplies = {
     sr: `Rado ću ti predložiti tačno ono što ti treba — bilo da tražiš našu novu 10-in-1 kolekciju 60FPS luksuznih restorana (/web/restaurants/index.html), ostale 60FPS luksuzne portale na /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, High Jewelry), 150MP mockupe i stock (/standard-mockup, /stock, /stock-2), 4K video reklame (/video-ads) ili AI alate (/ai-agents, /pdf-translator). U kojoj industriji posluješ? Za direktne B2B upite i besplatne uzorke tu je naš desk: info@aitoolsprosmart.com.`,
     en: `I'd love to tailor the right recommendation for you — whether you're exploring our new 10-in-1 Sunlit Luxury 60FPS Restaurant Portals (/web/restaurants/index.html), our other 60FPS luxury verticals on /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, High Jewelry), 150MP mockups & stock (/standard-mockup, /stock, /stock-2), 4K motion ads (/video-ads), or turnkey AI tools (/ai-agents, /pdf-translator). What industry is your project in? You can also reach our executive desk directly at info@aitoolsprosmart.com for custom B2B briefs or free samples.`
@@ -1342,8 +1553,26 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [lastAssets, setLastAssets] = useState([]);
+  const [livePackages, setLivePackages] = useState(() => hermesClientLiveCache.items || []);
   const [emailCopied, setEmailCopied] = useState(false);
   const [vipSession, setVipSession] = useState(() => readVipSession());
+
+  useEffect(() => {
+    let active = true;
+    loadHermesLiveCatalog().then((items) => {
+      if (active && Array.isArray(items) && items.length > 0) setLivePackages(items);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    loadHermesLiveCatalog().then((items) => {
+      if (active && Array.isArray(items) && items.length > 0) setLivePackages(items);
+    });
+    return () => { active = false; };
+  }, [isOpen]);
 
   const vipIndustryMeta = vipSession
     ? VIP_INDUSTRIES[vipSession.industry] || VIP_INDUSTRIES.agency
@@ -1429,40 +1658,88 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
     if (customText === undefined) setInput('');
     setIsLoading(true);
 
-    const smartLocal = buildSmartConversationalResponse(text);
-    const mentionsNewestCatalog = /restoran|restaurant|dining|gastronom|michelin|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|aviat|sapphire|atelier|aurum|superyacht|fleet|my-?vault|client.?portal|ancient|roman|prompt|upscal|60mp|sample|uzorak|zip|white.?label|info@aitoolsprosmart/i.test(text);
+    // Refresh live Firestore catalog (60s TTL cache) before crafting or enriching Hermes response
+    const freshLivePackages = await loadHermesLiveCatalog().catch(() => livePackages);
+    if (Array.isArray(freshLivePackages) && freshLivePackages.length > 0) {
+      setLivePackages(freshLivePackages);
+    }
+
+    const smartLocal = buildSmartConversationalResponse(text, freshLivePackages);
+    const asksAboutRestaurants60 = /restoran|restaurant|dining|gastronom|michelin|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127/i.test(text);
+    const asksAboutAviation60 = /aviat|sapphire|atelier|aurum/i.test(text);
+    const asksAboutVisualCatalog = /mockup|mokap|billboard|bilbord|wall|zid|plaque|plaket|stock|berza|print|150mp|photo|fotograf|commercial.?bundle|new|newest|latest|novo|novi/i.test(text);
+
+    const requestPayload = JSON.stringify({
+      message: text,
+      activePath: currentPath,
+      officialEmail: OFFICIAL_EMAIL,
+      history: nextHistory.slice(-8).map((m) => ({ role: m.role, text: m.text }))
+    });
+
+    const callEndpoint = async (endpointUrl, timeoutMs = 6500) => {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(endpointUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: requestPayload
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        clearTimeout(timeoutId);
+        return null;
+      }
+    };
 
     try {
       const base = resolveBackendBaseUrl();
-      if (!base) throw new Error('LocalEngine');
+      let data = null;
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6500);
+      // 1. Primary Railway backend (when configured)
+      if (base) {
+        data = await callEndpoint(`${base}/api/hermes-concierge`, 6500);
+      }
 
-      const res = await fetch(`${base}/api/hermes-concierge`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          message: text,
-          activePath: currentPath,
-          officialEmail: OFFICIAL_EMAIL,
-          history: nextHistory.slice(-8).map((m) => ({ role: m.role, text: m.text }))
-        })
-      });
-      clearTimeout(timeoutId);
+      // 2. Netlify serverless Hermes function with 60s TTL Firestore catalog sync (zero Railway dependency)
+      if (!data || !data.reply) {
+        data = await callEndpoint('/.netlify/functions/hermes-concierge', 7000);
+      }
 
-      if (!res.ok) throw new Error('Offline');
-      const data = await res.json();
+      if (!data || !data.reply) throw new Error('LocalEngine');
 
-      const backendIsFallback =
+      const missingExpectedShowcaseLink =
+        (asksAboutRestaurants60 && !/\/web\/restaurants/i.test(String(data.reply || ''))) ||
+        (asksAboutAviation60 && !/\/web\/aviation/i.test(String(data.reply || '')));
+
+      const backendHasLiveVisualCards = Array.isArray(data?.recommendedAssets) &&
+        data.recommendedAssets.some((a) => a?.isLiveUpload || String(a?.id || '').startsWith('live_'));
+
+      // If user asked about mockups/stock/print/new bundles and primary backend returned stale non-live cards,
+      // prefer Netlify live-catalog function or fresh Firestore live-catalog reply so newest ZIP uploads are ALWAYS pitched
+      if (asksAboutVisualCatalog && !backendHasLiveVisualCards && freshLivePackages.length > 0) {
+        const netlifyLiveData = await callEndpoint('/.netlify/functions/hermes-concierge', 6500);
+        if (netlifyLiveData?.reply) {
+          data = netlifyLiveData;
+        }
+      }
+
+      const finalHasLiveVisualCards = Array.isArray(data?.recommendedAssets) &&
+        data.recommendedAssets.some((a) => a?.isLiveUpload || String(a?.id || '').startsWith('live_'));
+
+      const preferLiveVisualSync = asksAboutVisualCatalog && !finalHasLiveVisualCards && freshLivePackages.length > 0;
+
+      const useLocalReply =
         !data?.reply ||
         data?.engine === 'V10-Full-Ecosystem-Direct' ||
         data?.engine === 'V10-Firebase-Direct' ||
         data?.engine === 'V10-Human-Direct' ||
-        data?.engine === 'V10-Resilient-Fallback';
-
-      const useLocalReply = backendIsFallback || (mentionsNewestCatalog && !/\/web\/(aviation|restaurants)/i.test(String(data.reply || '')));
+        data?.engine === 'V10-Resilient-Fallback' ||
+        missingExpectedShowcaseLink ||
+        preferLiveVisualSync;
       const replyText = sanitizeOfficialEmail(useLocalReply ? smartLocal.reply : data.reply);
 
       const sourceAssets =
@@ -1471,8 +1748,17 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
           : smartLocal.assets;
 
       const polishedAssets = sourceAssets.map((a) => {
+        const liveMatch = freshLivePackages.find((x) => x.id === a.id || (a.docId && x.docId === a.docId));
         const localMatch = FULL_V10_ECOSYSTEM_INDEX.find((x) => x.id === a.id || (a.demoUrl && x.demoUrl === a.demoUrl));
-        const merged = localMatch
+        const merged = liveMatch
+          ? {
+              ...liveMatch,
+              ...a,
+              image: liveMatch.image || a.image,
+              specs: a.specs || liveMatch.specs,
+              kitRoute: a.kitRoute || liveMatch.kitRoute
+            }
+          : localMatch
           ? {
               ...localMatch,
               ...a,
@@ -1592,7 +1878,23 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
     win.document.close();
   };
 
-  const filteredDirectory = V10_COMPLETE_SITE_DIRECTORY.map((grp) => ({
+  const dynamicLiveDirectory = livePackages.length > 0
+    ? [
+        {
+          groupTitle: `LIVE UPLOADS • Newly Synced 150MP Mockups, Stock I & Stock II (${livePackages.length} Live)`,
+          links: livePackages.slice(0, 30).map((pkg) => ({
+            label: `${pkg.title} (${pkg.resolutionSpecs || '150MP + 4K'})`,
+            route: pkg.route || '/stock',
+            price: pkg.price || '$149'
+          }))
+        }
+      ]
+    : [];
+
+  const combinedDirectory = [...dynamicLiveDirectory, ...V10_COMPLETE_SITE_DIRECTORY];
+  const totalDynamicPages = TOTAL_INDEXED_PAGES + (livePackages.length > 0 ? Math.min(livePackages.length, 30) : 0);
+
+  const filteredDirectory = combinedDirectory.map((grp) => ({
     ...grp,
     links: grp.links.filter((lnk) =>
       `${grp.groupTitle} ${lnk.label} ${lnk.route}`.toLowerCase().includes(linkFilter.trim().toLowerCase())
@@ -1742,7 +2044,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
               <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/50 border border-white/[0.07]">
                 {[
                   { id: 'chat', label: 'Chat with Aria', icon: MessageCircle },
-                  { id: 'links', label: `All Pages (${TOTAL_INDEXED_PAGES})`, icon: Compass },
+                  { id: 'links', label: `All Pages (${totalDynamicPages})`, icon: Compass },
                   { id: 'whitelabel', label: 'B2B & White-Label', icon: Sparkles }
                 ].map((tab) => {
                   const Icon = tab.icon;

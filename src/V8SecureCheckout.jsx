@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { isV10AdminUser } from './dodatno/V10AdminMediaGuard';
+import { resolveVaultDownloadUrl } from './utils/v10CatalogUtils';
 
 const countryList = [
   "Australia", "Austria", "Belgium", "Canada", "Denmark", "Finland", "France", "Germany", "Ireland", "Italy", "Japan", "Luxembourg", "Netherlands", "New Zealand", "Norway", "Qatar", "Saudi Arabia", "Singapore", "Spain", "Sweden", "Switzerland", "United Arab Emirates", "United Kingdom", "United States", "Other", "Serbia"
@@ -102,21 +103,29 @@ const V8SecureCheckout = ({
   const initialOptions = { "client-id": import.meta.env.VITE_PAYPAL_CLIENT_ID, currency: "USD", vault: true };
 
   const fetchProtectedZipAfterPaid = async (docData) => {
-    if (docData?.zipLink) return docData.zipLink;
-    if (docData?.downloadUrl) return docData.downloadUrl;
+    const directFromOrder = resolveVaultDownloadUrl(docData);
+    if (directFromOrder) return directFromOrder;
     if (paketId) {
-      for (const colName of ["v8_stock_vault_links", "v8_stock_paketi", "v8_standard_mockups", "v8_stock2_paketi"]) {
+      for (const colName of [
+        "v8_mockup_vault_links",
+        "v8_stock_vault_links",
+        "v10_project_vault_links",
+        "v8_stock_paketi",
+        "v8_standard_mockups",
+        "v8_stock2_paketi"
+      ]) {
         try {
           const snap = await getDoc(doc(db, colName, paketId));
-          if (snap.exists() && snap.data().zipLink) {
-            return snap.data().zipLink;
+          if (snap.exists()) {
+            const resolved = resolveVaultDownloadUrl(snap.data());
+            if (resolved) return resolved;
           }
         } catch (err) {
           console.error(`Vault lookup (${colName}):`, err);
         }
       }
     }
-    return zipLink || null;
+    return resolveVaultDownloadUrl(null, zipLink) || null;
   };
 
   const sendWhatsAppSaleAlert = async (methodLabel, customProductName = null, customPrice = null) => {
