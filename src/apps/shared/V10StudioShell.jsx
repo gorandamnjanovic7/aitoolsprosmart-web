@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
-  ArrowRight, Check, ChevronDown, ChevronUp, Crown, ExternalLink, Grid3X3,
+  ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Crown, ExternalLink, Grid3X3,
   HelpCircle, Home, Link2, Mail, Search, ShieldCheck, Sparkles, X
 } from 'lucide-react';
 import { auth } from '../../firebase';
@@ -10,6 +10,7 @@ import LoginRequiredModal from '../../LoginRequiredModal';
 import V8SecureCheckout from '../../V8SecureCheckout';
 import { APPS_CATEGORIES, APPS_REGISTRY, getStudioByPath } from '../appsRegistry';
 import { V10VipPitchBar, V10VipPitchGeneratorModal } from './V10VipPitchBar';
+import { V10StudioGuideModal } from './V10StudioGuideModal';
 
 export const B2B_SUPPORT_EMAIL = 'info@aitoolsprosmart.com';
 
@@ -33,15 +34,19 @@ export function V10StudioShell({
   const [purchase, setPurchase] = useState(null);
   const [portalTarget, setPortalTarget] = useState(null);
   const [vipModalOpen, setVipModalOpen] = useState(false);
+  const [roiGuideOpen, setRoiGuideOpen] = useState(false);
 
   const activeStudio = useMemo(() => getStudioByPath(appPath), [appPath]);
   const [guideOpen, setGuideOpen] = useState(true);
+  const [prevAppPath, setPrevAppPath] = useState(appPath);
 
-  useEffect(() => {
+  if (appPath !== prevAppPath) {
+    setPrevAppPath(appPath);
     setGuideOpen(true);
+    setRoiGuideOpen(false);
     setSwitcherOpen(false);
     setSwitcherQuery('');
-  }, [appPath]);
+  }
 
   const openCheckoutForProduct = useCallback((product) => {
     if (!product) return;
@@ -243,21 +248,33 @@ export function V10StudioShell({
 
         <div className="flex items-center gap-2 shrink-0">
           {activeStudio && (
-            <button
-              type="button"
-              data-v10-guide-toggle="true"
-              aria-expanded={guideOpen}
-              onClick={() => setGuideOpen((v) => !v)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0 ${
-                guideOpen
-                  ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                  : 'bg-white/5 hover:bg-white/10 border-white/15 text-zinc-200 hover:text-white'
-              }`}
-            >
-              <HelpCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span className="hidden sm:inline">How to Use</span>
-              <span className="sm:hidden">?</span>
-            </button>
+            <>
+              <button
+                type="button"
+                data-v10-studio-roi-guide-btn="true"
+                onClick={() => setRoiGuideOpen(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/15 hover:bg-[#D4AF37] border border-[#D4AF37]/50 text-[#F3E5AB] hover:text-black text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Studio Guide &amp; ROI</span>
+                <span className="sm:hidden">ROI</span>
+              </button>
+
+              <button
+                type="button"
+                data-v10-guide-toggle="true"
+                aria-expanded={guideOpen}
+                onClick={() => setGuideOpen((v) => !v)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0 ${
+                  guideOpen
+                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                    : 'bg-white/5 hover:bg-white/10 border-white/15 text-zinc-200 hover:text-white'
+                }`}
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="hidden lg:inline">Quick Bar</span>
+              </button>
+            </>
           )}
 
           {headerActions}
@@ -495,6 +512,17 @@ export function V10StudioShell({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Universal 100% English Studio Guide & ROI Modal */}
+      {activeStudio && (
+        <V10StudioGuideModal
+          isOpen={roiGuideOpen}
+          onClose={() => setRoiGuideOpen(false)}
+          studio={activeStudio}
+          isInsideStudio
+          onUnlockClick={() => setLicenseModalOpen(true)}
+        />
       )}
 
       {/* Admin-Only 1-Click VIP Pitch Generator Modal */}

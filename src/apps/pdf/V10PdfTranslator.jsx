@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
-import { FileText, Download, ShieldCheck, Globe, Loader2, Play, Layers, Cpu, Zap, LayoutTemplate, Image as ImageIcon, PenTool, CreditCard, RotateCcw } from 'lucide-react';
+import { Download, ShieldCheck, Globe, Loader2, Play, Layers, Cpu, Zap, LayoutTemplate, Image as ImageIcon, PenTool, CreditCard, RotateCcw, AlertTriangle, BookOpen } from 'lucide-react';
 import LoginRequiredModal from './LoginRequiredModal'; 
 import V8SecureCheckout from '../../V8SecureCheckout'; 
-import { auth } from '../../firebase'; 
+import { auth } from '../../firebase';
+import { getStudioByPath } from '../appsRegistry';
+import { V10StudioGuideModal } from '../shared/V10StudioGuideModal'; 
 
 const SUPPORTED_LANGUAGES = [
   { code: 'af', name: 'Afrikaans' },
@@ -153,21 +154,62 @@ const V10PdfTranslator = () => {
   const [targetLang, setTargetLang] = useState('en-us');
   
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState(0); 
+  const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
-  
+  const [statusIsError, setStatusIsError] = useState(false);
+
   const [downloadUrl, setDownloadUrl] = useState(null);
   const [downloadFilename, setDownloadFilename] = useState('');
 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [isPreviewRequest, setIsPreviewRequest] = useState(false); 
-  
+  const [isPreviewRequest, setIsPreviewRequest] = useState(false);
+
   const [freeTestUsed, setFreeTestUsed] = useState(false);
-  const [userQuota, setUserQuota] = useState({ isPaid: false, used: 0, total: 1000, isUnlimited: false });
-  
+  const [userQuota, setUserQuota] = useState({ isPaid: false, used: 0, total: 1000, remainingPages: 0, isUnlimited: false });
+
   const [authInitialized, setAuthInitialized] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const activePollRef = useRef(false);
+  const pdfStudioMeta = getStudioByPath('/apps/pdf');
+
+  const getApiBase = useCallback(() => {
+    if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+      return 'http://localhost:8000';
+    }
+    return 'https://aitoolsprosmart-becend-production.up.railway.app';
+  }, []);
+
+  const fetchUserQuota = useCallback(async (user) => {
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(`${getApiBase()}/api/user-quota`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        const isUserAdmin = Boolean(
+          data.isAdmin || (user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()))
+        );
+        setIsAdmin(isUserAdmin);
+        const total = isUserAdmin ? 999999 : (Number(data.total) || 1000);
+        const used = Number(data.used) || 0;
+        const remainingPages = isUserAdmin
+          ? 999999
+          : (typeof data.remainingPages === 'number' ? data.remainingPages : Math.max(0, total - used));
+        setUserQuota({
+          isPaid: isUserAdmin || Boolean(data.isPaid),
+          used,
+          total,
+          remainingPages,
+          isUnlimited: isUserAdmin || Boolean(data.isUnlimited)
+        });
+      }
+    } catch {
+      // Quota endpoint unreachable or offline; rely on local fallback
+    }
+  }, [getApiBase]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -179,53 +221,29 @@ const V10PdfTranslator = () => {
 
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (user) {
-        const isUserAdmin = ADMIN_EMAILS.includes(user.email.toLowerCase());
+        const isUserAdmin = Boolean(user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
         setIsAdmin(isUserAdmin);
         if (isUserAdmin) {
-          setUserQuota({ isPaid: true, used: 0, total: 999999, isUnlimited: true });
+          setUserQuota({ isPaid: true, used: 0, total: 999999, remainingPages: 999999, isUnlimited: true });
         }
         fetchUserQuota(user);
       } else {
         setIsAdmin(false);
-        setUserQuota({ isPaid: false, used: 0, total: 1000, isUnlimited: false });
+        setUserQuota({ isPaid: false, used: 0, total: 1000, remainingPages: 0, isUnlimited: false });
       }
       setAuthInitialized(true);
     });
 
-    return () => unsubscribe();
-  }, []);
-
-  const getApiBase = () => {
-    if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
-      return 'http://localhost:8000';
-    }
-    return 'https://aitoolsprosmart-becend-production.up.railway.app';
-  };
-
-  const fetchUserQuota = async (user) => {
-    try {
-      const token = await user.getIdToken();
-      const response = await fetch(`${getApiBase()}/api/user-quota`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (response.ok) {
-        const data = await response.json();
-        const isUserAdmin = Boolean(user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
-        setUserQuota({
-          isPaid: isUserAdmin || data.isPaid || false,
-          used: data.used || 0,
-          total: isUserAdmin ? 999999 : (data.total || 1000),
-          isUnlimited: isUserAdmin || data.isUnlimited || false
-        });
-      }
-    } catch (error) {
-      console.log("Could not fetch quota details yet or endpoint not ready.");
-    }
-  };
+    return () => {
+      activePollRef.current = false;
+      unsubscribe();
+    };
+  }, [fetchUserQuota]);
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       setSelectedFile(e.target.files[0]);
+      setStatusIsError(false);
       setStatusMessage(`Selected file: ${e.target.files[0].name}`);
       setDownloadUrl(null);
       setProgress(0);
@@ -236,24 +254,25 @@ const V10PdfTranslator = () => {
     setSelectedFile(null);
     setDownloadUrl(null);
     setProgress(0);
+    setStatusIsError(false);
     setStatusMessage('');
   };
 
   const handleTranslateClick = async (isTestMode) => {
-    setIsPreviewRequest(isTestMode); 
+    setIsPreviewRequest(isTestMode);
     setDownloadUrl(null);
+    setStatusIsError(false);
     const currentUser = auth.currentUser;
 
-    // 🔥 AKO NIJE ULOGOVAN, OBAVEZNO OTVARAJ MODAL (Bez obzira na fajl)
     if (!currentUser) {
       setIsLoginModalOpen(true);
       return;
     }
 
-    // Ako je ulogovan, tek sad proveravamo da li je ubacio PDF fajl
     if (!selectedFile) {
-      setStatusMessage("⚠️ Please select a PDF document first.");
-      setTimeout(() => setStatusMessage(""), 3000);
+      setStatusIsError(true);
+      setStatusMessage('Please select a PDF document first.');
+      setTimeout(() => setStatusMessage(''), 3500);
       return;
     }
 
@@ -266,109 +285,186 @@ const V10PdfTranslator = () => {
       return;
     }
 
-    if (userEmail && ADMIN_EMAILS.includes(userEmail.toLowerCase())) {
-      console.log("[V10 ADMIN BYPASS] System owner executing full translation for free.");
+    if (isAdmin || (userEmail && ADMIN_EMAILS.includes(userEmail.toLowerCase()))) {
       executeTranslation(false);
       return;
     }
 
-    if (userQuota.isUnlimited || (userQuota.isPaid && userQuota.used < userQuota.total)) {
-      console.log("[V10 QUOTA SYSTEM] User has active paid quota. Proceeding to translation.");
+    if (userQuota.isUnlimited || (userQuota.isPaid && userQuota.remainingPages > 0)) {
       executeTranslation(false);
       return;
     }
 
     try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (auth.currentUser) {
+        const idToken = await auth.currentUser.getIdToken();
+        headers.Authorization = `Bearer ${idToken}`;
+      }
       const response = await fetch(`${getApiBase()}/api/check-admin`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ email: userEmail })
       });
-      const data = await response.json();
+      const data = response.ok ? await response.json().catch(() => ({})) : {};
 
       if (data.isAdmin) {
+        setIsAdmin(true);
         executeTranslation(false);
       } else {
-        setIsCheckoutOpen(true); 
+        setIsCheckoutOpen(true);
       }
-    } catch (error) {
+    } catch {
       setIsCheckoutOpen(true);
     }
   };
 
   const handleLoginSuccess = (user) => {
-    console.log("[V10 AUTH] User successfully signed in:", user.email);
-    const isUserAdmin = ADMIN_EMAILS.includes(user.email.toLowerCase());
+    const isUserAdmin = Boolean(user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
     setIsAdmin(isUserAdmin);
-    
+
     fetchUserQuota(user).then(() => {
-      // Ako je zaboravio fajl, izbacićemo mu message tek kad se uloguje i opet klikne 
-      // Zato proveravamo odmah posle logina da li fali fajl.
       if (!selectedFile) {
-         setStatusMessage("⚠️ Please select a PDF document first to proceed with translation.");
-         setIsLoginModalOpen(false);
-         return;
+        setStatusIsError(false);
+        setStatusMessage('Please select a PDF document first to proceed with translation.');
+        setIsLoginModalOpen(false);
+        return;
       }
       proceedWithTranslation(isPreviewRequest, user.email);
     });
   };
 
   const handlePaymentSuccess = () => {
-    console.log("[V10 PAYMENT SUCCESS] Payment verified, executing full translation.");
     setIsCheckoutOpen(false);
-    setUserQuota(prev => ({ ...prev, isPaid: true, total: 1000, used: 0 }));
-    executeTranslation(false); 
+    setUserQuota((prev) => ({ ...prev, isPaid: true, total: 1000, used: 0, remainingPages: 1000 }));
+    executeTranslation(false);
+  };
+
+  const parseBackendError = async (response, fallbackMessage) => {
+    try {
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const payload = await response.json();
+        if (payload?.error) return String(payload.error);
+        if (payload?.message) return String(payload.message);
+      } else {
+        const text = (await response.text()).trim();
+        if (text && text.length < 400 && !text.startsWith('<')) return text;
+      }
+    } catch {
+      // ignore parse failure
+    }
+    return `${fallbackMessage} (HTTP ${response.status})`;
   };
 
   const executeTranslation = async (isTestMode) => {
     setLoading(true);
-    setProgress(10); 
+    setProgress(5);
     setDownloadUrl(null);
-    setStatusMessage(isTestMode ? "Initializing free 3-page preview test..." : "Initializing V10 DTP Neural Engine...");
-
-    const progressInterval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 90) {
-          clearInterval(progressInterval);
-          return 90;
-        }
-        return prev + 15;
-      });
-    }, 600);
+    setStatusIsError(false);
+    setStatusMessage(
+      isTestMode ? 'Uploading document for free 3-page preview...' : 'Uploading document to V10 DTP Neural Engine...'
+    );
 
     const formData = new FormData();
     formData.append('pdfFile', selectedFile);
     formData.append('sourceLang', sourceLang);
     formData.append('targetLang', targetLang);
-    formData.append('isPreview', isTestMode ? 'true' : 'false'); 
+    formData.append('isPreview', isTestMode ? 'true' : 'false');
+
+    activePollRef.current = true;
 
     try {
-      const headers = {};
-      if (auth.currentUser) {
-         headers['Authorization'] = `Bearer ${await auth.currentUser.getIdToken()}`;
-      }
+      const getAuthHeaders = async () => {
+        const h = {};
+        if (auth.currentUser) {
+          h.Authorization = `Bearer ${await auth.currentUser.getIdToken()}`;
+        }
+        return h;
+      };
 
-      const response = await fetch(`${getApiBase()}/api/pdf-translate`, {
+      const apiBase = getApiBase();
+      const response = await fetch(`${apiBase}/api/pdf-translate?async=1`, {
         method: 'POST',
-        headers: headers,
+        headers: await getAuthHeaders(),
         body: formData,
       });
 
-      clearInterval(progressInterval);
-
       if (!response.ok) {
-        throw new Error("Server error during PDF document processing.");
+        const errMsg = await parseBackendError(response, 'PDF translation request failed');
+        if (response.status === 402) {
+          setIsCheckoutOpen(true);
+        }
+        throw new Error(errMsg);
       }
 
-      setProgress(100);
-      setStatusMessage("Translation and DTP reconstruction successfully completed!");
+      const contentType = response.headers.get('content-type') || '';
+      let pdfBlob = null;
 
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      
+      if (contentType.includes('application/json')) {
+        const jobInit = await response.json();
+        const jobId = jobInit?.jobId;
+        if (!jobId) {
+          throw new Error(jobInit?.error || 'Backend did not return a translation job ID.');
+        }
+
+        setProgress(Math.max(8, Number(jobInit.progress) || 8));
+        if (jobInit.message) setStatusMessage(jobInit.message);
+
+        // Poll async job status until completed or failed
+        while (activePollRef.current) {
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+          if (!activePollRef.current) return;
+
+          const statusRes = await fetch(`${apiBase}/api/pdf-translate/status/${encodeURIComponent(jobId)}`, {
+            headers: await getAuthHeaders(),
+          });
+
+          if (!statusRes.ok) {
+            const errMsg = await parseBackendError(statusRes, 'Failed to check translation progress');
+            throw new Error(errMsg);
+          }
+
+          const statusData = await statusRes.json();
+          if (typeof statusData.progress === 'number') {
+            setProgress((prev) => Math.max(prev, Math.min(99, statusData.progress)));
+          }
+          if (statusData.message) {
+            setStatusMessage(statusData.message);
+          }
+
+          if (statusData.state === 'failed') {
+            throw new Error(statusData.error || statusData.message || 'Translation failed during DTP reconstruction.');
+          }
+
+          if (statusData.state === 'completed') {
+            setStatusMessage('Downloading reconstructed DTP PDF...');
+            const dlRes = await fetch(`${apiBase}/api/pdf-translate/download/${encodeURIComponent(jobId)}`, {
+              headers: await getAuthHeaders(),
+            });
+            if (!dlRes.ok) {
+              const dlErr = await parseBackendError(dlRes, 'Failed to download translated PDF');
+              throw new Error(dlErr);
+            }
+            pdfBlob = await dlRes.blob();
+            break;
+          }
+        }
+      } else {
+        // Direct synchronous PDF stream fallback
+        pdfBlob = await response.blob();
+      }
+
+      if (!pdfBlob) return;
+
+      setProgress(100);
+      setStatusIsError(false);
+      setStatusMessage('Translation and DTP reconstruction completed!');
+
+      const url = window.URL.createObjectURL(pdfBlob);
       const safeLangCode = targetLang.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase();
       const filename = `Translated_${isTestMode ? 'FREE_3_PAGES_' : ''}${safeLangCode}_${selectedFile.name}`;
-      
+
       setDownloadUrl(url);
       setDownloadFilename(filename);
 
@@ -380,13 +476,12 @@ const V10PdfTranslator = () => {
       } else if (auth.currentUser) {
         fetchUserQuota(auth.currentUser);
       }
-
     } catch (error) {
-      clearInterval(progressInterval);
-      console.error("[V10 ERROR]", error);
-      setStatusMessage("Translation error encountered.");
+      setStatusIsError(true);
+      setStatusMessage(error?.message || 'An unexpected error occurred during PDF translation.');
       setProgress(0);
     } finally {
+      activePollRef.current = false;
       setLoading(false);
     }
   };
@@ -433,8 +528,8 @@ const V10PdfTranslator = () => {
             
             <div className="w-full bg-[#080d1a] border border-blue-900/50 rounded-[2.5rem] p-6 sm:p-10 shadow-[0_0_50px_rgba(37,99,235,0.2)] text-white">
               
-              <div className="flex items-center justify-between mb-8 pb-6 border-b border-blue-900/40">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-4 mb-8 pb-6 border-b border-blue-900/40">
+                <div className="min-w-0 flex-1">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/60 border border-blue-500/30 text-blue-300 text-[10px] font-black uppercase tracking-widest mb-3">
                     <ShieldCheck size={14} /> V10 Enterprise DTP Engine
                   </div>
@@ -445,6 +540,17 @@ const V10PdfTranslator = () => {
                     Designed for corporate systems, publishers, and engineers. Our engine translates up to 1000 pages simultaneously without disrupting original DTP layouts, technical vectors, or graphics.
                   </p>
                 </div>
+                {pdfStudioMeta && (
+                  <button
+                    type="button"
+                    data-v10-studio-roi-guide-btn="true"
+                    onClick={() => setGuideOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37] border border-[#D4AF37]/50 text-[#F3E5AB] hover:text-black text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Studio Guide &amp; ROI</span>
+                  </button>
+                )}
               </div>
 
               {auth.currentUser && (userQuota.isPaid || userQuota.isUnlimited || isAdmin) && (
@@ -510,7 +616,7 @@ const V10PdfTranslator = () => {
                     >
                       <option value="auto">Auto Detect Language</option>
                       {SUPPORTED_LANGUAGES.map(lang => (
-                        <option key={`src-${lang.code}`} value={lang.name}>
+                        <option key={`src-${lang.code}`} value={lang.code}>
                           {lang.name}
                         </option>
                       ))}
@@ -528,7 +634,7 @@ const V10PdfTranslator = () => {
                       className="w-full bg-[#050914] border border-blue-900/40 rounded-xl p-3 text-sm font-bold text-white focus:outline-none focus:border-blue-500 transition-colors disabled:opacity-50"
                     >
                       {SUPPORTED_LANGUAGES.map(lang => (
-                        <option key={`tgt-${lang.code}`} value={lang.name}>
+                        <option key={`tgt-${lang.code}`} value={lang.code}>
                           {lang.name}
                         </option>
                       ))}
@@ -539,8 +645,15 @@ const V10PdfTranslator = () => {
 
               <div className="bg-[#050914] border border-blue-900/40 rounded-2xl p-6">
                 {statusMessage && (
-                  <p className="text-xs sm:text-sm text-blue-300 font-bold mb-4 text-center bg-blue-900/20 py-2 rounded-lg">
-                    {statusMessage}
+                  <p
+                    className={`text-xs sm:text-sm font-bold mb-4 text-center py-2.5 px-3 rounded-lg flex items-center justify-center gap-2 ${
+                      statusIsError
+                        ? 'text-rose-200 bg-rose-950/50 border border-rose-500/40'
+                        : 'text-blue-300 bg-blue-900/20 border border-blue-500/20'
+                    }`}
+                  >
+                    {statusIsError && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />}
+                    <span>{statusMessage}</span>
                   </p>
                 )}
 
@@ -787,6 +900,16 @@ const V10PdfTranslator = () => {
         onPaymentSuccess={handlePaymentSuccess} 
         zipLink="" 
       />
+
+      {pdfStudioMeta && (
+        <V10StudioGuideModal
+          isOpen={guideOpen}
+          onClose={() => setGuideOpen(false)}
+          studio={pdfStudioMeta}
+          isInsideStudio
+          onUnlockClick={() => setIsCheckoutOpen(true)}
+        />
+      )}
     </div>
   );
 };

@@ -81,8 +81,8 @@ const pages = [
   },
   {
     "route": "apps",
-    "title": "V10 Enterprise Browser Applications Suite | 21 Zero-Server B2B Studios",
-    "description": "Launch 21 zero-server browser-native B2B production & agency ops studios: Custom AI Brand Book & Prompt Engine Architect (70-Prompt Vault), Ad Pre-Flight & Eye-Tracking Heatmap Lab, Scope Creep Gatekeeper, Smart Client Onboarding Validator, Executive Retainer ROI Studio, IP Clearance Dossier, 16-Market Campaign Localizer, Agency Profit Guard & SOW Architect, 18-Format Ad Campaign Engine, Brand Book Studio, Before/After Proofing, 300 DPI Pre-Press Preflight, B2B UX Teardown, 3D Product Studio & Neural PDF Translator.",
+    "title": "V10 Enterprise Browser Applications Suite | 25 Zero-Server B2B Studios",
+    "description": "Launch 25 zero-server browser-native B2B production & agency ops studios: Packaging Die-Line & Gold-Foil Studio, Director's Storyboard & 60FPS Animatic Studio, Client Visual Proofing & Sign-Off Room, Agency EXIF Scrubber & SHA-256 Provenance Vault, Custom AI Brand Book (70-Prompt Vault), Ad Pre-Flight & Eye-Tracking Heatmap Lab, Neural PDF Translator (160+ languages) & 18 more studios.",
     "image": "/og/og-apps-suite.jpg",
     "alt": "V10 Enterprise Browser Application Suite hub"
   },
@@ -211,6 +211,34 @@ const pages = [
     "description": "Lock a client's visual identity (HEX-to-material descriptors, Camera x Lens optics, lighting rig & strict IP-safe guardrails) across 70 commercial English master prompts and export standalone locked Client .HTML Prompt Generators, Executive Brand Visual Bible PDFs & .TXT/.JSON vaults.",
     "image": "/og/og-brand-book-engine.jpg",
     "alt": "V10 Custom AI Brand Book and Prompt Engine Architect obsidian monograph and optical lens visual"
+  },
+  {
+    "route": "apps/packaging-dieline-studio",
+    "title": "V10 · Packaging Die-Line & Gold-Foil Pre-Press Studio | Parametric mm, 24K Foil & SVG/PDF/4K",
+    "description": "Generate parametric WxHxD (mm) packaging die-lines across 5 luxury templates with 3mm/5mm bleed and board caliper compensation, color-coded 2D Cut/Fold/Bleed/Glue schematic, 24K Gold Foil & Spot-UV light sweep simulator, separated Pre-Press .SVG, Vector PDF & 4K Presentation Board.",
+    "image": "/og/og-packaging-dieline-studio.jpg",
+    "alt": "V10 Packaging Die-Line and 24K Gold Foil Pre-Press Studio luxury packaging visual"
+  },
+  {
+    "route": "apps/storyboard-animatic-studio",
+    "title": "V10 · Director's Storyboard, Animatic & Motion-Prompt Studio | 60FPS Animatic & AI Video Prompts",
+    "description": "Build 6-to-12-shot commercial storyboards with a 60FPS HTML5 Canvas Live Animatic Player, SMPTE timecode, VO subtitles, 15s/30s/60s runtime checks, auto-compiled Runway Gen-4, Google Veo, Kling 4.0 & Luma motion prompts, Director Treatment PDF, 4K Contact Sheet & fflate Production ZIP.",
+    "image": "/og/og-storyboard-animatic-studio.jpg",
+    "alt": "V10 Director Storyboard, 60FPS Animatic and Motion-Prompt Studio cinema lens visual"
+  },
+  {
+    "route": "apps/client-proofing-room",
+    "title": "V10 · Client Visual Proofing & Revision Sign-Off Room | A/B Wipe, 4x Loupe & Handwritten e-Sign PDF",
+    "description": "Run white-label visual proofing with Single Master, A/B Split Wipe & Side-by-Side views, 4x Pixel Magnifier Loupe, spatial numbered Revision Pins, shareable ?proof= rooms, HTML5 Canvas handwritten approval sign-off (V10-APPR-XXXX), Certificate PDF & 4K Annotated Revision Board PNG.",
+    "image": "/og/og-client-proofing-room.jpg",
+    "alt": "V10 Client Visual Proofing and Revision Sign-Off Room optical loupe visual"
+  },
+  {
+    "route": "apps/ip-provenance-vault",
+    "title": "V10 · Agency EXIF Scrubber, IPTC Copyright & Provenance Vault | Batch AI-Chunk Strip & SHA-256",
+    "description": "Scan and losslessly scrub 1-50+ PNG, JPEG & WebP masters locally in your browser: strip PNG tEXt/iTXt AI prompt leaks and JPEG EXIF/GPS headers, embed clean Agency Copyright metadata, compute genuine Web Crypto SHA-256 digests, and export Scrubbed Masters .ZIP + Clearance Certificate PDF.",
+    "image": "/og/og-ip-provenance-vault.jpg",
+    "alt": "V10 Agency EXIF Scrubber, IPTC Copyright and SHA-256 Provenance Vault obsidian prism visual"
   }
 ];
 

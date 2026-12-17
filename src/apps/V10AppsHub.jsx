@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowRight, ArrowUpRight, BookOpen, Building2, Check, Crown, HelpCircle,
+  ArrowRight, ArrowUpRight, BookOpen, Building2, Check, Crown,
   KeyRound, Mail, PlayCircle, Search, ShieldCheck, Sparkles, X
 } from 'lucide-react';
 import { V10StudioShell, B2B_SUPPORT_EMAIL } from './shared/V10StudioShell';
@@ -11,6 +11,7 @@ import { V10CorporateQuoteRoiSection } from './shared/V10CorporateQuoteRoiSectio
 import { useVipSession } from './shared/V10VipPitchBar';
 import { V10WhiteLabelAppsBanner } from '../aiagents/V10WhiteLabelConciergeShowcase';
 import V10HermesConcierge from '../hermes/V10HermesConcierge';
+import { V10StudioGuideModal } from './shared/V10StudioGuideModal';
 
 const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 const PER_APP_ANNUAL_COST = Math.round(1490 / LIVE_STUDIO_COUNT);
@@ -110,15 +111,6 @@ export default function V10AppsHub() {
     SUITE_PRODUCTS.retainerAnnual.paketId,
   ]);
 
-  useEffect(() => {
-    if (!guideModalApp) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setGuideModalApp(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [guideModalApp]);
-
   const categoryCounts = useMemo(() => {
     const counts = { All: APPS_REGISTRY.length };
     for (const cat of APPS_CATEGORIES) {
@@ -190,7 +182,7 @@ export default function V10AppsHub() {
       appSubtitle={`${LIVE_STUDIO_COUNT} ZERO-SERVER CLIENT-SIDE B2B PRODUCTION & AGENCY OPS STUDIOS`}
       appPath="/apps"
       metaTitle={`V10 Enterprise Browser Applications Suite | ${LIVE_STUDIO_COUNT} Zero-Server B2B Studios`}
-      metaDescription={`Launch ${LIVE_STUDIO_COUNT} zero-server client-side B2B production & agency operations studios: Ad Pre-Flight & Eye-Tracking Heatmap Lab, Custom AI Brand Book & 70-Prompt Engine, Neural PDF Translator (160+ languages), 3D Product Studio, 60FPS Scroll Builder, 18-Format Ad Engine, Billboard Mockups, 300 DPI Pre-Press Preflight, Executive Proposal & e-Sign Deal Room, Scope Creep Gatekeeper, Retainer ROI & SOW Profit Architect.`}
+      metaDescription={`Launch ${LIVE_STUDIO_COUNT} zero-server client-side B2B production & agency operations studios: Packaging Die-Line & Gold-Foil Pre-Press Studio, Director's Storyboard & 60FPS Animatic Studio, Client Visual Proofing & Revision Sign-Off Room, Agency EXIF Scrubber & SHA-256 Provenance Vault, Ad Pre-Flight & Eye-Tracking Heatmap Lab, Custom AI Brand Book & 70-Prompt Engine, Neural PDF Translator (160+ languages), 3D Product Studio, 60FPS Scroll Builder & more.`}
       ogImage="/og/og-apps-suite.jpg"
       accentClass="from-emerald-400 to-amber-400"
       products={SUITE_PRODUCTS}
@@ -641,16 +633,16 @@ export default function V10AppsHub() {
                           ))}
                         </div>
 
-                        {/* Action Row: How to Use (3 Steps) + Launch Live Studio */}
+                        {/* Action Row: How It Works & ROI + Launch Live Studio */}
                         <div className="mt-auto pt-4 border-t border-white/10 flex items-center gap-2">
                           <button
                             type="button"
                             data-v10-how-to-use-btn={app.id}
                             onClick={() => setGuideModalApp(app)}
-                            className="px-3 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/12 text-zinc-200 hover:text-white text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                            className="px-3 py-2.5 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37] border border-[#D4AF37]/45 text-[#F3E5AB] hover:text-black text-[11px] font-black flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                           >
-                            <HelpCircle className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                            <span>How to Use (3 Steps)</span>
+                            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                            <span>How It Works &amp; ROI</span>
                           </button>
 
                           <Link
@@ -669,116 +661,13 @@ export default function V10AppsHub() {
             )}
           </div>
 
-          {/* How to Use (3 Steps) Preview Modal */}
-          {guideModalApp && (
-            <div
-              className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
-              onClick={() => setGuideModalApp(null)}
-            >
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="v10-guide-modal-title"
-                data-v10-how-to-use-modal="true"
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-2xl rounded-3xl border border-white/15 bg-[#090b10] shadow-[0_30px_90px_rgba(0,0,0,0.96)] overflow-hidden"
-              >
-                <div className="p-5 sm:p-6 border-b border-white/10 flex items-start justify-between gap-4 bg-[#0f131d]">
-                  <div className="min-w-0">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-black uppercase tracking-widest mb-2">
-                      <BookOpen className="w-3 h-3" />
-                      <span>How to Use · 3-Step Workflow</span>
-                    </div>
-                    <h3 id="v10-guide-modal-title" className="text-xl font-black text-white leading-snug">
-                      {guideModalApp.title}
-                    </h3>
-                    <p className="text-xs text-emerald-200/90 mt-1 leading-relaxed">
-                      {guideModalApp.problemSolved}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setGuideModalApp(null)}
-                    aria-label="Close How to Use modal"
-                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white cursor-pointer shrink-0"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="p-5 sm:p-6 space-y-4">
-                  {/* Pipeline Strip */}
-                  <div className="rounded-2xl bg-[#111622] border border-white/10 p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <div className="text-[9px] font-black uppercase tracking-widest text-emerald-400">1. Drop In</div>
-                      <div className="text-xs font-semibold text-white mt-0.5">{guideModalApp.ioFlow.input}</div>
-                    </div>
-                    <div className="sm:border-x sm:border-white/10 sm:px-3">
-                      <div className="text-[9px] font-black uppercase tracking-widest text-amber-300">2. Auto-Process</div>
-                      <div className="text-xs font-semibold text-white mt-0.5">{guideModalApp.ioFlow.action}</div>
-                    </div>
-                    <div>
-                      <div className="text-[9px] font-black uppercase tracking-widest text-sky-300">3. Commercial Export</div>
-                      <div className="text-xs font-semibold text-white mt-0.5">{guideModalApp.ioFlow.output}</div>
-                    </div>
-                  </div>
-
-                  {/* 3 Steps */}
-                  <div className="space-y-2.5">
-                    {guideModalApp.steps3.map((s) => (
-                      <div
-                        key={s.step}
-                        className="rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 flex items-start gap-3"
-                      >
-                        <span className="w-7 h-7 rounded-xl bg-emerald-400 text-black font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
-                          {s.step}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-sm font-black text-white">
-                            Step {s.step}: {s.title}
-                          </div>
-                          <p className="text-xs text-zinc-300 mt-0.5 leading-relaxed">{s.detail}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Deliverables & Price */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-                    <div className="flex flex-wrap gap-1.5">
-                      {guideModalApp.deliverables.map((d) => (
-                        <span
-                          key={d}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-400/25 text-[10.5px] font-bold text-emerald-200"
-                        >
-                          ✓ {d}
-                        </span>
-                      ))}
-                    </div>
-                    <span className="text-xs font-black text-amber-300">{guideModalApp.price}</span>
-                  </div>
-                </div>
-
-                <div className="px-5 sm:px-6 py-4 bg-[#0d111a] border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setGuideModalApp(null)}
-                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-zinc-300 cursor-pointer"
-                  >
-                    Close Preview
-                  </button>
-                  <Link
-                    to={guideModalApp.path}
-                    onClick={() => setGuideModalApp(null)}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shadow-lg"
-                  >
-                    <span>Launch Live Studio</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Universal 100% English Studio Guide & ROI Modal */}
+          <V10StudioGuideModal
+            isOpen={Boolean(guideModalApp)}
+            onClose={() => setGuideModalApp(null)}
+            studio={guideModalApp}
+            onUnlockClick={openLicenseModal}
+          />
           <V10HermesConcierge />
         </div>
       )}

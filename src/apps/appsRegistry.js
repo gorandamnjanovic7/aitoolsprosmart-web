@@ -1,7 +1,7 @@
 import {
-  BarChart3, BookOpen, Box, Briefcase, Cpu, FileSignature, FileText, Film,
-  Fingerprint, Globe2, Grid3X3, Layers, Lock, Megaphone, Printer,
-  ScanEye, ScanSearch, SlidersHorizontal, Target, Utensils, Vault, Wand2
+  BarChart3, BookOpen, Box, Briefcase, Clapperboard, Cpu, FileSignature, FileText, Film,
+  Fingerprint, Globe2, Grid3X3, Layers, Lock, Megaphone, Package, Printer,
+  ScanEye, ScanSearch, ShieldCheck, SlidersHorizontal, Target, Utensils, Vault, Wand2
 } from 'lucide-react';
 
 export const APPS_CATEGORIES = [
@@ -66,7 +66,7 @@ export const APPS_REGISTRY = [
     image: '/og/og-pdf-translator.webp?v=v10prism',
     icon: FileText,
     badge: '160+ AI',
-    price: '$399 (5 Pages Free)',
+    price: '$399 (3 Pages Free)',
     problemSolved: 'Eliminates weeks of manual DTP rebuilding when translating large manuals, books, or luxury catalogs across global markets.',
     summary: 'Translate technical manuals, books, and luxury catalogs up to 1,000 pages while preserving exact page geometry, tables, typography, and illustrations.',
     summaryEmphasis: ' Not Google Translate — True Neural AI Translation across 160+ languages, from any language to any language.',
@@ -79,7 +79,7 @@ export const APPS_REGISTRY = [
       {
         step: 1,
         title: 'Upload Your PDF Document',
-        detail: 'Drag & drop any catalog, technical manual, contract, or book — first 5 pages translate free for instant quality inspection.',
+        detail: 'Drag & drop any catalog, technical manual, contract, or book — first 3 pages translate free for instant quality inspection.',
       },
       {
         step: 2,
@@ -903,6 +903,168 @@ export const APPS_REGISTRY = [
     deliverables: ['Multi-Page SOW & MSA PDF', '40–75% Net Margin Model', '5 Protective Clauses'],
     idealFor: ['Agency Owners', 'Operations Directors', 'B2B Consultants'],
     keywords: 'agency profit guard sow contract architect statement of work margin calculator kill fee milestones msa pdf',
+  },
+
+  // ── 6. NEW Flagship Expansion Studios (#22–#25) ───────────────────────────
+  {
+    id: 'packaging-dieline-studio',
+    title: 'V10 · Packaging Die-Line & Gold-Foil Pre-Press Studio',
+    shortTitle: 'Packaging Die-Line & Foil Studio',
+    subtitle: 'Parametric W×H×D (mm), 5 templates, 24K Foil/Spot-UV sweep & SVG/PDF/4K',
+    category: 'Ad Campaigns, Mockups & Print',
+    path: '/apps/packaging-dieline-studio',
+    aliases: ['/packaging-dieline-studio'],
+    image: '/og/og-packaging-dieline-studio.webp',
+    icon: Package,
+    badge: 'NEW #22',
+    price: '$590 Pro / $1,990 White-Label',
+    problemSolved: 'Eliminates slow structural CAD freelancers and print-house die-cut errors with instant parametric millimeter die-lines and 24K foil sweep previews.',
+    summary: 'Parametric W×H×D (mm), 3mm/5mm Bleed & Board Caliper generator across 5 luxury packaging templates (Perfume Carton, Rigid Magnetic Box, Cosmetic Label, Boutique Bag, Watch Slide-Sleeve), color-coded 2D Pre-Press Cut/Fold/Bleed/Glue canvas, artwork drop-in, HTML5 24K Gold/Silver/Rose-Gold Foil & Spot-UV light sweep simulator, Vector PDF, separated Pre-Press .SVG & 4K Presentation Board PNG.',
+    ioFlow: {
+      input: 'Pick packaging template & W×H×D (mm) + bleed',
+      action: 'Generate cut/fold/bleed vector & 24K foil sweep',
+      output: 'Vector Die-Line PDF, Pre-Press .SVG & 4K Board',
+    },
+    steps3: [
+      {
+        step: 1,
+        title: 'Select Template & Dial Parametric Millimeter Specs',
+        detail: 'Choose from 5 luxury packaging structures and set W×H×D (mm), 3mm/5mm bleed, and board caliper for automatic flat-sheet computation.',
+      },
+      {
+        step: 2,
+        title: 'Drop Brand Artwork & Calibrate 24K Foil / Spot-UV',
+        detail: 'Apply panel artwork, configure metallic 24K Gold, Platinum Silver, Rose-Gold Foil or Spot-UV, and inspect the live specular light sweep.',
+      },
+      {
+        step: 3,
+        title: 'Export Vector Die-Line PDF, Pre-Press .SVG & 4K Board',
+        detail: 'Download separated Cut/Fold/Bleed/Glue .SVG layers, a press-ready Vector Spec PDF, or a 3840×2160 4K Presentation Board PNG.',
+      },
+    ],
+    deliverables: ['Separated Pre-Press .SVG', 'Vector Die-Line PDF', '4K Foil Pitch Board PNG'],
+    idealFor: ['Packaging Studios', 'Luxury Brands', 'Print Production Houses'],
+    keywords: 'packaging dieline die-line gold foil spot uv prepress pre-press perfume carton rigid magnetic box cosmetic label boutique bag watch sleeve svg vector pdf 4k board',
+  },
+  {
+    id: 'storyboard-animatic-studio',
+    title: "V10 · Director's Storyboard, Animatic & Motion-Prompt Studio",
+    shortTitle: 'Storyboard & Animatic Studio',
+    subtitle: '6–12 shots, 60FPS live animatic, Runway/Veo/Kling/Luma prompts & ZIP',
+    category: 'Flagship AI & 3D',
+    path: '/apps/storyboard-animatic-studio',
+    aliases: ['/storyboard-animatic-studio'],
+    image: '/og/og-storyboard-animatic-studio.webp',
+    icon: Clapperboard,
+    badge: 'NEW #23',
+    price: '$590 Pro / $1,990 White-Label',
+    problemSolved: 'Replaces flat storyboard decks and slow Premiere animatics with a live 60FPS camera-motion player and auto-compiled Runway, Veo, Kling & Luma prompts.',
+    summary: '6–12 shot commercial & AI video workbench with camera motion choreography (Slow Dolly-In, Pull-Back Reveal, Orbital 360, Crane Rise, Macro Rack-Focus, Static Tripod), 2.39:1/16:9/9:16 aspect ratios, 60FPS HTML5 Canvas Live Animatic Player with SMPTE timecode & VO subtitles, 15s/30s/60s runtime check, multi-model motion prompts, Director Treatment PDF, 4K Contact Sheet PNG & fflate Production .ZIP.',
+    ioFlow: {
+      input: 'Build 6–12 shots with camera, lens & VO/SFX',
+      action: 'Play 60FPS animatic & compile 4 AI video prompts',
+      output: 'Director Treatment PDF, 4K Sheet & Prod .ZIP',
+    },
+    steps3: [
+      {
+        step: 1,
+        title: 'Sequence 6–12 Shots with Optics, Duration & VO',
+        detail: 'Customize the pre-loaded 6-shot luxury spot or build up to 12 shots with camera moves, cinema lenses, VO lines, and SFX cues.',
+      },
+      {
+        step: 2,
+        title: 'Review 60FPS Live Animatic & 4-Model AI Prompts',
+        detail: 'Play the interpolated 60FPS Canvas animatic with SMPTE timecode and copy IP-safe Runway Gen-4, Google Veo, Kling 4.0 & Luma prompts.',
+      },
+      {
+        step: 3,
+        title: 'Export Director PDF, 4K Contact Sheet & Production .ZIP',
+        detail: 'Download a multi-page Director Treatment PDF, 3840×2160 Contact Sheet PNG, or full fflate .ZIP with PNG frames, prompts .txt & .json.',
+      },
+    ],
+    deliverables: ["Director's Treatment PDF", '4K Contact Sheet PNG', 'Production .ZIP + .JSON'],
+    idealFor: ['Commercial Directors', 'Video Agencies', 'AI Film Producers'],
+    keywords: 'director storyboard animatic 60fps motion prompt runway gen-4 google veo kling 4.0 luma smpte timecode treatment pdf 4k contact sheet zip',
+  },
+  {
+    id: 'client-proofing-room',
+    title: 'V10 · Client Visual Proofing & Revision Sign-Off Room',
+    shortTitle: 'Client Proofing & Sign-Off Room',
+    subtitle: 'A/B Split Wipe, 4× Loupe, spatial pins, ?proof= room & Canvas e-Sign PDF',
+    category: 'Client Proofing & Deal Closing',
+    path: '/apps/client-proofing-room',
+    aliases: ['/client-proofing-room'],
+    image: '/og/og-client-proofing-room.webp',
+    icon: ShieldCheck,
+    badge: 'NEW #24',
+    price: '$490 Pro / $1,890 White-Label',
+    problemSolved: 'Replaces $80/seat Frame.io and Ziflow subscriptions with white-label A/B visual proofing, 4× loupe QA, spatial pins, and legally locked handwritten sign-off.',
+    summary: 'Single Master, A/B Split Wipe & Side-by-Side visual proofing stage with 4× Pixel Magnifier Loupe, spatial (x%, y%) numbered Revision Pins (category, priority, Open/Resolved/Approved), shareable live ?proof=V10-PRF-XXXX Client Proof Room (Firestore + URL hash + local fallback + Preview Client Room toggle), HTML5 Canvas Handwritten Approval Sign-Off Pad (V10-APPR-XXXX), Sign-Off Certificate PDF & 4K Annotated Revision Board PNG.',
+    ioFlow: {
+      input: 'Load V1 & V2 proofs + drop spatial revision pins',
+      action: 'Share ?proof= room & capture handwritten e-Sign',
+      output: 'Sign-Off Certificate PDF & 4K Annotated Board',
+    },
+    steps3: [
+      {
+        step: 1,
+        title: 'Compare V1/V2 Proofs with Split Wipe & 4× Loupe',
+        detail: 'Inspect proofs in Single Master, A/B Split Wipe, or Side-by-Side mode and verify micro-details at 400% with the Pixel Magnifier Loupe.',
+      },
+      {
+        step: 2,
+        title: 'Drop Spatial Revision Pins & Share ?proof= Link',
+        detail: 'Click anywhere on the proof to place numbered revision pins, publish the live shareable ?proof= room URL, and test via Preview Client Room.',
+      },
+      {
+        step: 3,
+        title: 'Capture Handwritten Sign-Off & Export Certificate PDF',
+        detail: 'Lock final approval on the HTML5 Canvas signature pad (V10-APPR-XXXX) and export the Sign-Off Certificate PDF + 4K Annotated Board PNG.',
+      },
+    ],
+    deliverables: ['Sign-Off Certificate PDF', '4K Annotated Revision PNG', 'Live ?proof= Client Room'],
+    idealFor: ['Creative Agencies', 'Retouching Studios', 'Brand Production Teams'],
+    keywords: 'client visual proofing revision sign off room split wipe 4x loupe spatial pins live proof link canvas signature approval certificate pdf 4k board',
+  },
+  {
+    id: 'ip-provenance-vault',
+    title: 'V10 · Agency EXIF Scrubber, IPTC Copyright & Provenance Vault',
+    shortTitle: 'EXIF Scrubber & Provenance Vault',
+    subtitle: 'Batch PNG/JPEG/WebP AI-prompt scrubber, copyright embed & SHA-256 ZIP/PDF',
+    category: 'Agency Operations & Profit Protection',
+    path: '/apps/ip-provenance-vault',
+    aliases: ['/ip-provenance-vault'],
+    image: '/og/og-ip-provenance-vault.webp',
+    icon: Fingerprint,
+    badge: 'NEW #25',
+    price: '$590 Pro / $1,990 White-Label',
+    problemSolved: 'Prevents embarrassing AI prompt leaks and GPS EXIF exposures by losslessly scrubbing 50+ image binaries locally and sealing Web Crypto SHA-256 certificates.',
+    summary: '100% browser-local batch binary scanner & full-resolution scrubber for 1–50+ PNG/JPEG/WebP masters: strips PNG tEXt/iTXt/zTXt/eXIf AI prompt leaks & JPEG APP1/EXIF/GPS headers losslessly, optionally embeds clean Agency Copyright/License metadata, computes genuine Web Crypto SHA-256 digests, and exports fflate Scrubbed Masters .ZIP + IP-Safe Metadata Clearance & SHA-256 Certificate PDF.',
+    ioFlow: {
+      input: 'Drop 1–50+ PNG / JPEG / WebP campaign masters',
+      action: 'Strip AI/EXIF leaks, embed copyright & hash SHA-256',
+      output: 'Scrubbed Masters .ZIP + SHA-256 Cert PDF',
+    },
+    steps3: [
+      {
+        step: 1,
+        title: 'Drop Batch Files for Local Binary Metadata Scan',
+        detail: 'Inspect the pre-loaded sample or upload 1–50+ PNG/JPEG/WebP files to flag PNG tEXt/iTXt AI prompt chunks and JPEG EXIF/GPS leaks.',
+      },
+      {
+        step: 2,
+        title: 'Configure Clean Agency Copyright & Run Full-Res Scrub',
+        detail: 'Set Client Assignee and Commercial License ID, then run 1-click full-resolution binary scrubbing with genuine Web Crypto SHA-256 hashing.',
+      },
+      {
+        step: 3,
+        title: 'Export Scrubbed Masters .ZIP & SHA-256 Certificate PDF',
+        detail: 'Download all cleaned full-res masters with JSON/TXT SHA-256 manifests inside one .ZIP alongside a legal Clearance Certificate Vector PDF.',
+      },
+    ],
+    deliverables: ['Scrubbed Masters .ZIP', 'SHA-256 Clearance PDF', 'JSON / TXT Hash Manifest'],
+    idealFor: ['Enterprise Agencies', 'AI Art Directors', 'Legal & Brand-Safety Teams'],
+    keywords: 'exif scrubber iptc copyright provenance vault batch png text itxt ztxt ai prompt leak jpeg app1 gps web crypto sha-256 certificate pdf zip',
   },
 ];
 

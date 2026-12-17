@@ -109,6 +109,10 @@ export const VIP_INDUSTRIES = {
     stockTab: 'all',
     stockPillLabel: '150MP Commercial Vaults',
     appsStudioIds: [
+      'packaging-dieline-studio',
+      'storyboard-animatic-studio',
+      'client-proofing-room',
+      'ip-provenance-vault',
       'ad-preflight-lab',
       'brand-book-engine',
       'ad-campaign-engine',

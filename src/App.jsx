@@ -159,6 +159,10 @@ const CampaignLocalizerApp = React.lazy(() => import('./apps/v10-campaign-locali
 const SowProfitArchitectApp = React.lazy(() => import('./apps/v10-sow-profit-architect/App'));
 const AdPreflightLabApp = React.lazy(() => import('./apps/v10-ad-preflight-lab/App'));
 const BrandBookEngineApp = React.lazy(() => import('./apps/v10-brand-book-engine/App'));
+const PackagingDielineApp = React.lazy(() => import('./apps/v10-packaging-dieline/App'));
+const StoryboardAnimaticApp = React.lazy(() => import('./apps/v10-storyboard-animatic/App'));
+const ClientProofingRoomApp = React.lazy(() => import('./apps/v10-client-proofing/App'));
+const IpProvenanceVaultApp = React.lazy(() => import('./apps/v10-ip-provenance-vault/App'));
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
@@ -1038,6 +1042,26 @@ export default function App() {
       <BrandBookEngineApp />
     </React.Suspense>
   );
+  const packagingDielineStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Packaging Die-Line &amp; Gold-Foil Studio…</div>}>
+      <PackagingDielineApp />
+    </React.Suspense>
+  );
+  const storyboardAnimaticStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Director&apos;s Storyboard &amp; Animatic Studio…</div>}>
+      <StoryboardAnimaticApp />
+    </React.Suspense>
+  );
+  const clientProofingRoomStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Client Visual Proofing &amp; Sign-Off Room…</div>}>
+      <ClientProofingRoomApp />
+    </React.Suspense>
+  );
+  const ipProvenanceVaultStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Agency EXIF Scrubber &amp; Provenance Vault…</div>}>
+      <IpProvenanceVaultApp />
+    </React.Suspense>
+  );
   return (
     <HelmetProvider>
       <Router>
@@ -1083,6 +1107,14 @@ export default function App() {
           <Route path="/ad-preflight-lab" element={adPreflightLabStudio} />
           <Route path="/apps/brand-book-engine" element={brandBookEngineStudio} />
           <Route path="/brand-book-engine" element={brandBookEngineStudio} />
+          <Route path="/apps/packaging-dieline-studio" element={packagingDielineStudio} />
+          <Route path="/packaging-dieline-studio" element={packagingDielineStudio} />
+          <Route path="/apps/storyboard-animatic-studio" element={storyboardAnimaticStudio} />
+          <Route path="/storyboard-animatic-studio" element={storyboardAnimaticStudio} />
+          <Route path="/apps/client-proofing-room" element={clientProofingRoomStudio} />
+          <Route path="/client-proofing-room" element={clientProofingRoomStudio} />
+          <Route path="/apps/ip-provenance-vault" element={ipProvenanceVaultStudio} />
+          <Route path="/ip-provenance-vault" element={ipProvenanceVaultStudio} />
           <Route path="*" element={<Platform />} />
         </Routes>
       </Router>

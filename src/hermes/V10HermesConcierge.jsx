@@ -286,6 +286,10 @@ export const VISUAL_THUMBS = {
   ipClearanceDossier: '/og/og-ip-clearance-dossier.webp',
   campaignLocalizer: '/og/og-campaign-localizer.webp',
   sowProfitArchitect: '/og/og-sow-profit-architect.webp',
+  packagingDieline: '/og/og-packaging-dieline-studio.webp',
+  storyboardAnimatic: '/og/og-storyboard-animatic-studio.webp',
+  clientProofingRoom: '/og/og-client-proofing-room.webp',
+  ipProvenanceVault: '/og/og-ip-provenance-vault.webp',
   agents: '/og/og-ai-agents.jpg',
   pdf: '/og/og-pdf-translator.webp?v=v10prism',
   qrMenu: '/QRMenuPromo.webp',
@@ -367,7 +371,11 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: 'My Vault — Purchased .ZIP Downloads & EULA Licenses', route: '/my-vault', price: 'Client Access' },
       { label: 'V10 Client Proofing Vault & Client Portal', route: '/apps/client-vault', price: 'Client Portal' },
       { label: 'V10 · 3D Product Studio (4K PBR Renders, 360° 60FPS Video & GLB)', route: '/apps/product-3d-studio', price: '$790 / $2,490' },
-      { label: `V10 Enterprise Browser Apps Suite Hub (${LIVE_APPS_COUNT} Live Studios · 7×3 Grid)`, route: '/apps', price: `$199/mo · $1,490/yr (~$${PER_APP_ANNUAL_COST}/app)` },
+      { label: `V10 Enterprise Browser Apps Suite Hub (${LIVE_APPS_COUNT} Live Studios · Universal English Guide & ROI Modals)`, route: '/apps', price: `$199/mo · $1,490/yr (~$${PER_APP_ANNUAL_COST}/app)` },
+      { label: 'NEW #22 • V10 · Packaging Die-Line & Gold-Foil Pre-Press Studio (Parametric mm, 24K Foil/Spot-UV, .SVG/PDF/4K)', route: '/apps/packaging-dieline-studio', price: '$590 / $1,990' },
+      { label: "NEW #23 • V10 · Director's Storyboard, Animatic & Motion-Prompt Studio (60FPS Animatic, Runway/Veo/Kling/Luma & ZIP)", route: '/apps/storyboard-animatic-studio', price: '$590 / $1,990' },
+      { label: 'NEW #24 • V10 · Client Visual Proofing & Revision Sign-Off Room (A/B Wipe, 4× Loupe, ?proof= & Canvas e-Sign PDF)', route: '/apps/client-proofing-room', price: '$490 / $1,890' },
+      { label: 'NEW #25 • V10 · Agency EXIF Scrubber, IPTC Copyright & Provenance Vault (Batch AI/EXIF Strip & SHA-256 ZIP/PDF)', route: '/apps/ip-provenance-vault', price: '$590 / $1,990' },
       { label: 'NEW #20 • V10 · Ad Pre-Flight & Eye-Tracking Heatmap Lab (3s Saliency, 6-Channel Safe-Zones & 4K Board/PDF/ZIP)', route: '/apps/ad-preflight-lab', price: '$490 / $1,890' },
       { label: 'NEW #21 • V10 · Custom AI Brand Book & Prompt Engine Architect (70-Prompt Vault, Client .HTML & 48h Bespoke)', route: '/apps/brand-book-engine', price: '$590 / $1,490' },
       { label: 'V10 · Scope Creep & Change-Order Gatekeeper (Revision Lock & Addendum PDF)', route: '/apps/scope-gatekeeper', price: '$490 / $1,890' },
@@ -393,7 +401,7 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
     groupTitle: 'AI Agents, Neural PDF & B2B Web Utilities',
     links: [
       { label: '29+ Turnkey AI Systems, White-Label Agents & Hermes Hunter', route: '/ai-agents', price: '$199 – $9,500' },
-      { label: 'V10 Neural PDF Translator (1,000 Pages • 100% Intact Layout)', route: '/pdf-translator', price: '$399 (5p Free)' },
+      { label: 'V10 Neural PDF Translator (1,000 Pages • Async DTP Queue • 160+ Languages • 100% Intact Layout)', route: '/pdf-translator', price: '$399 (3p Free)' },
       { label: 'Hospitality Luxury QR Menu Builder', route: '/premium-menu', price: '$199 – $490' },
       { label: 'SaaS Protocol Enterprise Suite', route: '/saas-protocol', price: 'B2B SaaS' }
     ]
@@ -819,13 +827,13 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
     id: 'ai_pdf_translator',
     categoryGroup: 'agents',
     type: 'NEURAL DTP PDF TRANSLATOR · 160+ LANGUAGES',
-    title: 'V10 Enterprise PDF Translator (1,000 Pages • Any-to-Any AI)',
-    specs: '160+ Languages Neural AI (Not Google Translate) • 100% Intact Layout',
-    price: '$399 (5p Free)',
+    title: 'V10 Enterprise PDF Translator (1,000 Pages • Async DTP Queue)',
+    specs: '160+ Languages Neural AI • Bold/Italic & Rotated Text • Adaptive Reflow • 100% Intact Layout',
+    price: '$399 (3p Free)',
     route: '/pdf-translator',
     kitRoute: '/pdf-translator',
     image: VISUAL_THUMBS.pdf,
-    keywords: 'pdf translator prevodilac prevod dokument katalog layout ocr 160 languages neural ai /apps/pdf'
+    keywords: 'pdf translator prevodilac prevod dokument katalog layout ocr 160 languages neural ai async dtp /apps/pdf'
   },
   {
     id: 'utility_prompt_engines',
@@ -854,14 +862,62 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'utility_apps_suite',
     categoryGroup: 'tools',
-    type: `ENTERPRISE BROWSER SUITE • ${LIVE_APPS_COUNT} LIVE APPS (7×3 GRID)`,
+    type: `ENTERPRISE BROWSER SUITE • ${LIVE_APPS_COUNT} LIVE APPS`,
     title: 'V10 Enterprise Browser Production & Agency Ops Suite Hub',
-    specs: `${LIVE_APPS_COUNT} Zero-Server Studios • $199/mo or $1,490/yr (~$${PER_APP_ANNUAL_COST}/app/yr) White-Label Pass`,
+    specs: `${LIVE_APPS_COUNT} Zero-Server Studios + Universal English How It Works & ROI Modals • $199/mo or $1,490/yr (~$${PER_APP_ANNUAL_COST}/app/yr)`,
     price: '$199/mo · $1,490/yr',
     route: '/apps',
     kitRoute: '/apps',
     image: VISUAL_THUMBS.appsSuite,
-    keywords: `apps suite browser studio hub tools ${LIVE_APPS_COUNT} studios 21 studios 7x3 agency ops retainer white label /apps`
+    keywords: `apps suite browser studio hub tools ${LIVE_APPS_COUNT} studios 25 studios agency ops retainer white label how it works roi modal /apps`
+  },
+  {
+    id: 'utility_packaging_dieline',
+    categoryGroup: 'tools',
+    type: 'NEW #22 • PACKAGING DIE-LINE & GOLD-FOIL STUDIO',
+    title: 'V10 · Packaging Die-Line & Gold-Foil Pre-Press Studio',
+    specs: 'Parametric W×H×D (mm) • 5 Luxury Templates • 24K Foil & Spot-UV Light Sweep • Vector PDF, .SVG & 4K Board',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/packaging-dieline-studio',
+    kitRoute: '/apps/packaging-dieline-studio',
+    image: VISUAL_THUMBS.packagingDieline,
+    keywords: 'packaging dieline die-line gold foil spot uv prepress perfume carton rigid magnetic box cosmetic label boutique bag watch sleeve svg pdf 4k /apps/packaging-dieline-studio'
+  },
+  {
+    id: 'utility_storyboard_animatic',
+    categoryGroup: 'tools',
+    type: 'NEW #23 • STORYBOARD, 60FPS ANIMATIC & MOTION PROMPTS',
+    title: "V10 · Director's Storyboard, Animatic & Motion-Prompt Studio",
+    specs: '6–12 Shots • 60FPS Live Canvas Animatic • SMPTE Timecode • Runway/Veo/Kling/Luma Prompts • PDF, 4K Sheet & ZIP',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/storyboard-animatic-studio',
+    kitRoute: '/apps/storyboard-animatic-studio',
+    image: VISUAL_THUMBS.storyboardAnimatic,
+    keywords: 'director storyboard animatic 60fps runway gen-4 google veo kling 4.0 luma motion prompt smpte timecode treatment pdf contact sheet zip /apps/storyboard-animatic-studio'
+  },
+  {
+    id: 'utility_client_proofing_room',
+    categoryGroup: 'tools',
+    type: 'NEW #24 • VISUAL PROOFING & HANDWRITTEN SIGN-OFF ROOM',
+    title: 'V10 · Client Visual Proofing & Revision Sign-Off Room',
+    specs: 'A/B Split Wipe • 4× Loupe • Spatial Numbered Pins • Live ?proof= Room • Canvas e-Sign Certificate PDF & 4K Board',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/client-proofing-room',
+    kitRoute: '/apps/client-proofing-room',
+    image: VISUAL_THUMBS.clientProofingRoom,
+    keywords: 'client visual proofing revision sign off room split wipe 4x loupe spatial pins live proof link canvas signature approval certificate pdf 4k /apps/client-proofing-room'
+  },
+  {
+    id: 'utility_ip_provenance_vault',
+    categoryGroup: 'tools',
+    type: 'NEW #25 • EXIF SCRUBBER, IPTC COPYRIGHT & SHA-256 VAULT',
+    title: 'V10 · Agency EXIF Scrubber, IPTC Copyright & Provenance Vault',
+    specs: 'Batch 1–50+ PNG/JPEG/WebP AI-Prompt & EXIF Scrubber • Clean Copyright Embed • Web Crypto SHA-256 .ZIP & PDF',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/ip-provenance-vault',
+    kitRoute: '/apps/ip-provenance-vault',
+    image: VISUAL_THUMBS.ipProvenanceVault,
+    keywords: 'exif scrubber iptc copyright provenance vault batch png text itxt ai prompt leak jpeg app1 gps sha-256 certificate pdf zip /apps/ip-provenance-vault'
   },
   {
     id: 'utility_ad_preflight_lab',
@@ -1163,6 +1219,10 @@ function enrichCardThumbnail(asset) {
   if (hay.includes('ip-clearance') || hay.includes('sha-256')) return VISUAL_THUMBS.ipClearanceDossier;
   if (hay.includes('campaign-localizer') || hay.includes('16-market')) return VISUAL_THUMBS.campaignLocalizer;
   if (hay.includes('sow-profit') || hay.includes('profit-guard')) return VISUAL_THUMBS.sowProfitArchitect;
+  if (hay.includes('packaging-dieline') || hay.includes('die-line') || hay.includes('dieline')) return VISUAL_THUMBS.packagingDieline;
+  if (hay.includes('storyboard-animatic') || hay.includes('animatic') || hay.includes('storyboard')) return VISUAL_THUMBS.storyboardAnimatic;
+  if (hay.includes('client-proofing-room') || hay.includes('proofing-room')) return VISUAL_THUMBS.clientProofingRoom;
+  if (hay.includes('ip-provenance') || hay.includes('provenance-vault') || hay.includes('exif-scrubber')) return VISUAL_THUMBS.ipProvenanceVault;
   if (hay.includes('mockup-composer') || hay.includes('homography')) return VISUAL_THUMBS.mockupComposer;
   if (hay.includes('scroll-engine')) return VISUAL_THUMBS.scrollEngine;
   if (hay.includes('cleanroom')) return VISUAL_THUMBS.assetCleanroom;
@@ -1180,7 +1240,7 @@ function enrichCardThumbnail(asset) {
 function renderInteractiveMessageText(text, onNavigateAndClose) {
   if (!text) return null;
   const cleaned = sanitizeOfficialEmail(text);
-  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:restaurants|aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases(?:#[a-z0-9-]+)?|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/ad-preflight-lab|ad-preflight-lab|apps\/brand-book-engine|brand-book-engine|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/scope-gatekeeper|scope-gatekeeper|apps\/onboarding-validator|onboarding-validator|apps\/retainer-roi-studio|retainer-roi-studio|apps\/ip-clearance-dossier|ip-clearance-dossier|apps\/campaign-localizer|campaign-localizer|apps\/sow-profit-architect|sow-profit-architect|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-atelier-kit|aviation-charter-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
+  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:restaurants|aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases(?:#[a-z0-9-]+)?|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/packaging-dieline-studio|packaging-dieline-studio|apps\/storyboard-animatic-studio|storyboard-animatic-studio|apps\/client-proofing-room|client-proofing-room|apps\/ip-provenance-vault|ip-provenance-vault|apps\/ad-preflight-lab|ad-preflight-lab|apps\/brand-book-engine|brand-book-engine|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/scope-gatekeeper|scope-gatekeeper|apps\/onboarding-validator|onboarding-validator|apps\/retainer-roi-studio|retainer-roi-studio|apps\/ip-clearance-dossier|ip-clearance-dossier|apps\/campaign-localizer|campaign-localizer|apps\/sow-profit-architect|sow-profit-architect|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-atelier-kit|aviation-charter-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
 
   const parts = cleaned.split(tokenRegex);
 
@@ -1264,7 +1324,7 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
   const wantsQuote = /quote|invoice|pro-?forma|predračun|predracun|faktur|ponud|angebot|devis|presupuesto/i.test(lower);
   const byId = (id) => FULL_V10_ECOSYSTEM_INDEX.find((item) => item.id === id);
 
-  const hasProductKeywords = /stock|berza|home.?tech|mockup|mokap|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|cleanroom|exif|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|roi|apps|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|scope.?gate|change.?order|retainer|sow|localizer|ip.?clearance|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout|print|photo|fotograf|bundle|commercial|new|newest|latest|novo|novi/i.test(lower);
+  const hasProductKeywords = /stock|berza|home.?tech|mockup|mokap|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|cleanroom|exif|scrubber|iptc|provenance|dieline|die.?line|foil|spot.?uv|storyboard|animatic|runway|veo|kling|luma|proofing.?room|split.?wipe|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|roi|apps|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|scope.?gate|change.?order|retainer|sow|localizer|ip.?clearance|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout|print|photo|fotograf|bundle|commercial|new|newest|latest|novo|novi/i.test(lower);
 
   const followUpsByLang = {
     sr: {
@@ -1510,8 +1570,8 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
   // 9. AI Agents, White-Label Concierge & PDF Translator
   if (/agent|hermes|aurelia|lead|pdf|prevod|translat|chatbot|automat/i.test(lower)) {
     const replies = {
-      sr: `Na /ai-agents nudimo 29+ gotovih AI sistema sa punim izvornim kodom i bez mjesečnih pretplata — uključujući ovakvog White-Label AI Concierge savjetnika brendiranog za tvoj domen ($1,900 jednokratno) i Hermes B2B Lead Hunter (86 gradova). A na /pdf-translator možeš prevesti PDF kataloge i ugovore do 1.000 strana uz 100% očuvan dizajn (5 strana besplatno). Za demo ili custom integraciju piši na info@aitoolsprosmart.com.`,
-      en: `On /ai-agents we deliver 29+ full source-code AI systems with zero recurring SaaS fees — including a custom White-Label AI Concierge just like me trained on your catalog ($1,900 one-time) and the 86-City Hermes B2B Client Hunter. Need document localization? /pdf-translator translates up to 1,000-page PDFs with 100% layout preservation (5 pages free). For custom B2B scoping, email info@aitoolsprosmart.com.`
+      sr: `Na /ai-agents nudimo 29+ gotovih AI sistema sa punim izvornim kodom i bez mjesečnih pretplata — uključujući ovakvog White-Label AI Concierge savjetnika brendiranog za tvoj domen ($1,900 jednokratno) i Hermes B2B Lead Hunter (86 gradova). A na /pdf-translator možeš prevesti PDF kataloge i ugovore do 1.000 strana uz unaprijeđeni async DTP engine, 160+ jezika i 100% očuvan dizajn (3 strane besplatno). Za demo ili custom integraciju piši na info@aitoolsprosmart.com.`,
+      en: `On /ai-agents we deliver 29+ full source-code AI systems with zero recurring SaaS fees — including a custom White-Label AI Concierge just like me trained on your catalog ($1,900 one-time) and the 86-City Hermes B2B Client Hunter. Need document localization? Our upgraded /pdf-translator translates up to 1,000-page PDFs via an async progress-tracked DTP engine across 160+ languages with bold/italic weights, rotated text preservation, and 100% intact layout (3 pages free). For custom B2B scoping, email info@aitoolsprosmart.com.`
     };
     return {
       reply: replies[lang] || replies.en,
@@ -1579,7 +1639,7 @@ function buildInitialGreeting(vipSession) {
   }
   return {
     role: 'assistant',
-    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Explore our ${LIVE_APPS_COUNT} Standalone V10 Browser Studios on /apps (incl. NEW Eye-Tracking Heatmap Lab /apps/ad-preflight-lab & AI Brand Book 70-Prompt Engine /apps/brand-book-engine), our 10-in-1 60FPS Restaurants (/web/restaurants/index.html), 5 other 60FPS luxury verticals on /ui-ux/showcases, or 150MP Mockups & Stock Vaults (incl. HOME TECH). Tell me your industry (in any language) and I'll match the best fit. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
+    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Explore all ${LIVE_APPS_COUNT} Standalone V10 Browser Studios on /apps (~$${PER_APP_ANNUAL_COST}/app/yr on the $1,490/yr White-Label Pass, each with an English "How It Works & ROI" guide modal) — including NEW Packaging Die-Line & Gold-Foil (/apps/packaging-dieline-studio), Director's 60FPS Storyboard & Animatic (/apps/storyboard-animatic-studio), Client Visual Proofing Room (/apps/client-proofing-room), EXIF Scrubber & SHA-256 Vault (/apps/ip-provenance-vault), and our upgraded Async DTP PDF Translator (/pdf-translator). Tell me your industry (in any language) and I'll match the best fit. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
     assets: [],
     followUps: [],
     showQuoteButton: false,

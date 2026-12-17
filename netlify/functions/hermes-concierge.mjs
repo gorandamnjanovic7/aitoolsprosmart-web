@@ -99,14 +99,58 @@ const BASELINE_SHOWCASES = [
   },
   {
     id: 'utility_apps_suite',
-    type: 'ENTERPRISE BROWSER SUITE • 21 LIVE STUDIOS (7×3 GRID)',
+    type: 'ENTERPRISE BROWSER SUITE • 25 LIVE STUDIOS',
     category: 'apps',
-    title: 'V10 Enterprise Browser Suite — 21 Zero-Server B2B Studios (/apps)',
-    specs: '21 Standalone Studios • $199/mo or $1,490/yr (~$71/app/yr) White-Label Agency Pass',
+    title: 'V10 Enterprise Browser Suite — 25 Zero-Server B2B Studios (/apps)',
+    specs: '25 Standalone Studios + Universal English "How It Works & ROI" Modals • $199/mo or $1,490/yr (~$60/app/yr) White-Label Pass',
     price: '$199/mo · $1,490/yr',
     route: '/apps',
     image: '/og/og-apps-suite.jpg',
-    keywords: '21 studios apps suite browser studio zero-server agency pass 7x3 /apps'
+    keywords: '25 studios apps suite browser studio zero-server agency pass how it works roi modal /apps'
+  },
+  {
+    id: 'utility_packaging_dieline',
+    type: 'NEW #22 • PACKAGING DIE-LINE & GOLD-FOIL STUDIO',
+    category: 'apps',
+    title: 'V10 · Packaging Die-Line & Gold-Foil Pre-Press Studio',
+    specs: 'Parametric W×H×D (mm) • 5 Luxury Templates • 24K Gold/Silver/Rose-Gold Foil & Spot-UV Light Sweep • Vector PDF, .SVG & 4K Board',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/packaging-dieline-studio',
+    image: '/og/og-packaging-dieline-studio.webp',
+    keywords: 'packaging dieline die-line gold foil spot uv prepress perfume carton rigid magnetic box cosmetic label boutique bag watch sleeve svg pdf 4k /apps/packaging-dieline-studio'
+  },
+  {
+    id: 'utility_storyboard_animatic',
+    type: 'NEW #23 • STORYBOARD, 60FPS ANIMATIC & MOTION PROMPTS',
+    category: 'apps',
+    title: "V10 · Director's Storyboard, Animatic & Motion-Prompt Studio",
+    specs: '6–12 Shots • 60FPS Canvas Live Animatic • SMPTE Timecode • Runway Gen-4, Google Veo, Kling 4.0 & Luma Prompts • Treatment PDF, 4K Sheet & ZIP',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/storyboard-animatic-studio',
+    image: '/og/og-storyboard-animatic-studio.webp',
+    keywords: 'director storyboard animatic 60fps runway gen-4 google veo kling 4.0 luma motion prompt smpte timecode treatment pdf contact sheet zip /apps/storyboard-animatic-studio'
+  },
+  {
+    id: 'utility_client_proofing_room',
+    type: 'NEW #24 • VISUAL PROOFING & HANDWRITTEN SIGN-OFF ROOM',
+    category: 'apps',
+    title: 'V10 · Client Visual Proofing & Revision Sign-Off Room',
+    specs: 'A/B Split Wipe • 4× Loupe • Spatial Numbered Pins • Live ?proof= Room • HTML5 Canvas Handwritten Approval (V10-APPR-XXXX) • Sign-Off PDF & 4K Board',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/client-proofing-room',
+    image: '/og/og-client-proofing-room.webp',
+    keywords: 'client visual proofing revision sign off room split wipe 4x loupe spatial pins live proof link canvas signature approval certificate pdf 4k /apps/client-proofing-room'
+  },
+  {
+    id: 'utility_ip_provenance_vault',
+    type: 'NEW #25 • EXIF SCRUBBER, IPTC COPYRIGHT & SHA-256 VAULT',
+    category: 'apps',
+    title: 'V10 · Agency EXIF Scrubber, IPTC Copyright & Provenance Vault',
+    specs: 'Batch 1–50+ PNG/JPEG/WebP AI-Prompt & EXIF Scrubber • Clean Copyright Embed • Web Crypto SHA-256 • Scrubbed Masters .ZIP & Certificate PDF',
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/ip-provenance-vault',
+    image: '/og/og-ip-provenance-vault.webp',
+    keywords: 'exif scrubber iptc copyright provenance vault batch png text itxt ai prompt leak jpeg app1 gps sha-256 certificate pdf zip /apps/ip-provenance-vault'
   },
   {
     id: 'utility_ad_preflight_lab',
@@ -167,7 +211,7 @@ function getEnv(name) {
 function isPureGreeting(msg) {
   const q = String(msg || '').trim().toLowerCase();
   if (!q) return true;
-  const hasIntent = /stock|berza|home.?tech|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|print|bundle|paket|photo|fotograf|asset|visual|slik|video|motion|reel|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|villa|vile|penthouse|estate|jewel|diamond|yacht|jaht|aviat|jet|restoran|restaurant|dining|agent|hermes|pdf|prevod|translat|apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|cena|price|pricing|cost|quote|predračun|predracun|faktur|invoice|buy|kup|new|newest|latest|novo|novi/i.test(q);
+  const hasIntent = /stock|berza|home.?tech|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|print|bundle|paket|photo|fotograf|asset|visual|slik|video|motion|reel|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|villa|vile|penthouse|estate|jewel|diamond|yacht|jaht|aviat|jet|restoran|restaurant|dining|agent|hermes|pdf|prevod|translat|apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|dieline|die.?line|packaging|foil|storyboard|animatic|proofing|exif|scrubber|provenance|sha.?256|cena|price|pricing|cost|quote|predračun|predracun|faktur|invoice|buy|kup|new|newest|latest|novo|novi/i.test(q);
   if (hasIntent) return false;
   return q.split(/\s+/).length <= 10;
 }
@@ -216,7 +260,7 @@ function pickRelevantItems(userMessage, liveData) {
       if (/villa|penthouse|estate/i.test(q) && item.id === 'showcase_60fps_villas' && !wantsStock1) score += 18;
       if (/jewel|diamond|nakit/i.test(q) && item.id === 'showcase_60fps_jewelry' && !wantsStock1) score += 18;
       if (/60fps|showcase|portal|website|sajt/i.test(q) && item.category === 'showcases') score += 16;
-      if (/apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|deal.?room|pitch.?board/i.test(q) && item.category === 'apps') score += 22;
+      if (/apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|deal.?room|pitch.?board|dieline|die.?line|packaging|foil|storyboard|animatic|proofing|exif|scrubber|provenance|sha.?256/i.test(q) && item.category === 'apps') score += 22;
     }
 
     return { item, score };
@@ -394,11 +438,14 @@ LIVE CATALOG COUNTS (REAL-TIME FIRESTORE SYNC, 60s TTL):
 - Mockups (/standard-mockup): ${liveData.byCategory.mockups.length} live packages
 - Stock Vault I (/stock): ${liveData.byCategory['stock-1'].length} live packages (note: LUXURY TECH & AI category is now named "HOME TECH", keeping internal luxury_tech filter key)
 - Stock Vault II (/stock-2): ${liveData.byCategory['stock-2'].length} live packages (includes HOME TECH, Cinema, Macro & Ancient Civilizations)
-- 21 Standalone V10 Browser Studios (7×3 grid on /apps, ~$71/app/yr on the $1,490/yr White-Label Agency Pass):
-  • NEW #20 /apps/ad-preflight-lab (Ad Pre-Flight & Eye-Tracking Heatmap Lab): 3-second Web Worker eye-tracking saliency scanner, #1→#4 fixation path, ROI attention %, 6-channel live UI safe-zone simulator, 300/150 DPI & CMYK TAC >300% inspector, 4K Board PNG / Vector Audit PDF / fflate 6-Channel ZIP.
-  • NEW #21 /apps/brand-book-engine (Custom AI Brand Book & Prompt Engine Architect): 6 Luxury Brand DNA presets, HEX-to-material color translator, locked optics/lighting & IP-safe guardrails, 70-Prompt Commercial English Vault, standalone locked Client .HTML Prompt Generator, Brand Bible PDF, plus 48h Turnkey Bespoke AI Brand Engine ($590 Single Brand / $1,490 Agency Multi-Brand System).
-  • UPGRADED #5 /apps/mockup-composer: Day / Golden Hour / Night Neon lighting, 20m/50m/100m + Drive-By legibility, Export 4K Client Pitch Board (3840×2160 PNG).
-  • UPGRADED #13 /apps/agency-pitch-deck: 3-Tier packages (Essential/Pro/Enterprise), toggleable Add-Ons, USD/EUR/GBP/CHF, Milestones, live ?proposal=V10-PROP-XXXX Client Deal Room, Canvas e-Signature pad, Firestore contract lock, Executed Contract & Invoice PDF.
+- 25 Standalone V10 Browser Studios on /apps (~$60/app/yr on the $1,490/yr White-Label Agency Pass — every studio includes a 100% English "How It Works & ROI" guide modal on its card and inside the studio header):
+  • NEW #22 /apps/packaging-dieline-studio (Packaging Die-Line & Gold-Foil Pre-Press Studio): Parametric W×H×D (mm), 3mm/5mm bleed & board caliper across 5 luxury templates, color-coded 2D Cut/Fold/Bleed/Glue vector canvas, 24K Gold/Silver/Rose-Gold Foil & Spot-UV light sweep simulator, Vector PDF, separated Pre-Press .SVG & 4K Presentation Board PNG.
+  • NEW #23 /apps/storyboard-animatic-studio (Director's Storyboard, Animatic & Motion-Prompt Studio): 6–12 shot commercial workbench, 60FPS HTML5 Canvas Live Animatic Player with SMPTE timecode & VO subtitles, 15s/30s/60s runtime check, auto-compiled Runway Gen-4 / Google Veo / Kling 4.0 / Luma motion prompts, Director Treatment PDF, 4K Contact Sheet PNG & fflate Production .ZIP.
+  • NEW #24 /apps/client-proofing-room (Client Visual Proofing & Revision Sign-Off Room): Single Master, A/B Split Wipe & Side-by-Side modes, 4× Pixel Magnifier Loupe, spatial (x%, y%) numbered Revision Pins, shareable ?proof=V10-PRF-XXXX live room, HTML5 Canvas Handwritten Approval Sign-Off Pad (V10-APPR-XXXX), Certificate PDF & 4K Annotated Revision Board PNG.
+  • NEW #25 /apps/ip-provenance-vault (Agency EXIF Scrubber, IPTC Copyright & Provenance Vault): 100% browser-local batch binary scanner & full-res scrubber for 1–50+ PNG/JPEG/WebP files, strips PNG tEXt/iTXt/zTXt/eXIf AI prompt leaks & JPEG EXIF/GPS data, embeds clean Agency Copyright/License headers, computes Web Crypto SHA-256 digests, exports Scrubbed Masters .ZIP & SHA-256 Clearance Certificate PDF.
+  • UPGRADED #1 /apps/pdf (/pdf-translator): Enterprise Neural DTP PDF Translator (160+ languages, up to 1,000 pages, 3-page free preview, async progress-tracked queue, Noto/DejaVu bold/italic fonts, 90°/270° rotated text preservation, adaptive overflow fallback).
+  • #20 /apps/ad-preflight-lab (Ad Pre-Flight & Eye-Tracking Heatmap Lab) & #21 /apps/brand-book-engine (Custom AI Brand Book & 70-Prompt Engine Architect).
+  • UPGRADED #5 /apps/mockup-composer & #13 /apps/agency-pitch-deck.
 - Private Aviation Showcases: 5 linked React aviation portals (1/5 to 5/5) starting at /aviation-charter-kit (/aviation-atelier-kit redirects cleanly to /aviation-charter-kit), plus the 4-portal 60FPS Private Aviation Fleet (/web/aviation/index.html).
 - Flagship 60FPS Luxury Portals (/ui-ux/showcases): 10-in-1 Sunlit Luxury Restaurants (/web/restaurants/index.html, Portals 01–10: $490 single / $990 Turnkey / $1,490 Master 10-in-1 Bundle) + Aviation, Superyachts, Watches, Villas, High Jewelry.
 
