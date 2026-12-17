@@ -1,0 +1,38 @@
+﻿name: V10 5-Day Clean Mockup Catalog Auto-Sync
+
+on:
+  schedule:
+    # Runs at 06:00 UTC every 5 days to auto-discover newly published clean
+    # Billboard, Wall & Glass Plaque mockups from /standard-mockup (Firestore)
+    - cron: '0 6 */5 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-clean-mockups:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run 5-Day Clean /standard-mockup Auto-Discovery Sync
+        run: npm run sync:mockups-5d
+
+      - name: Commit & Push Newly Discovered Clean Mockups
+        run: |
+          if git diff --quiet src/apps/shared/v10AssetCatalog.json; then
+            echo "No new clean /standard-mockup thumbnails discovered -- skipping commit."
+            exit 0
+          fi
+          git config user.name "V10 Catalog Auto-Sync Bot"
+          git config user.email "info@aitoolsprosmart.com"
+          git add src/apps/shared/v10AssetCatalog.json
+          git commit -m "chore(catalog): auto-sync 5-day clean /standard-mockup catalog"
+          git push

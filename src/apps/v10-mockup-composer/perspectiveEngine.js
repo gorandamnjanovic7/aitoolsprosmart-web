@@ -3,16 +3,47 @@ import catalogData from '../shared/v10AssetCatalog.json';
 /**
  * V10 Perspective & Curved-Billboard Homography Compositor Engine
  * Pure HTML5 Canvas 2D projective homography + subdivided triangle mesh warp +
- * Horizontal & Vertical Bezier Arch/Cylinder Warp + Glass Specular Sheen & Ambient Occlusion.
+ * Horizontal & Vertical Bezier Arch/Cylinder Warp + Glass Specular Sheen & Ambient Occlusion +
+ * Clean /standard-mockup Blank Surface Registry + Web Hero <250KB WebP Optimizer.
  */
 
-const BILLBOARD_DEFAULTS = {
-  curve: 0.04,
+export const BILLBOARD_DEFAULTS = {
+  curve: 0,
   curveV: 0,
   blendMode: 'source-over',
   opacity: 0.96,
-  glassReflection: 0.16,
+  glassReflection: 0.14,
   reflectionAngle: 28,
+  ambientShadow: 0.24,
+  brightness: 100,
+  contrast: 104,
+  saturation: 100,
+  warmth: 0,
+  blur: 0,
+};
+
+export const GLASS_DEFAULTS = {
+  curve: 0,
+  curveV: 0,
+  blendMode: 'source-over',
+  opacity: 0.9,
+  glassReflection: 0.42,
+  reflectionAngle: 30,
+  ambientShadow: 0.18,
+  brightness: 102,
+  contrast: 106,
+  saturation: 104,
+  warmth: 0,
+  blur: 0,
+};
+
+export const WALL_DEFAULTS = {
+  curve: 0,
+  curveV: 0,
+  blendMode: 'source-over',
+  opacity: 0.95,
+  glassReflection: 0.1,
+  reflectionAngle: 32,
   ambientShadow: 0.28,
   brightness: 100,
   contrast: 104,
@@ -21,84 +52,98 @@ const BILLBOARD_DEFAULTS = {
   blur: 0,
 };
 
-const GLASS_DEFAULTS = {
-  curve: 0,
-  curveV: 0,
-  blendMode: 'source-over',
-  opacity: 0.88,
-  glassReflection: 0.54,
-  reflectionAngle: 32,
-  ambientShadow: 0.22,
-  brightness: 104,
-  contrast: 108,
-  saturation: 105,
-  warmth: 0,
-  blur: 0,
-};
-
-const WALL_DEFAULTS = {
-  curve: 0,
-  curveV: 0,
-  blendMode: 'multiply',
-  opacity: 0.92,
-  glassReflection: 0.08,
-  reflectionAngle: 35,
-  ambientShadow: 0.36,
-  brightness: 98,
-  contrast: 106,
-  saturation: 96,
-  warmth: 4,
-  blur: 0,
-};
-
-const DISPLAY_DEFAULTS = {
-  curve: 0.02,
-  curveV: 0,
-  blendMode: 'screen',
-  opacity: 0.95,
-  glassReflection: 0.34,
-  reflectionAngle: 24,
-  ambientShadow: 0.18,
-  brightness: 106,
-  contrast: 108,
-  saturation: 108,
-  warmth: 0,
-  blur: 0,
-};
-
-const Q_WIDE = [
-  { x: 0.16, y: 0.16 },
-  { x: 0.84, y: 0.19 },
-  { x: 0.84, y: 0.64 },
-  { x: 0.16, y: 0.67 },
+const Q_BILLBOARD_FLAT = [
+  { x: 0.22, y: 0.22 },
+  { x: 0.78, y: 0.22 },
+  { x: 0.78, y: 0.64 },
+  { x: 0.22, y: 0.64 },
 ];
-const Q_CENTER = [
-  { x: 0.22, y: 0.19 },
-  { x: 0.78, y: 0.19 },
-  { x: 0.78, y: 0.71 },
-  { x: 0.22, y: 0.71 },
+const Q_BILLBOARD_CENTER = [
+  { x: 0.358, y: 0.285 },
+  { x: 0.642, y: 0.285 },
+  { x: 0.642, y: 0.565 },
+  { x: 0.358, y: 0.565 },
 ];
-const Q_PLAQUE = [
-  { x: 0.25, y: 0.22 },
-  { x: 0.75, y: 0.22 },
-  { x: 0.75, y: 0.72 },
-  { x: 0.25, y: 0.72 },
+const Q_WALL_FLAT = [
+  { x: 0.24, y: 0.2 },
+  { x: 0.76, y: 0.2 },
+  { x: 0.76, y: 0.7 },
+  { x: 0.24, y: 0.7 },
 ];
-const Q_TALL = [
-  { x: 0.27, y: 0.12 },
-  { x: 0.73, y: 0.14 },
-  { x: 0.73, y: 0.84 },
-  { x: 0.27, y: 0.86 },
+const Q_PLAQUE_FLAT = [
+  { x: 0.24, y: 0.22 },
+  { x: 0.76, y: 0.22 },
+  { x: 0.76, y: 0.72 },
+  { x: 0.24, y: 0.72 },
 ];
 
 export const SURFACE_CATEGORIES = [
-  'All',
-  'Architectural Billboards',
-  'Executive Glass Plaques',
-  'Luxury Walls & Galleries',
-  'Hospitality & Lounge Walls',
-  'Urban & Digital Displays',
+  'ALL',
+  'BILLBOARD MOCKUPS',
+  'WALL MOCKUPS',
+  'GLASS PLAQUES',
 ];
+
+export function canonicalSurfaceUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const s = url.trim();
+  if (s.includes('res.cloudinary.com') && s.includes('/upload/')) {
+    return s
+      .replace(/\/upload\/(?:f_[^/]+|q_[^/]+|w_[^/]+|c_[^/]+)(?:,[^/]+)*\//, '/upload/')
+      .replace(/\?.*$/, '')
+      .toLowerCase();
+  }
+  return s.replace(/\?.*$/, '').toLowerCase();
+}
+
+export function normalizeCleanMockupPreset(item) {
+  if (!item || !item.src) return null;
+  const rawCat = String(item.category || '').toUpperCase();
+  const key = item.categoryKey || (rawCat.includes('GLASS') || rawCat.includes('PLAQUE') ? 'glassPlaques' : rawCat.includes('WALL') ? 'walls' : 'billboards');
+  const category =
+    key === 'glassPlaques'
+      ? 'GLASS PLAQUES'
+      : key === 'walls'
+        ? 'WALL MOCKUPS'
+        : 'BILLBOARD MOCKUPS';
+  const defaults =
+    key === 'glassPlaques'
+      ? { ...GLASS_DEFAULTS }
+      : key === 'walls'
+        ? { ...WALL_DEFAULTS }
+        : { ...BILLBOARD_DEFAULTS };
+  const defaultCorners =
+    key === 'glassPlaques'
+      ? Q_PLAQUE_FLAT
+      : key === 'walls'
+        ? Q_WALL_FLAT
+        : Q_BILLBOARD_FLAT;
+
+  // Give the flagship centered luxury outdoor pedestal billboard its exact frame quad
+  const isFlagshipCenteredBillboard = String(item.id || '').includes('clqoebsdrdi3zxb7fvaq-1');
+  const corners = isFlagshipCenteredBillboard
+    ? Q_BILLBOARD_CENTER
+    : Array.isArray(item.corners) && item.corners.length === 4
+      ? item.corners
+      : defaultCorners;
+
+  return {
+    id: item.id,
+    name: item.name || item.label || 'Clean Mockup Surface',
+    category,
+    categoryKey: key,
+    bundle: item.bundle || category,
+    bundleId: item.bundleId || '',
+    bundlePrice: item.bundlePrice || '',
+    stockRoute: item.stockRoute || '/standard-mockup',
+    src: item.src,
+    thumb: item.thumb || item.src,
+    isStockVault: item.isStockVault !== false,
+    isCleanBlank: true,
+    corners: corners.map((pt) => ({ x: pt.x, y: pt.y })),
+    defaults,
+  };
+}
 
 export const LIGHTING_MODES = [
   { id: 'day', label: 'Daylight', shortLabel: 'Daylight', desc: 'Crisp natural studio ambient' },
@@ -149,79 +194,51 @@ export const DISTANCE_PRESETS = [
   },
 ];
 
-const LOCAL_SURFACE_PRESETS = [
-  // Architectural Billboards (8)
-  { id: 'billboard', name: 'Urban Highway Billboard', category: 'Architectural Billboards', src: '/bilboard.webp', thumb: '/bilboard.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
-  { id: 'bilbord_1', name: 'Metropolitan Flagship OOH', category: 'Architectural Billboards', src: '/bilbord_1.webp', thumb: '/bilbord_1.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.03 } },
-  { id: 'bil_1', name: 'Boulevard Skyline Board I', category: 'Architectural Billboards', src: '/bil_1.webp', thumb: '/bil_1.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
-  { id: 'bil_2', name: 'Downtown Expressway Board II', category: 'Architectural Billboards', src: '/bil_2.webp', thumb: '/bil_2.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.06 } },
-  { id: 'bil_3', name: 'Night District Illuminated OOH', category: 'Architectural Billboards', src: '/bil_3.webp', thumb: '/bil_3.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, blendMode: 'screen', glassReflection: 0.26 } },
-  { id: 'mocup_1_bilbord', name: 'Panoramic Plaza Billboard I', category: 'Architectural Billboards', src: '/mocup_1_bilbord.webp', thumb: '/mocup_1_bilbord.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
-  { id: 'mocup_2_bilbord', name: 'Architectural Overpass Board II', category: 'Architectural Billboards', src: '/mocup_2_bilbord.webp', thumb: '/mocup_2_bilbord.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
-  { id: 'mocup_3_bilbord', name: 'Curved Corner Tower Board III', category: 'Architectural Billboards', src: '/mocup_3_bilbord.webp', thumb: '/mocup_3_bilbord.webp', bundle: 'V10 Local Billboards', corners: Q_WIDE, defaults: { ...BILLBOARD_DEFAULTS, curve: 0.12 } },
-
-  // Executive Glass Plaques (5)
-  { id: 'glass_1', name: '3D Glass Executive Plaque I', category: 'Executive Glass Plaques', src: '/glass_1.webp', thumb: '/glass_1.webp', bundle: 'V10 Local Glass Plaques', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
-  { id: 'glass_2', name: 'Smoked Crystal Award Slab II', category: 'Executive Glass Plaques', src: '/glass_2.png', thumb: '/glass_2.png', bundle: 'V10 Local Glass Plaques', corners: Q_PLAQUE, defaults: { ...GLASS_DEFAULTS, glassReflection: 0.62 } },
-  { id: 'glass_3', name: 'Beveled Obsidian Glass III', category: 'Executive Glass Plaques', src: '/glass_3.webp', thumb: '/glass_3.webp', bundle: 'V10 Local Glass Plaques', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
-  { id: 'pague', name: 'Architectural Lobby Plaque', category: 'Executive Glass Plaques', src: '/pague.webp', thumb: '/pague.webp', bundle: 'V10 Local Glass Plaques', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
-  { id: 'promo_mockup', name: 'Executive Showcase Glass Stand', category: 'Executive Glass Plaques', src: '/promo-mockup.webp', thumb: '/promo-mockup.webp', bundle: 'V10 Local Glass Plaques', corners: Q_CENTER, defaults: GLASS_DEFAULTS },
-
-  // Luxury Walls & Galleries (11)
-  { id: 'wall_1', name: 'Executive Marble Wall I', category: 'Luxury Walls & Galleries', src: '/wall_1.webp', thumb: '/wall_1.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'wall', name: 'Architectural Gallery Wall', category: 'Luxury Walls & Galleries', src: '/wall.webp', thumb: '/wall.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'wall1_2', name: 'Atrium Monolith Wall II', category: 'Luxury Walls & Galleries', src: '/wall1_2.webp', thumb: '/wall1_2.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'wall_2', name: 'Minimalist Concrete Facade', category: 'Luxury Walls & Galleries', src: '/wall_2.webp', thumb: '/wall_2.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'wall_3', name: 'Flagship Boutique Wall III', category: 'Luxury Walls & Galleries', src: '/wall_3.webp', thumb: '/wall_3.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_1', name: 'Studio Interior Frame I', category: 'Luxury Walls & Galleries', src: '/mocup_1.webp', thumb: '/mocup_1.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_2', name: 'Studio Interior Frame II', category: 'Luxury Walls & Galleries', src: '/mocup_2.webp', thumb: '/mocup_2.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_3', name: 'Studio Interior Frame III', category: 'Luxury Walls & Galleries', src: '/mocup_3.webp', thumb: '/mocup_3.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_11', name: 'Gallery Hallway Signage I', category: 'Luxury Walls & Galleries', src: '/mocup_11.webp', thumb: '/mocup_11.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_22', name: 'Gallery Hallway Signage II', category: 'Luxury Walls & Galleries', src: '/mocup_22.webp', thumb: '/mocup_22.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { id: 'mocup_33', name: 'Gallery Hallway Signage III', category: 'Luxury Walls & Galleries', src: '/mocup_33.webp', thumb: '/mocup_33.webp', bundle: 'V10 Local Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-
-  // Urban & Digital Displays (10)
-  { id: 'red5_mocup_1', name: 'Editorial Urban Display I', category: 'Urban & Digital Displays', src: '/red5_mocup_1.webp', thumb: '/red5_mocup_1.webp', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red5_mocup_2', name: 'Editorial Urban Display II', category: 'Urban & Digital Displays', src: '/red5_mocup_2.webp', thumb: '/red5_mocup_2.webp', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red_2_mocup_1', name: 'City Lightbox Signage I', category: 'Urban & Digital Displays', src: '/red_2_mocup_1.jpeg', thumb: '/red_2_mocup_1.jpeg', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red_3_mocup_1', name: 'Luxury Retail Kiosk I', category: 'Urban & Digital Displays', src: '/red_3_mocup_1.jpeg', thumb: '/red_3_mocup_1.jpeg', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red_3_mocup_2', name: 'Luxury Retail Kiosk II', category: 'Urban & Digital Displays', src: '/red_3_mocup_2.jpeg', thumb: '/red_3_mocup_2.jpeg', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'red_4_mocup_2', name: 'High-Street LED Display', category: 'Urban & Digital Displays', src: '/red_4_mocup_2.jpeg', thumb: '/red_4_mocup_2.jpeg', bundle: 'V10 Local Urban', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
-  { id: 'vertikal_1', name: 'Vertical Street Totem I', category: 'Urban & Digital Displays', src: '/vertikal_1.webp', thumb: '/vertikal_1.webp', bundle: 'V10 Local Urban', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
-  { id: 'vertical_2', name: 'Vertical Mall Monolith II', category: 'Urban & Digital Displays', src: '/vertical_2.webp', thumb: '/vertical_2.webp', bundle: 'V10 Local Urban', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
-  { id: 'vertical_3', name: 'Vertical Airport Totem III', category: 'Urban & Digital Displays', src: '/vertical_3.webp', thumb: '/vertical_3.webp', bundle: 'V10 Local Urban', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
-  { id: 'vertical_4', name: 'Vertical Luxury Display IV', category: 'Urban & Digital Displays', src: '/vertical_4.webp', thumb: '/vertical_4.webp', bundle: 'V10 Local Urban', corners: Q_TALL, defaults: DISPLAY_DEFAULTS },
+// Verified 100% clean blank local fallback surface (zero baked-in demo ads)
+const VERIFIED_CLEAN_LOCAL_FALLBACKS = [
+  {
+    id: 'local-clean-hotel-billboard',
+    name: 'Luxury Hotel Entrance Billboard',
+    category: 'BILLBOARD MOCKUPS',
+    categoryKey: 'billboards',
+    bundle: 'V10 Clean Blank Billboard',
+    stockRoute: '/standard-mockup',
+    src: '/bilboard.webp',
+    thumb: '/bilboard.webp',
+    isStockVault: false,
+    isCleanBlank: true,
+    corners: [
+      { x: 0.2, y: 0.26 },
+      { x: 0.49, y: 0.31 },
+      { x: 0.49, y: 0.63 },
+      { x: 0.2, y: 0.64 },
+    ],
+    defaults: { ...BILLBOARD_DEFAULTS },
+  },
 ];
 
-const CATALOG_SURFACE_MAP = [
-  { key: 'billboards', category: 'Architectural Billboards', corners: Q_WIDE, defaults: BILLBOARD_DEFAULTS },
-  { key: 'glassPlaques', category: 'Executive Glass Plaques', corners: Q_PLAQUE, defaults: GLASS_DEFAULTS },
-  { key: 'walls', category: 'Luxury Walls & Galleries', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { key: 'hospitalityWalls', category: 'Hospitality & Lounge Walls', corners: Q_CENTER, defaults: WALL_DEFAULTS },
-  { key: 'urbanDisplays', category: 'Urban & Digital Displays', corners: Q_CENTER, defaults: DISPLAY_DEFAULTS },
+// STRICT: Pull ONLY clean blank thumbnail mockups (`primeri`) from `/standard-mockup`
+// across Billboard Mockups, Wall Mockups, and Executive Glass Plaques (ZERO pre-composited showcase banners).
+const _cleanBuckets = catalogData?.cleanStandardMockups || {};
+const _seenSurfaceSrcs = new Set();
+const _harvestedCleanSurfaces = [
+  ...(_cleanBuckets.billboards || []),
+  ...(_cleanBuckets.walls || []),
+  ...(_cleanBuckets.glassPlaques || []),
+]
+  .map((item) => normalizeCleanMockupPreset(item))
+  .filter((preset) => {
+    if (!preset?.src) return false;
+    const key = canonicalSurfaceUrl(preset.src);
+    if (!key || _seenSurfaceSrcs.has(key)) return false;
+    _seenSurfaceSrcs.add(key);
+    return true;
+  });
+
+export const SURFACE_PRESETS = [
+  ..._harvestedCleanSurfaces,
+  ...VERIFIED_CLEAN_LOCAL_FALLBACKS.filter((p) => !_seenSurfaceSrcs.has(canonicalSurfaceUrl(p.src))),
 ];
-
-const _seenSurfaceSrcs = new Set(LOCAL_SURFACE_PRESETS.map((p) => p.src));
-const HARVESTED_SURFACE_PRESETS = CATALOG_SURFACE_MAP.flatMap(({ key, category, corners, defaults }) =>
-  (catalogData?.categories?.[key] || [])
-    .filter((item) => item?.src && !_seenSurfaceSrcs.has(item.src))
-    .map((item) => {
-      _seenSurfaceSrcs.add(item.src);
-      return {
-        id: item.id,
-        name: item.label,
-        category,
-        bundle: item.bundle || category,
-        src: item.src,
-        thumb: item.thumb || item.src,
-        isStockVault: Boolean(item.isStockVault),
-        corners: Array.isArray(item.corners) && item.corners.length === 4 ? item.corners : corners,
-        defaults,
-      };
-    })
-);
-
-export const SURFACE_PRESETS = [...LOCAL_SURFACE_PRESETS, ...HARVESTED_SURFACE_PRESETS];
 
 export const DEMO_ARTWORKS = [
   {
@@ -665,7 +682,21 @@ function renderCompositeCore(targetCanvas, backdropImg, artworkSource, cornersNo
   ctx.clearRect(0, 0, W, Hh);
   drawGradedBackdrop(ctx, backdropImg, W, Hh, lightingMode, lightingIntensity);
 
-  if (!artworkSource || !cornersNorm || cornersNorm.length !== 4) return;
+  if (!artworkSource || !cornersNorm || cornersNorm.length !== 4) {
+    if (watermarkDemo) {
+      ctx.save();
+      const pad = Math.round(W * 0.018);
+      ctx.font = `700 ${Math.max(14, Math.round(W * 0.014))}px Inter, system-ui, sans-serif`;
+      const label = 'V10 MOCKUP COMPOSER · DEMO PREVIEW';
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(9,11,16,0.72)';
+      ctx.fillRect(W - tw - pad * 2.4, Hh - pad * 2.5, tw + pad * 1.4, pad * 1.6);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(label, W - tw - pad * 1.7, Hh - pad * 1.45);
+      ctx.restore();
+    }
+    return;
+  }
 
   const pts = cornersNorm.map((p) => ({ x: p.x * W, y: p.y * Hh }));
   const H = solveUnitSquareHomography(pts[0], pts[1], pts[2], pts[3]);
@@ -1510,7 +1541,7 @@ export async function renderClientPitchBoard4K({
   const lightingIntensity = settings.lightingIntensity ?? 75;
   const lightingDef = LIGHTING_MODES.find((m) => m.id === lightingMode) || LIGHTING_MODES[0];
   const legibility = analyzeCreativeLegibility(artworkSource, settings, { driveByMotion });
-  const palette = extractDominantBrandPalette(artworkSource, 5);
+  const palette = extractDominantBrandPalette(artworkSource || backdropImg, 5);
   const dateIso = new Date().toISOString().slice(0, 10);
   const dateRef = dateIso.replace(/-/g, '');
 
@@ -2253,4 +2284,239 @@ export async function renderClientPitchBoard4K({
   );
 
   return board;
+}
+
+export const WEB_HERO_RESOLUTIONS = [
+  { id: '1920x1080', label: '1920×1080 (FHD)', width: 1920, height: 1080 },
+  { id: '2560x1440', label: '2560×1440 (QHD)', width: 2560, height: 1440 },
+];
+
+function applySubtleWebSharpen(canvas, amount = 0.24) {
+  if (!canvas || amount <= 0) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  const ctx = canvas.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
+  let srcData;
+  try {
+    srcData = ctx.getImageData(0, 0, w, h);
+  } catch {
+    return; // Gracefully skip pixel sharpening if image is CORS-tainted
+  }
+  const src = srcData.data;
+  const out = new Uint8ClampedArray(src.length);
+  const center = 1 + 4 * amount;
+  const side = -amount;
+
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const idx = (row + x) * 4;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+        out[idx] = src[idx];
+        out[idx + 1] = src[idx + 1];
+        out[idx + 2] = src[idx + 2];
+        out[idx + 3] = src[idx + 3];
+        continue;
+      }
+      const up = idx - w * 4;
+      const dn = idx + w * 4;
+      const lt = idx - 4;
+      const rt = idx + 4;
+      out[idx] = Math.max(0, Math.min(255, src[idx] * center + (src[up] + src[dn] + src[lt] + src[rt]) * side));
+      out[idx + 1] = Math.max(
+        0,
+        Math.min(255, src[idx + 1] * center + (src[up + 1] + src[dn + 1] + src[lt + 1] + src[rt + 1]) * side)
+      );
+      out[idx + 2] = Math.max(
+        0,
+        Math.min(255, src[idx + 2] * center + (src[up + 2] + src[dn + 2] + src[lt + 2] + src[rt + 2]) * side)
+      );
+      out[idx + 3] = src[idx + 3];
+    }
+  }
+
+  ctx.putImageData(new ImageData(out, w, h), 0, 0);
+}
+
+function renderCover16x9WebHeroCanvas({
+  backdropImg,
+  artworkSource,
+  corners,
+  settings,
+  width = 1920,
+  height = 1080,
+  watermarkDemo = false,
+  sharpen = true,
+}) {
+  const natW = backdropImg?.naturalWidth || width;
+  const natH = backdropImg?.naturalHeight || height;
+
+  // Render full aspect-accurate composite first so 4-corner normalized coordinates stay exact
+  const scaleToCover = Math.max(width / natW, height / natH);
+  const compW = Math.max(width, Math.round(natW * scaleToCover));
+  const compH = Math.max(height, Math.round(natH * scaleToCover));
+
+  const compCanvas = document.createElement('canvas');
+  compCanvas.width = compW;
+  compCanvas.height = compH;
+
+  renderMockupComposite(compCanvas, backdropImg, artworkSource, corners, settings, {
+    showMesh: false,
+    watermarkDemo,
+    cols: 36,
+    rows: 20,
+    distanceMeters: 0,
+    driveByMotion: false,
+  });
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = width;
+  outCanvas.height = height;
+  const octx = outCanvas.getContext('2d', { colorSpace: 'srgb' });
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = 'high';
+  const sx = Math.round((compW - width) / 2);
+  const sy = Math.round((compH - height) / 2);
+  octx.drawImage(compCanvas, sx, sy, width, height, 0, 0, width, height);
+
+  if (sharpen) {
+    applySubtleWebSharpen(outCanvas, 0.24);
+  }
+  return outCanvas;
+}
+
+/**
+ * Exports a Core-Web-Vitals-optimized sRGB WebP (<250 KB target) sized cleanly to
+ * 1920×1080 or 2560×1440 with subtle web sharpening & zero EXIF metadata.
+ */
+export async function exportWebHeroWebp({
+  backdropImg,
+  artworkSource,
+  corners,
+  settings,
+  width = 1920,
+  height = 1080,
+  maxBytes = 250 * 1024,
+  isProUnlocked = false,
+}) {
+  const outW = isProUnlocked ? width : Math.min(1920, width);
+  const outH = isProUnlocked ? height : Math.round((outW * 9) / 16);
+
+  const webCanvas = renderCover16x9WebHeroCanvas({
+    backdropImg,
+    artworkSource,
+    corners,
+    settings,
+    width: outW,
+    height: outH,
+    watermarkDemo: !isProUnlocked,
+    sharpen: true,
+  });
+
+  const qualitySteps = [0.88, 0.82, 0.76, 0.7, 0.64, 0.58, 0.52, 0.46, 0.4];
+  let bestBlob = null;
+  let bestQuality = qualitySteps[0];
+
+  for (const q of qualitySteps) {
+    const blob = await new Promise((resolve) => webCanvas.toBlob(resolve, 'image/webp', q));
+    if (!blob) continue;
+    bestBlob = blob;
+    bestQuality = q;
+    if (blob.size <= maxBytes) break;
+  }
+
+  if (!bestBlob) throw new Error('WebP encoding failed');
+
+  return {
+    blob: bestBlob,
+    width: outW,
+    height: outH,
+    quality: bestQuality,
+    bytes: bestBlob.size,
+    kb: Math.max(1, Math.round(bestBlob.size / 1024)),
+    underBudget: bestBlob.size <= maxBytes,
+  };
+}
+
+/**
+ * Fast asynchronous Core Web Vitals payload estimator for the live Website Hero viewport.
+ */
+export async function estimateWebHeroTelemetry(sourceCanvas, width = 1920, height = 1080, maxBytes = 250 * 1024) {
+  if (!sourceCanvas || !sourceCanvas.width || !sourceCanvas.height) return null;
+  const probe = getScratchCanvas('webHeroProbe', width, height);
+  const pctx = probe.getContext('2d', { colorSpace: 'srgb' });
+  const scale = Math.max(width / sourceCanvas.width, height / sourceCanvas.height);
+  const dw = Math.round(sourceCanvas.width * scale);
+  const dh = Math.round(sourceCanvas.height * scale);
+  pctx.clearRect(0, 0, width, height);
+  pctx.drawImage(sourceCanvas, Math.round((width - dw) / 2), Math.round((height - dh) / 2), dw, dh);
+
+  for (const q of [0.82, 0.72, 0.62, 0.52]) {
+    const blob = await new Promise((resolve) => probe.toBlob(resolve, 'image/webp', q));
+    if (!blob) continue;
+    if (blob.size <= maxBytes || q === 0.52) {
+      const kb = Math.max(1, Math.round(blob.size / 1024));
+      return {
+        kb,
+        quality: Math.round(q * 100),
+        width,
+        height,
+        underBudget: blob.size <= maxBytes,
+        lcpEstimateMs: Math.round(420 + kb * 2.1),
+      };
+    }
+  }
+  return null;
+}
+
+export function buildWebsiteHeroSnippet({
+  fileName = 'v10-web-hero-1920x1080-sRGB.webp',
+  width = 1920,
+  height = 1080,
+  altText = 'Luxury Architectural Brand Showcase Hero',
+  headline = 'ARCHITECTURAL BRAND PRESENCE',
+  subheadline = 'Engineered for instant above-the-fold authority and sub-second Core Web Vitals.',
+  ctaLabel = 'Explore Collection',
+} = {}) {
+  return `<!-- V10 Web-Ready Luxury Hero Section (Core Web Vitals Optimized · sRGB WebP <250KB) -->
+<section class="relative min-h-[78vh] w-full overflow-hidden bg-[#07090f] text-white flex items-end">
+  <picture class="absolute inset-0 h-full w-full">
+    <source srcSet="/assets/${fileName}" type="image/webp" />
+    <img
+      src="/assets/${fileName}"
+      alt="${altText}"
+      width="${width}"
+      height="${height}"
+      fetchpriority="high"
+      decoding="async"
+      class="h-full w-full object-cover object-center"
+    />
+  </picture>
+
+  <!-- Luxury editorial readability scrim -->
+  <div
+    class="pointer-events-none absolute inset-0"
+    style="background: linear-gradient(180deg, rgba(7,9,15,0.22) 0%, rgba(7,9,15,0.38) 48%, rgba(7,9,15,0.92) 100%);"
+  ></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-7xl px-6 pb-14 pt-28 md:px-12 md:pb-20">
+    <span class="inline-flex items-center rounded-full border border-amber-400/40 bg-black/50 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.22em] text-amber-300 backdrop-blur-md">
+      Flagship Campaign Showcase
+    </span>
+    <h1 class="mt-4 max-w-3xl text-3xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl">
+      ${headline}
+    </h1>
+    <p class="mt-3 max-w-xl text-sm text-zinc-200 sm:text-base">
+      ${subheadline}
+    </p>
+    <div class="mt-7 flex flex-wrap items-center gap-3">
+      <a
+        href="#contact"
+        class="inline-flex items-center justify-center rounded-xl bg-amber-400 px-6 py-3 text-xs font-black uppercase tracking-widest text-black transition hover:bg-amber-300"
+      >
+        ${ctaLabel}
+      </a>
+    </div>
+  </div>
+</section>`;
 }

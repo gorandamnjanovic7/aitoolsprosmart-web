@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "sync:assets": "node scripts/sync-v10-assets.mjs",
+    "sync:mockups-5d": "node scripts/sync-standard-mockups-5d.mjs",
     "build": "npm run sync:assets && vite build && node scripts/generate-seo-pages.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
