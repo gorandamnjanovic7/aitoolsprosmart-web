@@ -1,25 +1,22 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CheckCircle2, Crown, Download, Film, FolderOpen, Maximize2, Pause, Play,
-  Plus, Save, Sparkles, Sun, Moon, Trash2, Upload, Video, X, Package
+  CheckCircle2, Crown, Download, Eraser, Eye, EyeOff, Film, FolderOpen, Lock,
+  Maximize2, Moon, Package, Pause, Play, Plus, RefreshCw, RotateCcw, Save,
+  Sparkles, Sun, Trash2, Upload, Video, X
 } from 'lucide-react';
 import { buildScrollWebsiteHtml, buildScrollWebsiteZipBlob } from './bundleExporter';
+import {
+  VIDEO_SAMPLE_CATEGORIES,
+  useFiveDayVideoAdsCatalogSync,
+} from './useFiveDayVideoAdsCatalogSync';
 import { triggerDownload } from '../shared/vectorPdf';
 
-const BUILTIN_SAMPLES = [
-  { id: 'glass-plaque', label: 'V10 Glass Plaque (WebM)', url: '/videos/v10-glass-plaque.webm' },
-  { id: 'culinary', label: 'V10 Culinary Cinema (WebM)', url: '/videos/v10-food-ui.webm' },
-  { id: 'coffee', label: 'V10 Espresso Macro (WebM)', url: '/videos/coffe.webm' },
-  { id: 'billboard-ui', label: 'V10 OOH Billboard Motion (WebM)', url: '/videos/v10-billboard-ui.webm' },
-  { id: 'ai-agents', label: 'V10 Neural Core Showcase (WebM)', url: '/videos/v10-ai-agents.webm' },
-  { id: 'smart-watch', label: 'Swiss Chronograph 16:9 (MP4)', url: '/v8_video_16_9/Smart_Watch_16_9.mp4' },
-  { id: 'bmw-x7', label: 'Luxury SUV Showroom (MP4)', url: '/v8_video_16_9/v8_BMW_x7.mp4' },
-  { id: 'crystal', label: 'Crystal Orchestra Macro (MP4)', url: '/v8_video_16_9/Crystal Orchestra.mp4' },
-  { id: 'ice', label: 'Sub-Zero Luxury Ice (MP4)', url: '/v8_video_16_9/v8_ice.mp4' },
-  { id: 'kling', label: 'Cinema Motion Reel (MP4)', url: '/kling.mp4' },
-  { id: 'obsidian', label: 'Liquid Obsidian Surface (MP4)', url: '/v8-liquid-obsidian.mp4' },
-  { id: 'ai-agenti-2', label: 'Autonomous Concierge Flow (WebM)', url: '/videos/ai_agenti_2.webm' },
-];
+const DEFAULT_BRAND_STATE = {
+  brandName: 'AURELIA ATELIER',
+  heroSubtitle: '60FPS Scroll-Exploded Flagship Showcase Engine',
+  ctaLabel: 'Request Private Access',
+  ctaHref: 'mailto:info@aitoolsprosmart.com',
+};
 
 const DEFAULT_CHECKPOINTS = [
   {
@@ -146,6 +143,9 @@ function generateProceduralFrames(count = 60, theme = 'obsidian') {
   return out;
 }
 
+const SEEK_WATCHDOG_MS = 750;
+const METADATA_TIMEOUT_MS = 15000;
+
 export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) {
   const videoInputRef = useRef(null);
   const projectInputRef = useRef(null);
@@ -153,21 +153,22 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
   const fullscreenCanvasRef = useRef(null);
   const scrollBoxRef = useRef(null);
   const fullScrollRef = useRef(null);
-  const cancelExtractRef = useRef(false);
+  const extractAbortRef = useRef(null);
+  const extractJobIdRef = useRef(0);
   const imgCacheRef = useRef([]);
 
   const [config, setConfig] = useState({
-    brandName: 'AURELIA ATELIER',
-    heroSubtitle: '60FPS Scroll-Exploded Flagship Showcase Engine',
-    ctaLabel: 'Request Private Access',
-    ctaHref: 'mailto:info@aitoolsprosmart.com',
+    ...DEFAULT_BRAND_STATE,
     theme: 'obsidian', // 'obsidian' | 'sunlit'
     cardStyle: 'frosted', // 'frosted' | 'solid' | 'minimal'
     frameFormat: 'webp', // 'webp' | 'jpeg'
+    showOverlayCards: true, // true = Editorial Story Mode | false = Pure Unobstructed Visual
+    showBrandingNav: true, // true = Show simulated top nav | false = Clear Demo Branding
     lerp: 0.12,
     checkpoints: DEFAULT_CHECKPOINTS,
   });
 
+  const [sampleCategory, setSampleCategory] = useState('ALL');
   const [frameCountTarget, setFrameCountTarget] = useState(90);
   const [extractWidth, setExtractWidth] = useState(1280);
   const [webpQuality, setWebpQuality] = useState(0.82);
@@ -175,6 +176,7 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
   const [frames, setFrames] = useState([]);
   const [sourceLabel, setSourceLabel] = useState('Built-In V10 Kinetic Sample (60 Frames)');
   const [extracting, setExtracting] = useState(false);
+  const [extractingId, setExtractingId] = useState('');
   const [extractProgress, setExtractProgress] = useState({ done: 0, total: 0 });
 
   const [targetPct, setTargetPct] = useState(0);
@@ -190,6 +192,41 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
   const autoPlayRef = useRef(false);
   const lerpRef = useRef(0.12);
 
+  const notify = useCallback((msg) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3600);
+  }, []);
+
+  const {
+    samples: motionSamples,
+    isSyncing: isSyncingCatalog,
+    newClipsCount,
+    syncNow: syncVideoAdsNow,
+  } = useFiveDayVideoAdsCatalogSync({
+    onSynced: ({ totalLive, newlyDiscovered, manual }) => {
+      if (manual) {
+        notify(
+          newlyDiscovered > 0
+            ? `Synced /video-ads catalog: ${totalLive} live clips (+${newlyDiscovered} new).`
+            : `Synced /video-ads catalog: all ${totalLive} Cloudinary clips up to date.`
+        );
+      }
+    },
+  });
+
+  const filteredSamples = useMemo(() => {
+    if (sampleCategory === 'ALL') return motionSamples;
+    return motionSamples.filter((s) => s.category === sampleCategory);
+  }, [motionSamples, sampleCategory]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { ALL: motionSamples.length };
+    for (const s of motionSamples) {
+      counts[s.category] = (counts[s.category] || 0) + 1;
+    }
+    return counts;
+  }, [motionSamples]);
+
   useEffect(() => {
     lerpRef.current = config.lerp;
   }, [config.lerp]);
@@ -198,9 +235,11 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
     autoPlayRef.current = autoPlay;
   }, [autoPlay]);
 
-  const notify = useCallback((msg) => {
-    setToast(msg);
-    setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3400);
+  // Abort any in-flight extraction if component unmounts
+  useEffect(() => {
+    return () => {
+      extractAbortRef.current?.abort();
+    };
   }, []);
 
   // Initialize with instant procedural 60-frame sequence
@@ -273,29 +312,103 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
     return () => cancelAnimationFrame(rafId);
   }, [fullscreenOpen]);
 
-  // Extract WebP frame sequence from any video URL or uploaded file
+  const stopExtraction = useCallback(() => {
+    if (extractAbortRef.current) {
+      extractAbortRef.current.abort();
+      extractAbortRef.current = null;
+    }
+    setExtracting(false);
+    setExtractingId('');
+    notify('Video frame extraction stopped.');
+  }, [notify]);
+
+  /**
+   * Zero-Hang Video → WebP/JPEG Frame Extractor
+   * - Cleanly aborts any prior extraction via AbortController + jobId token.
+   * - Clamps target timestamps strictly inside [0.001, Math.max(0.001, duration - 0.12)]
+   *   so final frames (e.g. 118/120..120/120) never seek past the last decodable keyframe.
+   * - Guards every seek with a 750ms watchdog timeout that captures the current decoded
+   *   frame and advances cleanly instead of hanging indefinitely.
+   */
   const extractFramesFromVideoUrl = useCallback(
-    async (videoUrl, label, revokeAfter = false) => {
-      cancelExtractRef.current = false;
+    async (videoUrl, label, revokeAfter = false, sampleId = '') => {
+      // Abort any previous extraction job cleanly before starting the new one
+      if (extractAbortRef.current) {
+        extractAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      const { signal } = controller;
+      extractAbortRef.current = controller;
+      const jobId = ++extractJobIdRef.current;
+
       setExtracting(true);
+      setExtractingId(sampleId);
       setAutoPlay(false);
       setExtractProgress({ done: 0, total: frameCountTarget });
 
-      try {
-        const video = document.createElement('video');
-        video.crossOrigin = 'anonymous';
-        video.muted = true;
-        video.playsInline = true;
-        video.preload = 'auto';
-        video.src = videoUrl;
+      const video = document.createElement('video');
+      video.crossOrigin = 'anonymous';
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
 
+      try {
+        video.src = videoUrl;
+        video.load();
+
+        // Wait for metadata + initial decodable frame with timeout & abort safety
         await new Promise((resolve, reject) => {
-          video.onloadedmetadata = resolve;
-          video.onerror = () => reject(new Error('Could not decode video format in browser.'));
+          if (signal.aborted) {
+            reject(new DOMException('Aborted', 'AbortError'));
+            return;
+          }
+          let settled = false;
+          const cleanup = () => {
+            window.clearTimeout(metaTimer);
+            video.removeEventListener('loadeddata', onReady);
+            video.removeEventListener('loadedmetadata', onMeta);
+            video.removeEventListener('error', onErr);
+            signal.removeEventListener('abort', onAbort);
+          };
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve();
+          };
+          const fail = (err) => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(err);
+          };
+          const onReady = () => done();
+          const onMeta = () => {
+            // If readyState already has frame data or metadata loaded, allow brief settle then continue
+            if (video.readyState >= 2) done();
+            else window.setTimeout(done, 250);
+          };
+          const onErr = () => fail(new Error('Could not decode or fetch video stream in browser.'));
+          const onAbort = () => fail(new DOMException('Aborted', 'AbortError'));
+
+          const metaTimer = window.setTimeout(
+            () => fail(new Error('Video load timed out — please try another clip or upload locally.')),
+            METADATA_TIMEOUT_MS
+          );
+
+          video.addEventListener('loadeddata', onReady, { once: true });
+          video.addEventListener('loadedmetadata', onMeta, { once: true });
+          video.addEventListener('error', onErr, { once: true });
+          signal.addEventListener('abort', onAbort, { once: true });
         });
 
-        const duration = Math.max(0.2, video.duration || 4);
-        const aspect = (video.videoHeight || 720) / (video.videoWidth || 1280);
+        if (signal.aborted || extractJobIdRef.current !== jobId) return;
+
+        const rawDuration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 4;
+        const safeMinTime = 0.001;
+        const safeMaxTime = Math.max(safeMinTime, rawDuration - 0.12);
+
+        const aspect = (video.videoHeight || 720) / Math.max(1, video.videoWidth || 1280);
         const outW = extractWidth;
         const outH = Math.max(240, Math.round(outW * aspect));
 
@@ -303,53 +416,110 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
         off.width = outW;
         off.height = outH;
         const ctx = off.getContext('2d', { colorSpace: 'srgb' });
+        const mime = config.frameFormat === 'jpeg' ? 'image/jpeg' : 'image/webp';
+        const fmtLabel = config.frameFormat === 'jpeg' ? 'JPEG' : 'WebP';
 
         const extracted = [];
-        for (let i = 0; i < frameCountTarget; i++) {
-          if (cancelExtractRef.current) break;
-          const time = Math.min(duration - 0.03, (i / Math.max(1, frameCountTarget - 1)) * (duration - 0.04));
+        const totalSteps = Math.max(2, frameCountTarget);
+
+        for (let i = 0; i < totalSteps; i++) {
+          if (signal.aborted || extractJobIdRef.current !== jobId) break;
+
+          const ratio = i / Math.max(1, totalSteps - 1);
+          const targetTime = Math.min(
+            safeMaxTime,
+            Math.max(safeMinTime, safeMinTime + ratio * (safeMaxTime - safeMinTime))
+          );
 
           await new Promise((resolve) => {
-            const onSeeked = () => {
-              video.removeEventListener('seeked', onSeeked);
+            if (signal.aborted) {
+              resolve();
+              return;
+            }
+            if (Math.abs((video.currentTime || 0) - targetTime) < 0.0005 && video.readyState >= 2) {
+              resolve();
+              return;
+            }
+
+            let settled = false;
+            const finish = () => {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(watchdog);
+              video.removeEventListener('seeked', finish);
+              video.removeEventListener('error', finish);
+              signal.removeEventListener('abort', finish);
               resolve();
             };
-            video.addEventListener('seeked', onSeeked);
-            video.currentTime = Math.max(0, time);
+
+            const watchdog = window.setTimeout(finish, SEEK_WATCHDOG_MS);
+            video.addEventListener('seeked', finish, { once: true });
+            video.addEventListener('error', finish, { once: true });
+            signal.addEventListener('abort', finish, { once: true });
+
+            try {
+              video.currentTime = targetTime;
+            } catch {
+              finish();
+            }
           });
 
+          if (signal.aborted || extractJobIdRef.current !== jobId) break;
+
           ctx.drawImage(video, 0, 0, outW, outH);
-          const mime = config.frameFormat === 'jpeg' ? 'image/jpeg' : 'image/webp';
-          const dataUrl = off.toDataURL(mime, webpQuality);
+          let dataUrl = '';
+          try {
+            dataUrl = off.toDataURL(mime, webpQuality);
+          } catch {
+            throw new Error('Cross-origin video stream blocked pixel read. Upload the local .MP4 or pick a /video-ads Cloudinary clip.');
+          }
           extracted.push({ index: i, dataUrl });
-          setExtractProgress({ done: i + 1, total: frameCountTarget });
-          // Yield to UI thread so progress bar renders smoothly
-          if (i % 3 === 0) await new Promise((r) => setTimeout(r, 0));
+          setExtractProgress({ done: i + 1, total: totalSteps });
+
+          // Yield to UI thread so progress bar & Stop button stay responsive
+          if (i % 3 === 0) {
+            await new Promise((r) => window.setTimeout(r, 0));
+          }
         }
 
-        if (extracted.length > 0) {
+        if (!signal.aborted && extractJobIdRef.current === jobId && extracted.length > 0) {
           setFrames(extracted);
-          setSourceLabel(`${label} (${extracted.length} WebP · ${outW}×${outH})`);
+          setSourceLabel(`${label} (${extracted.length} ${fmtLabel} · ${outW}×${outH})`);
           targetRef.current = 0;
           currentRef.current = 0;
           setTargetPct(0);
           setDisplayPct(0);
-          notify(`Extracted ${extracted.length} clean WebP frames (${outW}×${outH}).`);
+          notify(`Extracted ${extracted.length}/${totalSteps} clean ${fmtLabel} frames (${outW}×${outH}).`);
         }
       } catch (err) {
-        notify(err?.message || 'Video extraction failed.');
+        if (err?.name !== 'AbortError' && extractJobIdRef.current === jobId) {
+          notify(err?.message || 'Video extraction failed.');
+        }
       } finally {
+        try {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        } catch {
+          // Ignore cleanup errors
+        }
         if (revokeAfter) URL.revokeObjectURL(videoUrl);
-        setExtracting(false);
+        if (extractJobIdRef.current === jobId) {
+          if (extractAbortRef.current === controller) {
+            extractAbortRef.current = null;
+          }
+          setExtracting(false);
+          setExtractingId('');
+        }
       }
     },
-    [frameCountTarget, extractWidth, webpQuality, notify]
+    [frameCountTarget, extractWidth, webpQuality, config.frameFormat, notify]
   );
 
   const handleVideoFileUpload = (file) => {
     if (!file) return;
     const url = URL.createObjectURL(file);
-    extractFramesFromVideoUrl(url, file.name, true);
+    extractFramesFromVideoUrl(url, file.name, true, 'local-upload');
   };
 
   const handleManualScrub = (pct) => {
@@ -368,6 +538,39 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
     const ratio = Math.max(0, Math.min(1, el.scrollTop / max));
     targetRef.current = ratio;
     setTargetPct(Math.round(ratio * 100));
+  };
+
+  const toggleOverlayCards = () => {
+    setConfig((c) => {
+      const next = !c.showOverlayCards;
+      notify(
+        next
+          ? 'Editorial Story Mode active — timeline checkpoint cards visible in preview & export.'
+          : 'Pure Visual Mode active — all floating overlay cards hidden in preview & export.'
+      );
+      return { ...c, showOverlayCards: next };
+    });
+  };
+
+  const toggleDemoBranding = () => {
+    setConfig((c) => {
+      if (c.showBrandingNav) {
+        notify('Demo branding cleared — pure unobstructed 60FPS canvas in preview & export.');
+        return {
+          ...c,
+          showBrandingNav: false,
+          brandName: c.brandName === DEFAULT_BRAND_STATE.brandName ? '' : c.brandName,
+        };
+      }
+      notify('Brand header bar restored.');
+      return {
+        ...c,
+        showBrandingNav: true,
+        brandName: c.brandName.trim() ? c.brandName : DEFAULT_BRAND_STATE.brandName,
+        ctaLabel: c.ctaLabel.trim() ? c.ctaLabel : DEFAULT_BRAND_STATE.ctaLabel,
+        ctaHref: c.ctaHref.trim() ? c.ctaHref : DEFAULT_BRAND_STATE.ctaHref,
+      };
+    });
   };
 
   const updateCheckpoint = (id, patch) => {
@@ -390,7 +593,7 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
       specLabel: 'STUDIO SPEC',
       position: config.checkpoints.length % 2 === 0 ? 'left' : 'right',
     };
-    setConfig((c) => ({ ...c, checkpoints: [...c.checkpoints, newCp] }));
+    setConfig((c) => ({ ...c, showOverlayCards: true, checkpoints: [...c.checkpoints, newCp] }));
     setSelectedCpId(newCp.id);
   };
 
@@ -398,21 +601,33 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
     setConfig((c) => ({ ...c, checkpoints: c.checkpoints.filter((cp) => cp.id !== id) }));
   };
 
-  const handleExportHtml = () => {
-    if (!frames.length) return;
-    const html = buildScrollWebsiteHtml(config, frames, { inlineDataUrls: true, demoFooter: !isProUnlocked });
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const slug = config.brandName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'v10-scroll';
-    triggerDownload(blob, `${slug}-60fps-standalone.html`);
-    notify(`Exported standalone 60FPS HTML (${(blob.size / 1024 / 1024).toFixed(2)} MB).`);
-  };
-
   const handleExportZip = () => {
     if (!frames.length) return;
-    const blob = buildScrollWebsiteZipBlob(config, frames, { demoFooter: !isProUnlocked });
-    const slug = config.brandName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'v10-scroll';
+    if (!isProUnlocked) {
+      openLicenseModal?.();
+      return;
+    }
+    const blob = buildScrollWebsiteZipBlob(config, frames, { demoFooter: false });
+    const slug = (config.brandName || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'v10-scroll';
     triggerDownload(blob, `${slug}-60fps-whitelabel-bundle.zip`);
-    notify(`Exported deploy-ready White-Label .ZIP (${frames.length} WebP frames · ${(blob.size / 1024 / 1024).toFixed(2)} MB).`);
+    notify(`Exported deploy-ready White-Label .ZIP (${frames.length} frames · ${(blob.size / 1024 / 1024).toFixed(2)} MB).`);
+  };
+
+  const handleExportHtml = ({ forceDemo = false } = {}) => {
+    if (!frames.length) return;
+    if (!isProUnlocked && !forceDemo) {
+      openLicenseModal?.();
+      return;
+    }
+    const html = buildScrollWebsiteHtml(config, frames, {
+      inlineDataUrls: true,
+      demoFooter: !isProUnlocked || forceDemo,
+    });
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const slug = (config.brandName || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'v10-scroll';
+    const suffix = !isProUnlocked || forceDemo ? 'demo-preview' : '60fps-standalone';
+    triggerDownload(blob, `${slug}-${suffix}.html`);
+    notify(`Exported ${!isProUnlocked || forceDemo ? 'demo' : 'white-label'} 60FPS HTML (${(blob.size / 1024 / 1024).toFixed(2)} MB).`);
   };
 
   const handleSaveProject = () => {
@@ -427,7 +642,14 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
     try {
       const data = JSON.parse(await file.text());
       if (data.schema !== 'v10-scroll-engine/1.0') throw new Error();
-      if (data.config) setConfig(data.config);
+      if (data.config) {
+        setConfig((prev) => ({
+          ...prev,
+          ...data.config,
+          showOverlayCards: data.config.showOverlayCards !== false,
+          showBrandingNav: data.config.showBrandingNav !== false,
+        }));
+      }
       if (data.frameCountTarget) setFrameCountTarget(data.frameCountTarget);
       if (data.extractWidth) setExtractWidth(data.extractWidth);
       if (data.webpQuality) setWebpQuality(data.webpQuality);
@@ -437,18 +659,21 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
     }
   };
 
-  const activeCheckpoints = config.checkpoints.filter(
-    (cp) => displayPct >= cp.startPct && displayPct <= cp.endPct
-  );
+  const activeCheckpoints = config.showOverlayCards
+    ? config.checkpoints.filter((cp) => displayPct >= cp.startPct && displayPct <= cp.endPct)
+    : [];
   const selectedCp = config.checkpoints.find((cp) => cp.id === selectedCpId) || config.checkpoints[0];
   const isSunlit = config.theme === 'sunlit';
+  const showNavPreview =
+    config.showBrandingNav &&
+    Boolean((config.brandName || '').trim() || (config.ctaLabel || '').trim());
 
   const estBundleMb = frames.reduce((sum, f) => sum + (f.dataUrl.length * 0.75), 0) / (1024 * 1024);
 
   return (
     <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
       {/* Left Rail — Video Extractor & Brand Theme */}
-      <aside className="w-full lg:w-80 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
+      <aside className="w-full lg:w-[340px] shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
         <div>
           <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5 mb-2.5">
             <Film className="w-3.5 h-3.5" />
@@ -457,39 +682,137 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
 
           <button
             type="button"
-            disabled={extracting}
             onClick={() => videoInputRef.current?.click()}
-            className="w-full py-3 px-3 rounded-xl border border-dashed border-amber-400/50 bg-amber-500/10 hover:bg-amber-500/15 text-amber-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+            className="w-full py-2.5 px-3 rounded-xl border border-dashed border-amber-400/50 bg-amber-500/10 hover:bg-amber-500/15 text-amber-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <Upload className="w-4 h-4" />
-            <span>Upload .MP4 / .WebM Video</span>
+            <span>Upload Local .MP4 / .WebM Video</span>
           </button>
           <input
             ref={videoInputRef}
             type="file"
             accept="video/mp4,video/webm,video/quicktime"
             className="hidden"
-            onChange={(e) => handleVideoFileUpload(e.target.files?.[0])}
+            onChange={(e) => {
+              handleVideoFileUpload(e.target.files?.[0]);
+              e.target.value = '';
+            }}
           />
 
-          <div className="mt-2.5 space-y-1.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Built-In V10 Video Samples ({BUILTIN_SAMPLES.length})</div>
-            <div className="grid grid-cols-1 gap-1.5 max-h-40 overflow-y-auto pr-1">
-              {BUILTIN_SAMPLES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  disabled={extracting}
-                  onClick={() => extractFramesFromVideoUrl(s.url, s.label, false)}
-                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-left text-[11px] font-semibold text-zinc-200 transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Video className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span className="truncate">{s.label}</span>
+          {/* Upgraded BUILT-IN V10 MOTION SAMPLES with /video-ads Cloudinary Live Sync */}
+          <div className="mt-3 space-y-2">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-zinc-300 flex items-center gap-1.5 min-w-0">
+                <span className="truncate">Built-In V10 Motion Samples ({motionSamples.length})</span>
+                {newClipsCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-400 text-black text-[8px] font-black shrink-0">
+                    +{newClipsCount} NEW
                   </span>
-                  <span className="text-[9px] text-amber-400 font-black uppercase shrink-0 ml-1">Extract</span>
-                </button>
-              ))}
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => syncVideoAdsNow({ manual: true })}
+                disabled={isSyncingCatalog}
+                title="Live sync published videos from /video-ads (Firestore + Cloudinary). Auto-refreshes every 5 days."
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-[9px] font-black uppercase tracking-wider shrink-0 cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-2.5 h-2.5 ${isSyncingCatalog ? 'animate-spin' : ''}`} />
+                <span>{isSyncingCatalog ? 'Syncing' : 'Sync 5d'}</span>
+              </button>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-1">
+              {VIDEO_SAMPLE_CATEGORIES.map((cat) => {
+                const active = sampleCategory === cat.id;
+                const cnt = categoryCounts[cat.id] || 0;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSampleCategory(cat.id)}
+                    className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-amber-400 text-black border-amber-300'
+                        : 'bg-white/[0.03] hover:bg-white/[0.08] text-zinc-400 border-white/10'
+                    }`}
+                  >
+                    {cat.label} <span className="opacity-70">({cnt})</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Visual Poster Grid */}
+            <div className="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto pr-1">
+              {filteredSamples.map((s) => {
+                const isActiveExtract = extracting && extractingId === s.id;
+                return (
+                  <div
+                    key={s.id}
+                    className={`flex items-center gap-2 p-1.5 rounded-xl border transition-colors ${
+                      isActiveExtract
+                        ? 'bg-amber-500/15 border-amber-400/60'
+                        : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10'
+                    }`}
+                  >
+                    {/* Poster Thumbnail */}
+                    <div className="relative w-14 h-10 rounded-lg overflow-hidden bg-gradient-to-br from-zinc-900 via-[#151822] to-amber-950/40 border border-white/10 shrink-0 flex items-center justify-center">
+                      {s.posterUrl ? (
+                        <img
+                          src={s.posterUrl}
+                          alt={s.label}
+                          loading="lazy"
+                          crossOrigin="anonymous"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Video className="w-4 h-4 text-amber-400/80" />
+                      )}
+                      <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/80 text-[7.5px] font-mono font-bold text-amber-300 leading-tight">
+                        {s.aspect || '16:9'}
+                      </span>
+                    </div>
+
+                    {/* Meta */}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[11px] font-bold text-zinc-100 truncate leading-tight">
+                        {s.label}
+                      </div>
+                      <div className="flex items-center gap-1 mt-0.5">
+                        <span
+                          className={`text-[8px] font-black uppercase px-1.5 py-0.2 rounded ${
+                            s.source === 'video-ads'
+                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                              : 'bg-sky-500/15 text-sky-300 border border-sky-400/25'
+                          }`}
+                        >
+                          {s.source === 'video-ads' ? '/video-ads' : '60FPS Local'}
+                        </span>
+                        {s.isNewOffer && (
+                          <span className="text-[8px] font-black uppercase px-1 py-0.2 rounded bg-amber-400 text-black">
+                            NEW
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* 1-Click Extract 60FPS */}
+                    <button
+                      type="button"
+                      onClick={() => extractFramesFromVideoUrl(s.url, s.label, false, s.id)}
+                      className={`px-2 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider shrink-0 transition-colors cursor-pointer ${
+                        isActiveExtract
+                          ? 'bg-emerald-400 text-black'
+                          : 'bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-black border border-amber-400/35'
+                      }`}
+                    >
+                      {isActiveExtract ? 'Running…' : 'Extract 60FPS'}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -571,8 +894,8 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
                   <span>Extracting frame {extractProgress.done} / {extractProgress.total}</span>
                   <button
                     type="button"
-                    onClick={() => { cancelExtractRef.current = true; }}
-                    className="text-red-400 hover:underline cursor-pointer"
+                    onClick={stopExtraction}
+                    className="text-red-400 hover:underline font-black uppercase cursor-pointer"
                   >
                     Stop
                   </button>
@@ -590,7 +913,22 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
 
         {/* Theme & Brand Settings */}
         <div className="border-t border-white/10 pt-4 space-y-3">
-          <div className="text-[10px] font-black uppercase tracking-widest text-amber-400">Theme & White-Label Brand</div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+              Theme &amp; White-Label Brand
+            </span>
+            <button
+              type="button"
+              onClick={toggleDemoBranding}
+              className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border cursor-pointer transition-colors ${
+                config.showBrandingNav
+                  ? 'bg-rose-500/15 border-rose-400/40 text-rose-300 hover:bg-rose-500/25'
+                  : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/25'
+              }`}
+            >
+              {config.showBrandingNav ? 'Clear Demo Branding' : 'Restore Brand Bar'}
+            </button>
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -625,8 +963,8 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
           <input
             type="text"
             value={config.brandName}
-            onChange={(e) => setConfig((c) => ({ ...c, brandName: e.target.value }))}
-            placeholder="Brand Name"
+            onChange={(e) => setConfig((c) => ({ ...c, brandName: e.target.value, showBrandingNav: true }))}
+            placeholder="Brand Name (blank for pure visual)"
             className="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-xs text-white focus:border-amber-400 outline-none"
           />
           <input
@@ -648,7 +986,7 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
               type="text"
               value={config.ctaHref}
               onChange={(e) => setConfig((c) => ({ ...c, ctaHref: e.target.value }))}
-              placeholder="CTA Link / Mailto"
+              placeholder="mailto:info@aitoolsprosmart.com"
               className="rounded-xl bg-black/50 border border-white/15 px-2.5 py-1.5 text-xs text-white outline-none"
             />
           </div>
@@ -716,9 +1054,9 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
 
       {/* Center Live 60FPS Lerp-Scrubbed Preview */}
       <section className="flex-1 flex flex-col min-w-0">
-        {/* Live Telemetry Bar */}
+        {/* Live Telemetry & Clean Overlay Controls Bar */}
         <div className="px-4 py-2.5 border-b border-white/10 bg-[#0b0e15] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setAutoPlay((v) => !v)}
@@ -735,11 +1073,39 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
               <Maximize2 className="w-3.5 h-3.5 text-emerald-400" />
               <span>Fullscreen Scroll Test</span>
             </button>
+
+            <button
+              type="button"
+              data-testid="v10-toggle-overlay-cards"
+              onClick={toggleOverlayCards}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-black text-[10.5px] uppercase tracking-wider transition-colors cursor-pointer ${
+                config.showOverlayCards
+                  ? 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-400/45 text-rose-200'
+                  : 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-400/55 text-emerald-200'
+              }`}
+            >
+              {config.showOverlayCards ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span>{config.showOverlayCards ? 'Hide Overlay Cards' : 'Pure Visual · Show Cards'}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="v10-clear-demo-branding"
+              onClick={toggleDemoBranding}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-black text-[10.5px] uppercase tracking-wider transition-colors cursor-pointer ${
+                config.showBrandingNav
+                  ? 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/45 text-amber-200'
+                  : 'bg-sky-500/20 hover:bg-sky-500/30 border-sky-400/50 text-sky-200'
+              }`}
+            >
+              {config.showBrandingNav ? <Eraser className="w-3.5 h-3.5" /> : <RotateCcw className="w-3.5 h-3.5" />}
+              <span>{config.showBrandingNav ? 'Clear Demo Branding' : 'Restore Brand Bar'}</span>
+            </button>
           </div>
           <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-400">
             <span className="text-emerald-400 font-bold">{fpsReadout} FPS</span>
             <span>·</span>
-            <span>{frames.length} WebP ({estBundleMb.toFixed(2)} MB)</span>
+            <span>{frames.length} {config.frameFormat.toUpperCase()} ({estBundleMb.toFixed(2)} MB)</span>
             <span>·</span>
             <span className="text-amber-300 font-bold">{displayPct}%</span>
           </div>
@@ -756,25 +1122,29 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
               <div className="sticky top-0 h-full max-h-[68vh] w-full flex items-center justify-center overflow-hidden">
                 <canvas ref={previewCanvasRef} className="w-full h-full object-cover block" />
 
-                {/* Simulated Site Nav */}
-                <div
-                  className={`absolute top-3 left-4 right-4 px-4 py-2.5 rounded-2xl border backdrop-blur-xl flex items-center justify-between ${
-                    isSunlit
-                      ? 'bg-[#F7F4EE]/85 border-amber-700/25 text-[#1C1915]'
-                      : 'bg-[#0b0d13]/80 border-amber-300/25 text-white'
-                  }`}
-                >
-                  <span className="text-[11px] font-black tracking-[0.2em] uppercase">{config.brandName}</span>
-                  <span
-                    className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                      isSunlit ? 'bg-[#A87B32] text-white' : 'bg-[#E4BD7A] text-black'
+                {/* Simulated Site Nav (hidden when Clear Demo Branding is active) */}
+                {showNavPreview && (
+                  <div
+                    className={`absolute top-3 left-4 right-4 px-4 py-2.5 rounded-2xl border backdrop-blur-xl flex items-center justify-between ${
+                      isSunlit
+                        ? 'bg-[#F7F4EE]/85 border-amber-700/25 text-[#1C1915]'
+                        : 'bg-[#0b0d13]/80 border-amber-300/25 text-white'
                     }`}
                   >
-                    {config.ctaLabel}
-                  </span>
-                </div>
+                    <span className="text-[11px] font-black tracking-[0.2em] uppercase">{config.brandName}</span>
+                    {config.ctaLabel && (
+                      <span
+                        className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                          isSunlit ? 'bg-[#A87B32] text-white' : 'bg-[#E4BD7A] text-black'
+                        }`}
+                      >
+                        {config.ctaLabel}
+                      </span>
+                    )}
+                  </div>
+                )}
 
-                {/* Live Active Checkpoints */}
+                {/* Live Active Checkpoints (omitted in Pure Unobstructed Visual Mode) */}
                 {activeCheckpoints.map((cp) => {
                   const posClass =
                     cp.position === 'right'
@@ -818,7 +1188,7 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
                 })}
 
                 <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/70 border border-white/15 text-[10px] font-bold text-zinc-200 backdrop-blur-md">
-                  Scroll inside preview or scrub timeline below · {displayPct}%
+                  {config.showOverlayCards ? 'Editorial Story Mode' : 'Pure Unobstructed Visual'} · Scroll or scrub · {displayPct}%
                 </div>
               </div>
             </div>
@@ -872,21 +1242,55 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
 
       {/* Right Rail — Scroll-Timeline Callouts & White-Label Exports */}
       <aside className="w-full lg:w-80 shrink-0 min-w-0 border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
-            Timeline Checkpoints (0–100%)
-          </span>
-          <button
-            type="button"
-            onClick={addCheckpoint}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-[10px] font-black uppercase cursor-pointer"
-          >
-            <Plus className="w-3 h-3" /> Add
-          </button>
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">
+              Timeline Checkpoints (0–100%)
+            </span>
+            <button
+              type="button"
+              onClick={addCheckpoint}
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-[10px] font-black uppercase cursor-pointer"
+            >
+              <Plus className="w-3 h-3" /> Add
+            </button>
+          </div>
+
+          {/* Pure Visual vs Editorial Story Mode Switch */}
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/50 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setConfig((c) => ({ ...c, showOverlayCards: true }))}
+              className={`py-1.5 px-2 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-colors ${
+                config.showOverlayCards
+                  ? 'bg-amber-400 text-black'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <Eye className="w-3 h-3" /> Editorial Mode
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfig((c) => ({ ...c, showOverlayCards: false }))}
+              className={`py-1.5 px-2 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-colors ${
+                !config.showOverlayCards
+                  ? 'bg-emerald-400 text-black'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <EyeOff className="w-3 h-3" /> Pure Visual
+            </button>
+          </div>
+
+          {!config.showOverlayCards && (
+            <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/35 px-3 py-2 text-[10.5px] text-emerald-200 leading-snug">
+              <strong>Pure Visual Mode Active:</strong> Zero floating text cards will appear over your product in preview, fullscreen, or exported HTML/ZIP bundles.
+            </div>
+          )}
         </div>
 
         {/* Checkpoint Pills */}
-        <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+        <div className={`space-y-1.5 max-h-44 overflow-y-auto pr-1 transition-opacity ${config.showOverlayCards ? 'opacity-100' : 'opacity-45'}`}>
           {config.checkpoints.map((cp) => (
             <div
               key={cp.id}
@@ -922,7 +1326,7 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
 
         {/* Active Checkpoint Editor */}
         {selectedCp && (
-          <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-2.5 text-xs">
+          <div className={`p-3 rounded-xl bg-black/40 border border-white/10 space-y-2.5 text-xs transition-opacity ${config.showOverlayCards ? 'opacity-100' : 'opacity-50'}`}>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[10px] text-zinc-400 block mb-0.5">Start %</label>
@@ -1002,12 +1406,18 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
 
         {/* Standalone HTML / ZIP Bundle Exports */}
         <div className="mt-auto border-t border-white/10 pt-4 space-y-2">
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-[10px] text-emerald-300 flex items-center gap-2">
+          <div
+            className={`rounded-xl px-3 py-2 text-[10px] flex items-center gap-2 border ${
+              isProUnlocked
+                ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+                : 'bg-amber-500/10 border-amber-400/35 text-amber-200'
+            }`}
+          >
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>
               {isProUnlocked
                 ? 'PRO UNLOCKED: 100% White-Label HTML & Deployable ZIP Bundles'
-                : 'DEMO MODE: Exports full working 60FPS HTML & ZIP with demo footer.'}
+                : 'BUYER PREVIEW: Upgrade to unlock White-Label .ZIP & clean .HTML exports.'}
             </span>
           </div>
 
@@ -1016,28 +1426,38 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
             onClick={handleExportZip}
             className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <Package className="w-4 h-4" />
-            <span>Export White-Label .ZIP Bundle</span>
+            {isProUnlocked ? <Package className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+            <span>{isProUnlocked ? 'Export White-Label .ZIP Bundle' : 'Export White-Label .ZIP (Pro)'}</span>
           </button>
 
           <button
             type="button"
-            onClick={handleExportHtml}
+            onClick={() => handleExportHtml({ forceDemo: false })}
             className="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-4 h-4 text-amber-400" />
-            <span>Export Single-File .HTML</span>
+            {isProUnlocked ? <Download className="w-4 h-4 text-amber-400" /> : <Lock className="w-4 h-4 text-amber-400" />}
+            <span>{isProUnlocked ? 'Export Single-File .HTML' : 'Export White-Label .HTML (Pro)'}</span>
           </button>
 
           {!isProUnlocked && (
-            <button
-              type="button"
-              onClick={openLicenseModal}
-              className="w-full py-2 rounded-xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Crown className="w-3.5 h-3.5" />
-              <span>Remove Footer · Pro / White-Label</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => handleExportHtml({ forceDemo: true })}
+                className="w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-zinc-300 text-[10.5px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-zinc-400" />
+                <span>Download Demo .HTML (Watermarked)</span>
+              </button>
+              <button
+                type="button"
+                onClick={openLicenseModal}
+                className="w-full py-2 rounded-xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Crown className="w-3.5 h-3.5" />
+                <span>Unlock Pro / White-Label License</span>
+              </button>
+            </>
           )}
         </div>
       </aside>
@@ -1045,17 +1465,27 @@ export default function ScrollEngineStudio({ isProUnlocked, openLicenseModal }) 
       {/* Fullscreen Live 60FPS Scroll Modal */}
       {fullscreenOpen && (
         <div className="fixed inset-0 z-50 bg-black flex flex-col">
-          <div className="h-12 px-4 bg-[#0b0e15] border-b border-white/10 flex items-center justify-between text-xs">
-            <span className="font-black uppercase tracking-widest text-amber-300">
+          <div className="h-12 px-4 bg-[#0b0e15] border-b border-white/10 flex items-center justify-between gap-2 text-xs">
+            <span className="font-black uppercase tracking-widest text-amber-300 truncate">
               Fullscreen 60FPS Lerp Scroll Preview · {displayPct}% · {fpsReadout} FPS
             </span>
-            <button
-              type="button"
-              onClick={() => setFullscreenOpen(false)}
-              className="flex items-center gap-1 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
-            >
-              <X className="w-4 h-4" /> Exit Preview
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleOverlayCards}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-200 font-bold cursor-pointer"
+              >
+                {config.showOverlayCards ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                <span>{config.showOverlayCards ? 'Hide Cards' : 'Show Cards'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFullscreenOpen(false)}
+                className="flex items-center gap-1 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
+              >
+                <X className="w-4 h-4" /> Exit Preview
+              </button>
+            </div>
           </div>
           <div
             ref={fullScrollRef}

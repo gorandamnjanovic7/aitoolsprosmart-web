@@ -49,16 +49,24 @@ export function buildScrollWebsiteHtml(config, frames, { inlineDataUrls = true, 
     ? frames.map((f) => f.dataUrl)
     : frames.map((_, i) => `./frames/frame_${String(i + 1).padStart(4, '0')}.${frameExt}`);
 
-  const checkpointsJson = JSON.stringify(config.checkpoints || []);
+  const showOverlayCards = config.showOverlayCards !== false;
+  const showBrandingNav =
+    config.showBrandingNav !== false &&
+    Boolean(String(config.brandName || '').trim() || String(config.ctaLabel || '').trim());
+  const effectiveCheckpoints = showOverlayCards ? config.checkpoints || [] : [];
+  const checkpointsJson = JSON.stringify(effectiveCheckpoints);
   const frameSourcesJson = JSON.stringify(frameSources);
   const scrollHeightVh = Math.max(320, Math.min(900, Math.round(frames.length * 5.2)));
+  const pageTitle = showBrandingNav
+    ? `${escapeHtml(config.brandName)} — ${escapeHtml(config.heroSubtitle)}`
+    : '60FPS Scroll Visual Showcase';
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>${escapeHtml(config.brandName)} — ${escapeHtml(config.heroSubtitle)}</title>
+<title>${pageTitle}</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: ${t.bg}; color: ${t.text}; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; overflow-x: hidden; }
@@ -98,16 +106,19 @@ export function buildScrollWebsiteHtml(config, frames, { inlineDataUrls = true, 
 </style>
 </head>
 <body>
-  <header class="nav">
+  ${
+    showBrandingNav
+      ? `<header class="nav">
     <div class="brand">${escapeHtml(config.brandName)}</div>
     <a class="cta" href="${escapeHtml(config.ctaHref)}">${escapeHtml(config.ctaLabel)}</a>
-  </header>
+  </header>`
+      : ''
+  }
 
   <section class="scroll-track" id="track">
     <div class="sticky-stage">
       <canvas id="stage"></canvas>
-      <div class="vignette"></div>
-      <div class="callout-layer" id="callouts"></div>
+      ${showOverlayCards ? '<div class="vignette"></div>\n      <div class="callout-layer" id="callouts"></div>' : ''}
     </div>
   </section>
 
@@ -117,12 +128,20 @@ export function buildScrollWebsiteHtml(config, frames, { inlineDataUrls = true, 
     <span>60FPS</span>
   </div>
 
-  <footer class="footer">
-    <h3>${escapeHtml(config.brandName)}</h3>
+  ${
+    showBrandingNav || demoFooter
+      ? `<footer class="footer">
+    ${
+      showBrandingNav
+        ? `<h3>${escapeHtml(config.brandName)}</h3>
     <p>${escapeHtml(config.heroSubtitle)}</p>
-    <a class="cta" href="${escapeHtml(config.ctaHref)}">${escapeHtml(config.ctaLabel)}</a>
+    <a class="cta" href="${escapeHtml(config.ctaHref)}">${escapeHtml(config.ctaLabel)}</a>`
+        : ''
+    }
     ${demoFooter ? `<p style="margin-top:28px;font-size:11px;opacity:0.65;">Built with V10 60FPS Scroll-Website Builder (Demo Export)</p>` : ''}
-  </footer>
+  </footer>`
+      : ''
+  }
 
 <script>
 (function(){
@@ -139,18 +158,20 @@ export function buildScrollWebsiteHtml(config, frames, { inlineDataUrls = true, 
   const imgs = new Array(SOURCES.length);
   let loadedCount = 0;
 
-  CHECKPOINTS.forEach((cp, idx) => {
-    const el = document.createElement('div');
-    el.className = 'callout pos-' + (cp.position || 'left');
-    el.dataset.idx = idx;
-    el.innerHTML =
-      '<div class="badge">' + (cp.badge || '') + '</div>' +
-      '<h2>' + (cp.title || '') + '</h2>' +
-      '<p>' + (cp.description || '') + '</p>' +
-      (cp.specValue ? '<div class="spec"><span class="spec-val">' + cp.specValue + '</span><span class="spec-lbl">' + (cp.specLabel || '') + '</span></div>' : '');
-    calloutRoot.appendChild(el);
-  });
-  const calloutEls = Array.from(calloutRoot.children);
+  if (calloutRoot) {
+    CHECKPOINTS.forEach((cp, idx) => {
+      const el = document.createElement('div');
+      el.className = 'callout pos-' + (cp.position || 'left');
+      el.dataset.idx = idx;
+      el.innerHTML =
+        '<div class="badge">' + (cp.badge || '') + '</div>' +
+        '<h2>' + (cp.title || '') + '</h2>' +
+        '<p>' + (cp.description || '') + '</p>' +
+        (cp.specValue ? '<div class="spec"><span class="spec-val">' + cp.specValue + '</span><span class="spec-lbl">' + (cp.specLabel || '') + '</span></div>' : '');
+      calloutRoot.appendChild(el);
+    });
+  }
+  const calloutEls = calloutRoot ? Array.from(calloutRoot.children) : [];
 
   function drawFrame(index) {
     const img = imgs[index];
@@ -203,7 +224,7 @@ export function buildScrollWebsiteHtml(config, frames, { inlineDataUrls = true, 
     const p100 = current * 100;
     CHECKPOINTS.forEach((cp, i) => {
       const active = p100 >= cp.startPct && p100 <= cp.endPct;
-      calloutEls[i].classList.toggle('active', active);
+      if (calloutEls[i]) calloutEls[i].classList.toggle('active', active);
     });
 
     requestAnimationFrame(tick);
@@ -242,7 +263,9 @@ export function buildScrollWebsiteZipBlob(config, frames, { demoFooter = false }
         frameCount: frames.length,
         theme: config.theme,
         brandName: config.brandName,
-        checkpoints: config.checkpoints,
+        showOverlayCards: config.showOverlayCards !== false,
+        showBrandingNav: config.showBrandingNav !== false,
+        checkpoints: config.showOverlayCards === false ? [] : config.checkpoints,
       },
       null,
       2

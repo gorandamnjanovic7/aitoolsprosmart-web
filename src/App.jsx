@@ -1074,6 +1074,7 @@ export default function App() {
           <Route path="/apps/mockup-composer" element={mockupComposer} />
           <Route path="/mockup-composer" element={mockupComposer} />
           <Route path="/apps/scroll-engine-studio" element={scrollEngineStudio} />
+          <Route path="/apps/scrolly-engine-studio" element={<Navigate to="/apps/scroll-engine-studio" replace />} />
           <Route path="/scroll-engine-studio" element={scrollEngineStudio} />
           <Route path="/apps/asset-cleanroom" element={assetCleanroom} />
           <Route path="/asset-cleanroom" element={assetCleanroom} />

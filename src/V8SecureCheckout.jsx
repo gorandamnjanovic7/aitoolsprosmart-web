@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { db, auth } from './firebase';
 import { collection, addDoc, serverTimestamp, doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon,
@@ -67,7 +68,8 @@ const V8SecureCheckout = ({
   quoteCode = "",
   buyerCompany = "",
   quoteItems = [],
-  sourceCollection = ""
+  sourceCollection = "",
+  simulateBuyerView = false
 }) => {
   const [user, setUser] = useState(null);
 
@@ -99,7 +101,7 @@ const V8SecureCheckout = ({
   const [pendingVerificationRef, setPendingVerificationRef] = useState(null);
   const [adminUnlocking, setAdminUnlocking] = useState(false);
   const [adminBypassUnlocked, setAdminBypassUnlocked] = useState(false);
-  const isAdmin = isV10AdminUser(user);
+  const isAdmin = !simulateBuyerView && isV10AdminUser(user);
 
   const activeTierObj = hasMultipleTiers ? availableTiers.find(t => t.id === selectedTier) : null;
   const rawBasePrice = hasMultipleTiers ? activeTierObj?.price : price;
@@ -323,6 +325,7 @@ const V8SecureCheckout = ({
     });
 
     return () => unsub();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingVerificationRef, activePrice]);
 
   const handleAdminInstantUnlock = async () => {

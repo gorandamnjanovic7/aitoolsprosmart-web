@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
-  ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Crown, ExternalLink, Grid3X3,
-  HelpCircle, Home, Link2, Mail, Search, ShieldCheck, Sparkles, X
+  ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Crown, ExternalLink, Eye, Grid3X3,
+  HelpCircle, Home, Link2, Lock, Mail, Search, ShieldCheck, Sparkles, X
 } from 'lucide-react';
 import { auth } from '../../firebase';
 import LoginRequiredModal from '../../LoginRequiredModal';
@@ -35,6 +35,7 @@ export function V10StudioShell({
   const [portalTarget, setPortalTarget] = useState(null);
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [roiGuideOpen, setRoiGuideOpen] = useState(false);
+  const [previewBuyerPaywall, setPreviewBuyerPaywall] = useState(false);
 
   const activeStudio = useMemo(() => getStudioByPath(appPath), [appPath]);
   const [guideOpen, setGuideOpen] = useState(true);
@@ -84,8 +85,10 @@ export function V10StudioShell({
     }).filter((group) => group.items.length > 0);
   }, [switcherQuery]);
 
-  const isUnlocked = Boolean(entitlement?.pro);
-  const isAdmin = Boolean(entitlement?.isAdmin);
+  const realIsAdmin = Boolean(entitlement?.isAdmin);
+  const isSimulatingBuyer = realIsAdmin && previewBuyerPaywall;
+  const isAdmin = realIsAdmin && !isSimulatingBuyer;
+  const isUnlocked = isSimulatingBuyer ? false : Boolean(entitlement?.pro);
   const totalStudios = APPS_REGISTRY.length;
 
   return (
@@ -292,16 +295,48 @@ export function V10StudioShell({
             </button>
           )}
 
-          {isAdmin ? (
-            <button
-              type="button"
-              onClick={() => setLicenseModalOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider hover:bg-emerald-500/25 transition-colors cursor-pointer"
+          {realIsAdmin && (
+            <div
+              role="group"
+              aria-label="Admin Mode vs Buyer Paywall Preview"
+              data-testid="v10-admin-paywall-toggle"
+              className="inline-flex items-center rounded-lg p-0.5 bg-white/[0.04] border border-white/15 shrink-0"
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Admin Master</span>
-            </button>
-          ) : isUnlocked ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isSimulatingBuyer) setPreviewBuyerPaywall(false);
+                  else setLicenseModalOpen(true);
+                }}
+                title={isSimulatingBuyer ? 'Restore full Admin Master privileges' : 'Admin Master active (click to inspect license modal)'}
+                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[9.5px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                  !isSimulatingBuyer
+                    ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
+                    : 'text-zinc-400 hover:text-white border border-transparent'
+                }`}
+              >
+                <ShieldCheck className="w-3 h-3 shrink-0" />
+                <span className="hidden sm:inline">Admin Master</span>
+              </button>
+              <button
+                type="button"
+                data-testid="v10-toggle-buyer-paywall-btn"
+                onClick={() => setPreviewBuyerPaywall((v) => !v)}
+                title="Temporarily simulate a non-paying visitor to test the buyer paywall & checkout flow without logging out"
+                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[9.5px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                  isSimulatingBuyer
+                    ? 'bg-amber-400 text-black border border-amber-300 shadow'
+                    : 'text-amber-300/90 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent'
+                }`}
+              >
+                {isSimulatingBuyer ? <Lock className="w-3 h-3 shrink-0" /> : <Eye className="w-3 h-3 shrink-0" />}
+                <span className="hidden md:inline">Test Buyer View (Paywall)</span>
+                <span className="md:hidden">Buyer View</span>
+              </button>
+            </div>
+          )}
+
+          {!realIsAdmin && isUnlocked ? (
             <button
               type="button"
               onClick={() => setLicenseModalOpen(true)}
@@ -310,7 +345,7 @@ export function V10StudioShell({
               <Crown className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Studio Pro</span>
             </button>
-          ) : (
+          ) : !isUnlocked ? (
             <button
               type="button"
               onClick={() => setLicenseModalOpen(true)}
@@ -320,9 +355,31 @@ export function V10StudioShell({
               <span className="hidden sm:inline">Unlock Pro / White-Label</span>
               <span className="sm:hidden">Pro</span>
             </button>
-          )}
+          ) : null}
         </div>
       </header>
+
+      {/* Active Admin Buyer Paywall Simulation Ribbon */}
+      {isSimulatingBuyer && (
+        <div
+          data-testid="v10-buyer-paywall-banner"
+          className="border-b border-amber-400/40 bg-amber-500/15 px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-100"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Lock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span className="font-bold truncate">
+              TEST BUYER VIEW (PAYWALL) ACTIVE — Simulating non-paying visitor checkout flow. Your Admin session stays signed in.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPreviewBuyerPaywall(false)}
+            className="px-2.5 py-0.5 rounded-md bg-emerald-400 hover:bg-emerald-300 text-black text-[10px] font-black uppercase tracking-wider shrink-0 cursor-pointer"
+          >
+            Restore Admin Master
+          </button>
+        </div>
+      )}
 
       {/* Shared Executive VIP Client Concierge Bar (0px overlap below sticky header) */}
       <V10VipPitchBar variant="studio" />
@@ -399,6 +456,7 @@ export function V10StudioShell({
           ? children({
               isProUnlocked: isUnlocked,
               isAdmin,
+              isSimulatingBuyer,
               openLicenseModal: () => setLicenseModalOpen(true),
               openCheckoutForTier,
               openCheckoutForProduct,
@@ -557,6 +615,7 @@ export function V10StudioShell({
           {...purchase.product}
           projectImage={ogImage || '/og-cover-v10.jpg'}
           isOpen
+          simulateBuyerView={isSimulatingBuyer}
           portalTarget={portalTarget}
           onClose={closePurchase}
         />
