@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useState } from 'react'
 import {
   Box, Boxes, ChevronDown, ChevronRight, CircleDot, Cylinder, Droplet, Eye, EyeOff, Hand, Image, ImagePlus, Layers, MousePointer2,
@@ -6,11 +7,13 @@ import {
 } from 'lucide-react'
 import { Section, IconButton, Drop, Tick } from './Controls'
 import Miniature from './Miniature'
-import { products } from '../project'
+import { products, productCategories } from '../project'
 const partIcons={body:Cylinder,hardware:Box,label:Image,trim:CircleDot,liquid:Droplet,bulb:Droplet,pedestal:Disc3}
 export function Library({p,patch,selectPart,changeModel,importFiles,importRef,openPhotoHero,openAiGlb}) {
   const [open,setOpen]=useState(true)
+  const [cat,setCat]=useState('all')
   const toggle=k=>patch({hidden:p.hidden.includes(k)?p.hidden.filter(x=>x!==k):[...p.hidden,k]})
+  const visibleProducts=cat==='all'?products:products.filter(item=>item.category===cat)
   return <aside className="v-library v-dock">
     <div className="v-scroll">
       <Section icon={Boxes} title={`Product Library (${products.length})`} fold className="v-products">
@@ -25,8 +28,17 @@ export function Library({p,patch,selectPart,changeModel,importFiles,importRef,op
             <Wand2 size={17}/><span>AI Photo → 3D (.GLB)</span><small>Pro AI / B2B Custom</small>
           </button>
         </div>
+        <div className="v-cat-pills" role="tablist" aria-label="Product categories">
+          {productCategories.map(({id,label})=>{
+            const count=id==='all'?products.length:products.filter(item=>item.category===id).length
+            return <button key={id} type="button" role="tab" aria-selected={cat===id}
+              className={cat===id?'active':''} onClick={()=>setCat(id)}>
+              {id==='all'?`${label} (${count})`:label}
+            </button>
+          })}
+        </div>
         <div className="v-grid">
-          {products.map(({id,title,name})=><button key={id} title={name} className={id===p.product.id?'chosen':''} onClick={()=>changeModel(id)}>
+          {visibleProducts.map(({id,title,name})=><button key={id} title={name} className={id===p.product.id?'chosen':''} onClick={()=>changeModel(id)}>
             <Miniature id={id}/><span>{title}</span>{id===p.product.id&&<Tick/>}
           </button>)}
         </div>

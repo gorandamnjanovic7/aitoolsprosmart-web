@@ -64,11 +64,11 @@ export function createStudio(canvas, callbacks) {
     view=name
     callbacks.onView(view)
     const id = current?.product.id
-    const lowWide = ['card','watchbox','creamjar','laptop','candle'].includes(id)
+    const lowWide = ['card','watchbox','creamjar','laptop','candle','ultrawide','protablet','vipcardcase','chronowatch'].includes(id)
     const isPhoto = id === 'photo3d'
     const facing={Front:[0,.018,1],Right:[1,.018,0],Left:[-1,.018,0],Top:[0,1,.001],Back:[0,.018,-1],Perspective:isPhoto?[.22,.14,1]:[.37,.205,1]}[name]
-    const center=vec(0,lowWide ? 1.02 : isPhoto ? 1.52 : 1.31,0)
-    const extent=Math.max(lowWide?5.0:5.9,(lowWide?5.4:4.72)/camera.aspect)
+    const center=vec(0,id==='ultrawide' ? 1.48 : lowWide ? 1.12 : isPhoto ? 1.52 : 1.31,0)
+    const extent=Math.max(id==='ultrawide' ? 5.6 : lowWide ? 5.0 : 5.9,(id==='ultrawide' ? 6.2 : lowWide ? 5.4 : 4.72)/camera.aspect)
     fitDistance=extent/(2*Math.tan(T.MathUtils.degToRad(camera.fov*.5)))
     const end=vec(...facing).normalize().multiplyScalar(fitDistance).add(center)
     turntable.rotation.y=0

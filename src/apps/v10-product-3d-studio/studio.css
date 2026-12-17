@@ -92,6 +92,10 @@
   & .v-zero-glb-bar .v-import:hover,& .v-zero-glb-bar .v-import.chosen {border-color:var(--gold);background:var(--wash);color:var(--gold)}
   & .v-zero-glb-bar .v-ai-glb-btn {grid-column:span 2;height:52px;flex-direction:row;gap:8px;background:linear-gradient(125deg,#25221a,#191a20);border-style:solid;border-color:#685634}
   & .v-zero-glb-bar .v-ai-glb-btn small {margin-left:auto;color:var(--gold);font-weight:600}
+  & .v-cat-pills {display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+  & .v-cat-pills button {height:23px;padding:0 7px;border-radius:6px;font-size:9.5px;font-weight:700;letter-spacing:.25px;background:#202126;color:#b2b5be;border:1px solid #32343c}
+  & .v-cat-pills button:hover {background:#2a2c32;color:#f3f4f6;border-color:#535662}
+  & .v-cat-pills button.active {background:var(--gold);color:#15120c;border-color:var(--gold)}
   & .v-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   & .v-grid>button {height:clamp(82px,12.05vh,125px);border:1px solid #333439;border-radius:8px;position:relative;flex-direction:column;justify-content:center;gap:3px;background:radial-gradient(ellipse at 50% 47%,#2e2f33,#202125 72%);color:#d1d2d6;font-size:11.5px;font-weight:490;letter-spacing:-.15px}
   & .v-grid>button>svg {height:calc(100% - 32px);width:94%;filter:drop-shadow(0 4px 3px #0006)}

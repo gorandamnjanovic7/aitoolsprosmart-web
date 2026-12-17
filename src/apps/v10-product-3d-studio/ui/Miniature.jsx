@@ -153,10 +153,156 @@ function Laptop({ paint: p }) {
   </>
 }
 
+function ChronoWatch({ paint: p }) {
+  return <>
+    <rect x="38" y="6" width="24" height="66" rx="4" fill={p('graphite')} stroke="#555860" strokeWidth=".6"/>
+    <circle cx="50" cy="40" r="22" fill={p('titanium')} stroke={p('gold')} strokeWidth="2.1"/>
+    <circle cx="50" cy="40" r="17.5" fill="#0f121a" stroke="#7d6438" strokeWidth=".7"/>
+    <rect x="72" y="36" width="5" height="8" rx="1.2" fill={p('gold')}/>
+    <rect x="69" y="25" width="4" height="5" rx="1" transform="rotate(30 71 27.5)" fill={p('gold')}/>
+    <rect x="69" y="49" width="4" height="5" rx="1" transform="rotate(-30 71 51.5)" fill={p('gold')}/>
+    <path d="M50 40L58 31M50 40L44 34" stroke={p('gold')} strokeWidth="1.6" strokeLinecap="round"/>
+    <circle cx="50" cy="40" r="2" fill={p('gold')}/>
+  </>
+}
+
+function DropperVial({ paint: p }) {
+  return <>
+    <path d="M45.5 18Q46.5 14 46.5 10C46.5 3.5 53.5 3.5 53.5 10Q53.5 14 54.5 18Z" fill={p('graphite')} stroke="#707174" strokeWidth=".4"/>
+    <rect x="42.5" y="17" width="15" height="9" rx="1.2" fill={p('gold')}/>
+    <path d="M38 71V32Q38 27 44 26H56Q62 27 62 32V71Q62 75 50 75Q38 75 38 71Z" fill="#8b4816" opacity=".88" stroke={p('gold')} strokeWidth=".6"/>
+    <rect x="40" y="39" width="20" height="24" rx="1.5" fill={p('ivory')} opacity=".92"/>
+  </>
+}
+
+function Lipstick({ paint: p }) {
+  return <>
+    <path d="M43 26V13C43 9 53 6 57 12V26Z" fill="#a01b32" stroke="#e4687c" strokeWidth=".5"/>
+    <rect x="41" y="25" width="18" height="18" rx="1" fill={p('gold')}/>
+    <rect x="38" y="42" width="24" height="32" rx="2.2" fill={p('graphite')} stroke={p('gold')} strokeWidth=".8"/>
+    <rect x="38" y="42" width="24" height="3.2" fill={p('gold')}/>
+  </>
+}
+
+function LotionPump({ paint: p }) {
+  return <>
+    <path d="M45 11H57V17H66Q69 17 69 20V22H65V20H55V25H45Z" fill={p('graphite')} stroke="#6a6d75" strokeWidth=".5"/>
+    <rect x="42" y="24" width="16" height="6" rx="1" fill={p('gold')}/>
+    <path d="M35 72V35Q35 30 43 29H57Q65 30 65 35V72Q65 75.5 50 75.5Q35 75.5 35 72Z" fill={p('ivory')} stroke="#b8ae9e" strokeWidth=".6"/>
+    <rect x="38" y="41" width="24" height="22" rx="1.5" fill="#181a20" stroke={p('gold')} strokeWidth=".6"/>
+  </>
+}
+
+function SpiritsBottle({ paint: p }) {
+  return <>
+    <rect x="41.5" y="7" width="17" height="7" rx="2" fill={p('graphite')} stroke={p('gold')} strokeWidth=".6"/>
+    <rect x="44" y="14" width="12" height="12" fill={p('gold')} opacity=".65"/>
+    <path d="M33 70V34Q33 27 44 25H56Q67 27 67 34V70Q67 75 50 75Q33 75 33 70Z" fill={p('glass')} stroke="#c9b492" strokeWidth=".7"/>
+    <rect x="35.5" y="36" width="29" height="31" rx="2.5" fill="#a84e14" opacity=".82"/>
+    <rect x="35.5" y="42" width="29" height="19" rx="1.2" fill={p('ivory')} stroke={p('gold')} strokeWidth=".7"/>
+  </>
+}
+
+function ReedDiffuser({ paint: p }) {
+  return <>
+    <path d="M50 34L35 7M50 34L43 6M50 34L50 5M50 34L57 6M50 34L65 8" stroke="#c8a872" strokeWidth="1.4" strokeLinecap="round"/>
+    <rect x="42" y="30" width="16" height="6" rx="1" fill={p('gold')}/>
+    <path d="M31 70V43Q31 36 42 35H58Q69 36 69 43V70Q69 75 50 75Q31 75 31 70Z" fill={p('glass')} stroke="#a89882" strokeWidth=".7"/>
+    <rect x="34" y="49" width="32" height="21" rx="3" fill="#c98e3a" opacity=".68"/>
+    <rect x="37" y="51" width="26" height="14" rx="1.5" fill="#16181e" stroke={p('gold')} strokeWidth=".7"/>
+  </>
+}
+
+function CoffeeTin({ paint: p }) {
+  return <>
+    <rect x="44" y="10" width="12" height="4" rx="1.5" fill={p('gold')}/>
+    <rect x="29" y="14" width="42" height="10" rx="2.5" fill={p('titanium')} stroke={p('gold')} strokeWidth=".7"/>
+    <rect x="30" y="24" width="40" height="50" rx="3" fill={p('graphite')} stroke="#5c5e66" strokeWidth=".7"/>
+    <path d="M30 25H70M30 72H70" stroke={p('gold')} strokeWidth="1.3"/>
+    <rect x="34" y="35" width="32" height="26" rx="1.8" fill={p('ivory')} stroke={p('gold')} strokeWidth=".7"/>
+  </>
+}
+
+function CylinderTube({ paint: p }) {
+  return <>
+    <rect x="34" y="9" width="32" height="18" rx="3" fill={p('graphite')} stroke="#5b5e66" strokeWidth=".7"/>
+    <rect x="35" y="26" width="30" height="5" fill={p('gold')}/>
+    <rect x="34" y="31" width="32" height="43" rx="3" fill={p('graphite')} stroke="#5b5e66" strokeWidth=".7"/>
+    <rect x="37" y="40" width="26" height="24" rx="1.5" fill="#1d2027" stroke={p('gold')} strokeWidth=".7"/>
+  </>
+}
+
+function SupplementJar({ paint: p }) {
+  return <>
+    <rect x="33" y="13" width="34" height="13" rx="2.5" fill={p('graphite')} stroke={p('gold')} strokeWidth=".7"/>
+    <path d="M37 15V24M43 15V24M50 15V24M57 15V24M63 15V24" stroke="#62656e" strokeWidth="1"/>
+    <path d="M29 70V32Q29 26 37 26H63Q71 26 71 32V70Q71 75 50 75Q29 75 29 70Z" fill="#7c3c12" stroke={p('gold')} strokeWidth=".7"/>
+    <rect x="32" y="38" width="36" height="25" rx="2" fill={p('ivory')} stroke={p('gold')} strokeWidth=".6"/>
+  </>
+}
+
+function GlassPlaque({ paint: p }) {
+  return <>
+    <rect x="26" y="10" width="48" height="52" rx="3" fill={p('steel')} opacity=".42" stroke="#eef6ff" strokeWidth="1.2"/>
+    <rect x="31" y="16" width="38" height="39" rx="1.5" fill="#131722" opacity=".55" stroke={p('gold')} strokeWidth=".8"/>
+    <rect x="22" y="61" width="56" height="12" rx="2.2" fill={p('graphite')} stroke={p('gold')} strokeWidth=".8"/>
+    <rect x="26" y="59" width="48" height="3.5" rx="1" fill={p('gold')}/>
+  </>
+}
+
+function Ultrawide({ paint: p }) {
+  return <>
+    <path d="M10 19Q50 25 90 19V51Q50 57 10 51Z" fill={p('titanium')} stroke={p('gold')} strokeWidth=".9"/>
+    <path d="M13 22Q50 27.5 87 22V48Q50 53.5 13 48Z" fill="#0b101b"/>
+    <rect x="46" y="52" width="8" height="16" fill={p('steel')}/>
+    <rect x="30" y="66" width="40" height="5" rx="2" fill={p('titanium')} stroke={p('gold')} strokeWidth=".6"/>
+  </>
+}
+
+function ProTablet({ paint: p }) {
+  return <>
+    <rect x="22" y="11" width="56" height="3" rx="1.5" fill={p('gold')}/>
+    <rect x="16" y="17" width="68" height="50" rx="5" fill={p('titanium')} stroke={p('gold')} strokeWidth=".9"/>
+    <rect x="20" y="21" width="60" height="42" rx="3" fill="#0c111d"/>
+    <path d="M26 55L44 36L56 48L68 33L74 55Z" fill={p('gold')} opacity=".3"/>
+  </>
+}
+
+function StudioSpeaker({ paint: p }) {
+  return <>
+    <rect x="31" y="14" width="38" height="56" rx="6" fill={p('graphite')} stroke="#5d6068" strokeWidth=".8"/>
+    <ellipse cx="50" cy="15" rx="18" ry="4" fill="#17191f" stroke={p('gold')} strokeWidth="1.2"/>
+    <ellipse cx="50" cy="15" rx="9" ry="2" fill="none" stroke={p('gold')} strokeWidth=".7"/>
+    <path d="M31 24H69M31 62H69" stroke={p('gold')} strokeWidth="1"/>
+    <rect x="34" y="69" width="32" height="5" rx="2" fill={p('titanium')}/>
+  </>
+}
+
+function VipCardCase({ paint: p }) {
+  return <>
+    <rect x="15" y="21" width="70" height="48" rx="4" fill={p('graphite')} stroke={p('gold')} strokeWidth=".9"/>
+    <rect x="19" y="25" width="62" height="40" rx="2" fill="#181a22" stroke="#53462c" strokeWidth=".7"/>
+    <rect x="74" y="41" width="11" height="8" rx="2" fill={p('gold')}/>
+    <path d="M27 38H59M27 46H49" stroke={p('gold')} strokeWidth="1.2"/>
+  </>
+}
+
+function BoutiqueTag({ paint: p }) {
+  return <>
+    <path d="M50 22C42 6 58 6 50 22" stroke={p('gold')} strokeWidth="1.8" fill="none"/>
+    <rect x="31" y="18" width="38" height="56" rx="4" fill={p('graphite')} stroke={p('gold')} strokeWidth="1.2"/>
+    <circle cx="50" cy="26" r="3.4" fill="#111216" stroke={p('gold')} strokeWidth="1.2"/>
+    <rect x="36" y="34" width="28" height="32" rx="1.5" fill="#1c1f26" stroke="#6d5832" strokeWidth=".7"/>
+  </>
+}
+
 const miniatures = {
   perfume: Perfume, serum: Serum, can: Can, box: Box, card: Card,
   champagne: Champagne, decanter: Decanter, creamjar: CreamJar, watchbox: WatchBox, artbook: ArtBook,
   shoppingbag: ShoppingBag, pouch: Pouch, candle: Candle, smartphone: Smartphone, laptop: Laptop,
+  chronowatch: ChronoWatch, droppervial: DropperVial, lipstick: Lipstick, lotionpump: LotionPump, spiritsbottle: SpiritsBottle,
+  reeddiffuser: ReedDiffuser, coffeetin: CoffeeTin, cylindertube: CylinderTube, supplementjar: SupplementJar, glassplaque: GlassPlaque,
+  ultrawide: Ultrawide, protablet: ProTablet, studiospeaker: StudioSpeaker, vipcardcase: VipCardCase, boutiquetag: BoutiqueTag,
 }
 
 export default function Miniature({ id }) {
@@ -186,7 +332,7 @@ export default function Miniature({ id }) {
         {bands(key+'ink', ['#262323','#070606','#332315','#0b0908','#332112'], slant)}
         {bands(key+'smoke', ['#363535','#191819','#090a0a','#231809'], slant)}
       </defs>
-      <ellipse cx="50" cy="74.7" rx={id === 'card' || id === 'laptop' ? 43 : 34} ry="4.5" fill={paint('shadow')} />
+      <ellipse cx="50" cy="74.7" rx={['card','laptop','ultrawide','protablet','vipcardcase'].includes(id) ? 43 : 34} ry="4.5" fill={paint('shadow')} />
       <Model paint={paint}/>
     </svg>
   )

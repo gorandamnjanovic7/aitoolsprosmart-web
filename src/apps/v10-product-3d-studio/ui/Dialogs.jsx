@@ -42,10 +42,13 @@ export function ExportHub({close,pro,run,open,isPhoto3D}) {
       </div>
     </div>
     <div className="v-export-list">
-      {items.map(([Icon,label,desc,id,locked])=><button key={id} onClick={()=>locked?open('license'):id==='preview'?open('preview'):run(id,preview,videoMotion)}>
-        <Icon size={20}/><span><b>{label}</b><small>{desc}</small></span>
-        {locked?<LockKeyhole size={15}/>:id==='preview'?<ChevronRight size={16}/>:<Download size={16}/>}
-      </button>)}
+      {items.map(([itemIcon,label,desc,id,locked])=>{
+        const ItemIcon = itemIcon
+        return <button key={id} onClick={()=>locked?open('license'):id==='preview'?open('preview'):run(id,preview,videoMotion)}>
+          <ItemIcon size={20}/><span><b>{label}</b><small>{desc}</small></span>
+          {locked?<LockKeyhole size={15}/>:id==='preview'?<ChevronRight size={16}/>:<Download size={16}/>}
+        </button>
+      })}
     </div>
     {!pro && <Toggle label="Preview Pro Output (4K PNG)" checked={preview} change={setPreview}/>}
   </Dialog>
@@ -63,7 +66,7 @@ export function Progress({job,videoPreview}) {
 export function Storefront({p,variants,engine,close,open,pro,run}) {
   const node=useRef()
   useEffect(()=>mountConfigurator(node.current,{product:p.product,variants,activeIndex:p.active,
-    load:engine.current.buildGroup,disposeModel:releaseCopy}),[])
+    load:engine.current.buildGroup,disposeModel:releaseCopy}),[engine,p.active,p.product,variants])
   return <Dialog title="Live Storefront Preview" close={close} className="v-preview">
     <div className="v10-3d-studio-app v10-shop-container"><div className="v10-shop" ref={node}/></div>
     <div className="v-modal-actions">

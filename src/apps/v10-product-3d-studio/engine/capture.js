@@ -52,7 +52,7 @@ async function encodeWebCodecs(canvas, draw, onProgress, signal) {
         selected = { config, codecId }
         break
       }
-    } catch {}
+    } catch { /* unsupported codec candidate */ }
   }
   if (!selected) return null
 
@@ -148,7 +148,7 @@ async function recordStream(canvas, draw, onProgress, signal) {
 
   const onAbort = () => {
     if (recorder && recorder.state !== 'inactive') {
-      try { recorder.stop() } catch {}
+      try { recorder.stop() } catch { /* recorder already inactive */ }
     }
   }
   signal?.addEventListener('abort', onAbort, { once: true })
@@ -176,7 +176,7 @@ async function recordStream(canvas, draw, onProgress, signal) {
     return retimed
   } catch (err) {
     if (!stopped && recorder && recorder.state !== 'inactive') {
-      try { recorder.stop() } catch {}
+      try { recorder.stop() } catch { /* recorder already inactive */ }
     }
     if (signal?.aborted || err?.name === 'AbortError') throw abortError()
     throw err

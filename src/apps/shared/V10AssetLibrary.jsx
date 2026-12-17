@@ -1,30 +1,103 @@
-import React, { useMemo, useState } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import React, { useCallback, useMemo, useState } from 'react';
 import { ArrowUpRight, Crown, Search, Sparkles } from 'lucide-react';
 import catalogData from './v10AssetCatalog.json';
 
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|avi|mkv)(?:[?#].*)?$/i;
+
+/**
+ * Safely normalize and encode any V10 stock asset URL (local relative path or remote CDN URL).
+ * Returns empty string for invalid, empty, or video URLs so zero broken entries enter thumbnail grids.
+ */
+export function normalizeV10AssetUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed || VIDEO_EXT_RE.test(trimmed)) return '';
+  if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return trimmed;
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed.replace(/\s+/g, '%20'));
+      if (parsed.hostname.includes('res.cloudinary.com')) {
+        parsed.pathname = parsed.pathname.replace(/\/upload\/+/g, '/upload/');
+      }
+      return parsed.toString();
+    } catch {
+      return '';
+    }
+  }
+
+  // Relative local asset path inside public/
+  const cleanRel = trimmed.replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!cleanRel || cleanRel.includes('..')) return '';
+  const encodedSegments = cleanRel.split('/').map((seg) => {
+    try {
+      return encodeURIComponent(decodeURIComponent(seg));
+    } catch {
+      return encodeURIComponent(seg);
+    }
+  });
+  return `/${encodedSegments.join('/')}`;
+}
+
+export function normalizeV10AssetItem(item) {
+  if (!item || typeof item !== 'object') return null;
+  const src = normalizeV10AssetUrl(item.src || item.thumb);
+  if (!src) return null;
+  const thumb = normalizeV10AssetUrl(item.thumb) || src;
+  return {
+    ...item,
+    src,
+    thumb,
+  };
+}
+
 export const V10_ASSET_CATALOG = catalogData;
-export const V10_CATEGORIES = catalogData?.categories || {};
-export const V10_COUNTS = catalogData?.counts || {};
-export const V10_TOTAL_IMAGES = catalogData?.totalImages || 0;
+
+const rawCategories = catalogData?.categories || {};
+export const V10_CATEGORIES = Object.fromEntries(
+  Object.entries(rawCategories).map(([key, list]) => [
+    key,
+    Array.isArray(list) ? list.map(normalizeV10AssetItem).filter(Boolean) : [],
+  ])
+);
+
+export const V10_COUNTS = Object.fromEntries(
+  Object.entries(V10_CATEGORIES).map(([key, list]) => [key, list.length])
+);
 
 export const V10_CATEGORY_META = [
+  { key: 'creativeAndSurreal', label: 'Diamonds & Gold', short: 'Diamonds & Gold' },
+  { key: 'watches', label: 'Watches & Horology', short: 'Watches' },
+  { key: 'automotive', label: 'Auto & Supercars', short: 'Auto & Supercars' },
+  { key: 'saasMockups', label: 'Home Tech & Mockups', short: 'Home Tech' },
+  { key: 'yachtsAndJets', label: 'Aviation & Yachts', short: 'Aviation & Yachts' },
+  { key: 'architecture', label: 'Architecture & Villas', short: 'Architecture' },
+  { key: 'culinary', label: 'Michelin Culinary', short: 'Culinary' },
+  { key: 'cinemaAndRelics', label: 'Ancient & Cinema', short: 'Ancient & Cinema' },
+  { key: 'nature', label: 'Nature & Macro', short: 'Nature & Macro' },
+  { key: 'glassPlaques', label: 'Glass Plaques', short: 'Plaques' },
   { key: 'billboards', label: 'Billboards', short: 'Billboards' },
   { key: 'walls', label: 'Architectural Walls', short: 'Walls' },
   { key: 'hospitalityWalls', label: 'Hospitality & Lounges', short: 'Hospitality' },
-  { key: 'glassPlaques', label: 'Glass Plaques', short: 'Glass Plaques' },
   { key: 'urbanDisplays', label: 'Urban Displays', short: 'Urban OOH' },
-  { key: 'watches', label: 'Watches & Horology', short: 'Watches' },
-  { key: 'automotive', label: 'Automotive & Drift', short: 'Automotive' },
-  { key: 'yachtsAndJets', label: 'Yachts & Jets', short: 'Yachts & Jets' },
-  { key: 'culinary', label: 'Michelin Culinary', short: 'Culinary' },
-  { key: 'architecture', label: 'Architecture & Villas', short: 'Architecture' },
-  { key: 'cinemaAndRelics', label: 'Cinema & Relics', short: 'Cinema & Relics' },
-  { key: 'creativeAndSurreal', label: 'Surreal & Luxury', short: 'Surreal & Lux' },
-  { key: 'nature', label: 'Alpine & Nature', short: 'Nature' },
-  { key: 'saasMockups', label: 'SaaS & Tech Mockups', short: 'SaaS Mockups' },
 ];
 
-export const ALL_V10_ASSETS = V10_CATEGORY_META.flatMap((m) => V10_CATEGORIES[m.key] || []);
+export const ALL_V10_ASSETS = (() => {
+  const seen = new Set();
+  const out = [];
+  for (const m of V10_CATEGORY_META) {
+    for (const item of V10_CATEGORIES[m.key] || []) {
+      const k = item.src.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(item);
+    }
+  }
+  return out;
+})();
+
+export const V10_TOTAL_IMAGES = ALL_V10_ASSETS.length;
 
 const ASSET_BY_SRC = new Map();
 for (const item of ALL_V10_ASSETS) {
@@ -107,17 +180,39 @@ export function V10AssetPicker({
   const [activeGroupId, setActiveGroupId] = useState(resolvedGroups[0]?.id || 'all');
   const [query, setQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(pageSize);
+  const [failedIds, setFailedIds] = useState(() => new Set());
+  const [fallbackIds, setFallbackIds] = useState(() => new Set());
+
+  const handleThumbError = useCallback((item) => {
+    if (item.thumb && item.src && item.thumb !== item.src && !fallbackIds.has(item.id)) {
+      setFallbackIds((prev) => {
+        const next = new Set(prev);
+        next.add(item.id);
+        return next;
+      });
+      return;
+    }
+    setFailedIds((prev) => {
+      if (prev.has(item.id)) return prev;
+      const next = new Set(prev);
+      next.add(item.id);
+      return next;
+    });
+  }, [fallbackIds]);
 
   const activeGroup = resolvedGroups.find((g) => g.id === activeGroupId) || resolvedGroups[0];
 
   const pool = useMemo(() => {
-    if (!activeGroup) return ALL_V10_ASSETS;
-    if (activeGroup.id === 'all' || !activeGroup.keys) {
-      const allKeys = resolvedGroups.flatMap((g) => g.keys || []);
-      return allKeys.length ? getCategoryAssets([...new Set(allKeys)]) : ALL_V10_ASSETS;
-    }
-    return getCategoryAssets(activeGroup.keys);
-  }, [activeGroup, resolvedGroups]);
+    const raw = !activeGroup
+      ? ALL_V10_ASSETS
+      : activeGroup.id === 'all' || !activeGroup.keys
+      ? (() => {
+          const allKeys = resolvedGroups.flatMap((g) => g.keys || []);
+          return allKeys.length ? getCategoryAssets([...new Set(allKeys)]) : ALL_V10_ASSETS;
+        })()
+      : getCategoryAssets(activeGroup.keys);
+    return raw.filter((item) => item && !failedIds.has(item.id));
+  }, [activeGroup, resolvedGroups, failedIds]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -209,10 +304,11 @@ export function V10AssetPicker({
             >
               <div className={compact ? 'aspect-[16/10] w-full overflow-hidden' : 'aspect-[4/3] w-full overflow-hidden'}>
                 <img
-                  src={item.thumb || item.src}
+                  src={fallbackIds.has(item.id) ? item.src : item.thumb || item.src}
                   alt={item.label}
-                  loading="lazy"
                   decoding="async"
+                  crossOrigin={/^https?:\/\//i.test(item.thumb || item.src) ? 'anonymous' : undefined}
+                  onError={() => handleThumbError(item)}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               </div>

@@ -134,9 +134,9 @@ export function buildStage(scene) {
     ground.visible=stone.visible
     ground.scale.setScalar(s.pedestal==='metal' ? .92 : 1)
     contact.position.y=stone.visible ? .002 : -.12
-    const wide = ['card','watchbox','laptop','shoppingbag','photo3d'].includes(model)
-    const round = ['can','serum','champagne','creamjar','candle'].includes(model)
-    contact.scale.set(wide ? 1.25 : 1, model==='card' ? .3 : model==='photo3d' ? .42 : round ? .9 : .78, 1)
+    const wide = ['card','watchbox','laptop','shoppingbag','photo3d','ultrawide','protablet','vipcardcase','glassplaque'].includes(model)
+    const round = ['can','serum','champagne','creamjar','candle','droppervial','lipstick','lotionpump','spiritsbottle','reeddiffuser','coffeetin','cylindertube','supplementjar','studiospeaker'].includes(model)
+    contact.scale.set(wide ? 1.25 : 1, (model==='card'||model==='boutiquetag') ? .3 : model==='photo3d' ? .42 : round ? .9 : .78, 1)
     if (settings!==surface || last.pedestal!==s.pedestal) {
       const data=s.pedestal==='metal' && settings.id==='pedestal' ? {...settings,color:'#aaa49c',metalness:.95,roughness:.35,grain:.6} : {...settings,marble:s.pedestal==='marble'}
       for (const mesh of [base,top]) applySurface(mesh,data)

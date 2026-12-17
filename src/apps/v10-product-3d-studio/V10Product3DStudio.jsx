@@ -9,6 +9,7 @@ import { createStudio, releaseCopy } from './engine/studio'
 import { createProduct, importProduct } from './engine/models'
 import { artworkDefaults } from './engine/surfaces'
 import { newProject, products, variant, fileData, readProject, saveFile } from './project'
+import { normalizeV10AssetUrl } from '../shared/V10AssetLibrary'
 import Inspector from './ui/Inspector'
 import { Library, HUD, Colorways, drawGizmo } from './ui/Docks'
 import { IconButton, Dialog } from './ui/Controls'
@@ -46,7 +47,9 @@ export function V10Product3DStudio({
     setToast(message)
     notifyTimer.current=setTimeout(()=>setToast(''),3900)
   }
-  const error=e=>{if(e?.name!=='AbortError') notify(e?.message||'Something went wrong. Please try again.')}
+  const errorRef = useRef()
+  const error = e => { if (e?.name !== 'AbortError') notify(e?.message || 'Something went wrong. Please try again.') }
+  useEffect(() => { errorRef.current = error })
   function patch(delta,key) {
     const h=history.current
     const time=performance.now()
@@ -94,27 +97,67 @@ export function V10Product3DStudio({
     } catch(e) {error(e)}
   }
   async function applyCatalogArt(item) {
-    if(!item?.src) return
+    const primaryUrl = normalizeV10AssetUrl(item?.src)
+    const fallbackUrl = normalizeV10AssetUrl(item?.thumb)
+    const candidates = [...new Set([primaryUrl, fallbackUrl].filter(Boolean))]
+    if (!candidates.length) return
+
+    const loadImageDirect = (url) => new Promise((resolve, reject) => {
+      const el = new Image()
+      if (/^https?:\/\//i.test(url)) el.crossOrigin = 'anonymous'
+      el.onload = () => (el.naturalWidth > 0 ? resolve(el) : reject(new Error('Empty image')))
+      el.onerror = () => reject(new Error('Direct load failed'))
+      el.src = url
+    })
+
+    const loadImageViaFetch = async (url) => {
+      const res = await fetch(url, { mode: 'cors', cache: 'no-store' })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const blob = await res.blob()
+      const objectUrl = URL.createObjectURL(blob)
+      try {
+        return await new Promise((resolve, reject) => {
+          const el = new Image()
+          el.onload = () => (el.naturalWidth > 0 ? resolve(el) : reject(new Error('Empty blob image')))
+          el.onerror = () => reject(new Error('Blob decode failed'))
+          el.src = objectUrl
+        })
+      } finally {
+        URL.revokeObjectURL(objectUrl)
+      }
+    }
+
     try {
-      const img = await new Promise((resolve, reject) => {
-        const el = new Image()
-        el.crossOrigin = 'anonymous'
-        el.onload = () => resolve(el)
-        el.onerror = () => reject(new Error('Could not load V10 texture image'))
-        el.src = item.src
-      })
-      const maxDim = 1024
+      let img = null
+      for (const url of candidates) {
+        try {
+          img = await loadImageDirect(url)
+          break
+        } catch {
+          try {
+            img = await loadImageViaFetch(url)
+            break
+          } catch {
+            // Try next candidate URL
+          }
+        }
+      }
+      if (!img) throw new Error('Could not load V10 texture image')
+
+      const maxDim = 1536
       const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1))
       const c = document.createElement('canvas')
       c.width = Math.max(64, Math.round((img.naturalWidth || 512) * scale))
       c.height = Math.max(64, Math.round((img.naturalHeight || 512) * scale))
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-      const dataUrl = c.toDataURL('image/jpeg', 0.92)
-      setActiveCatalogSrc(item.src)
-      setArt(artKey,{...artworkDefaults,source:dataUrl,foil:false,emboss:0.12})
+      const ctx = c.getContext('2d')
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(img, 0, 0, c.width, c.height)
+      const dataUrl = c.toDataURL('image/jpeg', 0.94)
+      setActiveCatalogSrc(primaryUrl || fallbackUrl)
+      setArt(artKey, { ...artworkDefaults, source: dataUrl, foil: false, emboss: 0.12 })
       setTab('art')
-      notify(`Applied "${item.label}" to 3D product label`)
-    } catch(e) {error(e)}
+      notify(`Applied "${item.label}" to 3D product surface`)
+    } catch (e) { error(e) }
   }
   function replace(project,group) {
     history.current={past:[],future:[]}
@@ -202,7 +245,7 @@ export function V10Product3DStudio({
     let first=true
     try {
       engine.current=createStudio(canvas.current,{
-        onSelect:selectPart,onView:setView,onError:error,onStats:setStats,
+        onSelect:selectPart,onView:setView,onError:e=>errorRef.current?.(e),onStats:setStats,
         onRender:(camera,zoom)=>{
           drawGizmo(gizmoRef.current,camera,zoom)
           if(first) { setRendered(true); first=false }

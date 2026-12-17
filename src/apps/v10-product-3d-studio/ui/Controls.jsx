@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, ChevronRight, RotateCcw, X } from 'lucide-react'
 
-export function IconButton({icon:Icon, title, size=16, className='', active, ...props}) {
+export function IconButton({icon, title, size=16, className='', active, ...props}) {
+  const Icon = icon
   return <button aria-label={title} title={title} className={'v-icon '+(active?'active ':'')+className} {...props}><Icon size={size}/></button>
 }
 
-export function Section({icon:Icon,title,children,extra,fold=false,className=''}) {
+export function Section({icon,title,children,extra,fold=false,className=''}) {
+  const Icon = icon
   const [closed,setClosed]=useState(false)
   return <section className={'v-section '+className}>
     <div className="v-section-h">

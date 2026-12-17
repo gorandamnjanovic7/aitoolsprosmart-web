@@ -1,29 +1,191 @@
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CloudUpload, Image as ImageIcon, Sun, SlidersHorizontal, Sparkles, Scan, X,
-  Blend, Aperture, Grid2X2, Layers, Box, Palette
+  Blend, Aperture, Grid2X2, Layers, Box, Palette, Search, ChevronDown, ChevronUp
 } from 'lucide-react'
-import { Section, Toggle, Reset, Slider, Color, Select, Drop, Tick, IconButton } from './Controls'
+import { Section, Toggle, Reset, Slider, Color, Select, Drop, Tick } from './Controls'
 import { patterns, patternPreview, artworkDefaults, presets } from '../engine/surfaces'
 import { rigs, defaultStudio } from '../project'
-import { V10_CATEGORIES, V10StockMasterBadge } from '../../shared/V10AssetLibrary'
+import {
+  ALL_V10_ASSETS,
+  V10_CATEGORIES,
+  V10_CATEGORY_META,
+  V10StockMasterBadge,
+  normalizeV10AssetItem,
+} from '../../shared/V10AssetLibrary'
 
-const STUDIO3D_CATS = [
-  ['watches', 'Watches'],
-  ['automotive', 'Auto'],
-  ['creativeAndSurreal', 'Obsidian & Gold'],
-  ['culinary', 'Culinary'],
-  ['architecture', 'Architecture'],
-  ['glassPlaques', 'Plaques'],
+const FIRESTORE_PROJECT = 'ai-tools-pro-smart'
+const LIVE_STOCK_COLLECTIONS = [
+  { name: 'v8_stock_paketi', stockRoute: '/stock' },
+  { name: 'v8_stock2_paketi', stockRoute: '/stock-2' },
+  { name: 'v8_standard_mockups', stockRoute: '/standard-mockup' },
 ]
+
+function toCloudinaryWebp(url, width = 1200) {
+  if (!url || typeof url !== 'string') return ''
+  const trimmed = url.trim()
+  if (!trimmed || /\.(mp4|webm|mov|m4v|avi|mkv)(?:[?#].*)?$/i.test(trimmed)) return ''
+  if (!trimmed.includes('res.cloudinary.com') || !trimmed.includes('/upload/')) return trimmed
+  const clean = trimmed.replace(/\/upload\/(?:f_[^/]+|q_[^/]+|w_[^/]+|c_[^/]+)(?:,[^/]+)*\//, '/upload/')
+  return clean.replace('/upload/', `/upload/f_webp,q_auto:good,w_${width}/`)
+}
+
+function classifyLiveBundle(colName, f) {
+  const title = f.nazivEn?.stringValue || ''
+  const cat = f.kategorijaEn?.stringValue || ''
+  const fmt = f.format?.stringValue || ''
+  const vol = f.volTitle?.stringValue || f.volume?.stringValue || ''
+  const hay = `${fmt} | ${cat} | ${title} | ${vol}`.toUpperCase()
+  if (hay.includes('VIDEO AD') || hay.includes('MOTION AD') || hay.includes('.MP4') || hay.includes('.WEBM')) return null
+  if (colName === 'v8_standard_mockups') {
+    if (hay.includes('PLAQUE') || hay.includes('GLASS DISPLAY')) return 'glassPlaques'
+    if (hay.includes('URBAN BILLBOARD') || hay.includes('MEGA-SCALE')) return 'urbanDisplays'
+    if (hay.includes('BILLBOARD')) return 'billboards'
+    if (hay.includes('HOSPITALITY') || hay.includes('LOUNGE')) return 'hospitalityWalls'
+    if (hay.includes('WALL MOCKUP') || hay.includes('ARCHITECTURAL WALL')) return 'walls'
+    if (hay.includes('DEVICE') || hay.includes('SAAS') || hay.includes('TECH') || hay.includes('HOME TECH') || hay.includes('FINTECH')) return 'saasMockups'
+    if (hay.includes('NATURE') || hay.includes('ALPINE') || hay.includes('SCENIC')) return 'nature'
+    if (hay.includes('SURREAL') || hay.includes('MYTHIC') || hay.includes('FANTASY')) return 'creativeAndSurreal'
+    if (hay.includes('ARCHITECTURE')) return 'architecture'
+    return 'walls'
+  }
+  if (colName === 'v8_stock2_paketi') {
+    if (hay.includes('ARCHITECTURE') || hay.includes('INTERIOR') || hay.includes('REAL ESTATE')) return 'architecture'
+    if (hay.includes('LANDSCAPE') || hay.includes('NATURE') || hay.includes('MACRO') || hay.includes('ALPINE')) return 'nature'
+    return 'cinemaAndRelics'
+  }
+  if (hay.includes('WATCH') || hay.includes('HOROLOG') || hay.includes('TOURBILLON')) return 'watches'
+  if (hay.includes('AUTO') || hay.includes('CARBON') || hay.includes('DRIFT') || hay.includes('SUPERCAR')) return 'automotive'
+  if (hay.includes('HOME TECH') || hay.includes('LUXURY TECH') || hay.includes('SMART-HOME') || hay.includes('SAAS')) return 'saasMockups'
+  if (hay.includes('YACHT') || hay.includes('JET') || hay.includes('AVIATION') || hay.includes('MARITIME')) return 'yachtsAndJets'
+  if (hay.includes('GASTRONOMY') || hay.includes('CULINARY') || hay.includes('MICHELIN') || hay.includes('FOOD') || hay.includes('BEVERAGE') || hay.includes('COCKTAIL')) return 'culinary'
+  if (hay.includes('HOSPITALITY') || hay.includes('BOUTIQUE HOTEL')) return 'hospitalityWalls'
+  if (hay.includes('VILLA') || hay.includes('REAL ESTATE') || hay.includes('INTERIOR') || hay.includes('PENTHOUSE') || hay.includes('ARCHITECTURE')) {
+    if (hay.includes('JOAILLERIE') || hay.includes('GEMSTONE') || hay.includes('DIAMOND')) return 'creativeAndSurreal'
+    return 'architecture'
+  }
+  if (hay.includes('IMPERIAL') || hay.includes('CINEMA')) return 'cinemaAndRelics'
+  if (hay.includes('NATURE') || hay.includes('ALPINE')) return 'nature'
+  return 'creativeAndSurreal'
+}
+
+let cachedLiveExtras = null
+let liveExtrasPromise = null
+
+function fetchLiveStockExtras() {
+  if (cachedLiveExtras) return Promise.resolve(cachedLiveExtras)
+  if (liveExtrasPromise) return liveExtrasPromise
+  liveExtrasPromise = (async () => {
+    const byCat = Object.fromEntries(V10_CATEGORY_META.map(m => [m.key, []]))
+    const existing = new Set(ALL_V10_ASSETS.map(a => a.src.toLowerCase()))
+    try {
+      const results = await Promise.allSettled(
+        LIVE_STOCK_COLLECTIONS.map(async col => {
+          const url = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/${col.name}?pageSize=200`
+          const res = await fetch(url, { signal: AbortSignal.timeout(9000) })
+          if (!res.ok) return []
+          const json = await res.json()
+          return (json.documents || []).map(doc => ({ doc, col }))
+        })
+      )
+      for (const r of results) {
+        if (r.status !== 'fulfilled') continue
+        for (const { doc, col } of r.value) {
+          const f = doc.fields || {}
+          if (f.published?.booleanValue === false) continue
+          const catKey = classifyLiveBundle(col.name, f)
+          if (!catKey || !byCat[catKey]) continue
+          const docId = doc.name?.split('/').pop() || 'live'
+          const title = (f.nazivEn?.stringValue || 'V10 Stock').replace(/^150MP\s+/i, '').trim()
+          const bundleCategory = (f.kategorijaEn?.stringValue || '').trim()
+          const cover = f.previewUrl?.stringValue || ''
+          const primeri = (f.primeri?.arrayValue?.values || []).map(v => v.stringValue).filter(Boolean)
+          const urls = [cover, ...primeri].filter(Boolean)
+          let idx = 0
+          for (const raw of urls) {
+            const src = toCloudinaryWebp(raw, 1200)
+            const thumb = toCloudinaryWebp(raw, 480)
+            const item = normalizeV10AssetItem({
+              id: `live-${catKey.slice(0, 4)}-${docId.slice(0, 10)}-${++idx}`,
+              label: idx === 1 ? `${title} — Hero` : `${title} #${String(idx).padStart(2, '0')}`,
+              bundle: title,
+              bundleCategory,
+              category: catKey,
+              src,
+              thumb,
+              source: 'firestore-live',
+              stockRoute: col.stockRoute,
+              isStockVault: true,
+            })
+            if (!item) continue
+            const k = item.src.toLowerCase()
+            if (existing.has(k)) continue
+            existing.add(k)
+            byCat[catKey].push(item)
+          }
+        }
+      }
+    } catch {
+      // Offline / blocked network: seamlessly fall back to built-in 1,396 verified assets
+    }
+    cachedLiveExtras = byCat
+    return byCat
+  })()
+  return liveExtrasPromise
+}
+
+function StockThumbCard({ item, isActive, fallbackSrc, onSelect, onFailed }) {
+  const [loadedSrc, setLoadedSrc] = useState('')
+  const imgRef = useRef(null)
+  const imgSrc = fallbackSrc ? item.src : item.thumb || item.src
+  const isRemote = /^https?:\/\//i.test(imgSrc)
+  const isLoaded = loadedSrc === imgSrc
+
+  useEffect(() => {
+    const el = imgRef.current
+    if (!el || !el.complete) return
+    if (el.naturalWidth > 0) {
+      const id = window.requestAnimationFrame(() => setLoadedSrc(imgSrc))
+      return () => window.cancelAnimationFrame(id)
+    }
+    onFailed(item)
+    return undefined
+  }, [imgSrc, item, onFailed])
+
+  return (
+    <button
+      type="button"
+      className={'v-stock-card' + (isActive ? ' active' : '') + (isLoaded ? ' loaded' : '')}
+      title={`${item.label} — ${item.bundle || ''}`}
+      onClick={() => onSelect?.(item)}
+    >
+      <img
+        ref={imgRef}
+        key={imgSrc}
+        src={imgSrc}
+        alt={item.label}
+        decoding="async"
+        crossOrigin={isRemote ? 'anonymous' : undefined}
+        onLoad={e => {
+          if (e.currentTarget.naturalWidth > 0) setLoadedSrc(imgSrc)
+          else onFailed(item)
+        }}
+        onError={() => onFailed(item)}
+      />
+    </button>
+  )
+}
 
 const tabs=[['art','Artwork & UV',ImageIcon],['material','Materials',Blend],['studio','Studio',Sun]]
 export default function Inspector(props) {
   return <aside className="v-inspector v-dock">
     <div className="v-tabs">
-      {tabs.map(([key,label,Icon])=><button key={key} className={props.tab===key?'current':''}
-        onClick={()=>props.setTab(key)} title={key==='studio'?'Studio & Variants':label}>
-        <Icon size={16}/>{label}</button>)}
+      {tabs.map(([key,label,tabIcon])=>{
+        const TabIcon = tabIcon
+        return <button key={key} className={props.tab===key?'current':''}
+          onClick={()=>props.setTab(key)} title={key==='studio'?'Studio & Variants':label}>
+          <TabIcon size={16}/>{label}</button>
+      })}
     </div>
     <div className="v-scroll" key={props.tab}>
       {props.tab==='art'?<Artwork {...props}/>:props.tab==='material'?<Materials {...props}/>:<Studio {...props}/>}
@@ -31,11 +193,89 @@ export default function Inspector(props) {
   </aside>
 }
 
+const STOCK_PAGE_SIZE = 18
+
 function Artwork({p,artKey,setArt,upload,applyCatalogArt,activeCatalogSrc,selectPart}) {
   const input=useRef()
+  const [expandPatterns,setExpandPatterns]=useState(false)
   const [catKey,setCatKey]=useState('creativeAndSurreal')
-  const [shownCount,setShownCount]=useState(6)
-  const catalogList=V10_CATEGORIES[catKey]||[]
+  const [stockQuery,setStockQuery]=useState('')
+  const [shownCount,setShownCount]=useState(STOCK_PAGE_SIZE)
+  const [liveExtras,setLiveExtras]=useState(() => cachedLiveExtras)
+  const [failedIds,setFailedIds]=useState(() => new Set())
+  const [fallbackIds,setFallbackIds]=useState(() => new Set())
+
+  useEffect(() => {
+    let active = true
+    if (!cachedLiveExtras) {
+      fetchLiveStockExtras().then(res => {
+        if (active && res) setLiveExtras(res)
+      })
+    }
+    return () => { active = false }
+  }, [])
+
+  const categoriesMap = useMemo(() => {
+    const out = {}
+    for (const meta of V10_CATEGORY_META) {
+      const base = V10_CATEGORIES[meta.key] || []
+      const extra = liveExtras?.[meta.key] || []
+      out[meta.key] = extra.length ? [...base, ...extra] : base
+    }
+    return out
+  }, [liveExtras])
+
+  const allMergedAssets = useMemo(() => {
+    const seen = new Set()
+    const merged = []
+    for (const meta of V10_CATEGORY_META) {
+      for (const item of categoriesMap[meta.key] || []) {
+        const k = item.src.toLowerCase()
+        if (seen.has(k)) continue
+        seen.add(k)
+        merged.push(item)
+      }
+    }
+    return merged
+  }, [categoriesMap])
+
+  const stockCategories = useMemo(() => ([
+    { key: 'all', label: 'ALL', count: allMergedAssets.filter(x => !failedIds.has(x.id)).length },
+    ...V10_CATEGORY_META.map(m => ({
+      key: m.key,
+      label: m.short,
+      count: (categoriesMap[m.key] || []).filter(x => !failedIds.has(x.id)).length,
+    })),
+  ]), [allMergedAssets, categoriesMap, failedIds])
+
+  const filteredStock = useMemo(() => {
+    const base = catKey === 'all' ? allMergedAssets : (categoriesMap[catKey] || [])
+    const q = stockQuery.trim().toLowerCase()
+    return base.filter(item => {
+      if (!item || failedIds.has(item.id)) return false
+      if (!q) return true
+      const hay = `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''}`.toLowerCase()
+      return hay.includes(q)
+    })
+  }, [catKey, allMergedAssets, categoriesMap, stockQuery, failedIds])
+
+  const handleThumbFailed = useCallback((item) => {
+    if (item.thumb && item.src && item.thumb !== item.src && !fallbackIds.has(item.id)) {
+      setFallbackIds(prev => {
+        const next = new Set(prev)
+        next.add(item.id)
+        return next
+      })
+      return
+    }
+    setFailedIds(prev => {
+      if (prev.has(item.id)) return prev
+      const next = new Set(prev)
+      next.add(item.id)
+      return next
+    })
+  }, [fallbackIds])
+
   const art=p.artworks[artKey] || {...artworkDefaults,source:null,foil:false}
   const edit=delta=>setArt(artKey,{...art,...delta})
   const custom=art.source?.startsWith('data:')
@@ -50,43 +290,66 @@ function Artwork({p,artKey,setArt,upload,applyCatalogArt,activeCatalogSrc,select
         <span>PNG, JPG, WebP or SVG</span>
       </Drop>
       <div className="v-section-h">
-        <h3>Pattern Presets</h3>
-        {art.source && <button className="v-text" onClick={()=>edit({source:null})}><X size={12}/>Clear</button>}
+        <h3>Pattern Presets ({patterns.length})</h3>
+        <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
+          <button type="button" className="v-text" onClick={()=>setExpandPatterns(v=>!v)}>
+            {expandPatterns ? <><ChevronUp size={12}/>Compact</> : <><ChevronDown size={12}/>All {patterns.length}</>}
+          </button>
+          {art.source && <button type="button" className="v-text" onClick={()=>edit({source:null})}><X size={12}/>Clear</button>}
+        </div>
       </div>
-      <div className="v-presets">
-        {patterns.map(({id,name},index)=><button className={art.source===id?'chosen':''} key={id} title={name} aria-label={name}
-          onClick={()=>edit({source:id, foil:id!=='satin',opacity:1})}>
-          <div><img src={patternPreview(id)} alt=""/>{art.source===id&&<Tick/>}</div>
-          <span>{['Gold Wave','Geo Grid','Satin'][index]}</span>
+      <div className={'v-presets' + (expandPatterns ? ' expanded' : '')}>
+        {patterns.map(({id,name,short,defaultFoil})=><button type="button" className={art.source===id?'chosen':''} key={id} title={name} aria-label={name}
+          onClick={()=>edit({source:id, foil:defaultFoil!==false, opacity:1})}>
+          <div><img src={patternPreview(id)} alt="" decoding="async"/>{art.source===id&&<Tick/>}</div>
+          <span>{short||name}</span>
         </button>)}
       </div>
     </section>
-    <Section title="V10 /stock Label Archive" icon={Layers}>
-      <div style={{display:'flex',flexWrap:'wrap',gap:'4px',marginBottom:'8px'}}>
-        {STUDIO3D_CATS.map(([k,lbl])=>(
-          <button key={k} type="button" onClick={()=>{setCatKey(k);setShownCount(6)}}
-            style={{padding:'3px 7px',fontSize:'10px',fontWeight:700,borderRadius:'6px',cursor:'pointer',
-              background:catKey===k?'#f59e0b':'rgba(255,255,255,0.06)',
-              color:catKey===k?'#090b10':'#d4d4d8',
-              border:'1px solid rgba(255,255,255,0.12)'}}>
-            {lbl} ({(V10_CATEGORIES[k]||[]).length})
+    <Section title={`V10 Stock Label Archive (${allMergedAssets.length.toLocaleString('en-US')})`} icon={Layers}>
+      <div className="v-stock-cats">
+        {stockCategories.map(({key,label,count})=>(
+          <button key={key} type="button" onClick={()=>{setCatKey(key);setShownCount(STOCK_PAGE_SIZE)}}
+            className={catKey===key?'active':''}>
+            {label} ({count})
           </button>
         ))}
       </div>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'6px'}}>
-        {catalogList.slice(0,shownCount).map(item=>(
-          <button key={item.id} type="button" title={`${item.label} — ${item.bundle}`}
-            onClick={()=>applyCatalogArt && applyCatalogArt(item)}
-            style={{padding:0,overflow:'hidden',borderRadius:'6px',cursor:'pointer',background:'#090b10',
-              border:activeCatalogSrc===item.src?'2px solid #f59e0b':'1px solid rgba(255,255,255,0.14)'}}>
-            <img src={item.thumb||item.src} alt={item.label} loading="lazy" style={{width:'100%',height:'46px',objectFit:'cover',display:'block'}}/>
+      <div className="v-stock-search">
+        <Search size={13}/>
+        <input
+          type="text"
+          value={stockQuery}
+          onChange={e=>{setStockQuery(e.target.value);setShownCount(STOCK_PAGE_SIZE)}}
+          placeholder="Search stock (Watches, Gold, Home Tech, Jets...)"
+          aria-label="Search V10 stock images"
+        />
+        {stockQuery && (
+          <button type="button" aria-label="Clear stock search" onClick={()=>{setStockQuery('');setShownCount(STOCK_PAGE_SIZE)}}>
+            <X size={12}/>
           </button>
-        ))}
+        )}
       </div>
-      {catalogList.length>shownCount && (
+      {filteredStock.length === 0 ? (
+        <div className="v-stock-empty">No matching stock scenes found.</div>
+      ) : (
+        <div className="v-stock-grid">
+          {filteredStock.slice(0, shownCount).map(item => (
+            <StockThumbCard
+              key={item.id}
+              item={item}
+              isActive={activeCatalogSrc === item.src}
+              fallbackSrc={fallbackIds.has(item.id)}
+              onSelect={applyCatalogArt}
+              onFailed={handleThumbFailed}
+            />
+          ))}
+        </div>
+      )}
+      {filteredStock.length > shownCount && (
         <button type="button" className="v-btn full" style={{marginTop:'8px',fontSize:'11px'}}
-          onClick={()=>setShownCount(c=>c+12)}>
-          Load More ({catalogList.length-shownCount} more)
+          onClick={()=>setShownCount(c=>c+STOCK_PAGE_SIZE)}>
+          Load More ({filteredStock.length-shownCount} more)
         </button>
       )}
       {activeCatalogSrc && (

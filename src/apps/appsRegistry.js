@@ -100,7 +100,7 @@ export const APPS_REGISTRY = [
     id: 'product-3d-studio',
     title: 'V10 · 3D Product Studio',
     shortTitle: '3D Product Studio',
-    subtitle: '15 models, 2D→3D Hero, 4K PBR & 60FPS',
+    subtitle: '30 models, 18 patterns, 2D→3D & 4K PBR',
     category: 'Flagship AI & 3D',
     path: '/apps/product-3d-studio',
     aliases: ['/product-3d-studio'],
@@ -109,7 +109,7 @@ export const APPS_REGISTRY = [
     badge: 'FLAGSHIP',
     price: '$790 Pro / $2,490 White-Label',
     problemSolved: 'Replaces $5,000+ physical product photoshoots and slow 3D freelancers with instant browser PBR renders and 360° videos.',
-    summary: 'Interactive Three.js PBR product studio with 15 luxury 3D models, 2D Photo-to-3D Hero engine & .GLB import, 4K PNG cutouts, deterministic 360° 1080p 60FPS turntable video, and embeddable storefront configurators.',
+    summary: 'Interactive Three.js PBR product studio with 30 luxury 3D models, 18 procedural luxury patterns, full V10 stock archive, 2D Photo-to-3D Hero engine & .GLB import, 4K PNG cutouts, deterministic 360° 1080p 60FPS turntable video, and embeddable storefront configurators.',
     ioFlow: {
       input: 'Pick 3D model, 2D photo, or .GLB',
       action: 'Apply artwork, PBR foil/glass & studio lighting',
@@ -119,7 +119,7 @@ export const APPS_REGISTRY = [
       {
         step: 1,
         title: 'Choose a 3D Model, 2D→3D Hero, or Import .GLB',
-        detail: 'Start from 15 luxury packaging/hardware models, lift a flat 2D product photo into 3D Hero mode, or import your own .GLB/.GLTF.',
+        detail: 'Start from 30 luxury packaging/hardware/horology models across 5 categories, lift a flat 2D product photo into 3D Hero mode, or import your own .GLB/.GLTF.',
       },
       {
         step: 2,

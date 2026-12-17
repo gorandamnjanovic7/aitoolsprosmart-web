@@ -114,6 +114,125 @@ export function getSurfaces(productId, variantIndex = 0) {
     surfaces.hardware = { ...obsidian, color: '#14161a', roughness: 0.48, metalness: 0.25 }
     surfaces.trim = { ...obsidian, color: '#0c0d10', clearcoat: 0.85, roughness: 0.1 }
     surfaces.label = finish('decal', 'Retina Display Surface', '#0a0d14', 0.05, 0.07, 0.95)
+  } else if (productId === 'chronowatch') {
+    surfaces.body = [
+      { ...titanium, color: '#30343c', roughness: 0.22 },
+      { ...titanium, color: '#d8dde5', roughness: 0.18 },
+      { ...gold, color: '#e6b86a', roughness: 0.22 },
+    ][i]
+    surfaces.trim = [gold, titanium, brass][i]
+    surfaces.hardware = { ...obsidian, color: ['#15171c', '#202229', '#1c1512'][i], roughness: 0.56, metalness: 0.18, grain: 0.45 }
+    surfaces.label = finish('decal', 'Sapphire Dial Face', '#0d1018', 0.12, 0.1, 0.92)
+  } else if (productId === 'droppervial') {
+    surfaces.body = [
+      finish('amber-vial', 'Apothecary Amber Glass', '#8c4714', 0, 0.08, 0.34, 0, 0.84, 0.55, 1.52, 0.06),
+      { ...crystal, thickness: 0.42 },
+      finish('emerald-vial', 'Laboratory Emerald Glass', '#0b4738', 0, 0.08, 0.34, 0, 0.82, 0.52, 1.52, 0.06),
+    ][i]
+    surfaces.liquid = finish('liquid', 'Essence Elixir', ['#e2a43b', '#9ed1e6', '#21a67a'][i], 0.06, 0.14, 0.38)
+    surfaces.hardware = { ...trim, roughness: 0.22 }
+    surfaces.bulb = finish('rubber', 'Precision Dropper Bulb', i === 1 ? '#d8dce2' : '#16171a', 0, 0.72, 0, 0.42)
+  } else if (productId === 'lipstick') {
+    surfaces.body = [
+      { ...obsidian, color: '#14161b', clearcoat: 0.75, roughness: 0.18 },
+      { ...gold, color: '#f0be6a', roughness: 0.22 },
+      { ...emerald, clearcoat: 0.78, roughness: 0.18 },
+    ][i]
+    surfaces.trim = [gold, { ...presets[1] }, brass][i]
+    surfaces.hardware = finish('velvet', 'Velvet Rouge Bullet', ['#8f1428', '#b5384c', '#6e1626'][i], 0.04, 0.38, 0.22, 0.16)
+  } else if (productId === 'lotionpump') {
+    surfaces.body = [
+      finish('porcelain', 'Matte Porcelain Vessel', '#f4efe6', 0, 0.28, 0.42, 0.12),
+      finish('frost', 'Frosted Cosmetic Glass', '#dcecef', 0, 0.44, 0.12, 0.22, 0.78, 0.55, 1.48, 0.34),
+      { ...obsidian, color: '#16191f', clearcoat: 0.62, roughness: 0.24 },
+    ][i]
+    surfaces.hardware = { ...obsidian, color: ['#15171c', '#e6e8ec', '#191b20'][i], roughness: 0.36, clearcoat: 0.28 }
+    surfaces.trim = [gold, titanium, brass][i]
+  } else if (productId === 'spiritsbottle') {
+    surfaces.body = [
+      { ...crystal, thickness: 0.85 },
+      finish('smoke', 'Smoked Reserve Glass', '#786e65', 0, 0.06, 0.28, 0, 0.91, 0.82, 1.53, 0.06),
+      finish('emerald-glass', 'Botanical Reserve Glass', '#133223', 0, 0.07, 0.32, 0, 0.84, 0.78, 1.52, 0.06),
+    ][i]
+    surfaces.liquid = finish('liquid', 'Reserve Oak Spirit', ['#a64f14', '#c97622', '#82380c'][i], 0.06, 0.12, 0.42)
+    surfaces.hardware = { ...obsidian, color: ['#2a1b12', '#17181c', '#3c2516'][i], roughness: 0.48, clearcoat: 0.32, grain: 0.4 }
+    surfaces.trim = [gold, titanium, brass][i]
+  } else if (productId === 'reeddiffuser') {
+    surfaces.body = [
+      finish('smoke', 'Smoked Apothecary Glass', '#6c655e', 0, 0.07, 0.28, 0, 0.9, 0.62, 1.52, 0.06),
+      { ...crystal, thickness: 0.65 },
+      finish('amber', 'Warm Amber Fragrance Glass', '#9c541a', 0, 0.09, 0.3, 0, 0.82, 0.62, 1.52, 0.08),
+    ][i]
+    surfaces.liquid = finish('liquid', 'Parfum Diffuser Oil', ['#dfa852', '#e8d8b4', '#c98834'][i], 0.05, 0.14, 0.35)
+    surfaces.hardware = finish('rattan', 'Charcoal Rattan Reeds', ['#1e1b18', '#b89464', '#26201a'][i], 0.02, 0.82, 0.04, 0.55)
+    surfaces.trim = [gold, titanium, brass][i]
+  } else if (productId === 'coffeetin') {
+    surfaces.body = [
+      { ...obsidian, color: '#17191e', metalness: 0.78, roughness: 0.36, grain: 0.38 },
+      { ...titanium, color: '#bfc5ce', roughness: 0.30, grain: 0.52 },
+      { ...emerald, metalness: 0.68, roughness: 0.32, grain: 0.34 },
+    ][i]
+    surfaces.hardware = { ...surfaces.body, roughness: 0.26 }
+    surfaces.trim = [gold, titanium, brass][i]
+  } else if (productId === 'cylindertube') {
+    surfaces.body = { ...carton, color: ['#1a1c22', '#efeae0', '#0d372c'][i], roughness: 0.76, grain: 0.62 }
+    surfaces.hardware = { ...surfaces.body, roughness: 0.68 }
+    surfaces.trim = [gold, titanium, brass][i]
+  } else if (productId === 'supplementjar') {
+    surfaces.body = [
+      finish('amber', 'UV-Shield Amber Glass', '#803d10', 0, 0.10, 0.32, 0, 0.78, 0.72, 1.52, 0.08),
+      { ...obsidian, color: '#14161b', clearcoat: 0.68, roughness: 0.20 },
+      finish('emerald-glass', 'Apothecary Green Glass', '#0b3d2e', 0, 0.10, 0.30, 0, 0.78, 0.72, 1.52, 0.08),
+    ][i]
+    surfaces.hardware = { ...obsidian, color: ['#15161a', '#d8dce3', '#16181c'][i], roughness: 0.34, metalness: 0.42 }
+    surfaces.trim = [gold, titanium, brass][i]
+  } else if (productId === 'glassplaque') {
+    surfaces.body = [
+      { ...crystal, color: '#eef7ff', thickness: 1.25, ior: 1.54 },
+      finish('smoke', 'Smoked Crystal Monolith', '#8e96a2', 0, 0.05, 0.28, 0, 0.92, 1.15, 1.54, 0.05),
+      { ...crystal, color: '#d8f4ec', thickness: 1.2, ior: 1.54 },
+    ][i]
+    surfaces.hardware = { ...obsidian, color: ['#15171c', '#2b2e35', '#102922'][i], roughness: 0.28, clearcoat: 0.45, grain: 0.22 }
+    surfaces.trim = [gold, titanium, brass][i]
+    surfaces.label = finish('decal', 'Engraved Crystal Face', '#14171f', 0.04, 0.16, 0.65)
+  } else if (productId === 'ultrawide') {
+    surfaces.body = [
+      { ...titanium, color: '#24272e', roughness: 0.30 },
+      { ...titanium, color: '#cfd5de', roughness: 0.24 },
+      { ...obsidian, color: '#15171c', roughness: 0.34 },
+    ][i]
+    surfaces.hardware = [
+      { ...titanium, color: '#3b3f48', roughness: 0.26 },
+      { ...titanium, color: '#d8dde5', roughness: 0.22 },
+      { ...gold, color: '#d9b574', roughness: 0.26 },
+    ][i]
+    surfaces.trim = { ...obsidian, color: '#0d0e12', clearcoat: 0.8, roughness: 0.12 }
+    surfaces.label = finish('decal', '21:9 Curved OLED Screen', '#090c14', 0.05, 0.07, 0.95)
+  } else if (productId === 'protablet') {
+    surfaces.body = [
+      { ...titanium, color: '#282b33', roughness: 0.26 },
+      { ...titanium, color: '#d4d9e2', roughness: 0.22 },
+      { ...gold, color: '#dbc39f', roughness: 0.25 },
+    ][i]
+    surfaces.hardware = { ...obsidian, color: '#181a20', roughness: 0.36, metalness: 0.55 }
+    surfaces.trim = [titanium, gold, brass][i]
+    surfaces.label = finish('decal', 'Liquid Retina Screen', '#0a0d14', 0.05, 0.07, 0.95)
+  } else if (productId === 'studiospeaker') {
+    surfaces.body = [
+      { ...obsidian, color: '#1a1c21', metalness: 0.22, roughness: 0.66, grain: 0.72 },
+      { ...carton, color: '#dfd9ce', metalness: 0.08, roughness: 0.74, grain: 0.68 },
+      { ...emerald, metalness: 0.26, roughness: 0.58, grain: 0.64 },
+    ][i]
+    surfaces.hardware = { ...obsidian, color: '#111216', clearcoat: 0.82, roughness: 0.12 }
+    surfaces.trim = [gold, titanium, brass][i]
+  } else if (productId === 'vipcardcase') {
+    surfaces.body = { ...carton, color: ['#15171c', '#ece6db', '#0b3228'][i], roughness: 0.64, clearcoat: 0.16, grain: 0.52 }
+    surfaces.hardware = { ...obsidian, color: ['#1d2027', '#26282e', '#103f32'][i], roughness: 0.52, grain: 0.38 }
+    surfaces.trim = [gold, titanium, brass][i]
+  } else if (productId === 'boutiquetag') {
+    surfaces.body = { ...carton, color: ['#18191f', '#f4efe6', '#0d362b'][i], roughness: 0.78, grain: 0.58 }
+    surfaces.hardware = finish('cord', 'Braided Silk Cord', ['#d4ae6a', '#23252b', '#e2c07d'][i], 0.12, 0.62, 0.08, 0.45)
+    surfaces.trim = [gold, titanium, brass][i]
   }
   return surfaces
 }

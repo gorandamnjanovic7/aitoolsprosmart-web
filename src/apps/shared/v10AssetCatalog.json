@@ -1,6 +1,6 @@
 {
   "version": "10.2.0",
-  "generatedAt": "2026-12-17T16:09:14.622Z",
+  "generatedAt": "2026-12-17T18:10:17.148Z",
   "remoteSyncStatus": "live",
   "totalImages": 1422,
   "totalBundles": 52,
@@ -491,7 +491,7 @@
     }
   ],
   "cleanStandardMockups": {
-    "syncedAt": "2026-12-17T16:09:14.624Z",
+    "syncedAt": "2026-12-17T18:10:17.152Z",
     "syncIntervalDays": 5,
     "remoteSyncStatus": "live",
     "counts": {

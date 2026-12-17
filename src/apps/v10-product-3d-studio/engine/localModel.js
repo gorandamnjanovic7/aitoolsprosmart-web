@@ -117,13 +117,15 @@ async function parseSource(source, used) {
   const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder)
   const draco = await dracoFor(buffer)
   if (draco) loader.setDRACOLoader(draco)
+  let parsed = null
   try {
     const { scene } = await loader.parseAsync(buffer, '')
-    return fitToStage(scene, main.name)
+    parsed = fitToStage(scene, main.name)
   } finally {
     draco?.dispose()
-    if (missing.size) throw Error('Select the model together with its local files, including ' + [...missing].join(', ') + '.')
   }
+  if (missing.size) throw Error('Select the model together with its local files, including ' + [...missing].join(', ') + '.')
+  return parsed
 }
 
 export async function importProduct(files) {

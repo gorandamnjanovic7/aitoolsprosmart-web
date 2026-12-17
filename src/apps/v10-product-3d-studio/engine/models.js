@@ -640,10 +640,547 @@ function laptop() {
   return group
 }
 
+// ============================================================================
+// +15 NEW HIGH-CRAFT LUXURY 3D PBR MODELS (30 TOTAL)
+// ============================================================================
+
+// Helper: planar rounded disc or shape with clean normalized [0,1] UVs
+function normalizedShapeFace(shape, width, height, curveSegments = 18) {
+  const geom = new THREE.ShapeGeometry(shape, curveSegments)
+  const { position, uv } = geom.attributes
+  for (let i = 0; i < position.count; i++) {
+    uv.setXY(i, 0.5 + position.getX(i) / width, 0.5 + position.getY(i) / height)
+  }
+  return geom
+}
+
+// 16. Chrono Watch (Luxury timepiece case, lugs, crown, pushers & dial face)
+function chronowatch() {
+  const { group, part } = assembly('Haute Horology Chrono Watch', { label: 'Dial Face' })
+  const cy = 1.62
+  const tilt = -0.22
+  const orient = g => g.rotateX(tilt).translate(0, cy, 0)
+
+  // Sculpted watch case barrel & stepped caseback
+  const caseBarrel = turned([
+    [-0.22, 0.92], [-0.18, 1.04], [-0.1, 1.1], [0.1, 1.1], [0.16, 1.04], [0.18, 0.98],
+  ], 128).rotateX(Math.PI / 2)
+  // 4 tapered sculpted lugs (top/bottom, left/right)
+  const lugs = []
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      lugs.push(
+        press(roundedRect(0.24, 0.58, 0.07), 0.22, 0.025, 8)
+          .translate(sx * 0.66, sy * 1.14, -0.14)
+      )
+    }
+  }
+  part('body', orient(caseBarrel), ...lugs.map(orient))
+
+  // Fluted chamfered bezel ring + winding crown + 2 chrono pushers
+  const bezel = new THREE.TorusGeometry(0.98, 0.095, 24, 96).translate(0, 0, 0.16)
+  const rehaut = new THREE.TorusGeometry(0.90, 0.032, 16, 80).translate(0, 0, 0.18)
+  const crown = fluted(0.145, 0, 0.19, 28, 0.012).rotateZ(-Math.PI / 2).translate(1.07, 0, 0.01)
+  const crownGuard = press(roundedRect(0.14, 0.44, 0.05), 0.18, 0.018, 6).translate(1.08, 0, -0.09)
+  const pusherTop = turned([[0, 0.075], [0.13, 0.075], [0.16, 0.095], [0.19, 0.088]], 36)
+    .rotateZ(-Math.PI / 2 + 0.52).translate(0.93, 0.54, 0.01)
+  const pusherBot = turned([[0, 0.075], [0.13, 0.075], [0.16, 0.095], [0.19, 0.088]], 36)
+    .rotateZ(-Math.PI / 2 - 0.52).translate(0.93, -0.54, 0.01)
+  // 12 precision applied baton hour indices + center hands boss
+  const markers = []
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU
+    const isQuarter = i % 3 === 0
+    const len = isQuarter ? 0.15 : 0.10
+    const w = isQuarter ? 0.038 : 0.022
+    markers.push(
+      new THREE.BoxGeometry(w, len, 0.024)
+        .translate(0, 0.77, 0.19)
+        .rotateZ(-a)
+    )
+  }
+  const hourHand = new THREE.BoxGeometry(0.042, 0.44, 0.018).translate(0, 0.18, 0.215).rotateZ(0.62)
+  const minHand = new THREE.BoxGeometry(0.03, 0.64, 0.018).translate(0, 0.28, 0.228).rotateZ(-0.98)
+  const centerPin = ring(0.052, 0, 0.045, 0.01, 28).rotateX(Math.PI / 2).translate(0, 0, 0.205)
+  part('trim', orient(bezel), orient(rehaut), orient(crown), orient(crownGuard),
+    orient(pusherTop), orient(pusherBot), ...markers.map(orient), orient(hourHand), orient(minHand), orient(centerPin))
+
+  // Architectural watch bracelet / curved strap display loop resting firmly on y = 0
+  const strapLinks = []
+  const strapSteps = 18
+  for (let i = 0; i < strapSteps; i++) {
+    const t = i / (strapSteps - 1)
+    const theta = -Math.PI * 0.42 + t * Math.PI * 1.84
+    const rx = 0.62
+    const ry = 1.18
+    const yPos = 1.48 + Math.sin(theta) * ry
+    const zPos = -0.68 + Math.cos(theta) * rx
+    if (zPos > 0.15 && Math.abs(yPos - cy) < 1.05) continue
+    const link = new THREE.BoxGeometry(1.06, 0.24, 0.14)
+      .rotateX(-theta + Math.PI / 2)
+      .translate(0, Math.max(0.11, yPos), zPos)
+    strapLinks.push(link)
+  }
+  // Sculpted display cushion plinth keeping watch firmly grounded at y = 0
+  const standBase = block(0.88, 0.68, 0, 0.22, 0.022, 0.08).translate(0, 0, -0.35)
+  const standNeck = block(0.46, 0.24, 0.18, 1.08, 0.018, 0.05).translate(0, 0, -0.45)
+  part('hardware', standBase, standNeck, ...strapLinks)
+
+  // Clean distortion-free circular Dial Face (normalized [0,1] UVs)
+  const dial = new THREE.CircleGeometry(0.90, 96)
+  const { position, uv } = dial.attributes
+  for (let i = 0; i < position.count; i++) {
+    uv.setXY(i, 0.5 + position.getX(i) / 1.80, 0.5 + position.getY(i) / 1.80)
+  }
+  dial.translate(0, 0, 0.175)
+  part('label', orient(dial))
+  return group
+}
+
+// 17. Dropper Vial (Laboratory essence glass ampoule)
+function droppervial() {
+  const { group, part } = assembly('Laboratory Essence Dropper Vial')
+  part('body', turned([
+    [0, 0.45], [0.02, 0.50], [0.08, 0.54], [0.16, 0.55], [1.96, 0.55],
+    [2.05, 0.54], [2.14, 0.49], [2.22, 0.39], [2.28, 0.28], [2.42, 0.28],
+  ], 144))
+  part('liquid',
+    turned([
+      [0.14, 0.45], [0.20, 0.48], [1.78, 0.48], [1.84, 0.46], [1.86, 0.42],
+    ], 96),
+    turned([[0.28, 0.048], [2.35, 0.055]], 32),
+  )
+  part('label', sleeve(0.554, 0.22, 1.88))
+  part('trim',
+    ring(0.365, 2.34, 2.42, 0.012, 96),
+    ring(0.34, 2.86, 2.91, 0.01, 96),
+    ring(0.24, 2.90, 2.94, 0.01, 96),
+  )
+  part('hardware', fluted(0.355, 2.41, 2.87, 56, 0.011))
+  part('bulb', turned([
+    [2.93, 0.215], [3.02, 0.205], [3.26, 0.198], [3.40, 0.185],
+    [3.50, 0.155], [3.56, 0.11], [3.59, 0.055], [3.60, 0.01],
+  ], 96))
+  return group
+}
+
+// 18. Lipstick Tube (Gold/obsidian luxury cosmetic cylinder with angled bullet)
+function lipstick() {
+  const { group, part } = assembly('Haute Couture Lipstick Tube')
+  // Weighted cylindrical outer base case
+  part('body', turned([
+    [0, 0.50], [0.02, 0.55], [0.07, 0.585], [0.14, 0.59], [1.66, 0.59],
+    [1.70, 0.58], [1.72, 0.54],
+  ], 144))
+  // Polished gold reveal collar + inner twist swivel turret
+  part('trim',
+    ring(0.596, 0.0, 0.07, 0.012, 144),
+    ring(0.598, 1.66, 1.79, 0.014, 144),
+    turned([
+      [1.78, 0.47], [1.82, 0.495], [2.62, 0.495], [2.68, 0.485], [2.72, 0.45],
+    ], 128),
+    ring(0.504, 2.58, 2.66, 0.01, 128),
+  )
+  // Sculpted angled teardrop lipstick bullet emerging from turret
+  const bulletRows = [
+    [2.68, 0.415], [2.95, 0.415], [3.12, 0.405],
+    [3.28, 0.375], [3.42, 0.315], [3.54, 0.21], [3.60, 0.04],
+  ]
+  const bullet = loft(bulletRows, 96, ([, r], u) => {
+    const a = TAU * (u - 0.5)
+    return [Math.sin(a) * r, Math.cos(a) * r, u]
+  })
+  // Adjust bullet vertex Y for clean diagonal couture tip cut
+  const bPos = bullet.attributes.position
+  for (let i = 0; i < bPos.count; i++) {
+    const y = bPos.getY(i)
+    const z = bPos.getZ(i)
+    if (y > 3.04) {
+      const k = (y - 3.04) / 0.56
+      bPos.setY(i, y - z * k * 0.58)
+    }
+  }
+  bullet.computeVertexNormals()
+  part('hardware', bullet)
+  part('label', sleeve(0.594, 0.16, 1.58))
+  return group
+}
+
+// 19. Lotion Pump (Tall luxury skincare dispenser bottle)
+function lotionpump() {
+  const { group, part } = assembly('Luxury Skincare Lotion Pump')
+  part('body', turned([
+    [0, 0.62], [0.02, 0.68], [0.09, 0.725], [0.18, 0.735], [2.28, 0.735],
+    [2.36, 0.72], [2.44, 0.66], [2.52, 0.54], [2.58, 0.38], [2.66, 0.36],
+  ], 160))
+  part('label', sleeve(0.739, 0.22, 2.18))
+  part('trim',
+    ring(0.742, 0.0, 0.05, 0.01, 144),
+    ring(0.415, 2.58, 2.86, 0.016, 128),
+    ring(0.24, 2.85, 3.02, 0.01, 96),
+  )
+  // Dispenser actuator head + sculpted horizontal nozzle beak pointing forward (+Z)
+  const head = turned([
+    [3.01, 0.31], [3.04, 0.335], [3.46, 0.335], [3.51, 0.315], [3.55, 0.24], [3.56, 0.04],
+  ], 128)
+  const spoutCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 3.30, 0.24),
+    new THREE.Vector3(0, 3.30, 0.66),
+    new THREE.Vector3(0, 3.24, 0.94),
+    new THREE.Vector3(0, 3.12, 1.04),
+  ])
+  const spout = new THREE.TubeGeometry(spoutCurve, 32, 0.092, 24, false)
+  const spoutTip = ring(0.092, 0, 0.04, 0.008, 32).translate(0, 3.08, 1.04)
+  part('hardware', head, spout, spoutTip)
+  return group
+}
+
+// 20. Spirits Bottle (Heavy-base architectural whiskey / reserve wine bottle)
+function spiritsbottle() {
+  const { group, part } = assembly('Reserve Heavy-Base Spirits Bottle')
+  part('body', turned([
+    [0, 0.74], [0.03, 0.80], [0.10, 0.84], [0.22, 0.855], [2.16, 0.855],
+    [2.28, 0.84], [2.42, 0.76], [2.56, 0.58], [2.66, 0.37], [2.74, 0.31],
+    [3.18, 0.30], [3.23, 0.345], [3.29, 0.345], [3.32, 0.30],
+  ], 160))
+  part('liquid', turned([
+    [0.34, 0.75], [0.42, 0.78], [2.12, 0.78], [2.24, 0.73], [2.36, 0.62],
+  ], 112))
+  part('label', sleeve(0.859, 0.44, 1.98))
+  // Heavy T-bar wood/metal closure + inner cork
+  part('hardware',
+    turned([[2.86, 0.24], [3.32, 0.25]], 64),
+    turned([[3.31, 0.41], [3.34, 0.44], [3.56, 0.44], [3.60, 0.40], [3.62, 0.28]], 128),
+  )
+  part('trim',
+    ring(0.862, 0.24, 0.29, 0.01, 144),
+    ring(0.325, 2.74, 2.86, 0.012, 112),
+    ring(0.446, 3.31, 3.37, 0.01, 112),
+  )
+  return group
+}
+
+// 21. Reed Diffuser (Architectural glass fragrance vessel with fanned reeds)
+function reeddiffuser() {
+  const { group, part } = assembly('Architectural Reed Diffuser')
+  part('body', turned([
+    [0, 0.78], [0.03, 0.86], [0.12, 0.91], [0.24, 0.92], [1.62, 0.92],
+    [1.76, 0.89], [1.90, 0.78], [2.00, 0.56], [2.06, 0.38], [2.18, 0.36],
+  ], 160))
+  part('liquid', turned([
+    [0.18, 0.82], [0.26, 0.84], [1.50, 0.84], [1.58, 0.81],
+  ], 112))
+  part('label', sleeve(0.924, 0.34, 1.52))
+  part('trim',
+    ring(0.425, 2.02, 2.24, 0.016, 128),
+    ring(0.87, 0.0, 0.055, 0.01, 144),
+  )
+  // 7 sculptural fanned aroma reeds rising gracefully from the collar
+  const reedSpecs = [
+    [0, 0, 0, 0, 3.60],
+    [-0.08, 0.04, 0.22, 0.06, 3.54],
+    [0.09, 0.05, -0.24, 0.08, 3.56],
+    [-0.10, -0.06, 0.32, -0.14, 3.46],
+    [0.11, -0.05, -0.30, -0.12, 3.48],
+    [-0.04, 0.09, 0.12, 0.24, 3.50],
+    [0.05, -0.09, -0.14, -0.24, 3.44],
+  ]
+  const reeds = reedSpecs.map(([ox, oz, rz, rx, topY]) => {
+    const h = topY - 1.35
+    return new THREE.CylinderGeometry(0.024, 0.026, h, 16)
+      .translate(0, h / 2, 0)
+      .rotateZ(rz)
+      .rotateX(rx)
+      .translate(ox, 1.35, oz)
+  })
+  part('hardware', ...reeds)
+  return group
+}
+
+// 22. Coffee Tin (Matte metallic cylindrical canister with airtight lid)
+function coffeetin() {
+  const { group, part } = assembly('Artisan Metallic Coffee Tin')
+  part('body', turned([
+    [0.05, 0.92], [0.09, 0.98], [0.16, 0.99], [2.66, 0.99], [2.72, 0.97], [2.74, 0.94],
+  ], 160))
+  part('label', sleeve(0.994, 0.24, 2.52))
+  part('hardware',
+    turned([
+      [2.76, 1.00], [2.80, 1.025], [3.14, 1.025], [3.18, 1.00],
+      [3.20, 0.93], [3.16, 0.88], [3.14, 0.05],
+    ], 160),
+    ring(0.28, 3.16, 3.30, 0.022, 96),
+  )
+  part('trim',
+    ring(1.005, 0.0, 0.085, 0.015, 160),
+    ring(1.01, 2.71, 2.77, 0.012, 160),
+    ring(1.032, 3.11, 3.17, 0.012, 160),
+  )
+  return group
+}
+
+// 23. Cylinder Tube (Telescopic luxury packaging canister)
+function cylindertube() {
+  const { group, part } = assembly('Telescopic Luxury Cylinder Tube')
+  // Lower rigid paperboard barrel
+  part('body', turned([
+    [0, 0.78], [0.03, 0.825], [0.08, 0.835], [2.42, 0.835], [2.45, 0.82], [2.46, 0.79],
+  ], 160))
+  // Recessed inner metallic neck reveal + bottom foil band
+  part('trim',
+    turned([[2.44, 0.795], [2.66, 0.795]], 144),
+    ring(0.84, 0.0, 0.055, 0.01, 160),
+    ring(0.842, 2.41, 2.455, 0.008, 160),
+  )
+  // Upper telescopic slip lid
+  part('hardware', turned([
+    [2.64, 0.815], [2.67, 0.838], [3.50, 0.838], [3.56, 0.82], [3.59, 0.76], [3.60, 0.08],
+  ], 160))
+  part('label', sleeve(0.839, 0.18, 2.34))
+  return group
+}
+
+// 24. Supplement Jar (Wide-mouth dark amber/obsidian apothecary jar)
+function supplementjar() {
+  const { group, part } = assembly('Apothecary Supplement Jar')
+  part('body', turned([
+    [0, 0.86], [0.03, 0.93], [0.11, 0.97], [0.20, 0.98], [2.08, 0.98],
+    [2.20, 0.96], [2.32, 0.89], [2.40, 0.80], [2.50, 0.78],
+  ], 160))
+  part('label', sleeve(0.984, 0.24, 1.98))
+  part('trim',
+    ring(0.82, 2.40, 2.48, 0.014, 144),
+    ring(0.865, 3.04, 3.10, 0.014, 144),
+  )
+  part('hardware',
+    fluted(0.855, 2.47, 3.05, 80, 0.014),
+    turned([[3.04, 0.85], [3.10, 0.82], [3.12, 0.72]], 128),
+  )
+  return group
+}
+
+// 25. Glass Plaque (Beveled executive crystal award monolith on plinth base)
+function glassplaque() {
+  const { group, part } = assembly('Executive Beveled Crystal Plaque', { label: 'Engraved Face' })
+  // Heavy architectural plinth base
+  part('hardware', block(1.42, 0.56, 0, 0.42, 0.032, 0.05))
+  // Precision mounting channel + 2 brushed corner accent studs
+  const studL = ring(0.068, 0, 0.34, 0.012, 36).rotateX(Math.PI / 2).translate(-0.88, 0.76, -0.17)
+  const studR = ring(0.068, 0, 0.34, 0.012, 36).rotateX(Math.PI / 2).translate(0.88, 0.76, -0.17)
+  part('trim',
+    block(1.26, 0.24, 0.40, 0.54, 0.014, 0.03),
+    block(1.426, 0.566, 0.06, 0.095, 0.004, 0.05),
+    studL, studR,
+  )
+  // Thick beveled optical crystal award monolith
+  const slab = press(roundedRect(2.36, 2.86, 0.08), 0.20, 0.062, 12)
+    .translate(0, 1.97, -0.10)
+  part('body', slab)
+  // Flat distortion-free engraved/printed front face
+  const face = new THREE.PlaneGeometry(2.12, 2.58).translate(0, 1.97, 0.165)
+  part('label', face)
+  return group
+}
+
+// 26. Ultrawide Display (Curved 21:9 studio monitor on CNC stand)
+function ultrawide() {
+  const { group, part } = assembly('Curved 21:9 Studio Ultrawide Display', { label: 'Screen Surface' })
+  const spanW = 4.24
+  const screenH = 1.78
+  const y0 = 0.88
+  const y1 = y0 + screenH
+  const curveR = 7.2
+  const segs = 64
+
+  const arcPoint = (u, rOffset = 0) => {
+    const theta = (u - 0.5) * (spanW / curveR)
+    const r = curveR + rOffset
+    return [Math.sin(theta) * r, curveR - Math.cos(theta) * r]
+  }
+
+  // Curved rear unibody aluminum shell (outward -Z normals) + front backing (+Z normals)
+  const shellRows = [
+    [y0 - 0.07, 0.10], [y0 - 0.02, 0.16], [y0 + 0.08, 0.20],
+    [y1 - 0.08, 0.20], [y1 + 0.02, 0.16], [y1 + 0.07, 0.10],
+  ]
+  const backShell = loft(shellRows, segs, ([, backOff], u) => {
+    const rev = 1 - u
+    const [x, z] = arcPoint(rev, 0)
+    const edgeTaper = Math.cos((rev - 0.5) * Math.PI)
+    return [x, z - backOff * (0.45 + 0.55 * edgeTaper), u]
+  }, { close: false, caps: false })
+  const frontBacking = loft([[y0 - 0.07, 0], [y1 + 0.07, 0]], segs, (_, u) => {
+    const [x, z] = arcPoint(u, 0)
+    return [x, z - 0.012, u]
+  }, { close: false, caps: false })
+  const topCap = loft([[y1 + 0.07, -0.012], [y1 + 0.071, -0.10]], segs, ([, dz], u) => {
+    const [x, z] = arcPoint(u, 0)
+    return [x, z + dz, u]
+  }, { close: false, caps: false })
+  const botCap = loft([[y0 - 0.071, -0.10], [y0 - 0.07, -0.012]], segs, ([, dz], u) => {
+    const [x, z] = arcPoint(u, 0)
+    return [x, z + dz, u]
+  }, { close: false, caps: false })
+  part('body', backShell, frontBacking, topCap, botCap)
+
+  // Slim metallic curved bezel bars (top, bottom, left, right)
+  const bezelTop = loft([[y1 + 0.01, 0], [y1 + 0.065, 0]], segs, (_, u) => {
+    const [x, z] = arcPoint(u, 0.015)
+    return [x, z, u]
+  }, { close: false, caps: false })
+  const bezelBot = loft([[y0 - 0.08, 0], [y0 - 0.005, 0]], segs, (_, u) => {
+    const [x, z] = arcPoint(u, 0.015)
+    return [x, z, u]
+  }, { close: false, caps: false })
+  const sideL = new THREE.BoxGeometry(0.055, screenH + 0.14, 0.09).translate(-spanW / 2 - 0.01, (y0 + y1) / 2, 0.27)
+  const sideR = new THREE.BoxGeometry(0.055, screenH + 0.14, 0.09).translate(spanW / 2 + 0.01, (y0 + y1) / 2, 0.27)
+  part('trim', bezelTop, bezelBot, sideL, sideR)
+
+  // CNC weighted base plate + swept rear stand spine + VESA hub
+  const foot = block(1.16, 0.62, 0, 0.085, 0.018, 0.06).translate(0, 0, -0.05)
+  const spine = block(0.24, 0.08, 0.06, 1.88, 0.015, 0.03).rotateX(0.14).translate(0, 0, -0.44)
+  const hub = block(0.44, 0.16, 1.46, 2.02, 0.02, 0.05).translate(0, 0, -0.22)
+  part('hardware', foot, spine, hub)
+
+  // Curved 21:9 OLED Screen Surface with exact arc-length [0,1] UVs
+  const screen = loft([[y0 + 0.01, 0], [y1 - 0.01, 0]], segs, (_, u) => {
+    const [x, z] = arcPoint(u, 0.028)
+    return [x, z, u]
+  }, { close: false, caps: false })
+  part('label', screen)
+  return group
+}
+
+// 27. Pro Tablet (Ultra-thin aluminum slate screen with docked stylus)
+function protablet() {
+  const { group, part } = assembly('Ultra-Thin Pro Studio Tablet', { label: 'Screen Surface' })
+  const w = 3.24, h = 2.34, d = 0.105, r = 0.16
+  const tilt = -0.16
+  const cy = h / 2 + 0.08
+  const place = g => g.rotateX(tilt).translate(0, cy, 0)
+
+  // Unibody aluminum slate body
+  part('body', place(press(roundedRect(w, h, r), d, 0.016, 16).translate(0, 0, -d / 2)))
+
+  // Diamond-cut perimeter trim + docked magnetic stylus on top edge
+  const rim = press(roundedRect(w + 0.014, h + 0.014, r + 0.008), d * 0.42, 0.008, 16)
+    .translate(0, 0, -d * 0.21)
+  const stylus = turned([[0, 0.036], [0.10, 0.052], [1.76, 0.052], [1.84, 0.044]], 32)
+    .rotateZ(Math.PI / 2).translate(0.92, h / 2 + 0.068, 0)
+  const volBtns = press(roundedRect(0.32, 0.024, 0.01), 0.032, 0.004, 4).translate(1.12, h / 2 + 0.016, -0.016)
+  part('trim', place(rim), place(stylus), place(volBtns))
+
+  // Rear Pro camera plateau + minimalist floating studio kickstand resting on y = 0
+  const camIsland = place(press(roundedRect(0.42, 0.42, 0.09), 0.04, 0.008, 8).translate(-1.26, 0.84, -d / 2 - 0.045))
+  const lens1 = place(ring(0.095, 0, 0.038, 0.008, 36).rotateX(-Math.PI / 2).translate(-1.35, 0.93, -d / 2 - 0.055))
+  const lens2 = place(ring(0.095, 0, 0.038, 0.008, 36).rotateX(-Math.PI / 2).translate(-1.17, 0.75, -d / 2 - 0.055))
+  const kickFoot = block(1.08, 0.34, 0, 0.06, 0.012, 0.04).translate(0, 0, -0.44)
+  const kickArm = block(0.86, 0.04, 0.04, 1.15, 0.008, 0.02).rotateX(0.38).translate(0, 0, -0.58)
+  part('hardware', camIsland, lens1, lens2, kickFoot, kickArm)
+
+  // Clean edge-to-edge Liquid Retina Screen Surface
+  const screen = normalizedShapeFace(roundedRect(w - 0.18, h - 0.18, r - 0.05), w - 0.18, h - 0.18, 16)
+    .translate(0, 0, d / 2 + 0.020)
+  part('label', place(screen))
+  return group
+}
+
+// 28. Studio Speaker (Brushed acoustic architectural cylinder / monolith)
+function studiospeaker() {
+  const { group, part } = assembly('Architectural Acoustic Studio Speaker')
+  // Acoustic textile/brushed cylinder monolith
+  part('body', turned([
+    [0.14, 0.86], [0.18, 0.93], [0.26, 0.95], [2.82, 0.95], [2.90, 0.93], [2.96, 0.86], [2.98, 0.78],
+  ], 160))
+  // Heavy isolation plinth base + top milled aluminum control halo
+  part('trim',
+    turned([[0, 0.80], [0.02, 0.84], [0.13, 0.84], [0.16, 0.82]], 144),
+    ring(0.956, 0.18, 0.24, 0.012, 160),
+    ring(0.954, 2.86, 2.94, 0.016, 160),
+    ring(0.68, 2.96, 3.01, 0.012, 128),
+  )
+  // Recessed top capacitive touch control glass disc + precision acoustic tweeter rings
+  part('hardware',
+    turned([[2.95, 0.65], [3.00, 0.64], [3.01, 0.04]], 128),
+    ring(0.18, 2.99, 3.025, 0.008, 64),
+    ring(0.958, 2.48, 2.52, 0.008, 160),
+    ring(0.958, 0.42, 0.46, 0.008, 160),
+  )
+  // Full-wrap acoustic grille Label Surface
+  part('label', sleeve(0.954, 0.50, 2.44))
+  return group
+}
+
+// 29. VIP Card Case (Rigid luxury magnetic presentation folio box)
+function vipcardcase() {
+  const { group, part } = assembly('VIP Magnetic Presentation Folio Case')
+  const w = 3.24, h = 2.26, d = 0.46
+  // Standing architectural rigid presentation folio (front & back slabs + spine)
+  part('body',
+    block(w / 2, d / 2, 0, h, 0.022, 0.06),
+  )
+  // Recessed magnetic flap fold reveal & inner metallic lining frame
+  part('hardware',
+    block(w / 2 - 0.03, d / 2 - 0.04, 0.05, h - 0.05, 0.012, 0.04).translate(0.05, 0, 0),
+  )
+  // Contrasting metallic foil trim reveal band + magnetic front clasp tab
+  const clasp = press(roundedRect(0.38, 0.18, 0.05), 0.04, 0.01, 8).translate(w / 2 - 0.34, h / 2, d / 2 + 0.01)
+  part('trim',
+    block(w / 2 + 0.008, 0.028, 0.14, h - 0.14, 0.006, 0.02).translate(0, 0, d / 2 - 0.02),
+    block(w / 2 + 0.006, d / 2 + 0.006, 0.08, 0.115, 0.004, 0.055),
+    clasp,
+  )
+  // Crisp flat front & back folio cover Label Surfaces
+  part('label',
+    boxPanel(w - 0.18, h - 0.18, h / 2, 0, d / 2 + 0.006),
+    boxPanel(w - 0.18, h - 0.18, h / 2, Math.PI, d / 2 + 0.006),
+  )
+  return group
+}
+
+// 30. Boutique Tag (Thick foil-rimmed apparel hang-tag with brass grommet & cord)
+function boutiquetag() {
+  const { group, part } = assembly('Maison Foil-Rimmed Boutique Tag')
+  const w = 1.88, h = 2.94, d = 0.088, r = 0.14
+  const cy = h / 2 + 0.02
+  // Thick luxury cotton-board tag slab
+  part('body', press(roundedRect(w, h, r), d, 0.016, 12).translate(0, cy, -d / 2))
+  // Metallic foil perimeter bevel edge + front & back brass eyelet grommets
+  const grommetF = new THREE.TorusGeometry(0.115, 0.028, 14, 48).translate(0, 2.64, d / 2 + 0.016)
+  const grommetB = new THREE.TorusGeometry(0.115, 0.028, 14, 48).translate(0, 2.64, -d / 2 - 0.016)
+  const grommetHole = ring(0.092, -d / 2 - 0.018, d / 2 + 0.018, 0.008, 40).rotateX(Math.PI / 2).translate(0, 2.64, 0)
+  part('trim',
+    press(roundedRect(w + 0.024, h + 0.024, r + 0.012), d * 0.42, 0.009, 12).translate(0, cy, -d * 0.21),
+    grommetF, grommetB, grommetHole,
+  )
+  // Braided satin hanging cord loop arching gracefully through the eyelet + cord lock bead
+  const cordCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 2.64, 0.06),
+    new THREE.Vector3(-0.22, 3.12, 0.03),
+    new THREE.Vector3(0, 3.58, 0),
+    new THREE.Vector3(0.22, 3.12, -0.03),
+    new THREE.Vector3(0, 2.64, -0.06),
+  ])
+  const cord = new THREE.TubeGeometry(cordCurve, 56, 0.026, 14, false)
+  const lockBead = ring(0.068, 3.00, 3.12, 0.016, 36)
+  part('hardware', cord, lockBead)
+  // Front & back hang-tag print faces with exact [0,1] UVs
+  const frontFace = normalizedShapeFace(roundedRect(w - 0.14, h - 0.14, r - 0.04), w - 0.14, h - 0.14, 12)
+    .translate(0, cy, d / 2 + 0.020)
+  const backFace = normalizedShapeFace(roundedRect(w - 0.14, h - 0.14, r - 0.04), w - 0.14, h - 0.14, 12)
+    .rotateY(Math.PI)
+    .translate(0, cy, -d / 2 - 0.020)
+  part('label', frontFace, backFace)
+  return group
+}
+
 const models = {
   perfume, serum, can, box, card,
   champagne, decanter, creamjar, watchbox, artbook,
   shoppingbag, pouch, candle, smartphone, laptop,
+  chronowatch, droppervial, lipstick, lotionpump, spiritsbottle,
+  reeddiffuser, coffeetin, cylindertube, supplementjar, glassplaque,
+  ultrawide, protablet, studiospeaker, vipcardcase, boutiquetag,
 }
 
 export function createProduct(id = 'perfume') {

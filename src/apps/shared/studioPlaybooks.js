@@ -34,8 +34,8 @@ export const STUDIO_PLAYBOOKS = {
     overview:
       'Replaces $5,000+ physical tabletop product shoots and slow Cinema4D/Blender freelancers with an instant browser-native Three.js PBR studio. Engineered for packaging designers, D2C founders, e-commerce teams, and creative agencies pitching physical goods.',
     howToUse: [
-      'Select one of 15 luxury packaging & hardware 3D meshes, lift a flat 2D product photograph into 3D Hero mode, or import a custom .GLB/.GLTF asset.',
-      'Upload your brand label artwork onto the UV surface and calibrate metallic gold foil, frosted glass, matte lacquer, and studio HDRI lighting rigs.',
+      'Select one of 30 luxury packaging, cosmetics, spirits, tech & horology 3D meshes, lift a flat 2D product photograph into 3D Hero mode, or import a custom .GLB/.GLTF asset.',
+      'Upload your brand label artwork, pick from 18 procedural luxury patterns or 1,390+ V10 stock textures, and calibrate metallic gold foil, frosted glass, matte lacquer, and studio HDRI lighting rigs.',
       'Save multiple SKU colorway presets and inspect interactive reflections, camera angles, and framing in real time at 60FPS.',
       'Export an unwatermarked 4K transparent PNG cutout, a deterministic 360° 1080p 60FPS turntable video, an updated .GLB mesh, or a standalone HTML storefront configurator.',
     ],

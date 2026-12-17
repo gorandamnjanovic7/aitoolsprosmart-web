@@ -367,12 +367,12 @@ export function AiPhotoToGlbDialog({ close, pro, isAdmin, checkout, onLoadGlbFil
     try {
       localStorage.setItem('v10_ai3d_provider', next)
       setApiKey(localStorage.getItem('v10_ai3d_key_' + next) || '')
-    } catch {}
+    } catch { /* ignore storage errors */ }
   }
 
   function handleKeyChange(val) {
     setApiKey(val)
-    try { localStorage.setItem('v10_ai3d_key_' + provider, val) } catch {}
+    try { localStorage.setItem('v10_ai3d_key_' + provider, val) } catch { /* ignore storage errors */ }
   }
 
   async function pickPhoto(file) {
