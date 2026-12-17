@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { useRef, useState } from 'react';
-import { Building2, ChevronDown, Crown, Palette, ShieldCheck, Upload, X } from 'lucide-react';
+import { Building2, ChevronDown, Crown, Eraser, Palette, RotateCcw, ShieldCheck, Upload, X } from 'lucide-react';
 
 export const DEFAULT_AGENCY_BRAND = {
   enabled: true,
@@ -30,9 +30,29 @@ export function WhiteLabelAgencyBar({
 }) {
   const [expanded, setExpanded] = useState(false);
   const logoInputRef = useRef(null);
+  const agencyNameInputRef = useRef(null);
 
   const update = (patch) => {
     onChange?.({ ...brand, ...patch });
+  };
+
+  const isCustomCleared = !brand.agencyName && !brand.tagline && !brand.email && !brand.logoDataUrl;
+
+  const handleClearForCustomAgency = () => {
+    update({
+      enabled: true,
+      agencyName: '',
+      tagline: '',
+      email: '',
+      website: '',
+      logoDataUrl: '',
+    });
+    setExpanded(true);
+    setTimeout(() => agencyNameInputRef.current?.focus(), 40);
+  };
+
+  const handleRestoreDemo = () => {
+    onChange?.({ ...DEFAULT_AGENCY_BRAND });
   };
 
   const handleLogoUpload = (e) => {
@@ -121,15 +141,40 @@ export function WhiteLabelAgencyBar({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-black uppercase tracking-wider text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer"
-        >
-          <Palette className="w-3.5 h-3.5 text-amber-400" />
-          <span>{expanded ? 'Hide Branding' : 'Customize White-Label'}</span>
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+          <button
+            type="button"
+            data-v10-clear-agency-btn="true"
+            onClick={handleClearForCustomAgency}
+            title="Clear demo fields to type your own agency name, tagline, email, and logo"
+            className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-400 hover:text-black border border-amber-400/35 text-[10px] font-black uppercase tracking-wider text-amber-200 flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+          >
+            <Eraser className="w-3 h-3" />
+            <span>Clear / Custom Agency</span>
+          </button>
+
+          {isCustomCleared && (
+            <button
+              type="button"
+              onClick={handleRestoreDemo}
+              title="Restore default demo agency branding"
+              className="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold uppercase tracking-wider text-zinc-300 hover:text-white flex items-center gap-1 shrink-0 cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Demo</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-black uppercase tracking-wider text-zinc-200 flex items-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            <Palette className="w-3.5 h-3.5 text-amber-400" />
+            <span>{expanded ? 'Hide Branding' : 'Customize White-Label'}</span>
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {expanded && (
@@ -137,10 +182,12 @@ export function WhiteLabelAgencyBar({
           <label className="block min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Agency Name</span>
             <input
+              ref={agencyNameInputRef}
               type="text"
               value={brand.agencyName || ''}
               onChange={(e) => update({ agencyName: e.target.value })}
-              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs text-white focus:border-amber-400 outline-none"
+              placeholder="Your Agency Name"
+              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 outline-none"
             />
           </label>
 
@@ -150,7 +197,8 @@ export function WhiteLabelAgencyBar({
               type="text"
               value={brand.tagline || ''}
               onChange={(e) => update({ tagline: e.target.value })}
-              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs text-white focus:border-amber-400 outline-none"
+              placeholder="Brand Architecture & Creative Ops"
+              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 outline-none"
             />
           </label>
 
@@ -160,7 +208,8 @@ export function WhiteLabelAgencyBar({
               type="email"
               value={brand.email || ''}
               onChange={(e) => update({ email: e.target.value })}
-              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs text-white focus:border-amber-400 outline-none"
+              placeholder="hello@youragency.com"
+              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 outline-none"
             />
           </label>
 

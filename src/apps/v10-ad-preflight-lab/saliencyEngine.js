@@ -100,15 +100,17 @@ export const PREFLIGHT_CHANNELS = [
 // DEFAULT ROI BOXES (Normalized 0..1)
 // ============================================================================
 export const DEFAULT_ROIS = [
-  { id: 'headline', label: 'Headline', color: '#F59E0B', enabled: true, x: 0.06, y: 0.19, w: 0.44, h: 0.24, targetPct: 10 },
-  { id: 'hero', label: 'Hero / Subject', color: '#22D3EE', enabled: true, x: 0.52, y: 0.14, w: 0.42, h: 0.72, targetPct: 22 },
-  { id: 'cta', label: 'CTA', color: '#10B981', enabled: true, x: 0.06, y: 0.67, w: 0.30, h: 0.14, targetPct: 6 },
-  { id: 'logo', label: 'Brand Logo', color: '#A78BFA', enabled: true, x: 0.06, y: 0.06, w: 0.24, h: 0.09, targetPct: 4 },
+  { id: 'headline', label: 'Headline', color: '#F59E0B', enabled: true, x: 0.08, y: 0.17, w: 0.34, h: 0.18, targetPct: 10 },
+  { id: 'hero', label: 'Hero / Subject', color: '#22D3EE', enabled: true, x: 0.44, y: 0.17, w: 0.34, h: 0.52, targetPct: 22 },
+  { id: 'cta', label: 'CTA', color: '#10B981', enabled: true, x: 0.08, y: 0.56, w: 0.28, h: 0.13, targetPct: 6 },
+  { id: 'logo', label: 'Brand Logo', color: '#A78BFA', enabled: true, x: 0.08, y: 0.38, w: 0.22, h: 0.12, targetPct: 4 },
 ];
 
 export const BUILTIN_SAMPLE_CREATIVES = [
-  { id: 'procedural-horology', label: 'Luxury Launch Ad (Instant)', type: 'procedural', accent: '#D4AF37' },
-  { id: 'watches', label: 'Haute Horology', type: 'url', src: '/web/watches/preview.webp', accent: '#D4AF37' },
+  { id: 'luxury-horology-hero', label: 'Luxury Horology (Instant)', type: 'url', src: '/web/watches/gallery/1.webp', accent: '#D4AF37' },
+  { id: 'culinary-fine-dining', label: 'Culinary Fine Dining', type: 'url', src: '/web/restaurants/images/1.webp', accent: '#F59E0B' },
+  { id: 'executive-aviation', label: 'Executive Aviation', type: 'url', src: '/jets/1.webp', accent: '#38BDF8' },
+  { id: 'watches', label: 'Haute Horology Calibre', type: 'url', src: '/web/watches/preview.webp', accent: '#D4AF37' },
   { id: 'exotic-auto', label: 'Supercar Key-Art', type: 'url', src: '/v8_LL/ll_1.webp', accent: '#EF4444' },
   { id: 'superyachts', label: 'Superyacht Charter', type: 'url', src: '/yachts/1.webp', accent: '#38BDF8' },
   { id: 'culinary', label: 'Michelin Tasting', type: 'url', src: '/v8_hrana/h_4.webp', accent: '#F59E0B' },
@@ -755,34 +757,210 @@ export function computeRoiAttention(analysis, rois) {
   });
 }
 
-export function autoSnapRoisToHotspots(analysis, currentRois) {
-  const peaks = analysis?.peaks || [];
-  if (!peaks.length) return currentRois;
+function boxesOverlapAny(a, list, pad = 0.015) {
+  return list.some((b) => {
+    const x0 = Math.max(a.x - pad, b.x);
+    const y0 = Math.max(a.y - pad, b.y);
+    const x1 = Math.min(a.x + a.w + pad, b.x + b.w);
+    const y1 = Math.min(a.y + a.h + pad, b.y + b.h);
+    return x1 > x0 && y1 > y0;
+  });
+}
 
-  const clampBox = (cx, cy, w, h) => {
-    const x = Math.max(0.02, Math.min(0.98 - w, cx - w / 2));
-    const y = Math.max(0.02, Math.min(0.98 - h, cy - h / 2));
-    return { x: Number(x.toFixed(3)), y: Number(y.toFixed(3)), w, h };
+function measureBoxSaliency(analysis, box) {
+  const { saliency, gridW, gridH } = analysis || {};
+  if (!saliency || !gridW || !gridH) return { mean: 0, peak: 0, sum: 0 };
+  const x0 = Math.max(0, Math.min(gridW - 1, Math.floor(box.x * gridW)));
+  const y0 = Math.max(0, Math.min(gridH - 1, Math.floor(box.y * gridH)));
+  const x1 = Math.max(x0 + 1, Math.min(gridW, Math.ceil((box.x + box.w) * gridW)));
+  const y1 = Math.max(y0 + 1, Math.min(gridH, Math.ceil((box.y + box.h) * gridH)));
+
+  let sum = 0;
+  let peak = 0;
+  let count = 0;
+  for (let y = y0; y < y1; y += 1) {
+    const row = y * gridW;
+    for (let x = x0; x < x1; x += 1) {
+      const v = saliency[row + x];
+      sum += v;
+      if (v > peak) peak = v;
+      count += 1;
+    }
+  }
+  return { mean: count > 0 ? sum / count : 0, peak, sum };
+}
+
+function countBoxChannelCollisions(analysis, box, cropOptions = {}) {
+  const srcW = analysis?.srcW || 1600;
+  const srcH = analysis?.srcH || 1000;
+  let hits = 0;
+
+  for (const ch of PREFLIGHT_CHANNELS) {
+    const { crop } = computeChannelFocalCrop(analysis, ch, cropOptions);
+    const p0x = (box.x * srcW - crop.sx) / crop.sw;
+    const p0y = (box.y * srcH - crop.sy) / crop.sh;
+    const p1x = ((box.x + box.w) * srcW - crop.sx) / crop.sw;
+    const p1y = ((box.y + box.h) * srcH - crop.sy) / crop.sh;
+    const cx0 = Math.max(0, Math.min(1, p0x));
+    const cy0 = Math.max(0, Math.min(1, p0y));
+    const cx1 = Math.max(0, Math.min(1, p1x));
+    const cy1 = Math.max(0, Math.min(1, p1y));
+    const mapped = { x: cx0, y: cy0, w: cx1 - cx0, h: cy1 - cy0 };
+    if (mapped.w <= 0.01 || mapped.h <= 0.01) continue;
+    for (const dz of ch.deadZones) {
+      if (rectsOverlap(mapped, dz, 0.12)) {
+        hits += 1;
+        break;
+      }
+    }
+  }
+  return hits;
+}
+
+/**
+ * Smart cluster-aware ROI auto-snap:
+ * Detects high-saliency clusters on the active image and places Hero / Subject, Headline,
+ * CTA, and Brand Logo into non-colliding, high-attention safe zones that clear all 6 channels.
+ */
+export function autoSnapRoisToHotspots(analysis, currentRois, cropOptions = {}) {
+  const peaks = analysis?.peaks || [];
+  if (!peaks.length || !analysis?.saliency) return currentRois;
+
+  // Cross-channel universal safe envelope (clears Reels/LinkedIn/YouTube/Web/DOOH/Meta chrome)
+  const SAFE_X_MIN = 0.06;
+  const SAFE_X_MAX = 0.79;
+  const SAFE_Y_MIN = 0.15;
+  const SAFE_Y_MAX = 0.72;
+
+  const clampSafe = (cx, cy, w, h) => {
+    const bw = Math.min(w, SAFE_X_MAX - SAFE_X_MIN);
+    const bh = Math.min(h, SAFE_Y_MAX - SAFE_Y_MIN);
+    const x = Math.max(SAFE_X_MIN, Math.min(SAFE_X_MAX - bw, cx - bw / 2));
+    const y = Math.max(SAFE_Y_MIN, Math.min(SAFE_Y_MAX - bh, cy - bh / 2));
+    return {
+      x: Number(x.toFixed(3)),
+      y: Number(y.toFixed(3)),
+      w: Number(bw.toFixed(3)),
+      h: Number(bh.toFixed(3)),
+    };
   };
 
-  // Assign Peak #1 to Hero, upper peak to Headline, lower peak to CTA, remaining peak to Brand Logo
-  const heroPeak = peaks[0];
-  const rest = peaks.slice(1);
-  const headPeak = [...rest].sort((a, b) => a.y - b.y)[0] || { x: 0.28, y: 0.26 };
-  const ctaPeak = [...rest].sort((a, b) => b.y - a.y)[0] || { x: 0.24, y: 0.74 };
-  const logoPeak = rest.find((p) => p !== headPeak && p !== ctaPeak) || { x: 0.16, y: 0.10 };
+  // Detect primary high-saliency cluster bounding center around Peak #1
+  const { saliency, gridW, gridH } = analysis;
+  const p0 = peaks[0];
+  let sumW = 0;
+  let sumX = 0;
+  let sumY = 0;
+  let minHx = 1;
+  let maxHx = 0;
+  let minHy = 1;
+  let maxHy = 0;
+  for (let gy = 0; gy < gridH; gy += 1) {
+    const ny = (gy + 0.5) / gridH;
+    const row = gy * gridW;
+    for (let gx = 0; gx < gridW; gx += 1) {
+      const v = saliency[row + gx];
+      if (v < 0.52) continue;
+      const nx = (gx + 0.5) / gridW;
+      const dist = Math.hypot(nx - p0.x, ny - p0.y);
+      if (dist > 0.34) continue;
+      sumW += v;
+      sumX += nx * v;
+      sumY += ny * v;
+      if (nx < minHx) minHx = nx;
+      if (nx > maxHx) maxHx = nx;
+      if (ny < minHy) minHy = ny;
+      if (ny > maxHy) maxHy = ny;
+    }
+  }
+
+  const heroCx = sumW > 0 ? sumX / sumW : p0.x;
+  const heroCy = sumW > 0 ? sumY / sumW : p0.y;
+  const heroW = sumW > 0 ? Math.max(0.28, Math.min(0.42, (maxHx - minHx) + 0.10)) : 0.34;
+  const heroH = sumW > 0 ? Math.max(0.32, Math.min(0.50, (maxHy - minHy) + 0.12)) : 0.44;
+
+  // Pick optimal safe position for each role in priority order: Hero -> Headline -> CTA -> Brand Logo
+  const placed = [];
+  const placements = {};
+
+  const searchBestSafeBox = (roleId, w, h, preferY, preferSideBias = 0) => {
+    let best = null;
+    let bestScore = -1e9;
+    const stepX = 0.04;
+    const stepY = 0.04;
+
+    for (let y = SAFE_Y_MIN; y <= SAFE_Y_MAX - h + 0.001; y += stepY) {
+      for (let x = SAFE_X_MIN; x <= SAFE_X_MAX - w + 0.001; x += stepX) {
+        const cand = {
+          x: Number(x.toFixed(3)),
+          y: Number(y.toFixed(3)),
+          w: Number(w.toFixed(3)),
+          h: Number(h.toFixed(3)),
+        };
+
+        const overlaps = boxesOverlapAny(cand, placed, 0.014);
+        const channelHits = countBoxChannelCollisions(analysis, cand, cropOptions);
+        const sal = measureBoxSaliency(analysis, cand);
+
+        // Role-specific vertical editorial affinity (gentle tie-breaker)
+        const cy = cand.y + cand.h * 0.5;
+        const cx = cand.x + cand.w * 0.5;
+        const yDist = Math.abs(cy - preferY);
+        const sideBonus = preferSideBias !== 0 ? (1 - Math.abs(cx - preferSideBias)) * 10 : 0;
+
+        // Strong preference: zero box overlap + zero channel collisions + high local saliency
+        let score =
+          sal.mean * 110 +
+          sal.peak * 55 +
+          sideBonus -
+          yDist * 22 -
+          channelHits * 140 -
+          (overlaps ? 500 : 0);
+
+        // For hero, reward proximity to primary saliency cluster center
+        if (roleId === 'hero') {
+          const dHero = Math.hypot(cx - heroCx, cy - heroCy);
+          score -= dHero * 120;
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = cand;
+        }
+      }
+    }
+
+    const fallback = clampSafe(heroCx, preferY, w, h);
+    const chosen = best || fallback;
+    placed.push(chosen);
+    placements[roleId] = chosen;
+  };
+
+  // 1. Place Hero / Subject right on the primary saliency cluster inside safe envelope
+  searchBestSafeBox('hero', heroW, heroH, Math.max(0.28, Math.min(0.56, heroCy)), 0);
+
+  // Determine free side opposite Hero for editorial copy hierarchy
+  const heroBox = placements.hero;
+  const heroCenterX = heroBox.x + heroBox.w * 0.5;
+  const copySideX = heroCenterX >= 0.45 ? 0.20 : 0.62;
+
+  // 2. Headline (upper-mid safe band, high attention cluster, non-colliding)
+  searchBestSafeBox('headline', 0.30, 0.16, 0.24, copySideX);
+
+  // 3. CTA (lower-mid safe band above Reels/Meta/YouTube bottom chrome)
+  searchBestSafeBox('cta', 0.25, 0.12, 0.62, copySideX);
+
+  // 4. Brand Logo (clean corner inside safe envelope, clear of YouTube top-left badge)
+  searchBestSafeBox('logo', 0.20, 0.10, 0.21, heroCenterX >= 0.45 ? 0.18 : 0.64);
 
   return currentRois.map((roi) => {
-    if (roi.id === 'hero') return { ...roi, ...clampBox(heroPeak.x, heroPeak.y, 0.38, 0.56) };
-    if (roi.id === 'headline') return { ...roi, ...clampBox(headPeak.x, headPeak.y, 0.36, 0.20) };
-    if (roi.id === 'cta') return { ...roi, ...clampBox(ctaPeak.x, ctaPeak.y, 0.28, 0.14) };
-    if (roi.id === 'logo') return { ...roi, ...clampBox(logoPeak.x, logoPeak.y, 0.22, 0.11) };
-    return roi;
+    const next = placements[roi.id];
+    return next ? { ...roi, ...next, enabled: true } : roi;
   });
 }
 
 // ============================================================================
-// SALIENCY-CENTERED CROP & 6-CHANNEL SAFE-ZONE COLLISION AUDIT
+// SALIENCY-CENTERED CROP, FOCAL PAN & 6-CHANNEL SAFE-ZONE COLLISION AUDIT
 // ============================================================================
 export function computeSaliencyCrop(srcW, srcH, dstW, dstH, focusNorm = { x: 0.5, y: 0.45 }) {
   const srcRatio = srcW / Math.max(1, srcH);
@@ -792,16 +970,99 @@ export function computeSaliencyCrop(srcW, srcH, dstW, dstH, focusNorm = { x: 0.5
   let sh = srcH;
   let sx = 0;
   let sy = 0;
+  let axis = 'none';
+  let panRatio = 0.5;
 
-  if (srcRatio > dstRatio) {
-    sw = srcH * dstRatio;
-    sx = Math.max(0, Math.min(srcW - sw, focusNorm.x * srcW - sw * 0.5));
-  } else {
-    sh = srcW / dstRatio;
-    sy = Math.max(0, Math.min(srcH - sh, focusNorm.y * srcH - sh * 0.5));
+  if (Math.abs(srcRatio - dstRatio) < 0.015) {
+    return { sx: 0, sy: 0, sw: srcW, sh: srcH, srcW, srcH, axis: 'none', panRatio: 0.5 };
   }
 
-  return { sx, sy, sw, sh, srcW, srcH };
+  if (srcRatio > dstRatio) {
+    axis = 'x';
+    sw = srcH * dstRatio;
+    const maxShift = Math.max(0, srcW - sw);
+    sx = Math.max(0, Math.min(maxShift, focusNorm.x * srcW - sw * 0.5));
+    panRatio = maxShift > 0.5 ? sx / maxShift : 0.5;
+  } else {
+    axis = 'y';
+    sh = srcW / dstRatio;
+    const maxShift = Math.max(0, srcH - sh);
+    sy = Math.max(0, Math.min(maxShift, focusNorm.y * srcH - sh * 0.5));
+    panRatio = maxShift > 0.5 ? sy / maxShift : 0.5;
+  }
+
+  return { sx, sy, sw, sh, srcW, srcH, axis, panRatio };
+}
+
+/**
+ * Computes smart focal crop for a channel:
+ * - When `autoCenterFocal` is ON (default): locks onto Peak #1 so 16:9 photos in 9:16 TikTok
+ *   center directly on Hotspot #1 (gently pulling toward Peak #2 when both fit cleanly inside the frame).
+ * - Supports per-channel manual pan slider override (`panOverrides[channel.id]` in 0..1).
+ */
+export function computeChannelFocalCrop(analysis, channel, cropOptions = {}) {
+  const srcW = analysis?.srcW || 1600;
+  const srcH = analysis?.srcH || 1000;
+  const autoCenterFocal = cropOptions.autoCenterFocal !== false;
+  const manualPanRaw = cropOptions.panOverrides?.[channel.id];
+  const isManual = typeof manualPanRaw === 'number' && Number.isFinite(manualPanRaw);
+
+  let focus = { x: 0.5, y: 0.5 };
+  const peaks = analysis?.peaks || [];
+  if (autoCenterFocal && peaks.length > 0) {
+    const p1 = peaks[0];
+    let fx = p1.x;
+    let fy = p1.y;
+
+    // If Peak #2 can also fit comfortably inside the cropped frame alongside Peak #1, blend slightly toward midpoint
+    if (peaks.length > 1) {
+      const p2 = peaks[1];
+      const testCrop = computeSaliencyCrop(srcW, srcH, channel.w, channel.h, { x: p1.x, y: p1.y });
+      const cropFracW = testCrop.sw / Math.max(1, srcW);
+      const cropFracH = testCrop.sh / Math.max(1, srcH);
+      if (Math.abs(p1.x - p2.x) <= cropFracW * 0.62) {
+        fx = p1.x * 0.72 + p2.x * 0.28;
+      }
+      if (Math.abs(p1.y - p2.y) <= cropFracH * 0.62) {
+        fy = p1.y * 0.72 + p2.y * 0.28;
+      }
+    }
+    focus = { x: fx, y: fy };
+  }
+
+  const autoCrop = computeSaliencyCrop(srcW, srcH, channel.w, channel.h, focus);
+
+  if (!isManual || autoCrop.axis === 'none') {
+    return {
+      crop: autoCrop,
+      cropMeta: {
+        axis: autoCrop.axis,
+        panRatio: autoCrop.panRatio,
+        autoPanRatio: autoCrop.panRatio,
+        isManual: false,
+        autoCenterFocal,
+      },
+    };
+  }
+
+  const clampedPan = Math.max(0, Math.min(1, manualPanRaw));
+  const manualCrop = { ...autoCrop, panRatio: clampedPan };
+  if (autoCrop.axis === 'x') {
+    manualCrop.sx = clampedPan * Math.max(0, srcW - autoCrop.sw);
+  } else if (autoCrop.axis === 'y') {
+    manualCrop.sy = clampedPan * Math.max(0, srcH - autoCrop.sh);
+  }
+
+  return {
+    crop: manualCrop,
+    cropMeta: {
+      axis: autoCrop.axis,
+      panRatio: clampedPan,
+      autoPanRatio: autoCrop.panRatio,
+      isManual: true,
+      autoCenterFocal,
+    },
+  };
 }
 
 function rectsOverlap(a, b, minOverlapRatio = 0.12) {
@@ -815,14 +1076,10 @@ function rectsOverlap(a, b, minOverlapRatio = 0.12) {
   return interArea / aArea >= minOverlapRatio;
 }
 
-export function evaluateChannelCollisions(analysis, rois, channel) {
+export function evaluateChannelCollisions(analysis, rois, channel, cropOptions = {}) {
   const srcW = analysis?.srcW || 1600;
   const srcH = analysis?.srcH || 1000;
-  const focus = analysis?.peaks?.[0]
-    ? { x: analysis.peaks[0].x * 0.65 + (analysis.centroid?.x ?? 0.5) * 0.35, y: analysis.peaks[0].y * 0.65 + (analysis.centroid?.y ?? 0.45) * 0.35 }
-    : { x: 0.5, y: 0.45 };
-
-  const crop = computeSaliencyCrop(srcW, srcH, channel.w, channel.h, focus);
+  const { crop, cropMeta } = computeChannelFocalCrop(analysis, channel, cropOptions);
 
   const mapPoint = (nx, ny) => ({
     x: (nx * srcW - crop.sx) / crop.sw,
@@ -877,6 +1134,7 @@ export function evaluateChannelCollisions(analysis, rois, channel) {
     shortName: channel.shortName,
     status: warnings.length > 0 ? 'COLLISION' : 'CLEAR',
     crop,
+    cropMeta,
     warnings: [...new Set(warnings)],
     collidingPeaks,
     collidingRois,
@@ -952,189 +1210,6 @@ export function computePrintSpecs(width, height) {
     needsUltraMaster,
     tierLabel,
   };
-}
-
-// ============================================================================
-// PROCEDURAL DEFAULT SAMPLE AD CREATIVE (Zero CORS, Instant First-Load Scan)
-// ============================================================================
-export function createDefaultSampleCreativeCanvas(w = 1600, h = 1000) {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-
-  // Deep obsidian studio backdrop
-  const bg = ctx.createRadialGradient(w * 0.72, h * 0.48, 40, w * 0.65, h * 0.5, w * 0.75);
-  bg.addColorStop(0, '#1B2538');
-  bg.addColorStop(0.45, '#0C111C');
-  bg.addColorStop(1, '#05070B');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle architectural grid lines
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.06)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < w; x += 80) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
-    ctx.stroke();
-  }
-  for (let y = 0; y < h; y += 80) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
-  }
-
-  // Cyan rim atmospheric halo behind hero object
-  const glow = ctx.createRadialGradient(w * 0.73, h * 0.50, 20, w * 0.73, h * 0.50, w * 0.28);
-  glow.addColorStop(0, 'rgba(34, 211, 238, 0.36)');
-  glow.addColorStop(0.45, 'rgba(212, 175, 55, 0.16)');
-  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
-
-  // Sculpted Luxury Chronometer / Monolith Hero Subject (Right Half)
-  const cx = w * 0.73;
-  const cy = h * 0.50;
-  const outerR = Math.min(w, h) * 0.30;
-
-  // Watch strap top/bottom silhouette
-  const strapGrad = ctx.createLinearGradient(cx - outerR * 0.4, 0, cx + outerR * 0.4, 0);
-  strapGrad.addColorStop(0, '#0B0E14');
-  strapGrad.addColorStop(0.5, '#1F2937');
-  strapGrad.addColorStop(1, '#090C11');
-  ctx.fillStyle = strapGrad;
-  ctx.fillRect(cx - outerR * 0.36, cy - outerR * 1.42, outerR * 0.72, outerR * 2.84);
-
-  // Outer brushed gold bezel
-  const bezelGrad = ctx.createLinearGradient(cx - outerR, cy - outerR, cx + outerR, cy + outerR);
-  bezelGrad.addColorStop(0, '#FFF1C1');
-  bezelGrad.addColorStop(0.32, '#D4AF37');
-  bezelGrad.addColorStop(0.68, '#7A5A14');
-  bezelGrad.addColorStop(1, '#F5D576');
-  ctx.beginPath();
-  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-  ctx.fillStyle = bezelGrad;
-  ctx.fill();
-
-  // Inner smoked sapphire dial
-  const dialR = outerR * 0.85;
-  const dialGrad = ctx.createRadialGradient(cx - dialR * 0.25, cy - dialR * 0.25, 10, cx, cy, dialR);
-  dialGrad.addColorStop(0, '#1E2A3D');
-  dialGrad.addColorStop(0.6, '#0A0F1A');
-  dialGrad.addColorStop(1, '#04060A');
-  ctx.beginPath();
-  ctx.arc(cx, cy, dialR, 0, Math.PI * 2);
-  ctx.fillStyle = dialGrad;
-  ctx.fill();
-
-  // Tourbillon cyan/gold mechanical core rings
-  ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(cx, cy, dialR * 0.42, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#F3D479';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy, dialR * 0.24, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Hour markers
-  for (let i = 0; i < 12; i += 1) {
-    const ang = (i / 12) * Math.PI * 2;
-    const r1 = dialR * (i % 3 === 0 ? 0.74 : 0.81);
-    const r2 = dialR * 0.92;
-    ctx.strokeStyle = i % 3 === 0 ? '#FFF3C4' : 'rgba(212, 175, 55, 0.75)';
-    ctx.lineWidth = i % 3 === 0 ? 6 : 3;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
-    ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
-    ctx.stroke();
-  }
-
-  // Luminous hands (10:10 luxury watch standard)
-  ctx.strokeStyle = '#FFFFFF';
-  ctx.lineWidth = 9;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx - dialR * 0.46, cy - dialR * 0.30);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + dialR * 0.62, cy - dialR * 0.38);
-  ctx.stroke();
-
-  // Crimson second hand accent
-  ctx.strokeStyle = '#EF4444';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + dialR * 0.32, cy + dialR * 0.68);
-  ctx.stroke();
-
-  // Specular sapphire reflection arc
-  ctx.fillStyle = 'rgba(255,255,255,0.08)';
-  ctx.beginPath();
-  ctx.ellipse(cx - dialR * 0.22, cy - dialR * 0.36, dialR * 0.56, dialR * 0.22, -0.35, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Top-Left Brand Logo Lockup
-  ctx.fillStyle = 'rgba(212, 175, 55, 0.16)';
-  ctx.strokeStyle = '#D4AF37';
-  ctx.lineWidth = 2.5;
-  ctx.fillRect(108, 76, 310, 56);
-  ctx.strokeRect(108, 76, 310, 56);
-  ctx.fillStyle = '#F5D576';
-  ctx.font = '900 22px Inter, system-ui, sans-serif';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('AURELIA  GENEVE', 136, 104);
-
-  // Main Editorial Headline
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 88px Georgia, "Times New Roman", serif';
-  ctx.textBaseline = 'top';
-  ctx.fillText('ZERO-G', 108, 224);
-  ctx.fillStyle = '#F3D479';
-  ctx.fillText('CALIBRE X', 108, 326);
-
-  // Subheadline copy
-  ctx.fillStyle = '#CBD5E1';
-  ctx.font = '500 28px Inter, system-ui, sans-serif';
-  ctx.fillText('Swiss Grade-5 Titanium Tourbillon · 18 Pieces Worldwide', 108, 456);
-  ctx.fillStyle = '#38BDF8';
-  ctx.font = '700 22px Inter, system-ui, sans-serif';
-  ctx.fillText('LIMITED PRIVATE ALLOCATION  ·  GENEVA SALON', 108, 510);
-
-  // High-Contrast CTA Pill Button
-  const ctaX = 108;
-  const ctaY = 676;
-  const ctaW = 410;
-  const ctaH = 92;
-  ctx.beginPath();
-  ctx.roundRect(ctaX, ctaY, ctaW, ctaH, 46);
-  const ctaGrad = ctx.createLinearGradient(ctaX, ctaY, ctaX + ctaW, ctaY + ctaH);
-  ctaGrad.addColorStop(0, '#F5D576');
-  ctaGrad.addColorStop(1, '#D4AF37');
-  ctx.fillStyle = ctaGrad;
-  ctx.fill();
-  ctx.fillStyle = '#07090E';
-  ctx.font = '900 25px Inter, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('RESERVE PRIVATE VIEWING →', ctaX + ctaW / 2, ctaY + ctaH / 2 + 1);
-  ctx.textAlign = 'left';
-
-  // Bottom fine spec footer
-  ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
-  ctx.font = '600 18px Inter, system-ui, sans-serif';
-  ctx.fillText('REF. AX-018  ·  SAPPHIRE MONOBLOC  ·  72H POWER RESERVE', 108, 868);
-
-  return canvas;
 }
 
 // ============================================================================
@@ -1966,6 +2041,7 @@ export async function exportMultiChannelCampaignZip({
   agencyBrand,
   creativeName = 'Campaign Creative',
   isProUnlocked = false,
+  cropOptions = {},
   onProgress,
 }) {
   const files = {};
@@ -1985,19 +2061,14 @@ export async function exportMultiChannelCampaignZip({
   });
   files['00_EyeTracking_Heatmap_4K.png'] = await canvasToPngBytes(boardCanvas);
 
-  // 2. Saliency-centered crops for all 6 channels
+  // 2. Focal-centered / user-panned crops for all 6 channels
   const cropCanvas = document.createElement('canvas');
-  const focus = analysis?.peaks?.[0]
-    ? { x: analysis.peaks[0].x * 0.65 + (analysis.centroid?.x ?? 0.5) * 0.35, y: analysis.peaks[0].y * 0.65 + (analysis.centroid?.y ?? 0.45) * 0.35 }
-    : { x: 0.5, y: 0.45 };
-
-  const srcW = imageSource.naturalWidth || imageSource.width || 1600;
-  const srcH = imageSource.naturalHeight || imageSource.height || 1000;
 
   for (let i = 0; i < PREFLIGHT_CHANNELS.length; i += 1) {
     const ch = PREFLIGHT_CHANNELS[i];
     onProgress?.(i + 2, totalSteps, `Cropping ${ch.shortName} (${ch.w}×${ch.h})…`);
-    const crop = computeSaliencyCrop(srcW, srcH, ch.w, ch.h, focus);
+    const matchedAudit = channelAudits?.find((a) => a.channelId === ch.id);
+    const crop = matchedAudit?.crop || computeChannelFocalCrop(analysis, ch, cropOptions).crop;
     cropCanvas.width = ch.w;
     cropCanvas.height = ch.h;
     const cctx = cropCanvas.getContext('2d');

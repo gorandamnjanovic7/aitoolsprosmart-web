@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Activity, AlertTriangle, ArrowUpRight, Check, CheckCircle2, ClipboardPaste,
   Copy, Crosshair, Crown, Download, Eye, EyeOff, FileText, Flame, FolderArchive,
-  Grid, Heart, Image as ImageIcon, Layers, Maximize2, MessageCircle, Monitor,
-  Palette, Printer, RotateCcw, ScanEye, Send, Share2, ShieldAlert, ShieldCheck,
-  Sliders, Sparkles, Target, ThumbsUp, Upload, Bookmark, X
+  Grid, Heart, Image as ImageIcon, Layers, Lock, Maximize2, MessageCircle, Monitor,
+  MoveHorizontal, Palette, Printer, RotateCcw, ScanEye, Send, Share2, ShieldAlert,
+  ShieldCheck, Sliders, Sparkles, Target, ThumbsUp, Upload, Bookmark, X
 } from 'lucide-react';
 import {
   BUILTIN_SAMPLE_CREATIVES,
@@ -15,7 +14,6 @@ import {
   autoSnapRoisToHotspots,
   computePrintSpecs,
   computeRoiAttention,
-  createDefaultSampleCreativeCanvas,
   disposeSaliencyWorker,
   evaluateChannelCollisions,
   exportExecutiveAuditPdf,
@@ -25,7 +23,7 @@ import {
   renderVisualScanCanvas,
 } from './saliencyEngine';
 import { triggerDownload } from '../shared/vectorPdf';
-import { V10AssetPicker, V10StockMasterBadge } from '../shared/V10AssetLibrary';
+import { V10AssetPicker, V10StockMasterBadge, V10_TOTAL_IMAGES } from '../shared/V10AssetLibrary';
 import { DEFAULT_AGENCY_BRAND, WhiteLabelAgencyBar } from '../shared/WhiteLabelAgencyBar';
 
 // ============================================================================
@@ -236,6 +234,9 @@ function ChannelSimulatorCard({
   audit,
   showHeatmap,
   showDeadZones,
+  autoCenterFocal,
+  onPanChange,
+  onResetPan,
   isSelected,
   onSelect,
   large = false,
@@ -315,6 +316,61 @@ function ChannelSimulatorCard({
         </div>
       </div>
 
+      {/* Focal-Crop Pan Control Bar */}
+      {audit?.cropMeta && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="px-3 py-1.5 border-t border-white/10 bg-[#090d16] flex items-center gap-2 text-[9.5px]"
+        >
+          {audit.cropMeta.axis !== 'none' ? (
+            <>
+              <span className="inline-flex items-center gap-1 font-black uppercase tracking-wider text-zinc-400 shrink-0">
+                <MoveHorizontal className="w-3 h-3 text-cyan-400" />
+                <span>{audit.cropMeta.axis === 'x' ? 'Pan X' : 'Pan Y'}</span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round((audit.cropMeta.panRatio ?? 0.5) * 100)}
+                onChange={(e) => onPanChange?.(channel.id, Number(e.target.value) / 100)}
+                aria-label={`${channel.shortName} focal crop pan`}
+                className="flex-1 min-w-[60px] accent-cyan-400 cursor-pointer h-1.5"
+              />
+              <span
+                className={`font-mono font-bold shrink-0 ${
+                  audit.cropMeta.isManual
+                    ? 'text-amber-300'
+                    : autoCenterFocal
+                    ? 'text-cyan-300'
+                    : 'text-zinc-400'
+                }`}
+              >
+                {audit.cropMeta.isManual
+                  ? `${Math.round(audit.cropMeta.panRatio * 100)}%`
+                  : autoCenterFocal
+                  ? 'Auto #1'
+                  : 'Center'}
+              </span>
+              {audit.cropMeta.isManual && (
+                <button
+                  type="button"
+                  onClick={() => onResetPan?.(channel.id)}
+                  title="Return to auto-centered focal point"
+                  className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-cyan-400 hover:text-black text-[8.5px] font-black uppercase text-cyan-200 transition-colors cursor-pointer shrink-0"
+                >
+                  Auto
+                </button>
+              )}
+            </>
+          ) : (
+            <span className="text-zinc-500 font-bold uppercase tracking-wider">
+              Exact Aspect Fit · Full Frame
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Warning details footer */}
       <div className="px-3 py-2 border-t border-white/10 bg-black/35 text-[10px]">
         {isClear ? (
@@ -340,16 +396,22 @@ function ChannelSimulatorCard({
 // ============================================================================
 // MAIN STUDIO COMPONENT
 // ============================================================================
-export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmin = false, openLicenseModal }) {
+export default function AdPreflightHeatmapStudio({
+  isProUnlocked = false,
+  isAdmin = false,
+  isSimulatingBuyer = false,
+  openLicenseModal,
+}) {
   const stageCanvasRef = useRef(null);
   const stageBoxRef = useRef(null);
   const fileInputRef = useRef(null);
 
+  const initialSample = BUILTIN_SAMPLE_CREATIVES[0];
   const [agencyBrand, setAgencyBrand] = useState(() => ({ ...DEFAULT_AGENCY_BRAND }));
-  const [activeSampleId, setActiveSampleId] = useState('procedural-horology');
-  const [creativeSource, setCreativeSource] = useState(() => createDefaultSampleCreativeCanvas(1600, 1000));
-  const [creativeSrcUrl, setCreativeSrcUrl] = useState('');
-  const [creativeName, setCreativeName] = useState('Aurelia Zero-G Launch Ad (Sample)');
+  const [activeSampleId, setActiveSampleId] = useState(initialSample.id);
+  const [creativeSource, setCreativeSource] = useState(null);
+  const [creativeSrcUrl, setCreativeSrcUrl] = useState(initialSample.src);
+  const [creativeName, setCreativeName] = useState(initialSample.label);
 
   const [analysis, setAnalysis] = useState(null);
   const [scanning, setScanning] = useState(true);
@@ -367,6 +429,8 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
   const [selectedChannelId, setSelectedChannelId] = useState('reels');
   const [channelHeatmapOn, setChannelHeatmapOn] = useState(true);
   const [channelDeadZonesOn, setChannelDeadZonesOn] = useState(true);
+  const [autoCenterFocal, setAutoCenterFocal] = useState(true);
+  const [panOverrides, setPanOverrides] = useState({});
 
   // UI Helpers
   const [assetDrawerOpen, setAssetDrawerOpen] = useState(false);
@@ -379,6 +443,25 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
     setToast(msg);
     setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3200);
   }, []);
+
+  // Load real, clean, unbranded V10 luxury horology photograph on initial mount
+  useEffect(() => {
+    let cancelled = false;
+    loadImageCorsSafe(initialSample.src)
+      .then((img) => {
+        if (!cancelled) {
+          setCreativeSource(img);
+          setCreativeSrcUrl(initialSample.src);
+          setCreativeName(initialSample.label);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setScanning(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialSample.src, initialSample.label]);
 
   // Cleanup shared saliency worker on unmount
   useEffect(() => () => disposeSaliencyWorker(), []);
@@ -428,10 +511,27 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
     return computePrintSpecs(w, h);
   }, [creativeSource]);
 
-  const channelAudits = useMemo(
-    () => PREFLIGHT_CHANNELS.map((ch) => evaluateChannelCollisions(analysis, rois, ch)),
-    [analysis, rois]
+  const cropOptions = useMemo(
+    () => ({ autoCenterFocal, panOverrides }),
+    [autoCenterFocal, panOverrides]
   );
+
+  const channelAudits = useMemo(
+    () => PREFLIGHT_CHANNELS.map((ch) => evaluateChannelCollisions(analysis, rois, ch, cropOptions)),
+    [analysis, rois, cropOptions]
+  );
+
+  const handleChannelPanChange = useCallback((channelId, ratio) => {
+    setPanOverrides((prev) => ({ ...prev, [channelId]: ratio }));
+  }, []);
+
+  const handleChannelPanReset = useCallback((channelId) => {
+    setPanOverrides((prev) => {
+      const next = { ...prev };
+      delete next[channelId];
+      return next;
+    });
+  }, []);
 
   const clearChannelCount = useMemo(
     () => channelAudits.filter((c) => c.status === 'CLEAR').length,
@@ -453,6 +553,7 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
         setCreativeSrcUrl('');
         setCreativeName(file.name || 'Uploaded Ad Creative');
         setActiveSampleId('custom');
+        setPanOverrides({});
         notify(`Scanned "${file.name || 'Creative'}" in real time.`);
       } catch {
         setScanning(false);
@@ -464,21 +565,13 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
 
   const loadSampleCreative = useCallback(async (sample) => {
     setActiveSampleId(sample.id);
-    if (sample.type === 'procedural') {
-      setScanning(true);
-      const canvas = createDefaultSampleCreativeCanvas(1600, 1000);
-      setCreativeSource(canvas);
-      setCreativeSrcUrl('');
-      setCreativeName('Aurelia Zero-G Launch Ad (Sample)');
-      setRois(DEFAULT_ROIS.map((r) => ({ ...r })));
-      return;
-    }
     try {
       setScanning(true);
       const img = await loadImageCorsSafe(sample.src);
       setCreativeSource(img);
       setCreativeSrcUrl(sample.src);
       setCreativeName(sample.label);
+      setPanOverrides({});
     } catch {
       setScanning(false);
       notify('Could not load sample image.');
@@ -494,6 +587,7 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
       setCreativeSrcUrl(item.src);
       setCreativeName(item.label || item.bundle || 'V10 Archive Scene');
       setActiveSampleId('v10-asset');
+      setPanOverrides({});
       setAssetDrawerOpen(false);
       notify(`Loaded "${item.label}" into Eye-Tracking Scanner.`);
     } catch {
@@ -569,9 +663,19 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
 
   const handleAutoSnapRois = () => {
     if (!analysis) return;
-    setRois((prev) => autoSnapRoisToHotspots(analysis, prev));
+    const snapped = autoSnapRoisToHotspots(analysis, rois, cropOptions);
+    setRois(snapped);
     setShowRoiOverlay(true);
-    notify('Auto-snapped all 4 ROI boxes to detected saliency hotspots.');
+    const snappedClear = PREFLIGHT_CHANNELS.filter(
+      (ch) => evaluateChannelCollisions(analysis, snapped, ch, cropOptions).status === 'CLEAR'
+    ).length;
+    notify(`Smart-snapped all 4 ROI boxes into non-colliding safe zones (${snappedClear}/6 channels clear).`);
+  };
+
+  const handleResetRois = () => {
+    setRois(DEFAULT_ROIS.map((r) => ({ ...r })));
+    setShowRoiOverlay(true);
+    notify('Reset all 4 ROI boxes to default layout.');
   };
 
   const toggleRoiEnabled = (id) => {
@@ -584,8 +688,12 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
     setTimeout(() => setCopiedKey((cur) => (cur === key ? '' : cur)), 1600);
   };
 
-  // Export Handlers
+  // Export Handlers (Pro-gated when in Buyer / Test Buyer View so paywall modal triggers in 1 click)
   const handleExport4KBoard = async () => {
+    if (!isProUnlocked) {
+      openLicenseModal?.();
+      return;
+    }
     if (!analysis || !creativeSource) return;
     setExportStatus('Rendering 4K Diagnostic Board (3840×2160)…');
     try {
@@ -611,6 +719,10 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
   };
 
   const handleExportAuditPdf = async () => {
+    if (!isProUnlocked) {
+      openLicenseModal?.();
+      return;
+    }
     if (!analysis || !creativeSource) return;
     setExportStatus('Building Executive Pre-Flight Audit PDF…');
     try {
@@ -635,6 +747,10 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
   };
 
   const handleExportCampaignZip = async () => {
+    if (!isProUnlocked) {
+      openLicenseModal?.();
+      return;
+    }
     if (!analysis || !creativeSource) return;
     setExportStatus('Packaging 6-Channel Campaign ZIP…');
     try {
@@ -647,6 +763,7 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
         agencyBrand,
         creativeName,
         isProUnlocked,
+        cropOptions,
         onProgress: (step, total, label) => setExportStatus(`[${step}/${total}] ${label}`),
       });
       const slug = creativeName.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) || 'creative';
@@ -738,31 +855,37 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={!analysis || Boolean(exportStatus)}
+              data-testid="preflight-export-4k-btn"
+              disabled={(isProUnlocked && !analysis) || Boolean(exportStatus)}
               onClick={handleExport4KBoard}
+              title={isProUnlocked ? 'Export 3840×2160 4K Pre-Flight Diagnostic Board PNG' : 'Unlock Studio Pro / White-Label to export 4K Board PNG'}
               className="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-400 hover:text-black border border-cyan-400/45 text-cyan-200 text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
-              <Download className="w-3.5 h-3.5" />
+              {isProUnlocked ? <Download className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
               <span>4K Board PNG</span>
             </button>
 
             <button
               type="button"
-              disabled={!analysis || Boolean(exportStatus)}
+              data-testid="preflight-export-pdf-btn"
+              disabled={(isProUnlocked && !analysis) || Boolean(exportStatus)}
               onClick={handleExportAuditPdf}
+              title={isProUnlocked ? 'Export Executive Pre-Flight Audit Vector PDF' : 'Unlock Studio Pro / White-Label to export Audit PDF'}
               className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-400 hover:text-black border border-amber-400/45 text-amber-200 text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
-              <FileText className="w-3.5 h-3.5" />
+              {isProUnlocked ? <FileText className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
               <span>Audit PDF</span>
             </button>
 
             <button
               type="button"
-              disabled={!analysis || Boolean(exportStatus)}
+              data-testid="preflight-export-zip-btn"
+              disabled={(isProUnlocked && !analysis) || Boolean(exportStatus)}
               onClick={handleExportCampaignZip}
+              title={isProUnlocked ? 'Export 6-Channel Campaign ZIP + 4K Heatmap + Report' : 'Unlock Studio Pro / White-Label to export 6-Channel ZIP'}
               className="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-400 hover:text-black border border-emerald-400/45 text-emerald-200 text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
-              <FolderArchive className="w-3.5 h-3.5" />
+              {isProUnlocked ? <FolderArchive className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
               <span>6-Channel ZIP</span>
             </button>
           </div>
@@ -812,11 +935,11 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
               </button>
             </div>
             <V10AssetPicker
-              title="V10 Asset Archive (1,300+ Verified Scenes)"
+              title={`V10 Asset Archive (${V10_TOTAL_IMAGES.toLocaleString()}+ Verified Scenes)`}
               selectedSrc={creativeSrcUrl}
               onSelect={handleSelectAssetItem}
-              columns={4}
-              pageSize={12}
+              columns={6}
+              pageSize={24}
               compact
             />
           </div>
@@ -1095,11 +1218,12 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
                 </button>
                 <button
                   type="button"
-                  title="Reset ROI positions"
-                  onClick={() => setRois(DEFAULT_ROIS.map((r) => ({ ...r })))}
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 cursor-pointer"
+                  title="Reset ROI boxes to default layout"
+                  onClick={handleResetRois}
+                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset Boxes</span>
                 </button>
               </div>
             </div>
@@ -1195,6 +1319,34 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
 
             <button
               type="button"
+              onClick={() => {
+                setAutoCenterFocal((v) => !v);
+                setPanOverrides({});
+              }}
+              title="Automatically center 9:16, 4:5, 1:1, and 21:9 channel crops on Hotspot #1"
+              className={`px-3 py-1.5 rounded-xl text-[10.5px] font-black uppercase border flex items-center gap-1.5 cursor-pointer transition-colors ${
+                autoCenterFocal
+                  ? 'bg-cyan-500/20 border-cyan-400/55 text-cyan-200'
+                  : 'bg-white/5 border-white/10 text-zinc-400'
+              }`}
+            >
+              <Target className="w-3.5 h-3.5" />
+              <span>Auto-Center Focal Point {autoCenterFocal ? 'ON' : 'OFF'}</span>
+            </button>
+
+            {Object.keys(panOverrides).length > 0 && (
+              <button
+                type="button"
+                onClick={() => setPanOverrides({})}
+                className="px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 flex items-center gap-1 cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset Pans</span>
+              </button>
+            )}
+
+            <button
+              type="button"
               onClick={() => setChannelHeatmapOn((v) => !v)}
               className={`px-3 py-1.5 rounded-xl text-[10.5px] font-black uppercase border cursor-pointer ${
                 channelHeatmapOn
@@ -1232,6 +1384,9 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
                   audit={audit}
                   showHeatmap={channelHeatmapOn}
                   showDeadZones={channelDeadZonesOn}
+                  autoCenterFocal={autoCenterFocal}
+                  onPanChange={handleChannelPanChange}
+                  onResetPan={handleChannelPanReset}
                   isSelected={selectedChannelId === ch.id}
                   onSelect={(id) => {
                     setSelectedChannelId(id);
@@ -1285,6 +1440,9 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
                 audit={selectedChannelAudit}
                 showHeatmap={channelHeatmapOn}
                 showDeadZones={channelDeadZonesOn}
+                autoCenterFocal={autoCenterFocal}
+                onPanChange={handleChannelPanChange}
+                onResetPan={handleChannelPanReset}
                 isSelected
                 large
               />
@@ -1374,13 +1532,16 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
                   : 'Explore 100% IP-safe unbranded 150MP Master Print JPG + 4K UHD + WebP campaign vaults.'}
               </p>
             </div>
-            <Link
-              to="/stock"
+            <a
+              href="/stock"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open 150MP Stock Vault I in a new tab without losing your active Pre-Flight scan"
               className="px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shrink-0 transition-colors"
             >
-              <span>150MP Vaults</span>
+              <span>150MP Vault →</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+            </a>
           </div>
         </div>
 
@@ -1480,7 +1641,9 @@ export default function AdPreflightHeatmapStudio({ isProUnlocked = false, isAdmi
           <span>
             {isProUnlocked
               ? 'White-Label Pro Active — All 4K Diagnostic Boards, Audit PDFs, and 6-Channel ZIPs export clean & unwatermarked.'
-              : 'Interactive Specimen Mode — Exports include Specimen watermark. Unlock Studio Pro / White-Label for clean agency delivery.'}
+              : isSimulatingBuyer
+              ? 'Test Buyer View Active — Clicking 4K Board PNG, Audit PDF, or 6-Channel ZIP opens the Buyer License & Checkout Paywall Modal.'
+              : 'Interactive Preview Mode — Unlock Studio Pro / White-Label to export clean 4K Boards, Audit PDFs, and 6-Channel Campaign ZIPs.'}
           </span>
         </div>
         {!isProUnlocked && (

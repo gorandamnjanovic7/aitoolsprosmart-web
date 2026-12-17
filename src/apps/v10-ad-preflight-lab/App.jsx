@@ -52,10 +52,11 @@ export default function AdPreflightLabApp() {
       products={PRODUCTS}
       entitlement={entitlement}
     >
-      {({ isProUnlocked, isAdmin, openLicenseModal }) => (
+      {({ isProUnlocked, isAdmin, isSimulatingBuyer, openLicenseModal }) => (
         <AdPreflightHeatmapStudio
           isProUnlocked={isProUnlocked}
           isAdmin={isAdmin}
+          isSimulatingBuyer={isSimulatingBuyer}
           openLicenseModal={openLicenseModal}
         />
       )}
