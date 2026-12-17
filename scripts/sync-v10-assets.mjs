@@ -1,18 +1,28 @@
 #!/usr/bin/env node
 /**
- * V10 Auto-Sync Image Asset Engine
- * Harvests ALL verified image assets (STRICTLY IMAGES ONLY — zero /video-ads, .mp4, or .webm)
- * from:
- *  1) Live Firestore stock & mockup collections (`v8_stock_paketi`, `v8_stock2_paketi`, `v8_standard_mockups`)
- *     covering all 20-image & 10-image Cloudinary .webp strips across 50+ bundles.
- *  2) Verified local `public/**` assets (billboards, walls, glass plaques, urban displays,
- *     watches, yachts, jets, culinary, villas, imperial relics, jewelry, SaaS mockups).
+ * V10 Auto-Sync Image Asset Engine (v10.3.0)
+ * Harvests ALL verified clean image assets (STRICTLY IMAGES ONLY — zero /video-ads, .mp4, or .webm,
+ * and ZERO pre-composited showcase ads on mockups) from:
+ *  1) Live Firestore stock & mockup collections:
+ *       - `v8_stock_paketi` (`/stock`)
+ *       - `v8_stock2_paketi` (`/stock-2`)
+ *       - `v8_standard_mockups` (`/standard-mockup` — blank `primeri` ONLY for mockup/device bundles;
+ *         strictly skipping pre-composited `previewUrl` showcase banners)
+ *       - `v10_projects` (`/ui-ux` — explicitly blank mockup templates + clean base photography phases only;
+ *         strictly skipping pre-composited billboard/plaque ads, UI overlays, typography lockups & strips)
+ *       - `v8_products` (`/products` — clean flagship showcase image stills)
+ *       - `enhancer_gallery` (`/enhancer` — curated 10X Enhancer AI art showcase)
+ *  2) Verified local `public/**` assets (MD5 content-deduplicated across mirrored showcase folders,
+ *     including all 129 unique `web/restaurants/images/**`, `unique/`, `factory-1..4`, `raw-1..4`,
+ *     clean blank local billboards/walls/plaques/devices, watches, yachts, jets, culinary, villas,
+ *     imperial relics, jewelry, and SaaS device stages — strictly excluding pre-composited ad mockups).
  *
  * Outputs `src/apps/shared/v10AssetCatalog.json` with 0 missing local paths and 0 duplicates.
  * Safe in offline/sandbox builds: preserves previously synced Firestore items if network is unreachable
  * while always re-verifying every local public/ file on disk.
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +34,7 @@ const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const OUTPUT_PATH = path.join(ROOT_DIR, 'src', 'apps', 'shared', 'v10AssetCatalog.json');
 
 const FIRESTORE_PROJECT = 'ai-tools-pro-smart';
-const FIRESTORE_COLLECTIONS = [
+const FIRESTORE_BUNDLE_COLLECTIONS = [
   { name: 'v8_stock_paketi', stockRoute: '/stock', kind: 'stock1' },
   { name: 'v8_stock2_paketi', stockRoute: '/stock-2', kind: 'stock2' },
   { name: 'v8_standard_mockups', stockRoute: '/standard-mockup', kind: 'mockups' },
@@ -47,13 +57,31 @@ const CATEGORIES = [
   'saasMockups',
 ];
 
+const MOCKUP_SURFACE_CATEGORIES = new Set([
+  'billboards',
+  'walls',
+  'hospitalityWalls',
+  'glassPlaques',
+  'urbanDisplays',
+  'saasMockups',
+]);
+
 const IMAGE_EXT_RE = /\.(webp|jpg|jpeg|png)$/i;
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|avi|mkv)$/i;
+
+function isVideoUrl(url) {
+  if (!url || typeof url !== 'string') return true;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  if (VIDEO_EXT_RE.test(trimmed.replace(/\?.*$/, ''))) return true;
+  if (trimmed.includes('/video/upload/')) return true;
+  return false;
+}
 
 function toFastWebp(url, width = 1200) {
   if (!url || typeof url !== 'string') return '';
   const trimmed = url.trim();
-  if (!trimmed || VIDEO_EXT_RE.test(trimmed)) return '';
+  if (!trimmed || isVideoUrl(trimmed)) return '';
   if (!trimmed.includes('res.cloudinary.com') || !trimmed.includes('/upload/')) return trimmed;
   // Strip any existing transform block directly after /upload/ so we normalize cleanly
   const clean = trimmed.replace(/\/upload\/(?:f_[^/]+|q_[^/]+|w_[^/]+|c_[^/]+)(?:,[^/]+)*\//, '/upload/');
@@ -62,7 +90,7 @@ function toFastWebp(url, width = 1200) {
 
 function canonicalKey(url) {
   if (!url) return '';
-  const s = url.trim();
+  const s = String(url).trim();
   if (s.includes('res.cloudinary.com') && s.includes('/upload/')) {
     return s
       .replace(/\/upload\/(?:f_[^/]+|q_[^/]+|w_[^/]+|c_[^/]+)(?:,[^/]+)*\//, '/upload/')
@@ -90,10 +118,31 @@ function humanizeFilename(fileName) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+async function fetchAllFirestoreDocs(colName) {
+  const docs = [];
+  let pageToken = '';
+  let pages = 0;
+  do {
+    const endpoint = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/${colName}?pageSize=300${
+      pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''
+    }`;
+    const res = await fetch(endpoint, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) {
+      throw new Error(`Firestore HTTP ${res.status} for ${colName}`);
+    }
+    const json = await res.json();
+    docs.push(...(json.documents || []));
+    pageToken = json.nextPageToken || '';
+    pages += 1;
+  } while (pageToken && pages < 20);
+  return docs;
+}
+
 /**
  * Classify a Firestore bundle into one of the 14 canonical V10 categories.
  */
 function classifyFirestoreBundle(colName, docFields) {
+  if (docFields.published?.booleanValue === false) return null;
   const title = docFields.nazivEn?.stringValue || '';
   const cat = docFields.kategorijaEn?.stringValue || '';
   const fmt = docFields.format?.stringValue || '';
@@ -175,15 +224,18 @@ function classifyFirestoreBundle(colName, docFields) {
 function getPerspectivePresetForCategory(category, url) {
   const lower = String(url || '').toLowerCase();
   if (lower.includes('vertikal') || lower.includes('vertical_')) {
-    return {
-      surfaceType: 'tall',
-      corners: [
-        { x: 0.27, y: 0.12 },
-        { x: 0.73, y: 0.14 },
-        { x: 0.73, y: 0.84 },
-        { x: 0.27, y: 0.86 },
-      ],
-    };
+    if (category === 'glassPlaques') {
+      return {
+        surfaceType: 'glass',
+        corners: [
+          { x: 0.30, y: 0.14 },
+          { x: 0.69, y: 0.18 },
+          { x: 0.69, y: 0.68 },
+          { x: 0.30, y: 0.68 },
+        ],
+      };
+    }
+    if (!MOCKUP_SURFACE_CATEGORIES.has(category)) return null;
   }
   switch (category) {
     case 'billboards':
@@ -290,20 +342,143 @@ function getCleanFlatCorners(key) {
   ];
 }
 
+/**
+ * Inspect a single `v10_projects` phase and decide whether it is:
+ *  - A verified CLEAN BLANK MOCKUP TEMPLATE (goes into both `categories` & `cleanStandardMockups`)
+ *  - A verified CLEAN BASE PHOTOGRAPHY ASSET (goes into `categories`)
+ *  - Or a pre-composited showcase ad / UI overlay / typography lockup / storyboard strip -> STRICTLY SKIP (`null`)
+ */
+function classifyV10ProjectPhase(projectCat, projectId, phaseTitle, phaseSubtitle) {
+  const cat = String(projectCat || '').toLowerCase();
+  const titleUp = String(phaseTitle || '').toUpperCase();
+  const subUp = String(phaseSubtitle || '').toUpperCase();
+  const hay = `${titleUp} | ${subUp}`;
+
+  // 1. Explicitly BLANK / RAW mockup templates inside `perfumes` (Executive Glass Plaques / Billboards)
+  if (cat === 'perfumes') {
+    const isExplicitBlank =
+      titleUp.includes('BLANK ') ||
+      titleUp.includes('RAW TEMPLATE') ||
+      titleUp.includes('RAW ARCHITECTURAL MOCKUP') ||
+      subUp.includes('BLANK GLASS DISPLAY') ||
+      subUp.includes('BLANK BLACK GLASS') ||
+      subUp.includes('16:9 BLANK DISPLAY TEMPLATE');
+
+    if (isExplicitBlank) {
+      if (titleUp.includes('BILLBOARD')) {
+        return {
+          kind: 'cleanBlankMockup',
+          category: 'billboards',
+          cleanBucket: { key: 'billboards', label: 'BILLBOARD MOCKUPS', surfaceType: 'billboard' },
+        };
+      }
+      if (titleUp.includes('ILLUMINATED SCREEN') && subUp.includes('CORPORATE INTERIOR')) {
+        return {
+          kind: 'cleanBlankMockup',
+          category: 'walls',
+          cleanBucket: { key: 'walls', label: 'WALL MOCKUPS', surfaceType: 'wall' },
+        };
+      }
+      return {
+        kind: 'cleanBlankMockup',
+        category: 'glassPlaques',
+        cleanBucket: { key: 'glassPlaques', label: 'GLASS PLAQUES', surfaceType: 'glass' },
+      };
+    }
+
+    // Clean standalone architectural/nature renders inside `perfumes` (strictly skip ads/displays/mockups)
+    if (
+      (titleUp.includes('TRANSPARENT CIRCULAR VILLA') ||
+        titleUp.includes('OCEAN SUNSET VISUALIZATION') ||
+        titleUp.includes('MODERN CURVED GLASS VILLA EXTERIO') ||
+        titleUp.includes('LAVENDER SUNSET VISUALIZATION')) &&
+      !hay.includes('MOCKUP') &&
+      !hay.includes('DISPLAY') &&
+      !hay.includes('BILLBOARD')
+    ) {
+      return { kind: 'cleanStock', category: 'architecture' };
+    }
+    if (titleUp.includes('MIDNIGHT RAIN CONDENSATION GLASS')) {
+      return { kind: 'cleanStock', category: 'nature' };
+    }
+    return null;
+  }
+
+  // 2. Clean culinary base photography inside `food_ui` (strictly skip UI overlays, lockups, typography, menus, mockups)
+  if (cat === 'food_ui') {
+    const blockedRe =
+      /\b(UI|LOCKUP|TYPOGRAPHY|MENU|CHECKOUT|INTERFACE|TERMINAL|MOCKUP|PANEL|INSIGNIA|LOGO|LOGOTYPE|WIREFRAME|CERTIFICATION|BADGE|OVERLAY|RECEIPT|STREAMING|BROADCAST|COMPONENT|BRAND MARK|HEADER|DATA MESH|BRANDING ASSET|IDENTITY ASSET|PHYGITAL|HARDWARE|TANGIBLE)\b/;
+    if (blockedRe.test(titleUp)) return null;
+
+    const cleanCulinaryRe =
+      /\b(BASE ASSET|PLATING ASSET|SEAFOOD PLATING|FINE DINING PLATING|SLICED PAN-ROASTED|ORGANIC TEXTURING|RUSTIC LUXURY GASTRONOMY|MACRO TEXTURE PROTOCOL|SIGNATURE DISH PRESENTATION|PREMIUM BRUNCH ASSETS|AMBIENT WINE CELLAR|AMBIENT WOOD & CANDLELIGHT|LOBSTER CAVIAR CANVAS|SMOKED SHORT RIB CANVAS|PRIME BEEF CANVAS|CINEMATIC MAGURO CANVAS|CRIMSON GASTRONOMY SLATE|AKAMI PRESENTATION CANVAS)\b/;
+    if (cleanCulinaryRe.test(titleUp)) {
+      // Double-check subtitle doesn't describe overlaid typography/UI
+      if (/\b(PAIRED WITH|GLOWING TYPOGRAPHY|ILLUMINATED EDITORIAL TYPOGRAPHY|CALLIGRAPHY BRAND INTEGRATION|PRINT TYPOGRAPHY OVERLAYS)\b/.test(subUp)) {
+        return null;
+      }
+      return { kind: 'cleanStock', category: 'culinary' };
+    }
+    return null;
+  }
+
+  // 3. Clean luxury leather/silk/boutique base assets inside `women_bags` (strictly skip UI/typography/monograms/emblems/mockups)
+  if (cat === 'women_bags') {
+    const blockedRe =
+      /\b(UI|LOCKUP|TYPOGRAPHY|MONOGRAM|INSIGNIA|EMBLEM|LOGO|LOGOTYPE|OVERLAY|COMPOSITE|PLAQUE|PANEL|PALETTE|SPOTLIGHT|TAG|BOARD|SIGNATURE|WIREFRAME|COMMERCE)\b/;
+    if (blockedRe.test(titleUp)) return null;
+
+    const cleanFashionRe =
+      /\b(BASE LAYER|PROFILE BASE|PURE SILK BOUTIQUE CANVAS|BOUTIQUE LEATHER CANVAS|AMBER LEATHER CANVAS|FABRIC SWATCH)\b/;
+    if (cleanFashionRe.test(titleUp)) {
+      return { kind: 'cleanStock', category: 'creativeAndSurreal' };
+    }
+    return null;
+  }
+
+  // 4. Clean single-frame cinematic scenes inside `storytelling` (skip multi-panel master strips, storyboards, banners, mockup suites, branded text slides)
+  if (cat === 'storytelling') {
+    if (
+      hay.includes('MASTER STRIP') ||
+      hay.includes('STORYBOARD') ||
+      hay.includes('COMPLETE STORYTELLING BANNER') ||
+      hay.includes('VERTICALLY ALIGNED') ||
+      hay.includes('MOCKUP SUITE') ||
+      hay.includes('PRECISION NAVIGATION SINCE') ||
+      hay.includes('EST. 1824') ||
+      hay.includes('SIGNATURE HERO DISPLAY')
+    ) {
+      return null;
+    }
+    if (projectId.includes('parisian-caf')) {
+      return { kind: 'cleanStock', category: 'culinary' };
+    }
+    if (titleUp.includes('VILLA') || titleUp.includes('ATRIUM') || titleUp.includes('SUITE WELCOME')) {
+      return { kind: 'cleanStock', category: 'architecture' };
+    }
+    if (titleUp.includes('COASTAL DRIVE') || titleUp.includes('SUNSET ODYSSEY')) {
+      return { kind: 'cleanStock', category: 'automotive' };
+    }
+    return { kind: 'cleanStock', category: 'cinemaAndRelics' };
+  }
+
+  // 5. Esmerald project clean interior
+  if (projectId === 'esmerald-project' && titleUp.includes('MINIMALIST INTERIOR')) {
+    return { kind: 'cleanStock', category: 'architecture' };
+  }
+
+  return null;
+}
+
 async function fetchFirestoreItems() {
   const byCategory = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
   const cleanStandard = { billboards: [], walls: [], glassPlaques: [] };
   const bundlesMeta = [];
   let fetchedAny = false;
 
-  for (const col of FIRESTORE_COLLECTIONS) {
-    const endpoint = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/${col.name}?pageSize=200`;
-    const res = await fetch(endpoint, { signal: AbortSignal.timeout(15000) });
-    if (!res.ok) {
-      throw new Error(`Firestore HTTP ${res.status} for ${col.name}`);
-    }
-    const json = await res.json();
-    const docs = json.documents || [];
+  // 1. Primary B2B Vault collections: v8_stock_paketi, v8_stock2_paketi, v8_standard_mockups
+  for (const col of FIRESTORE_BUNDLE_COLLECTIONS) {
+    const docs = await fetchAllFirestoreDocs(col.name);
     fetchedAny = true;
 
     for (const doc of docs) {
@@ -318,25 +493,25 @@ async function fetchFirestoreItems() {
       const bundlePrice = (f.cena?.stringValue || (f.price?.doubleValue != null ? String(f.price.doubleValue) : '') || '').trim();
       const cover = f.previewUrl?.stringValue || '';
       const coverImage = f.coverImage?.stringValue || '';
+      const coverKeys = new Set([canonicalKey(cover), canonicalKey(coverImage)].filter(Boolean));
       const primeri = (f.primeri?.arrayValue?.values || [])
         .map((v) => v.stringValue)
-        .filter((u) => typeof u === 'string' && u.trim() && !VIDEO_EXT_RE.test(u));
-
-      const rawUrls = [];
-      if (cover && !VIDEO_EXT_RE.test(cover)) rawUrls.push(cover);
-      for (const u of primeri) rawUrls.push(u);
+        .filter((u) => typeof u === 'string' && u.trim() && !isVideoUrl(u));
 
       const cleanTitle = bundleTitle.replace(/^150MP\s+/i, '').replace(/^V10\s+/i, '').trim() || bundleTitle;
-      const bundleLabel = bundleVolume && !cleanTitle.toUpperCase().includes(bundleVolume.toUpperCase())
-        ? `${cleanTitle} · ${bundleVolume}`
-        : cleanTitle;
+      const bundleLabel =
+        bundleVolume && !cleanTitle.toUpperCase().includes(bundleVolume.toUpperCase())
+          ? `${cleanTitle} · ${bundleVolume}`
+          : cleanTitle;
 
-      // Harvest ONLY clean blank `primeri` thumbnails (NEVER pre-composited `previewUrl` hero banners)
-      // for Studio #5 (`/apps/mockup-composer`) across Billboards, Walls & Glass Plaques.
+      // STRICT RULE: For mockup & device bundles in `v8_standard_mockups`, NEVER pull `previewUrl` / `coverImage`
+      // (those hero covers contain pre-composited demo showcase ads!). Only pull clean blank `primeri` thumbnails.
+      const isMockupBundle = col.name === 'v8_standard_mockups' && MOCKUP_SURFACE_CATEGORIES.has(targetCat);
+
+      // Harvest clean blank `primeri` thumbnails for Studio #5 (`/apps/mockup-composer`)
       if (col.name === 'v8_standard_mockups') {
         const cleanBucket = classifyCleanStandardMockup(f);
         if (cleanBucket && primeri.length > 0) {
-          const coverKeys = new Set([canonicalKey(cover), canonicalKey(coverImage)].filter(Boolean));
           let thumbIdx = 0;
           for (const rawUrl of primeri) {
             if (coverKeys.has(canonicalKey(rawUrl))) continue;
@@ -367,16 +542,25 @@ async function fetchFirestoreItems() {
         }
       }
 
+      const rawUrls = [];
+      if (!isMockupBundle && cover && !isVideoUrl(cover)) {
+        rawUrls.push({ url: cover, isHero: true });
+      }
+      for (const u of primeri) {
+        if (isMockupBundle && coverKeys.has(canonicalKey(u))) continue;
+        rawUrls.push({ url: u, isHero: false });
+      }
+
       let sceneIndex = 0;
-      for (const rawUrl of rawUrls) {
-        const src = toFastWebp(rawUrl, 1200);
-        const thumb = toFastWebp(rawUrl, 480);
+      for (const entry of rawUrls) {
+        const src = toFastWebp(entry.url, isMockupBundle ? 1600 : 1200);
+        const thumb = toFastWebp(entry.url, 480);
         if (!src) continue;
         sceneIndex += 1;
         const persp = getPerspectivePresetForCategory(targetCat, src);
         byCategory[targetCat].push({
           id: slugId(targetCat.slice(0, 4), `${docId}-${sceneIndex}`, sceneIndex),
-          label: sceneIndex === 1 ? `${cleanTitle} — Hero` : `${cleanTitle} #${String(sceneIndex).padStart(2, '0')}`,
+          label: entry.isHero ? `${cleanTitle} — Hero` : `${cleanTitle} #${String(sceneIndex).padStart(2, '0')}`,
           bundle: bundleLabel,
           bundleCategory,
           category: targetCat,
@@ -386,7 +570,8 @@ async function fetchFirestoreItems() {
           collection: col.name,
           stockRoute: col.stockRoute,
           isStockVault: true,
-          isCoverHero: sceneIndex === 1,
+          ...(isMockupBundle ? { isCleanBlank: true } : {}),
+          isCoverHero: entry.isHero,
           ...(persp ? { surfaceType: persp.surfaceType, corners: persp.corners } : {}),
         });
       }
@@ -402,6 +587,180 @@ async function fetchFirestoreItems() {
       });
     }
   }
+
+  // 2. Live `/ui-ux` Vault (`v10_projects`) — ONLY explicitly blank mockup templates & clean base photography layers
+  const uiuxDocs = await fetchAllFirestoreDocs('v10_projects');
+  let uiuxCleanCount = 0;
+  let uiuxBlankCount = 0;
+  for (const doc of uiuxDocs) {
+    const f = doc.fields || {};
+    const docId = doc.name.split('/').pop();
+    const projCat = f.category?.stringValue || '';
+    const projTitle = (f.title?.stringValue || docId).trim();
+    const phases = f.phases?.arrayValue?.values || [];
+
+    let addedFromProject = 0;
+    for (const [idx, p] of phases.entries()) {
+      const pf = p.mapValue?.fields || {};
+      const phaseTitle = (pf.title?.stringValue || '').trim();
+      const phaseSub = (pf.subtitle?.stringValue || '').trim();
+      const rawUrl = (pf.imageUrl?.stringValue || '').trim();
+      if (!rawUrl || isVideoUrl(rawUrl)) continue;
+
+      const decision = classifyV10ProjectPhase(projCat, docId, phaseTitle, phaseSub);
+      if (!decision) continue;
+
+      const isBlank = decision.kind === 'cleanBlankMockup';
+      const src = toFastWebp(rawUrl, isBlank ? 1600 : 1200);
+      const thumb = toFastWebp(rawUrl, 480);
+      if (!src) continue;
+
+      addedFromProject += 1;
+      uiuxCleanCount += 1;
+
+      const persp = getPerspectivePresetForCategory(decision.category, src);
+      byCategory[decision.category].push({
+        id: slugId(`uiux-${decision.category.slice(0, 4)}`, `${docId}-p${idx + 1}`, idx + 1),
+        label: phaseTitle || `${projTitle} #${String(idx + 1).padStart(2, '0')}`,
+        bundle: `V10 UI/UX Vault · ${projTitle}`,
+        bundleCategory: projCat || 'ui_ux',
+        category: decision.category,
+        src,
+        thumb,
+        source: 'firestore',
+        collection: 'v10_projects',
+        stockRoute: '/ui-ux',
+        isStockVault: true,
+        ...(isBlank ? { isCleanBlank: true } : {}),
+        ...(persp ? { surfaceType: persp.surfaceType, corners: persp.corners } : {}),
+      });
+
+      if (isBlank && decision.cleanBucket) {
+        uiuxBlankCount += 1;
+        cleanStandard[decision.cleanBucket.key].push({
+          id: slugId(`clean-uiux-${decision.cleanBucket.key.slice(0, 4)}`, `${docId}-p${idx + 1}`, idx + 1),
+          label: phaseTitle || `${projTitle} Blank Mockup`,
+          bundle: `V10 UI/UX Blank Templates · ${projTitle}`,
+          bundleId: docId,
+          bundleCategory: 'V10 Executive Glass Plaques & Billboards',
+          category: decision.cleanBucket.label,
+          categoryKey: decision.cleanBucket.key,
+          surfaceType: decision.cleanBucket.surfaceType,
+          src,
+          thumb,
+          source: 'firestore',
+          collection: 'v10_projects',
+          stockRoute: '/ui-ux',
+          isCleanBlank: true,
+          isStockVault: true,
+          corners: getCleanFlatCorners(decision.cleanBucket.key),
+        });
+      }
+    }
+
+    if (addedFromProject > 0) {
+      bundlesMeta.push({
+        id: `v10_projects_${docId}`,
+        title: projTitle,
+        volume: 'UI/UX VAULT',
+        category: projCat || 'ui_ux',
+        collection: 'v10_projects',
+        stockRoute: '/ui-ux',
+        count: addedFromProject,
+      });
+    }
+  }
+  console.log(`   ✓ Live v10_projects (/ui-ux) harvested: ${uiuxCleanCount} clean assets (${uiuxBlankCount} verified blank mockup templates; all pre-composited ads & UI overlays skipped)`);
+
+  // 3. Live `v8_products` flagship galleries (stills only — strictly skipping /video/ entries)
+  const productDocs = await fetchAllFirestoreDocs('v8_products');
+  const PRODUCT_META = {
+    '101': { title: 'Visionary Factory V8 Protocol', category: 'creativeAndSurreal' },
+    '102': { title: 'NanoBanana Pro Lens Engine', category: 'cinemaAndRelics' },
+    '103': { title: 'Cinematic Prompt Mastermind', category: 'cinemaAndRelics' },
+  };
+  let productImgCount = 0;
+  for (const doc of productDocs) {
+    const docId = doc.name.split('/').pop();
+    const f = doc.fields || {};
+    const meta = PRODUCT_META[docId] || { title: f.name?.stringValue || `V10 Product #${docId}`, category: 'creativeAndSurreal' };
+    const media = f.media?.arrayValue?.values || [];
+    let idx = 0;
+    for (const m of media) {
+      const mf = m.mapValue?.fields || {};
+      const type = (mf.type?.stringValue || '').toLowerCase();
+      const rawUrl = (mf.url?.stringValue || '').trim();
+      if (type === 'video' || !rawUrl || isVideoUrl(rawUrl)) continue;
+      const src = toFastWebp(rawUrl, 1200);
+      const thumb = toFastWebp(rawUrl, 480);
+      if (!src) continue;
+      idx += 1;
+      productImgCount += 1;
+      byCategory[meta.category].push({
+        id: slugId('prod', `${docId}-${idx}`, idx),
+        label: `${meta.title} #${String(idx).padStart(2, '0')}`,
+        bundle: meta.title,
+        bundleCategory: 'V10 Flagship Showcase',
+        category: meta.category,
+        src,
+        thumb,
+        source: 'firestore',
+        collection: 'v8_products',
+        stockRoute: `/product/${docId}`,
+        isStockVault: true,
+      });
+    }
+    if (idx > 0) {
+      bundlesMeta.push({
+        id: `v8_products_${docId}`,
+        title: meta.title,
+        volume: 'SHOWCASE',
+        category: meta.category,
+        collection: 'v8_products',
+        stockRoute: `/product/${docId}`,
+        count: idx,
+      });
+    }
+  }
+  console.log(`   ✓ Live v8_products showcase stills harvested: ${productImgCount} clean images`);
+
+  // 4. Live `enhancer_gallery` curated 10X Enhancer AI art showcase
+  const enhDocs = await fetchAllFirestoreDocs('enhancer_gallery');
+  let enhImgCount = 0;
+  for (const doc of enhDocs) {
+    const docId = doc.name.split('/').pop();
+    const rawUrl = (doc.fields?.url?.stringValue || '').trim();
+    if (!rawUrl || isVideoUrl(rawUrl)) continue;
+    const src = toFastWebp(rawUrl, 1200);
+    const thumb = toFastWebp(rawUrl, 480);
+    if (!src) continue;
+    enhImgCount += 1;
+    byCategory.creativeAndSurreal.push({
+      id: slugId('enh', docId, enhImgCount),
+      label: `10X Enhancer Masterpiece #${String(enhImgCount).padStart(3, '0')}`,
+      bundle: 'V10 10X Enhancer Showcase Vault',
+      bundleCategory: '10X Prompt Enhancer',
+      category: 'creativeAndSurreal',
+      src,
+      thumb,
+      source: 'firestore',
+      collection: 'enhancer_gallery',
+      stockRoute: '/enhancer',
+      isStockVault: true,
+    });
+  }
+  if (enhImgCount > 0) {
+    bundlesMeta.push({
+      id: 'enhancer_gallery_vault',
+      title: 'V10 10X Enhancer Showcase Vault',
+      volume: 'CURATED',
+      category: 'creativeAndSurreal',
+      collection: 'enhancer_gallery',
+      stockRoute: '/enhancer',
+      count: enhImgCount,
+    });
+  }
+  console.log(`   ✓ Live enhancer_gallery showcase stills harvested: ${enhImgCount} clean images`);
 
   return { fetchedAny, byCategory, cleanStandard, bundlesMeta };
 }
@@ -421,62 +780,122 @@ function listFilesRecursive(dir) {
   return out;
 }
 
+/**
+ * Visually audited local `public/` root assets.
+ * STRICTLY EXCLUDES all pre-composited showcase ad mockups (bil_1..3, bilbord_1, mocup_1..3_bilbord,
+ * glass_1..3, pague, promo-mockup, wall_1..3, wall1_2, mocup_11..33, vertical_3, orange, 1..5.webp,
+ * premium_1..3.webp, esmerald_final.jpg, UI backgrounds & ratio grids).
+ */
 const ROOT_LOCAL_MAP = {
-  // Architectural Billboards
-  'bilboard.webp': { cat: 'billboards', label: 'Urban Highway Billboard', bundle: 'V10 Local Billboards' },
-  'bilbord_1.webp': { cat: 'billboards', label: 'Metropolitan Flagship OOH', bundle: 'V10 Local Billboards' },
-  'bil_1.webp': { cat: 'billboards', label: 'Boulevard Skyline Board I', bundle: 'V10 Local Billboards' },
-  'bil_2.webp': { cat: 'billboards', label: 'Downtown Expressway Board II', bundle: 'V10 Local Billboards' },
-  'bil_3.webp': { cat: 'billboards', label: 'Night District Illuminated OOH', bundle: 'V10 Local Billboards' },
-  'mocup_1_bilbord.webp': { cat: 'billboards', label: 'Panoramic Plaza Billboard I', bundle: 'V10 Local Billboards' },
-  'mocup_2_bilbord.webp': { cat: 'billboards', label: 'Architectural Overpass Board II', bundle: 'V10 Local Billboards' },
-  'mocup_3_bilbord.webp': { cat: 'billboards', label: 'Curved Corner Tower Board III', bundle: 'V10 Local Billboards' },
+  // Verified 100% Clean Blank Architectural Surfaces (also promoted to cleanStandardMockups for Studio #5)
+  'bilboard.webp': {
+    cat: 'billboards',
+    label: 'Luxury Hotel Entrance Billboard',
+    bundle: 'V10 Clean Blank Billboards',
+    stockRoute: '/standard-mockup',
+    cleanBlankBucket: {
+      key: 'billboards',
+      label: 'BILLBOARD MOCKUPS',
+      surfaceType: 'billboard',
+      corners: [
+        { x: 0.2, y: 0.26 },
+        { x: 0.49, y: 0.31 },
+        { x: 0.49, y: 0.63 },
+        { x: 0.2, y: 0.64 },
+      ],
+    },
+  },
+  'wall.webp': {
+    cat: 'walls',
+    label: 'Luxury Wine Cellar Feature Wall',
+    bundle: 'V10 Clean Blank Architectural Walls',
+    stockRoute: '/standard-mockup',
+    cleanBlankBucket: {
+      key: 'walls',
+      label: 'WALL MOCKUPS',
+      surfaceType: 'wall',
+      corners: [
+        { x: 0.308, y: 0.305 },
+        { x: 0.692, y: 0.305 },
+        { x: 0.692, y: 0.665 },
+        { x: 0.308, y: 0.665 },
+      ],
+    },
+  },
+  'vertical_4.webp': {
+    cat: 'glassPlaques',
+    label: 'Executive Crystal Plaque on Black Marble Cradle',
+    bundle: 'V10 Clean Blank Glass Plaques',
+    stockRoute: '/standard-mockup',
+    cleanBlankBucket: {
+      key: 'glassPlaques',
+      label: 'GLASS PLAQUES',
+      surfaceType: 'glass',
+      corners: [
+        { x: 0.305, y: 0.145 },
+        { x: 0.69, y: 0.175 },
+        { x: 0.69, y: 0.675 },
+        { x: 0.305, y: 0.675 },
+      ],
+    },
+  },
 
-  // Executive Glass Plaques
-  'glass_1.webp': { cat: 'glassPlaques', label: '3D Glass Executive Plaque I', bundle: 'V10 Local Glass Plaques' },
-  'glass_2.png': { cat: 'glassPlaques', label: 'Smoked Crystal Award Slab II', bundle: 'V10 Local Glass Plaques' },
-  'glass_3.webp': { cat: 'glassPlaques', label: 'Beveled Obsidian Glass III', bundle: 'V10 Local Glass Plaques' },
-  'pague.webp': { cat: 'glassPlaques', label: 'Architectural Lobby Plaque', bundle: 'V10 Local Glass Plaques' },
-  'promo-mockup.webp': { cat: 'glassPlaques', label: 'Executive Showcase Glass Stand', bundle: 'V10 Local Glass Plaques' },
+  // Verified 100% Clean Blank Multi-Device & Ultrawide Monitor Mockups (zero screen artwork)
+  '6.jpeg': { cat: 'saasMockups', label: 'Clean Blank iPad & iPhone Studio Desk', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  '12.jpeg': { cat: 'saasMockups', label: 'Clean Blank MacBook Pro & iPhone Dark Studio', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  '14.jpeg': { cat: 'saasMockups', label: 'Clean Blank Triple-Screen Executive Desk', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  '16.png': { cat: 'saasMockups', label: 'Clean Blank MacBook & iPhone Walnut Dock', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'mocup_1.webp': { cat: 'saasMockups', label: 'Clean Blank Triple-Device Dark Oak Desk', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'mocup_2.webp': { cat: 'saasMockups', label: 'Clean Blank Leather Desk MacBook & iPad', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'mocup_3.webp': { cat: 'saasMockups', label: 'Clean Blank Obsidian Glass Multi-Device Stage', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'red_2_mocup_1.jpeg': { cat: 'saasMockups', label: 'Clean Blank Pitch-Black Reflective Trio', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'red_3_mocup_1.jpeg': { cat: 'saasMockups', label: 'Clean Blank Daylight Executive Workspace Trio', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'red_3_mocup_2.jpeg': { cat: 'saasMockups', label: 'Clean Blank Nero Marquina Marble Device Stage', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'red_4_mocup_2.jpeg': { cat: 'saasMockups', label: 'Clean Blank Concrete Plinth Loft Device Stage', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'red5_mocup_1.webp': { cat: 'saasMockups', label: 'Clean Blank Warm Walnut MacBook & Tablet', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'red5_mocup_2.webp': { cat: 'saasMockups', label: 'Clean Blank Curved Ultrawide Executive Monitor', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
 
-  // Luxury Walls & Galleries
-  'wall_1.webp': { cat: 'walls', label: 'Executive Marble Wall I', bundle: 'V10 Local Architectural Walls' },
-  'wall.webp': { cat: 'walls', label: 'Architectural Gallery Wall', bundle: 'V10 Local Architectural Walls' },
-  'wall1_2.webp': { cat: 'walls', label: 'Atrium Monolith Wall II', bundle: 'V10 Local Architectural Walls' },
-  'wall_2.webp': { cat: 'walls', label: 'Minimalist Concrete Facade', bundle: 'V10 Local Architectural Walls' },
-  'wall_3.webp': { cat: 'walls', label: 'Flagship Boutique Wall III', bundle: 'V10 Local Architectural Walls' },
-  'mocup_1.webp': { cat: 'walls', label: 'Studio Interior Frame I', bundle: 'V10 Local Architectural Walls' },
-  'mocup_2.webp': { cat: 'walls', label: 'Studio Interior Frame II', bundle: 'V10 Local Architectural Walls' },
-  'mocup_3.webp': { cat: 'walls', label: 'Studio Interior Frame III', bundle: 'V10 Local Architectural Walls' },
-  'mocup_11.webp': { cat: 'walls', label: 'Gallery Hallway Signage I', bundle: 'V10 Local Architectural Walls' },
-  'mocup_22.webp': { cat: 'walls', label: 'Gallery Hallway Signage II', bundle: 'V10 Local Architectural Walls' },
-  'mocup_33.webp': { cat: 'walls', label: 'Gallery Hallway Signage III', bundle: 'V10 Local Architectural Walls' },
-
-  // Urban & Digital Displays
-  'red5_mocup_1.webp': { cat: 'urbanDisplays', label: 'Editorial Urban Display I', bundle: 'V10 Local Urban Displays' },
-  'red5_mocup_2.webp': { cat: 'urbanDisplays', label: 'Editorial Urban Display II', bundle: 'V10 Local Urban Displays' },
-  'red_2_mocup_1.jpeg': { cat: 'urbanDisplays', label: 'City Lightbox Signage I', bundle: 'V10 Local Urban Displays' },
-  'red_3_mocup_1.jpeg': { cat: 'urbanDisplays', label: 'Luxury Retail Kiosk I', bundle: 'V10 Local Urban Displays' },
-  'red_3_mocup_2.jpeg': { cat: 'urbanDisplays', label: 'Luxury Retail Kiosk II', bundle: 'V10 Local Urban Displays' },
-  'red_4_mocup_2.jpeg': { cat: 'urbanDisplays', label: 'High-Street LED Display', bundle: 'V10 Local Urban Displays' },
-  'vertikal_1.webp': { cat: 'urbanDisplays', label: 'Vertical Street Totem I', bundle: 'V10 Local Urban Displays' },
-  'vertical_2.webp': { cat: 'urbanDisplays', label: 'Vertical Mall Monolith II', bundle: 'V10 Local Urban Displays' },
-  'vertical_3.webp': { cat: 'urbanDisplays', label: 'Vertical Airport Totem III', bundle: 'V10 Local Urban Displays' },
-  'vertical_4.webp': { cat: 'urbanDisplays', label: 'Vertical Luxury Display IV', bundle: 'V10 Local Urban Displays' },
-
-  // Culinary
-  'orange.webp': { cat: 'culinary', label: 'Blood Orange Culinary Study', bundle: 'V10 Local Culinary' },
+  // Verified 100% Clean Standalone Luxury Stock Visuals
+  'vertikal_1.webp': { cat: 'watches', label: 'Swiss Tourbillon Calibre Macro', bundle: 'V10 Local Horology Archive', stockRoute: '/stock' },
+  'vertical_2.webp': { cat: 'creativeAndSurreal', label: 'Diamond Tennis Bracelet on Black Marble', bundle: 'V10 Local High Jewelry', stockRoute: '/stock' },
+  '6.webp': { cat: 'automotive', label: 'Coastal Matte-Carbon Hypercar & Drone Pursuit', bundle: 'V10 Local Automotive & Luxury', stockRoute: '/stock' },
+  '7.webp': { cat: 'automotive', label: 'Studio Hypercar Tail-Light Optical Macro', bundle: 'V10 Local Automotive & Luxury', stockRoute: '/stock' },
+  '37_webp.webp': { cat: 'creativeAndSurreal', label: 'Dewdrop Metropolis Surreal Macro', bundle: 'V10 Local Editorial Concepts', stockRoute: '/stock-2' },
+  'Sunlit Colonnade and Stone Statues Above a Rainwashed Plaza_webp.webp': {
+    cat: 'architecture',
+    label: 'Sunlit Neoclassical Colonnade & Rainwashed Plaza',
+    bundle: 'V10 Local Estates & Architecture',
+    stockRoute: '/stock-2',
+  },
+  'factory-1.webp': { cat: 'creativeAndSurreal', label: 'Molten Obsidian Strata Macro', bundle: 'V10 Prompt Factory Archive', stockRoute: '/prompt-factory' },
+  'factory-2.webp': { cat: 'nature', label: 'Crystal Refraction Sunset Sphere', bundle: 'V10 Prompt Factory Archive', stockRoute: '/prompt-factory' },
+  'factory-3.webp': { cat: 'nature', label: 'Frozen Sapphire Water Crown Splash', bundle: 'V10 Prompt Factory Archive', stockRoute: '/prompt-factory' },
+  'factory-4.webp': { cat: 'cinemaAndRelics', label: 'Vintage Luxury Sleeper Train Corridor', bundle: 'V10 Prompt Factory Archive', stockRoute: '/prompt-factory' },
+  'raw-1.webp': { cat: 'cinemaAndRelics', label: 'Ancient Temple Levitating Turbine Relic', bundle: 'V10 Raw Reality Archive', stockRoute: '/raw-reality' },
+  'raw-2.webp': { cat: 'cinemaAndRelics', label: 'Glowing Runic Obsidian Stone Tablet', bundle: 'V10 Raw Reality Archive', stockRoute: '/raw-reality' },
+  'raw-3.webp': { cat: 'cinemaAndRelics', label: 'Forged Damascus Glowing Temple Blade', bundle: 'V10 Raw Reality Archive', stockRoute: '/raw-reality' },
+  'raw-4.webp': { cat: 'cinemaAndRelics', label: 'Crystalline Gold Obelisk Vault', bundle: 'V10 Raw Reality Archive', stockRoute: '/raw-reality' },
 };
 
 function harvestLocalPublicAssets() {
   const byCategory = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
+  const localCleanStandard = { billboards: [], walls: [], glassPlaques: [] };
   const allFiles = listFilesRecursive(PUBLIC_DIR);
 
-  // Natural sort for predictable numbering (1, 2, ..., 10)
-  allFiles.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  // Order canonical folders before mirrored `web/...` copies so MD5 dedup always retains the canonical path
+  allFiles.sort((a, b) => {
+    const relA = path.relative(PUBLIC_DIR, a).replace(/\\/g, '/');
+    const relB = path.relative(PUBLIC_DIR, b).replace(/\\/g, '/');
+    const prioA = relA.startsWith('web/') ? 2 : relA.includes('/') ? 1 : 0;
+    const prioB = relB.startsWith('web/') ? 2 : relB.includes('/') ? 1 : 0;
+    if (prioA !== prioB) return prioA - prioB;
+    return relA.localeCompare(relB, undefined, { numeric: true, sensitivity: 'base' });
+  });
 
+  const seenContentHashes = new Set();
   let localVerified = 0;
   let localSkipped = 0;
+  let localBinaryDupsSkipped = 0;
 
   for (const absPath of allFiles) {
     const rel = path.relative(PUBLIC_DIR, absPath).replace(/\\/g, '/');
@@ -484,7 +903,10 @@ function harvestLocalPublicAssets() {
 
     // Strictly images only; skip videos, frames dumps, copy duplicates like "(1)", and OG/UI chrome
     if (!IMAGE_EXT_RE.test(fileName)) continue;
-    if (/\(\d+\)\.[^.]+$/.test(fileName)) { localSkipped += 1; continue; }
+    if (/\(\d+\)\.[^.]+$/.test(fileName)) {
+      localSkipped += 1;
+      continue;
+    }
     if (rel.includes('/frames/') || rel.startsWith('videos/') || rel.startsWith('v8_video') || rel.startsWith('og/')) {
       localSkipped += 1;
       continue;
@@ -501,19 +923,25 @@ function harvestLocalPublicAssets() {
     let label = humanizeFilename(fileName);
     let bundle = 'V10 Studio Archive';
     let stockRoute = '/stock';
+    let isCleanBlank = false;
+    let cleanBlankBucket = null;
 
     if (!rel.includes('/')) {
       if (ROOT_LOCAL_MAP[fileName]) {
-        targetCat = ROOT_LOCAL_MAP[fileName].cat;
-        label = ROOT_LOCAL_MAP[fileName].label;
-        bundle = ROOT_LOCAL_MAP[fileName].bundle;
-        stockRoute = ['billboards', 'walls', 'glassPlaques', 'urbanDisplays'].includes(targetCat) ? '/standard-mockup' : '/stock';
+        const cfg = ROOT_LOCAL_MAP[fileName];
+        targetCat = cfg.cat;
+        label = cfg.label;
+        bundle = cfg.bundle;
+        stockRoute = cfg.stockRoute || '/stock';
+        isCleanBlank = Boolean(cfg.isCleanBlank || cfg.cleanBlankBucket);
+        cleanBlankBucket = cfg.cleanBlankBucket || null;
       } else if (fileName.startsWith('magnific_')) {
         targetCat = 'saasMockups';
         const idx = byCategory.saasMockups.length + 1;
         label = `SaaS Multi-Device Stage #${String(idx).padStart(2, '0')}`;
         bundle = 'V10 Local SaaS Stages';
         stockRoute = '/saas-protocol';
+        isCleanBlank = true;
       } else {
         localSkipped += 1;
         continue;
@@ -538,11 +966,21 @@ function harvestLocalPublicAssets() {
       const idx = byCategory.nature.length + 1;
       label = `Oceanic Horizon Study #${String(idx).padStart(2, '0')}`;
       bundle = 'V10 Local Oceanic Nature';
-    } else if (rel.startsWith('v8_hrana/') || rel.startsWith('ice-fruit/') || rel === 'web/restaurants/preview.webp' || rel.startsWith('web/restaurants/thumbs/')) {
+    } else if (
+      rel.startsWith('v8_hrana/') ||
+      rel.startsWith('ice-fruit/') ||
+      rel === 'web/restaurants/preview.webp' ||
+      rel.startsWith('web/restaurants/thumbs/') ||
+      rel.startsWith('web/restaurants/images/')
+    ) {
       targetCat = 'culinary';
       const idx = byCategory.culinary.length + 1;
-      label = rel.startsWith('web/restaurants/')
-        ? (rel.includes('preview') ? 'Sunlit Luxury Restaurants 10-in-1 Hub' : `60FPS Luxury Restaurant Portal #${String(idx).padStart(2, '0')}`)
+      label = rel.startsWith('web/restaurants/images/')
+        ? `Michelin Culinary Showcase #${String(idx).padStart(3, '0')}`
+        : rel.startsWith('web/restaurants/')
+        ? rel.includes('preview')
+          ? 'Sunlit Luxury Restaurants 10-in-1 Hub'
+          : `60FPS Luxury Restaurant Portal #${String(idx).padStart(2, '0')}`
         : rel.startsWith('ice-fruit/')
         ? `Botanical Ice & Citrus #${String(idx).padStart(2, '0')}`
         : `Michelin Plating Study #${String(idx).padStart(2, '0')}`;
@@ -551,6 +989,7 @@ function harvestLocalPublicAssets() {
         : rel.startsWith('ice-fruit/')
         ? 'V10 Beverage & Citrus'
         : 'V10 Local Michelin Gastronomy';
+      stockRoute = rel.startsWith('web/restaurants/') ? '/luxury-showcases' : '/stock';
     } else if (rel.startsWith('vile/') || rel.startsWith('web/villas/')) {
       targetCat = 'architecture';
       const idx = byCategory.architecture.length + 1;
@@ -577,13 +1016,47 @@ function harvestLocalPublicAssets() {
       const idx = byCategory.creativeAndSurreal.length + 1;
       label = rel.includes('preview') ? 'Haute Joaillerie Flagship' : `Haute Joaillerie Study #${String(idx).padStart(2, '0')}`;
       bundle = rel.startsWith('web/jewelry/') ? 'Turnkey Jewelry Kit' : 'V10 Local High Jewelry';
+    } else if (rel.startsWith('unique/')) {
+      if (fileName === 'unique_1.webp') {
+        targetCat = 'creativeAndSurreal';
+        label = 'Lunar Glow Obsidian Chess Study';
+      } else if (fileName === 'unique_2.webp') {
+        targetCat = 'cinemaAndRelics';
+        label = 'Shogun Archer Cinema Macro';
+      } else {
+        targetCat = 'cinemaAndRelics';
+        label = 'Infinite Candlelit Grand Library';
+      }
+      bundle = 'V10 Unique Cinema Archive';
+      stockRoute = '/stock-2';
+    } else if (rel === 'v8-stock/v8-stock-hero.webp') {
+      targetCat = 'creativeAndSurreal';
+      label = 'Obsidian Liquid Gold Wave';
+      bundle = 'V10 Obsidian & Gold Archive';
+      stockRoute = '/stock';
+    } else if (rel === 'v8_py/v8_py_pozadina.webp') {
+      targetCat = 'creativeAndSurreal';
+      label = 'Suspended Amber Liquid Sculpture';
+      bundle = 'V10 Obsidian & Gold Archive';
+      stockRoute = '/stock';
     } else {
       localSkipped += 1;
       continue;
     }
 
+    // MD5 content-hash deduplication so byte-identical files mirrored across folders are never duplicated
+    const contentHash = crypto.createHash('md5').update(fs.readFileSync(absPath)).digest('hex');
+    if (seenContentHashes.has(contentHash)) {
+      localBinaryDupsSkipped += 1;
+      continue;
+    }
+    seenContentHashes.add(contentHash);
+
     const webPath = `/${rel}`;
-    const persp = getPerspectivePresetForCategory(targetCat, webPath);
+    const persp = cleanBlankBucket
+      ? { surfaceType: cleanBlankBucket.surfaceType, corners: cleanBlankBucket.corners }
+      : getPerspectivePresetForCategory(targetCat, webPath);
+
     byCategory[targetCat].push({
       id: slugId(`loc-${targetCat.slice(0, 4)}`, rel, localVerified + 1),
       label,
@@ -595,12 +1068,33 @@ function harvestLocalPublicAssets() {
       source: 'local',
       stockRoute,
       isStockVault: false,
+      ...(isCleanBlank ? { isCleanBlank: true } : {}),
       ...(persp ? { surfaceType: persp.surfaceType, corners: persp.corners } : {}),
     });
+
+    if (cleanBlankBucket) {
+      localCleanStandard[cleanBlankBucket.key].push({
+        id: slugId(`local-clean-${cleanBlankBucket.key.slice(0, 4)}`, fileName, localCleanStandard[cleanBlankBucket.key].length + 1),
+        label,
+        bundle,
+        bundleCategory: cleanBlankBucket.label,
+        category: cleanBlankBucket.label,
+        categoryKey: cleanBlankBucket.key,
+        surfaceType: cleanBlankBucket.surfaceType,
+        src: webPath,
+        thumb: webPath,
+        source: 'local',
+        stockRoute: '/standard-mockup',
+        isCleanBlank: true,
+        isStockVault: false,
+        corners: cleanBlankBucket.corners,
+      });
+    }
+
     localVerified += 1;
   }
 
-  return { byCategory, localVerified, localSkipped };
+  return { byCategory, localCleanStandard, localVerified, localSkipped, localBinaryDupsSkipped };
 }
 
 function loadPreviousCatalog() {
@@ -613,13 +1107,15 @@ function loadPreviousCatalog() {
 }
 
 async function main() {
-  console.log('⚡ V10 Auto-Sync Image Asset Engine starting (IMAGES ONLY — video excluded)...');
+  console.log('⚡ V10 Auto-Sync Image Asset Engine v10.3.0 starting (CLEAN IMAGES & BLANK MOCKUPS ONLY — zero video, zero pre-composited ads)...');
 
-  // 1. Harvest verified local public/** images
+  // 1. Harvest verified local public/** images (MD5 deduplicated)
   const local = harvestLocalPublicAssets();
-  console.log(`   ✓ Local public/ verified: ${local.localVerified} images (${local.localSkipped} skipped non-catalog/frames/duplicates)`);
+  console.log(
+    `   ✓ Local public/ verified: ${local.localVerified} unique images (${local.localBinaryDupsSkipped} byte-identical mirror duplicates removed, ${local.localSkipped} non-catalog/frames/pre-composited skipped)`
+  );
 
-  // 2. Harvest live Firestore /stock, /stock-2, /standard-mockup strips (or preserve cached if offline)
+  // 2. Harvest live Firestore collections (or preserve cached if offline)
   let remoteByCategory = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
   let remoteCleanStandard = { billboards: [], walls: [], glassPlaques: [] };
   let bundlesMeta = [];
@@ -635,8 +1131,10 @@ async function main() {
       remoteCleanStandard.billboards.length +
       remoteCleanStandard.walls.length +
       remoteCleanStandard.glassPlaques.length;
-    console.log(`   ✓ Live Firestore strips fetched: ${remoteTotal} images across ${bundlesMeta.length} bundles`);
-    console.log(`   ✓ Clean blank /standard-mockup thumbnails: ${cleanStdTotal} (Billboards: ${remoteCleanStandard.billboards.length}, Walls: ${remoteCleanStandard.walls.length}, Glass Plaques: ${remoteCleanStandard.glassPlaques.length})`);
+    console.log(`   ✓ Live Firestore total harvested: ${remoteTotal} clean images across ${bundlesMeta.length} bundles/projects`);
+    console.log(
+      `   ✓ Live Firestore clean blank mockups: ${cleanStdTotal} (Billboards: ${remoteCleanStandard.billboards.length}, Walls: ${remoteCleanStandard.walls.length}, Glass Plaques: ${remoteCleanStandard.glassPlaques.length})`
+    );
   } catch (err) {
     const prev = loadPreviousCatalog();
     if (prev && prev.categories) {
@@ -646,9 +1144,9 @@ async function main() {
       }
       if (prev.cleanStandardMockups) {
         remoteCleanStandard = {
-          billboards: prev.cleanStandardMockups.billboards || [],
-          walls: prev.cleanStandardMockups.walls || [],
-          glassPlaques: prev.cleanStandardMockups.glassPlaques || [],
+          billboards: (prev.cleanStandardMockups.billboards || []).filter((i) => i.source === 'firestore'),
+          walls: (prev.cleanStandardMockups.walls || []).filter((i) => i.source === 'firestore'),
+          glassPlaques: (prev.cleanStandardMockups.glassPlaques || []).filter((i) => i.source === 'firestore'),
         };
       }
       bundlesMeta = prev.bundles || [];
@@ -660,7 +1158,7 @@ async function main() {
     }
   }
 
-  // 3. Merge (local curated first for fast zero-latency defaults, followed by all Firestore /stock strips)
+  // 3. Merge (local curated first for fast zero-latency defaults, followed by all Firestore strips)
   //    and deduplicate globally across all categories + verify every local path on disk.
   const seen = new Set();
   const categories = {};
@@ -673,7 +1171,7 @@ async function main() {
     const clean = [];
 
     for (const item of merged) {
-      if (!item || !item.src || VIDEO_EXT_RE.test(item.src)) continue;
+      if (!item || !item.src || isVideoUrl(item.src)) continue;
 
       // Double-verify every local path exists on disk (0 missing/404s)
       if (item.source === 'local' || item.src.startsWith('/')) {
@@ -701,11 +1199,16 @@ async function main() {
   }
 
   // Deduplicate cleanStandardMockups across the 3 Studio #5 categories (Billboards, Walls, Glass Plaques)
+  // Firestore `/standard-mockup` & `/ui-ux` blank templates first, followed by verified clean local blank surfaces
   const cleanSeen = new Set();
   const dedupeCleanList = (list) => {
     const out = [];
     for (const item of list || []) {
-      if (!item || !item.src || VIDEO_EXT_RE.test(item.src)) continue;
+      if (!item || !item.src || isVideoUrl(item.src)) continue;
+      if (item.source === 'local' || item.src.startsWith('/')) {
+        const diskPath = path.join(PUBLIC_DIR, item.src.replace(/^\/+/, ''));
+        if (!fs.existsSync(diskPath)) continue;
+      }
       const key = canonicalKey(item.src);
       if (!key || cleanSeen.has(key)) continue;
       cleanSeen.add(key);
@@ -713,13 +1216,13 @@ async function main() {
     }
     return out;
   };
-  const cleanBillboards = dedupeCleanList(remoteCleanStandard.billboards);
-  const cleanWalls = dedupeCleanList(remoteCleanStandard.walls);
-  const cleanGlassPlaques = dedupeCleanList(remoteCleanStandard.glassPlaques);
+  const cleanBillboards = dedupeCleanList([...remoteCleanStandard.billboards, ...local.localCleanStandard.billboards]);
+  const cleanWalls = dedupeCleanList([...remoteCleanStandard.walls, ...local.localCleanStandard.walls]);
+  const cleanGlassPlaques = dedupeCleanList([...remoteCleanStandard.glassPlaques, ...local.localCleanStandard.glassPlaques]);
   const cleanTotal = cleanBillboards.length + cleanWalls.length + cleanGlassPlaques.length;
 
   const catalog = {
-    version: '10.2.0',
+    version: '10.3.0',
     generatedAt: new Date().toISOString(),
     remoteSyncStatus: remoteStatus,
     totalImages,
@@ -747,7 +1250,10 @@ async function main() {
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(catalog, null, 2), 'utf8');
 
   console.log(`\n✅ Wrote ${path.relative(ROOT_DIR, OUTPUT_PATH)}`);
-  console.log(`   Total unique verified images: ${totalImages} (0 missing local files, 0 duplicates)`);
+  console.log(`   Total unique verified clean images : ${totalImages} (0 missing local files, 0 duplicates)`);
+  console.log(
+    `   Total clean blank mockup surfaces  : ${cleanTotal} (Billboards: ${cleanBillboards.length}, Walls: ${cleanWalls.length}, Glass Plaques: ${cleanGlassPlaques.length})`
+  );
   for (const cat of CATEGORIES) {
     console.log(`   - ${cat.padEnd(20)}: ${String(counts[cat]).padStart(4)}`);
   }

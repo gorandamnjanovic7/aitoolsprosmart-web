@@ -191,6 +191,17 @@ async function runFiveDaySync() {
     }
   }
 
+  // Preserve verified blank mockup templates from `v10_projects` and verified clean local blank surfaces
+  for (const keyName of ['billboards', 'walls', 'glassPlaques']) {
+    for (const prevItem of catalog.cleanStandardMockups?.[keyName] || []) {
+      if (prevItem.collection === 'v8_standard_mockups') continue;
+      const k = canonicalKey(prevItem.src);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      buckets[keyName].push(prevItem);
+    }
+  }
+
   const total = buckets.billboards.length + buckets.walls.length + buckets.glassPlaques.length;
   let newlyDiscovered = 0;
   for (const list of [buckets.billboards, buckets.walls, buckets.glassPlaques]) {
