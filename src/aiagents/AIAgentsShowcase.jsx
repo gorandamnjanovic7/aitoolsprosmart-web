@@ -24,7 +24,10 @@ import {
   V10AdminDownloadBtn
 } from '../dodatno/V10AdminMediaGuard';
 import V10HermesHunterModal from '../dodatno/V10HermesHunterModal';
+import { APPS_REGISTRY } from '../apps/appsRegistry';
 import V10WhiteLabelConciergeShowcase from './V10WhiteLabelConciergeShowcase';
+
+const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 
 const upscalers = [
   { path: '/v8-standard-16mp', name: '16MP Standard', desc: 'V8 Engine', icon: ImageIcon, color: 'text-blue-500', bg: 'bg-blue-500/20', hover: 'group-hover:bg-blue-500/40', border: 'border-blue-500/30' },
@@ -46,13 +49,14 @@ const masterTools = [
 ];
 
 const b2bEcosystemSystems = [
-  { path: '/aviation-charter-kit', name: 'PRIVATE AVIATION KIT', desc: '6 Turnkey React Kits ($349 / $1,490)', icon: Plane, color: 'text-amber-400', bg: 'bg-amber-500/20', hover: 'group-hover:bg-amber-500/40', border: 'border-amber-500/40' },
+  { path: '/apps', name: `${LIVE_APPS_COUNT} V10 BROWSER STUDIOS`, desc: 'Heatmap Lab, Brand Book Engine & 19 More', icon: Cpu, color: 'text-emerald-400', bg: 'bg-emerald-500/20', hover: 'group-hover:bg-emerald-500/40', border: 'border-emerald-500/40' },
+  { path: '/aviation-charter-kit', name: 'PRIVATE AVIATION KIT', desc: '5 Linked React Portals ($349 / $1,490)', icon: Plane, color: 'text-amber-400', bg: 'bg-amber-500/20', hover: 'group-hover:bg-amber-500/40', border: 'border-amber-500/40' },
   { path: '/superyacht-charter-kit', name: 'SUPERYACHT CHARTER KIT', desc: '5 Turnkey React Kits ($349 / $1,490)', icon: Anchor, color: 'text-cyan-400', bg: 'bg-cyan-500/20', hover: 'group-hover:bg-cyan-500/40', border: 'border-cyan-500/40' },
   { path: '/watch-page-1', name: 'LUXURY WATCHES KIT', desc: 'Haute Horlogerie Kits ($349 / $1,490)', icon: Watch, color: 'text-yellow-400', bg: 'bg-yellow-500/20', hover: 'group-hover:bg-yellow-500/40', border: 'border-yellow-500/40' },
   { path: '/standard-mockup', name: '150MP SaaS MOCKUPS', desc: 'Glass Plaque, Wall & Billboard', icon: MonitorPlay, color: 'text-orange-400', bg: 'bg-orange-500/20', hover: 'group-hover:bg-orange-500/40', border: 'border-orange-500/40' },
   { path: '/ui-ux/vault', name: 'UI/UX DESIGN VAULT', desc: 'Enterprise Web Systems', icon: LayoutGrid, color: 'text-emerald-400', bg: 'bg-emerald-500/20', hover: 'group-hover:bg-emerald-500/40', border: 'border-emerald-500/40' },
   { path: '/pdf-translator', name: 'V10 PDF TRANSLATOR', desc: '100% Layout DTP Neural Engine', icon: FileText, color: 'text-teal-400', bg: 'bg-teal-500/20', hover: 'group-hover:bg-teal-500/40', border: 'border-teal-500/40' },
-  { path: '/stock', name: '150MP COMMERCIAL STOCK', desc: 'Ultra-Print & 4K UHD Visuals', icon: ImageIcon, color: 'text-sky-400', bg: 'bg-sky-500/20', hover: 'group-hover:bg-sky-500/40', border: 'border-sky-500/40' },
+  { path: '/stock', name: '150MP COMMERCIAL STOCK', desc: 'Ultra-Print, Home Tech & 4K Visuals', icon: ImageIcon, color: 'text-sky-400', bg: 'bg-sky-500/20', hover: 'group-hover:bg-sky-500/40', border: 'border-sky-500/40' },
   { path: '/premium-menu', name: 'QR MENU BUILDER', desc: 'Premium Hospitality System', icon: ScanLine, color: 'text-purple-400', bg: 'bg-purple-500/20', hover: 'group-hover:bg-purple-500/40', border: 'border-purple-500/40' }
 ];
 

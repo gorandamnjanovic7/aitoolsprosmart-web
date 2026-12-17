@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import React, { useRef, useState } from 'react';
 import { Building2, ChevronDown, Crown, Palette, ShieldCheck, Upload, X } from 'lucide-react';
 
@@ -223,7 +224,7 @@ export function WhiteLabelAgencyBar({
 }
 
 /**
- * Helper for consistent luxury white-label PDF header bands across Studios 14-19.
+ * Helper for consistent luxury white-label PDF header bands across all V10 Agency Studios.
  */
 export function drawAgencyPdfHeader(pdf, brand, { title, subtitle, docRef, logoJpeg, isProUnlocked = false }) {
   const accent = brand?.enabled && brand?.accentColor ? brand.accentColor : '#D4AF37';

@@ -70,10 +70,10 @@ const KIT_CONFIG = {
   buyoutZipLink: 'https://drive.google.com/your-exclusive-1490-buyout-link',
   freeSampleLink: 'https://drive.google.com/file/d/1IRFykjqqczESjuzpyjo7hxrXHCVT_5aI/view?usp=sharing',
 
-  prevPageRoute: '/aviation-atelier-kit',
-  prevPageLabel: 'Prev Jet Page: Atelier (2/5)',
+  prevPageRoute: '/aviation-charter-kit',
+  prevPageLabel: 'Prev Jet Page: Aero Privé (1/5)',
   nextLandingRoute: '/aviation-midnight-kit',
-  nextLandingLabel: 'Next Jet Page: Midnight (4/5)',
+  nextLandingLabel: 'Next Jet Page: Midnight (3/5)',
 
   heroImage: '/jets/6.webp',
   heroVideoUrl:

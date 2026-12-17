@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { V10StudioShell } from '../shared/V10StudioShell';
 import { useV10AppEntitlement } from '../shared/useV10AppEntitlement';
 import AgencyPitchDeckStudio from './AgencyPitchDeckStudio';
@@ -12,9 +13,9 @@ const PRODUCTS = {
     licenseTier: 'standard',
     zipLink: '',
     features: [
-      'Unwatermarked Executive PDF Proposals + Commercial License Schedules',
-      'Live ROI & payback calculator + itemized pricing & tax engine',
-      'Custom agency logo branding & visual campaign moodboard grid',
+      'Unwatermarked Executive PDF Proposals + Executed e-Sign Contracts & Pro-Forma Invoices',
+      'Live shareable ?proposal= Client Deal Room with 3-Tier selector, Add-Ons & Canvas e-Signature',
+      'Multi-currency (USD/EUR/GBP/CHF), Milestones, ROI calculator & Moodboard grid',
       'Complete .JSON proposal brief archive save & reopen',
     ],
   },
@@ -38,21 +39,28 @@ const PACKAGE_IDS = Object.values(PRODUCTS).map((p) => p.paketId);
 
 export default function AgencyPitchDeckApp() {
   const entitlement = useV10AppEntitlement('agency-pitch-deck', PACKAGE_IDS);
+  const [searchParams] = useSearchParams();
+  const proposalIdFromUrl = (searchParams.get('proposal') || '').trim();
 
   return (
     <V10StudioShell
       appName="V10 · Executive B2B Proposal, ROI & License Studio"
-      appSubtitle="Client Proposals · ROI Forecasting · Moodboards · Commercial License PDF"
+      appSubtitle="3-Tier Packages · Live ?proposal= Client Deal Room · Canvas e-Sign & Contract PDF"
       appPath="/apps/agency-pitch-deck"
       metaTitle="V10 · Executive B2B Proposal, ROI & License Studio | AI Tools Pro Smart"
-      metaDescription="Interactive B2B agency proposal, commercial license, visual moodboard, and ROI calculator studio with .JSON brief persistence and print-ready executive vector PDF export."
+      metaDescription="Interactive B2B agency proposal, 3-tier package architect, live shareable client deal room with HTML5 canvas e-signature, multi-currency pro-forma invoice PDF, ROI calculator, and commercial IP license studio."
       ogImage="/og/og-agency-pitch-deck.jpg"
       accentClass="from-violet-400 to-amber-400"
       products={PRODUCTS}
       entitlement={entitlement}
     >
-      {({ isProUnlocked, openLicenseModal }) => (
-        <AgencyPitchDeckStudio isProUnlocked={isProUnlocked} openLicenseModal={openLicenseModal} />
+      {({ isProUnlocked, isAdmin, openLicenseModal }) => (
+        <AgencyPitchDeckStudio
+          isProUnlocked={isProUnlocked}
+          isAdmin={isAdmin}
+          openLicenseModal={openLicenseModal}
+          proposalIdFromUrl={proposalIdFromUrl}
+        />
       )}
     </V10StudioShell>
   );

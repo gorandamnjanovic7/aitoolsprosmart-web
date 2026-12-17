@@ -18,6 +18,7 @@ import V10PrintScaleSimulator from './V10PrintScaleSimulator';
 import V10LiveWebsiteHeroSimulator from './V10LiveWebsiteHeroSimulator';
 import V10ColorSpecInspector from './V10ColorSpecInspector';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const toFastWebp = (url, width = 800) => {
   if (!url || typeof url !== 'string') return url;
   if (!url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
@@ -25,6 +26,7 @@ export const toFastWebp = (url, width = 800) => {
   return url.replace('/upload/', `/upload/f_webp,q_auto:good,w_${width}/`);
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const toMasterLoupeUrl = (url) => {
   if (!url || typeof url !== 'string') return url;
   if (!url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
@@ -52,7 +54,7 @@ const TOP_TABS_MODAL_CONTENT = {
     title: 'Stock Vault I — 14 Luxury, Real Estate & SaaS Divisions',
     subtitle: 'Your primary commercial vault engineered for high-ticket websites, luxury real estate, hospitality, horology, and dark-mode SaaS hero sections.',
     howItWorks: [
-      'Filter instantly across 14 specialized B2B tabs (Real Estate Villas, Luxury Interiors, Obsidian 21:9 Web Heroes, Watches, Luxury Tech, Exotic Auto & Michelin Food).',
+      'Filter instantly across 14 specialized B2B tabs (Real Estate Villas, Luxury Interiors, Obsidian 21:9 Web Heroes, Watches, Home Tech, Exotic Auto & Michelin Food).',
       'Open any image to test Live Website Hero (W), extract HEX/CSS Colors (C), check 24m VIP Jet Print Scale (S), or inspect 150MP detail at 3x/5x zoom (L).',
       'License complete 20-scene ($149) or 45-scene ($499) ZIP bundles, or click "+ Mix" on thumbnails to cherry-pick scenes.'
     ],
@@ -327,8 +329,13 @@ export const FullScreenLightbox = ({
   const isCurrentSelectedInMix = isSceneInMix(currentSceneMixObj.uid);
 
   useEffect(() => {
-    setHighResLoaded(false);
-    setLoupeVisible(false);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setHighResLoaded(false);
+      setLoupeVisible(false);
+    });
+    return () => { active = false; };
   }, [currentUrl]);
 
   useEffect(() => {

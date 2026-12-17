@@ -77,8 +77,8 @@ const KIT_CONFIG = {
   buyoutZipLink: 'https://drive.google.com/your-exclusive-1490-buyout-link',
   freeSampleLink: 'https://drive.google.com/file/d/1IRFykjqqczESjuzpyjo7hxrXHCVT_5aI/view?usp=sharing',
 
-  prevPageRoute: '/aviation-midnight-kit',
-  prevPageLabel: 'Prev Jet Page: Midnight (4/5)',
+  prevPageRoute: '/aviation-runway-kit',
+  prevPageLabel: 'Prev Jet Page: Runway Reserve (4/5)',
   nextLandingRoute: '/superyacht-charter-kit',
   nextLandingLabel: 'Next Niche: Yachts (1/5)',
 

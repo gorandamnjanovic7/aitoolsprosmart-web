@@ -47,8 +47,8 @@ const KIT_CONFIG = {
 
   prevPageRoute: '/aviation-skyglass-kit',
   prevPageLabel: 'Prev Jet Page: Skyglass (5/5)',
-  nextLandingRoute: '/aviation-atelier-kit',
-  nextLandingLabel: 'Next Jet Page: Atelier (2/5)',
+  nextLandingRoute: '/aviation-cloudline-kit',
+  nextLandingLabel: 'Next Jet Page: Cloudline (2/5)',
 
   // 1. HERO FLY-THROUGH SEKVENCE (6 UNIKATNIH ZONA: OD PISTE DO SPAVAĆE SOBE)
   flyThroughZones: [

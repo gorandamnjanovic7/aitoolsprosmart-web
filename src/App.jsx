@@ -5,12 +5,13 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import { Globe, Award, ChevronDown, Layers, Image as ImageIcon, Zap, Settings, ShieldAlert, Lock, LogOut, User, Video, MonitorPlay, CheckCircle, ChevronUp, Bitcoin, CreditCard, DollarSign, X, Palette } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import ScanOverlay from './ScanOverlay'; 
 
-import { db, auth, provider } from './firebase';
+import { db, auth } from './firebase';
 import { onAuthStateChanged } from "firebase/auth";
-import { doc, getDoc, collection, addDoc, query, orderBy, getDocs, limit, onSnapshot } from 'firebase/firestore';
+import { collection, addDoc, query, orderBy, getDocs, limit, onSnapshot } from 'firebase/firestore';
 
 import * as data from './data';
 import './App.css'; 
@@ -62,7 +63,6 @@ import AIAgentsShowcase from './aiagents/AIAgentsShowcase';
 
 // 🔥 TURNKEY B2B BRAND & WEB KITS (pages/kits folder) - 5 JETS KITS 🔥
 import PrivateAviationKit from './pages/kits/aviation/PrivateAviationKit';
-import AeroPriveAtelier from './pages/kits/aviation/AeroPriveAtelier';
 import CloudlinePrestige from './pages/kits/aviation/CloudlinePrestige';
 import RunwayReserve from './pages/kits/aviation/RunwayReserve';
 import SkyglassAviation from './pages/kits/aviation/SkyglassAviation';
@@ -157,6 +157,8 @@ const RetainerRoiReportApp = React.lazy(() => import('./apps/v10-retainer-roi-st
 const IpClearanceDossierApp = React.lazy(() => import('./apps/v10-ip-clearance-dossier/App'));
 const CampaignLocalizerApp = React.lazy(() => import('./apps/v10-campaign-localizer/App'));
 const SowProfitArchitectApp = React.lazy(() => import('./apps/v10-sow-profit-architect/App'));
+const AdPreflightLabApp = React.lazy(() => import('./apps/v10-ad-preflight-lab/App'));
+const BrandBookEngineApp = React.lazy(() => import('./apps/v10-brand-book-engine/App'));
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
@@ -171,6 +173,7 @@ if (typeof window !== 'undefined') {
 
 let currentAudio = null; 
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const playV8Sound = (type) => {
   try {
     if (currentAudio) {
@@ -187,9 +190,10 @@ export const playV8Sound = (type) => {
       currentAudio.volume = 0.5;
       currentAudio.play().catch(e => console.warn("Browser blocked sound autoplay", e));
     }
-  } catch (err) {}
+  } catch { /* ignore audio errors */ }
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const stopV8Sound = () => {
   try {
     if (currentAudio) {
@@ -197,9 +201,10 @@ export const stopV8Sound = () => {
       currentAudio.currentTime = 0;
       currentAudio = null;
     }
-  } catch (err) {}
+  } catch { /* ignore audio errors */ }
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const v8AlertModal = {
   listeners: [],
   show: (data) => {
@@ -222,10 +227,11 @@ const fetchUserIp = async () => {
   try {
     const res = await fetch('https://api.ipify.org?format=json');
     const d = await res.json(); globalUserIp = d.ip;
-  } catch (err) {}
+  } catch { /* ignore IP lookup failure */ }
 };
 fetchUserIp();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const logAnalyticsEvent = async (type, details) => {
   const currentUser = auth.currentUser;
   if (!currentUser) return; 
@@ -240,9 +246,10 @@ export const logAnalyticsEvent = async (type, details) => {
       timestamp: Date.now(), 
       sessionId: currentSessionId 
     }); 
-  } catch (err) {}
+  } catch { /* ignore analytics write error */ }
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const v8Toast = {
   listeners: [],
   success: (msg) => {
@@ -554,7 +561,8 @@ function AppContent({ appsData, refreshData }) {
   const [isBooting, setIsBooting] = useState(true);
   const location = useLocation();
   const prevLocation = useRef(location.pathname);
-  const entryTime = useRef(Date.now());
+  const entryTime = useRef(0);
+  useEffect(() => { entryTime.current = Date.now(); }, []);
   const [authVersion, setAuthVersion] = useState(0); 
   const [notification, setNotification] = useState(null);
   const [checkoutData, setCheckoutData] = useState({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
@@ -661,6 +669,7 @@ function AppContent({ appsData, refreshData }) {
       if (typeof window !== 'undefined' && window.gtag) {
           window.gtag('event', 'page_view', { page_path: location.pathname, page_location: window.location.href });
       }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -747,7 +756,7 @@ function AppContent({ appsData, refreshData }) {
               
               {/* 🔥 5 JETS KITS 🔥 */}
               <Route path="/aviation-charter-kit" element={<V8PageWrapper><PrivateAviationKit /></V8PageWrapper>} />
-              <Route path="/aviation-atelier-kit" element={<V8PageWrapper><AeroPriveAtelier /></V8PageWrapper>} />
+              <Route path="/aviation-atelier-kit" element={<Navigate to="/aviation-charter-kit" replace />} />
               <Route path="/aviation-cloudline-kit" element={<V8PageWrapper><CloudlinePrestige /></V8PageWrapper>} />
               <Route path="/aviation-midnight-kit" element={<MidnightAltitude />} />
               <Route path="/aviation-runway-kit" element={<V8PageWrapper><RunwayReserve /></V8PageWrapper>} />
@@ -911,11 +920,14 @@ function Platform() {
       const snap = await getDocs(q);
       const data = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setAppsData(data);
-    } catch (error) {
+    } catch {
       setAppsData([]);
     }
   }, []);
-  useEffect(() => { refreshData(); }, [refreshData]);
+  useEffect(() => {
+    const t = setTimeout(() => { refreshData(); }, 0);
+    return () => clearTimeout(t);
+  }, [refreshData]);
   return <AppContent appsData={appsData} refreshData={refreshData} />;
 }
 
@@ -1016,6 +1028,16 @@ export default function App() {
       <SowProfitArchitectApp />
     </React.Suspense>
   );
+  const adPreflightLabStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Ad Pre-Flight &amp; Eye-Tracking Heatmap Lab…</div>}>
+      <AdPreflightLabApp />
+    </React.Suspense>
+  );
+  const brandBookEngineStudio = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading Custom AI Brand Book &amp; Prompt Engine Architect…</div>}>
+      <BrandBookEngineApp />
+    </React.Suspense>
+  );
   return (
     <HelmetProvider>
       <Router>
@@ -1057,6 +1079,10 @@ export default function App() {
           <Route path="/campaign-localizer" element={campaignLocalizerStudio} />
           <Route path="/apps/sow-profit-architect" element={sowProfitArchitectStudio} />
           <Route path="/sow-profit-architect" element={sowProfitArchitectStudio} />
+          <Route path="/apps/ad-preflight-lab" element={adPreflightLabStudio} />
+          <Route path="/ad-preflight-lab" element={adPreflightLabStudio} />
+          <Route path="/apps/brand-book-engine" element={brandBookEngineStudio} />
+          <Route path="/brand-book-engine" element={brandBookEngineStudio} />
           <Route path="*" element={<Platform />} />
         </Routes>
       </Router>

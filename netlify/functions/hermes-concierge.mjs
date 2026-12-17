@@ -96,6 +96,61 @@ const BASELINE_SHOWCASES = [
     demoUrl: '/web/jewelry/index.html',
     image: '/web/jewelry/preview.webp',
     keywords: '60fps jewelry nakit dijamanti diamond emerald maison lumiere joaillerie /web/jewelry'
+  },
+  {
+    id: 'utility_apps_suite',
+    type: 'ENTERPRISE BROWSER SUITE • 21 LIVE STUDIOS (7×3 GRID)',
+    category: 'apps',
+    title: 'V10 Enterprise Browser Suite — 21 Zero-Server B2B Studios (/apps)',
+    specs: '21 Standalone Studios • $199/mo or $1,490/yr (~$71/app/yr) White-Label Agency Pass',
+    price: '$199/mo · $1,490/yr',
+    route: '/apps',
+    image: '/og/og-apps-suite.jpg',
+    keywords: '21 studios apps suite browser studio zero-server agency pass 7x3 /apps'
+  },
+  {
+    id: 'utility_ad_preflight_lab',
+    type: 'NEW #20 • EYE-TRACKING HEATMAP & AD PRE-FLIGHT LAB',
+    category: 'apps',
+    title: 'V10 · Ad Pre-Flight & Eye-Tracking Heatmap Lab',
+    specs: '3s Web Worker Saliency • #1→#4 Fixation Path • ROI Attention % • 6-Channel Safe-Zones • 300/150 DPI & CMYK TAC >300% • 4K Board/PDF/fflate ZIP',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/ad-preflight-lab',
+    image: '/og/og-ad-preflight-lab.webp',
+    keywords: 'ad preflight eye tracking heatmap saliency 3s fixation path roi safe zone 6-channel dpi cmyk tac 4k board pdf zip /apps/ad-preflight-lab'
+  },
+  {
+    id: 'utility_brand_book_engine',
+    type: 'NEW #21 • AI BRAND BOOK & 70-PROMPT ENGINE',
+    category: 'apps',
+    title: 'V10 · Custom AI Brand Book & Prompt Engine Architect',
+    specs: '6 Luxury Brand DNA Presets • HEX-to-Material Translator • 70-Prompt Commercial English Vault • Client .HTML Engine • Brand Bible PDF • 48h Turnkey Bespoke ($590/$1,490)',
+    price: '$590 Single / $1,490 Agency',
+    route: '/apps/brand-book-engine',
+    image: '/og/og-brand-book-engine.webp',
+    keywords: 'custom ai brand book prompt engine architect 70 prompt vault hex material lock client html generator brand bible pdf 48h bespoke 590 1490 /apps/brand-book-engine'
+  },
+  {
+    id: 'utility_mockup_composer',
+    type: 'UPGRADED #5 • BILLBOARD & 4K PITCH BOARD STUDIO',
+    category: 'apps',
+    title: 'V10 · Billboard & Perspective Mockup Studio',
+    specs: 'Day / Golden Hour / Night Neon LED • 20m/50m/100m + Drive-By OOH Legibility • Export 4K Client Pitch Board (3840×2160 PNG)',
+    price: '$390 Pro / $1,690 White-Label',
+    route: '/apps/mockup-composer',
+    image: '/og/og-mockup-composer.jpg',
+    keywords: 'mockup composer billboard perspective day golden hour night neon led 20m 50m 100m drive-by 4k client pitch board /apps/mockup-composer'
+  },
+  {
+    id: 'utility_agency_pitch_deck',
+    type: 'UPGRADED #13 • 3-TIER DEAL ROOM & CANVAS E-SIGN',
+    category: 'apps',
+    title: 'V10 · Executive B2B Proposal, ROI & License Studio',
+    specs: '3-Tier Essential/Pro/Enterprise • Add-Ons • USD/EUR/GBP/CHF • Milestones • Live ?proposal=V10-PROP-XXXX Deal Room • Canvas e-Signature & Executed Contract PDF',
+    price: '$390 Pro / $1,690 White-Label',
+    route: '/apps/agency-pitch-deck',
+    image: '/og/og-agency-pitch-deck.jpg',
+    keywords: 'agency pitch deck proposal 3-tier essential pro enterprise add-ons usd eur gbp chf milestones live proposal deal room canvas e-signature firestore contract lock executed contract pdf /apps/agency-pitch-deck'
   }
 ];
 
@@ -112,7 +167,7 @@ function getEnv(name) {
 function isPureGreeting(msg) {
   const q = String(msg || '').trim().toLowerCase();
   if (!q) return true;
-  const hasIntent = /stock|berza|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|print|bundle|paket|photo|fotograf|asset|visual|slik|video|motion|reel|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|villa|vile|penthouse|estate|jewel|diamond|yacht|jaht|aviat|jet|restoran|restaurant|dining|agent|hermes|pdf|prevod|translat|cena|price|pricing|cost|quote|predračun|predracun|faktur|invoice|buy|kup|new|newest|latest|novo|novi/i.test(q);
+  const hasIntent = /stock|berza|home.?tech|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|print|bundle|paket|photo|fotograf|asset|visual|slik|video|motion|reel|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|villa|vile|penthouse|estate|jewel|diamond|yacht|jaht|aviat|jet|restoran|restaurant|dining|agent|hermes|pdf|prevod|translat|apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|cena|price|pricing|cost|quote|predračun|predracun|faktur|invoice|buy|kup|new|newest|latest|novo|novi/i.test(q);
   if (hasIntent) return false;
   return q.split(/\s+/).length <= 10;
 }
@@ -161,6 +216,7 @@ function pickRelevantItems(userMessage, liveData) {
       if (/villa|penthouse|estate/i.test(q) && item.id === 'showcase_60fps_villas' && !wantsStock1) score += 18;
       if (/jewel|diamond|nakit/i.test(q) && item.id === 'showcase_60fps_jewelry' && !wantsStock1) score += 18;
       if (/60fps|showcase|portal|website|sajt/i.test(q) && item.category === 'showcases') score += 16;
+      if (/apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|deal.?room|pitch.?board/i.test(q) && item.category === 'apps') score += 22;
     }
 
     return { item, score };
@@ -336,8 +392,14 @@ Visitor is currently on page: ${activePath}.
 
 LIVE CATALOG COUNTS (REAL-TIME FIRESTORE SYNC, 60s TTL):
 - Mockups (/standard-mockup): ${liveData.byCategory.mockups.length} live packages
-- Stock Vault I (/stock): ${liveData.byCategory['stock-1'].length} live packages
-- Stock Vault II (/stock-2): ${liveData.byCategory['stock-2'].length} live packages
+- Stock Vault I (/stock): ${liveData.byCategory['stock-1'].length} live packages (note: LUXURY TECH & AI category is now named "HOME TECH", keeping internal luxury_tech filter key)
+- Stock Vault II (/stock-2): ${liveData.byCategory['stock-2'].length} live packages (includes HOME TECH, Cinema, Macro & Ancient Civilizations)
+- 21 Standalone V10 Browser Studios (7×3 grid on /apps, ~$71/app/yr on the $1,490/yr White-Label Agency Pass):
+  • NEW #20 /apps/ad-preflight-lab (Ad Pre-Flight & Eye-Tracking Heatmap Lab): 3-second Web Worker eye-tracking saliency scanner, #1→#4 fixation path, ROI attention %, 6-channel live UI safe-zone simulator, 300/150 DPI & CMYK TAC >300% inspector, 4K Board PNG / Vector Audit PDF / fflate 6-Channel ZIP.
+  • NEW #21 /apps/brand-book-engine (Custom AI Brand Book & Prompt Engine Architect): 6 Luxury Brand DNA presets, HEX-to-material color translator, locked optics/lighting & IP-safe guardrails, 70-Prompt Commercial English Vault, standalone locked Client .HTML Prompt Generator, Brand Bible PDF, plus 48h Turnkey Bespoke AI Brand Engine ($590 Single Brand / $1,490 Agency Multi-Brand System).
+  • UPGRADED #5 /apps/mockup-composer: Day / Golden Hour / Night Neon lighting, 20m/50m/100m + Drive-By legibility, Export 4K Client Pitch Board (3840×2160 PNG).
+  • UPGRADED #13 /apps/agency-pitch-deck: 3-Tier packages (Essential/Pro/Enterprise), toggleable Add-Ons, USD/EUR/GBP/CHF, Milestones, live ?proposal=V10-PROP-XXXX Client Deal Room, Canvas e-Signature pad, Firestore contract lock, Executed Contract & Invoice PDF.
+- Private Aviation Showcases: 5 linked React aviation portals (1/5 to 5/5) starting at /aviation-charter-kit (/aviation-atelier-kit redirects cleanly to /aviation-charter-kit), plus the 4-portal 60FPS Private Aviation Fleet (/web/aviation/index.html).
 - Flagship 60FPS Luxury Portals (/ui-ux/showcases): 10-in-1 Sunlit Luxury Restaurants (/web/restaurants/index.html, Portals 01–10: $490 single / $990 Turnkey / $1,490 Master 10-in-1 Bundle) + Aviation, Superyachts, Watches, Villas, High Jewelry.
 
 STRICT SALES & CONVERSATIONAL RULES:

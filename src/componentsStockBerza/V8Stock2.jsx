@@ -1444,7 +1444,7 @@ const V8Stock2Base = () => {
         <div className="max-w-5xl mx-auto mb-8 rounded-3xl bg-gradient-to-r from-[#1d1710] via-[#2b2113] to-[#1d1710] border-2 border-amber-400/50 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-5 shadow-2xl">
           <div className="text-center md:text-left">
             <span className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-300 block mb-1">Your Custom 20-Scene Mix Cart Carries Over Automatically</span>
-            <h3 className="text-lg sm:text-2xl font-black uppercase text-white">Need Obsidian SaaS Web Heroes, Real Estate Villas, Michelin Food or Luxury Tech?</h3>
+            <h3 className="text-lg sm:text-2xl font-black uppercase text-white">Need Obsidian SaaS Web Heroes, Real Estate Villas, Michelin Food or Home Tech?</h3>
           </div>
           <button type="button" onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); navigate('/stock'); }} className="px-7 py-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-widest flex items-center gap-2 cursor-pointer shrink-0">
             <ArrowLeft size={16} strokeWidth={2.8} /> <span>Back to Stock Vault I</span>

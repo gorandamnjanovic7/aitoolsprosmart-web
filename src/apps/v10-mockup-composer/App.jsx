@@ -12,9 +12,9 @@ const PRODUCTS = {
     licenseTier: 'standard',
     zipLink: '',
     features: [
-      'Clean 4K metadata-stripped sRGB PNG & WebP exports',
+      'Clean 4K metadata-stripped sRGB PNG, WebP & 3840×2160 Client Pitch Board exports',
       'Subdivided 4-corner perspective homography + arch warp',
-      'Glass specular sheen & ambient shadow compositing',
+      'Day/Golden/Night LED lighting & 20m–100m OOH legibility simulator',
       'Unlimited custom backdrops & .JSON project archives',
     ],
   },
@@ -51,8 +51,12 @@ export default function MockupComposerApp() {
       products={PRODUCTS}
       entitlement={entitlement}
     >
-      {({ isProUnlocked, openLicenseModal }) => (
-        <MockupComposerStudio isProUnlocked={isProUnlocked} openLicenseModal={openLicenseModal} />
+      {({ isProUnlocked, isAdmin, openLicenseModal }) => (
+        <MockupComposerStudio
+          isProUnlocked={isProUnlocked}
+          isAdmin={isAdmin}
+          openLicenseModal={openLicenseModal}
+        />
       )}
     </V10StudioShell>
   );

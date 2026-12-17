@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 // ============================================================================
 // FAJL: src/hermes/V10HermesConcierge.jsx
 // PUTANJA U APP.JSX: import V10HermesConcierge from "./hermes/V10HermesConcierge";
@@ -5,6 +6,7 @@
 // ============================================================================
 import React, { useState, useRef, useEffect } from 'react';
 import { useInRouterContext, useNavigate, useLocation } from 'react-router-dom';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles, X, Send, ArrowUpRight, FileText, Mail, Copy, Check,
@@ -141,7 +143,9 @@ async function loadHermesLiveCatalog({ forceRefresh = false } = {}) {
       hermesClientLiveCache = { items: sorted, fetchedAt: now, expiresAt: now + LIVE_CATALOG_TTL_MS };
       return sorted;
     }
-  } catch (_) {}
+  } catch {
+    // Fallback to serverless catalog endpoint below
+  }
 
   // Secondary fallback: Netlify serverless cached endpoint (/.netlify/functions/hermes-catalog)
   try {
@@ -154,7 +158,9 @@ async function loadHermesLiveCatalog({ forceRefresh = false } = {}) {
         return filtered;
       }
     }
-  } catch (_) {}
+  } catch {
+    // Return cached catalog on network error
+  }
 
   return hermesClientLiveCache.items;
 }
@@ -197,6 +203,7 @@ function matchLivePackagesForQuery(userText, livePackages = []) {
 }
 
 const LIVE_APPS_COUNT = APPS_REGISTRY.length;
+const PER_APP_ANNUAL_COST = Math.round(1490 / LIVE_APPS_COUNT);
 
 const OFFICIAL_EMAIL = 'info@aitoolsprosmart.com';
 const OFFICIAL_WHATSAPP = 'https://wa.me/381648201496';
@@ -267,6 +274,8 @@ export const VISUAL_THUMBS = {
   culinaryStudio: '/og/og-culinary-studio.jpg',
   agencyPitch: '/og/og-agency-pitch-deck.jpg',
   adCampaignEngine: '/og/og-ad-campaign-engine.webp',
+  adPreflightLab: '/og/og-ad-preflight-lab.webp',
+  brandBookEngine: '/og/og-brand-book-engine.webp',
   brandBookStudio: '/og/og-brand-book-studio.webp',
   beforeAfterStudio: '/og/og-before-after-studio.webp',
   prepressPreflight: '/og/og-prepress-preflight.webp',
@@ -336,8 +345,8 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
     groupTitle: '150MP / 60MP / 4K Commercial Mockups & Stock Vaults',
     links: [
       { label: '150MP Billboards, Executive Wall & 3D Glass Plaque Mockups', route: '/standard-mockup', price: '$49.99 – $399' },
-      { label: 'Stock Vault I — 150MP Master Print & Commercial Bundles', route: '/stock', price: '$149 – $399' },
-      { label: 'Stock Vault II — Cinema, Macro, Masterwork & Ancient Civilizations', route: '/stock-2', price: '$149 – $399' },
+      { label: 'Stock Vault I — 150MP Master Print & Commercial Bundles (incl. HOME TECH)', route: '/stock', price: '$149 – $399' },
+      { label: 'Stock Vault II — Cinema, Macro, Masterwork, HOME TECH & Ancient Civilizations', route: '/stock-2', price: '$149 – $399' },
       { label: 'V8 Visual Showroom Gallery', route: '/showroom', price: 'Live Gallery' },
       { label: 'V8 Master Commercial Portfolio', route: '/portfolio', price: 'Portfolio' }
     ]
@@ -358,7 +367,9 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: 'My Vault — Purchased .ZIP Downloads & EULA Licenses', route: '/my-vault', price: 'Client Access' },
       { label: 'V10 Client Proofing Vault & Client Portal', route: '/apps/client-vault', price: 'Client Portal' },
       { label: 'V10 · 3D Product Studio (4K PBR Renders, 360° 60FPS Video & GLB)', route: '/apps/product-3d-studio', price: '$790 / $2,490' },
-      { label: `V10 Enterprise Browser Apps Suite Hub (${LIVE_APPS_COUNT} Live Studios)`, route: '/apps', price: '$199/mo · $1,490/yr' },
+      { label: `V10 Enterprise Browser Apps Suite Hub (${LIVE_APPS_COUNT} Live Studios · 7×3 Grid)`, route: '/apps', price: `$199/mo · $1,490/yr (~$${PER_APP_ANNUAL_COST}/app)` },
+      { label: 'NEW #20 • V10 · Ad Pre-Flight & Eye-Tracking Heatmap Lab (3s Saliency, 6-Channel Safe-Zones & 4K Board/PDF/ZIP)', route: '/apps/ad-preflight-lab', price: '$490 / $1,890' },
+      { label: 'NEW #21 • V10 · Custom AI Brand Book & Prompt Engine Architect (70-Prompt Vault, Client .HTML & 48h Bespoke)', route: '/apps/brand-book-engine', price: '$590 / $1,490' },
       { label: 'V10 · Scope Creep & Change-Order Gatekeeper (Revision Lock & Addendum PDF)', route: '/apps/scope-gatekeeper', price: '$490 / $1,890' },
       { label: 'V10 · Smart Client Onboarding & Asset Validator (300 DPI, Alpha, HEX/CMYK & ZIP)', route: '/apps/onboarding-validator', price: '$490 / $1,890' },
       { label: 'V10 · Executive Retainer ROI & CSV Report Studio (ROAS, Simulator & Boardroom PDF)', route: '/apps/retainer-roi-studio', price: '$490 / $1,890' },
@@ -370,11 +381,11 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: 'V10 · Before / After Retouch & Revision Proofing Studio (Loupe, Diff & HTML)', route: '/apps/before-after-studio', price: '$390 / $1,690' },
       { label: 'V10 · 300 DPI Large-Format & Pre-Press Preflight Studio (CMYK TAC & Cert PDF)', route: '/apps/prepress-preflight', price: '$590 / $1,990' },
       { label: 'V10 · B2B UI/UX & Conversion Teardown Studio (Scorecard, ROI & Proposal PDF)', route: '/apps/ux-audit-studio', price: '$490 / $1,890' },
-      { label: 'V10 · Billboard & Perspective Mockup Studio (4-Corner Homography)', route: '/apps/mockup-composer', price: '$390 / $1,690' },
+      { label: 'UPGRADED #5 • V10 · Billboard & Perspective Mockup Studio (Day/Golden/Night LED, 20m–100m OOH & 4K Pitch Board)', route: '/apps/mockup-composer', price: '$390 / $1,690' },
       { label: 'V10 · 60FPS Scroll-Website Builder (Video→WebP & HTML/ZIP)', route: '/apps/scroll-engine-studio', price: '$590 / $2,290' },
       { label: 'V10 · Studio Cleanroom & Batch Aspect Converter (EXIF/AI Strip)', route: '/apps/asset-cleanroom', price: '$349 / $1,490' },
       { label: 'V10 · Michelin Culinary & Hospitality Menu Studio (6 Lang · QR · PDF)', route: '/apps/culinary-studio', price: '$390 / $1,690' },
-      { label: 'V10 · Executive B2B Proposal, ROI & License Studio (PDF)', route: '/apps/agency-pitch-deck', price: '$390 / $1,690' },
+      { label: 'UPGRADED #13 • V10 · Executive B2B Proposal, ROI & License Studio (3-Tier, Live ?proposal= Deal Room & Canvas e-Sign PDF)', route: '/apps/agency-pitch-deck', price: '$390 / $1,690' },
       { label: 'Trezor Digital Asset Vault', route: '/trezor', price: 'Vault' }
     ]
   },
@@ -405,14 +416,13 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
     ]
   },
   {
-    groupTitle: 'Private Aviation Luxury JSX Kits (6 Kits)',
+    groupTitle: 'Private Aviation Luxury JSX Kits (5 Linked Portals 1/5–5/5)',
     links: [
-      { label: 'Private Aviation Charter Kit', route: '/aviation-charter-kit', price: '$349 / $1,490' },
-      { label: 'Aero Privé Atelier Kit', route: '/aviation-atelier-kit', price: '$349 / $1,490' },
-      { label: 'Cloudline Prestige Kit', route: '/aviation-cloudline-kit', price: '$349 / $1,490' },
-      { label: 'Midnight Altitude Kit', route: '/aviation-midnight-kit', price: '$349 / $1,490' },
-      { label: 'Runway Reserve Kit', route: '/aviation-runway-kit', price: '$349 / $1,490' },
-      { label: 'Skyglass Aviation Kit', route: '/aviation-skyglass-kit', price: '$349 / $1,490' }
+      { label: '1/5 • Private Aviation Charter Kit (/aviation-atelier-kit redirects here)', route: '/aviation-charter-kit', price: '$349 / $1,490' },
+      { label: '2/5 • Cloudline Prestige Kit', route: '/aviation-cloudline-kit', price: '$349 / $1,490' },
+      { label: '3/5 • Midnight Altitude Kit', route: '/aviation-midnight-kit', price: '$349 / $1,490' },
+      { label: '4/5 • Runway Reserve Kit', route: '/aviation-runway-kit', price: '$349 / $1,490' },
+      { label: '5/5 • Skyglass Aviation Kit', route: '/aviation-skyglass-kit', price: '$349 / $1,490' }
     ]
   },
   {
@@ -689,13 +699,13 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
     id: 'stock_berza_1',
     categoryGroup: 'stock',
     type: 'STOCK VAULT I • 150MP + 4K + WEBP',
-    title: 'Commercial Stock Vault I — 14 Luxury & SaaS Divisions',
-    specs: 'Triple Delivery .ZIP • 100% IP-Safe • Custom 20-Scene Mix Cart',
+    title: 'Commercial Stock Vault I — 14 Luxury & HOME TECH Divisions',
+    specs: 'Triple Delivery .ZIP • HOME TECH, Villas, Auto & Horology • Custom 20-Scene Mix Cart',
     price: '$149 – $399',
     route: '/stock',
     kitRoute: '/stock',
     image: VISUAL_THUMBS.stock1,
-    keywords: 'stock berza 1 slike fotografije 150mp 4k ultra print bundle paketi komercijalne masterwork'
+    keywords: 'stock berza 1 slike fotografije 150mp 4k ultra print bundle paketi komercijalne masterwork home tech luxury tech smart home'
   },
   {
     id: 'stock_berza_2',
@@ -748,14 +758,14 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'lp_aviation_jsx',
     categoryGroup: 'landing',
-    type: '6 PRIVATE AVIATION JSX KITS',
-    title: 'Turnkey Private Aviation React Landing Kits (6 Portals)',
-    specs: 'React + 60 Jet 150MP Files + 3 PSD • Agency or Exclusive Buyout',
+    type: '5 LINKED PRIVATE AVIATION PORTALS (1/5–5/5)',
+    title: 'Turnkey Private Aviation React Landing Kits (5 Linked Portals)',
+    specs: '1/5–5/5 Linked Aviation Portals (/aviation-atelier-kit → /aviation-charter-kit) + 60 Jet 150MP Files + 3 PSD',
     price: '$349 / $1,490',
     route: '/aviation-charter-kit',
     kitRoute: '/aviation-charter-kit',
     image: VISUAL_THUMBS.aviation,
-    keywords: 'aviation charter kit aero prive cloudline midnight runway skyglass react jsx landing'
+    keywords: 'aviation charter kit aviation-atelier-kit aero prive cloudline midnight runway skyglass react jsx landing 5 portals'
   },
   {
     id: 'lp_yachts_jsx',
@@ -844,14 +854,38 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'utility_apps_suite',
     categoryGroup: 'tools',
-    type: `ENTERPRISE BROWSER SUITE • ${LIVE_APPS_COUNT} LIVE APPS`,
+    type: `ENTERPRISE BROWSER SUITE • ${LIVE_APPS_COUNT} LIVE APPS (7×3 GRID)`,
     title: 'V10 Enterprise Browser Production & Agency Ops Suite Hub',
-    specs: `${LIVE_APPS_COUNT} Zero-Server Studios • $199/mo Retainer or $1,490/yr White-Label Pass`,
+    specs: `${LIVE_APPS_COUNT} Zero-Server Studios • $199/mo or $1,490/yr (~$${PER_APP_ANNUAL_COST}/app/yr) White-Label Pass`,
     price: '$199/mo · $1,490/yr',
     route: '/apps',
     kitRoute: '/apps',
     image: VISUAL_THUMBS.appsSuite,
-    keywords: `apps suite browser studio hub tools ${LIVE_APPS_COUNT} studios agency ops retainer white label /apps`
+    keywords: `apps suite browser studio hub tools ${LIVE_APPS_COUNT} studios 21 studios 7x3 agency ops retainer white label /apps`
+  },
+  {
+    id: 'utility_ad_preflight_lab',
+    categoryGroup: 'tools',
+    type: 'NEW #20 • EYE-TRACKING HEATMAP & AD PRE-FLIGHT LAB',
+    title: 'V10 · Ad Pre-Flight & Eye-Tracking Heatmap Lab',
+    specs: '3s Web Worker Saliency • #1→#4 Fixation Path • ROI % • 6-Channel Safe-Zones • 300/150 DPI & CMYK TAC >300% • 4K Board/PDF/ZIP',
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/ad-preflight-lab',
+    kitRoute: '/apps/ad-preflight-lab',
+    image: VISUAL_THUMBS.adPreflightLab,
+    keywords: 'ad preflight pre-flight eye tracking eye-tracking heatmap saliency 3s fixation path roi attention safe zone 6-channel reels youtube linkedin dooh dpi cmyk tac 4k board pdf zip fflate /apps/ad-preflight-lab'
+  },
+  {
+    id: 'utility_brand_book_engine',
+    categoryGroup: 'tools',
+    type: 'NEW #21 • AI BRAND BOOK & 70-PROMPT ENGINE',
+    title: 'V10 · Custom AI Brand Book & Prompt Engine Architect',
+    specs: '6 Luxury DNA Presets • HEX-to-Material Lock • 70-Prompt English Vault • Client .HTML Engine • Brand Bible PDF • 48h Bespoke ($590/$1,490)',
+    price: '$590 Single / $1,490 Agency',
+    route: '/apps/brand-book-engine',
+    kitRoute: '/apps/brand-book-engine',
+    image: VISUAL_THUMBS.brandBookEngine,
+    keywords: 'custom ai brand book prompt engine architect 70 prompt 70-prompt vault hex material color lock midjourney mystic flux sdxl gpt image client html generator brand bible pdf 48h bespoke turnkey 590 1490 /apps/brand-book-engine'
   },
   {
     id: 'utility_scope_gatekeeper',
@@ -988,14 +1022,14 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'utility_mockup_composer',
     categoryGroup: 'tools',
-    type: 'NEW APP • PERSPECTIVE HOMOGAPHY STUDIO',
+    type: 'UPGRADED #5 • PERSPECTIVE & 4K PITCH BOARD STUDIO',
     title: 'V10 · Billboard & Perspective Mockup Studio',
-    specs: '4-Corner Homography • Curved Arch Warp • Glass Sheen & sRGB 4K PNG/WebP',
+    specs: 'Day / Golden Hour / Night Neon LED • 20m/50m/100m + Drive-By OOH • Export 4K Client Pitch Board (3840×2160 PNG)',
     price: '$390 Pro / $1,690 White-Label',
     route: '/apps/mockup-composer',
     kitRoute: '/apps/mockup-composer',
     image: VISUAL_THUMBS.mockupComposer,
-    keywords: 'mockup composer billboard perspective homography warp curved arch glass sheen wall plaque /apps/mockup-composer'
+    keywords: 'mockup composer billboard perspective homography warp curved arch glass sheen wall plaque day golden hour night neon led 20m 50m 100m drive-by legibility 4k client pitch board 3840x2160 /apps/mockup-composer'
   },
   {
     id: 'utility_scroll_engine',
@@ -1036,14 +1070,14 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'utility_agency_pitch_deck',
     categoryGroup: 'tools',
-    type: 'NEW APP • B2B PROPOSAL, ROI & LICENSE STUDIO',
+    type: 'UPGRADED #13 • LIVE ?PROPOSAL= DEAL ROOM & E-SIGN',
     title: 'V10 · Executive B2B Proposal, ROI & License Studio',
-    specs: 'Itemized Pricing • Live ROI Model • Moodboard Grid • Proposal + License PDF',
+    specs: '3-Tier Essential/Pro/Enterprise • Add-Ons • USD/EUR/GBP/CHF • Milestones • Live ?proposal= Deal Room • Canvas e-Sign & Contract PDF',
     price: '$390 Pro / $1,690 White-Label',
     route: '/apps/agency-pitch-deck',
     kitRoute: '/apps/agency-pitch-deck',
     image: VISUAL_THUMBS.agencyPitch,
-    keywords: 'agency pitch deck proposal roi calculator commercial license moodboard quote pdf /apps/agency-pitch-deck'
+    keywords: 'agency pitch deck proposal roi calculator 3-tier essential pro enterprise add-ons usd eur gbp chf milestones live proposal deal room canvas e-signature firestore contract lock executed contract invoice pdf /apps/agency-pitch-deck'
   },
   {
     id: 'utility_client_vault',
@@ -1116,6 +1150,8 @@ function enrichCardThumbnail(asset) {
   if (hay.includes('prompt') || hay.includes('raw') || hay.includes('seedance') || hay.includes('kling')) return VISUAL_THUMBS.prompts;
   if (hay.includes('60mp') || hay.includes('upscal')) return VISUAL_THUMBS.upscaler;
   if (hay.includes('3d-studio') || hay.includes('3d studio') || hay.includes('glb') || hay.includes('turntable')) return VISUAL_THUMBS.studio3d;
+  if (hay.includes('ad-preflight') || hay.includes('eye-tracking') || hay.includes('heatmap') || hay.includes('saliency')) return VISUAL_THUMBS.adPreflightLab;
+  if (hay.includes('brand-book-engine') || hay.includes('prompt-engine') || hay.includes('70-prompt')) return VISUAL_THUMBS.brandBookEngine;
   if (hay.includes('ad-campaign')) return VISUAL_THUMBS.adCampaignEngine;
   if (hay.includes('brand-book')) return VISUAL_THUMBS.brandBookStudio;
   if (hay.includes('before-after')) return VISUAL_THUMBS.beforeAfterStudio;
@@ -1144,7 +1180,7 @@ function enrichCardThumbnail(asset) {
 function renderInteractiveMessageText(text, onNavigateAndClose) {
   if (!text) return null;
   const cleaned = sanitizeOfficialEmail(text);
-  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:restaurants|aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases(?:#[a-z0-9-]+)?|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/scope-gatekeeper|scope-gatekeeper|apps\/onboarding-validator|onboarding-validator|apps\/retainer-roi-studio|retainer-roi-studio|apps\/ip-clearance-dossier|ip-clearance-dossier|apps\/campaign-localizer|campaign-localizer|apps\/sow-profit-architect|sow-profit-architect|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-charter-kit|aviation-atelier-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
+  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:restaurants|aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases(?:#[a-z0-9-]+)?|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/ad-preflight-lab|ad-preflight-lab|apps\/brand-book-engine|brand-book-engine|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/scope-gatekeeper|scope-gatekeeper|apps\/onboarding-validator|onboarding-validator|apps\/retainer-roi-studio|retainer-roi-studio|apps\/ip-clearance-dossier|ip-clearance-dossier|apps\/campaign-localizer|campaign-localizer|apps\/sow-profit-architect|sow-profit-architect|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-atelier-kit|aviation-charter-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
 
   const parts = cleaned.split(tokenRegex);
 
@@ -1228,7 +1264,7 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
   const wantsQuote = /quote|invoice|pro-?forma|predračun|predracun|faktur|ponud|angebot|devis|presupuesto/i.test(lower);
   const byId = (id) => FULL_V10_ECOSYSTEM_INDEX.find((item) => item.id === id);
 
-  const hasProductKeywords = /stock|berza|mockup|mokap|homography|cleanroom|exif|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|roi|apps|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout|print|photo|fotograf|bundle|commercial|new|newest|latest|novo|novi/i.test(lower);
+  const hasProductKeywords = /stock|berza|home.?tech|mockup|mokap|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|cleanroom|exif|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|roi|apps|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|scope.?gate|change.?order|retainer|sow|localizer|ip.?clearance|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout|print|photo|fotograf|bundle|commercial|new|newest|latest|novo|novi/i.test(lower);
 
   const followUpsByLang = {
     sr: {
@@ -1301,10 +1337,10 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
   // 2. Private Aviation 60FPS Fleet + Sub-Portals (Sapphire, Atelier, Aurum)
   if (/aviat|jet|avion|sapphire|atelier|aurum|flugzeug|charter/i.test(lower)) {
     const replies = {
-      sr: `Naša najnovija zvijezda je sunlit Private Aviation 60FPS Fleet kolekcija sa 4 kompletna portala i 603 WebP frejma! Možeš odmah uživo testirati glavni hub na /web/aviation/index.html i sva tri pod-portala: Azure Sapphire (/web/aviation/sapphire/index.html), Atelier Emerald (/web/aviation/atelier/index.html) i Aurum Horizon (/web/aviation/aurum/index.html).\n\nSvaki paket stiže kao instant white-label .ZIP arhiva (React/Vite kod + spreman statički build bez mjesečnih troškova hostinga) uz punu komercijalnu licencu ($490 Source / $990 Turnkey setup). Takođe imamo i 6 React Aviation landing kitova počev od /aviation-charter-kit. Želiš li da pripremimo brendirani setup ili besplatan uzorak putem info@aitoolsprosmart.com?`,
-      de: `Unser neuestes Highlight ist die lichtdurchflutete Private Aviation 60FPS Fleet mit 4 Portalen und 603 WebP-Frames: starten Sie direkt den Hub unter /web/aviation/index.html sowie Azure Sapphire (/web/aviation/sapphire/index.html), Atelier Emerald (/web/aviation/atelier/index.html) und Aurum Horizon (/web/aviation/aurum/index.html).\n\nSie erhalten eine sofortige White-Label-.ZIP-Auslieferung (React/Vite + statischer Build, $0 Hosting) inkl. voller kommerzieller Lizenz ($490 Source / $990 Turnkey). Für maßgeschneiderte B2B-Anfragen oder Muster schreiben Sie gerne an info@aitoolsprosmart.com.`,
-      fr: `Notre dernière nouveauté est la flotte Private Aviation 60FPS (4 portails lumineux, 603 frames WebP) : testez en direct le hub /web/aviation/index.html ainsi que Azure Sapphire (/web/aviation/sapphire/index.html), Atelier Emerald (/web/aviation/atelier/index.html) et Aurum Horizon (/web/aviation/aurum/index.html).\n\nLivraison instantanée en archive .ZIP marque blanche avec licence commerciale complète ($490 Source / $990 Clé en main). Pour un projet sur mesure ou un échantillon, contactez info@aitoolsprosmart.com.`,
-      en: `Our newest flagship release is the sunlit Private Aviation 60FPS Fleet — 4 bright portals powered by 603 WebP scroll-scrubbed frames and 63 daylight visuals! Launch the live hub at /web/aviation/index.html or jump directly into Azure Sapphire (/web/aviation/sapphire/index.html), Atelier Emerald (/web/aviation/atelier/index.html), and Aurum Horizon (/web/aviation/aurum/index.html).\n\nEvery license includes instant white-label .ZIP delivery (clean React/Vite source + ready static build with $0/mo hosting) and perpetual commercial rights ($490 Agency Source / $990 Turnkey Brand Setup on /ui-ux/showcases). Plus we offer 6 standalone React aviation kits starting at /aviation-charter-kit. For custom fleet branding or a free sample, reach our desk at info@aitoolsprosmart.com.`
+      sr: `Naša najnovija zvijezda je sunlit Private Aviation 60FPS Fleet kolekcija sa 4 kompletna portala i 603 WebP frejma! Možeš odmah uživo testirati glavni hub na /web/aviation/index.html i sva tri pod-portala: Azure Sapphire (/web/aviation/sapphire/index.html), Atelier Emerald (/web/aviation/atelier/index.html) i Aurum Horizon (/web/aviation/aurum/index.html).\n\nSvaki paket stiže kao instant white-label .ZIP arhiva (React/Vite kod + spreman statički build bez mjesečnih troškova hostinga) uz punu komercijalnu licencu ($490 Source / $990 Turnkey setup). Takođe imamo i 5 povezanih React Private Aviation portala (1/5 do 5/5) počev od /aviation-charter-kit (uz automatski redirect sa /aviation-atelier-kit na /aviation-charter-kit). Želiš li da pripremimo brendirani setup ili besplatan uzorak putem info@aitoolsprosmart.com?`,
+      de: `Unser neuestes Highlight ist die lichtdurchflutete Private Aviation 60FPS Fleet mit 4 Portalen und 603 WebP-Frames: starten Sie direkt den Hub unter /web/aviation/index.html sowie Azure Sapphire (/web/aviation/sapphire/index.html), Atelier Emerald (/web/aviation/atelier/index.html) und Aurum Horizon (/web/aviation/aurum/index.html).\n\nSie erhalten eine sofortige White-Label-.ZIP-Auslieferung (React/Vite + statischer Build, $0 Hosting) inkl. voller kommerzieller Lizenz ($490 Source / $990 Turnkey) — plus 5 verlinkte Private Aviation React-Portale (1/5 bis 5/5) ab /aviation-charter-kit. Für maßgeschneiderte B2B-Anfragen oder Muster schreiben Sie gerne an info@aitoolsprosmart.com.`,
+      fr: `Notre dernière nouveauté est la flotte Private Aviation 60FPS (4 portails lumineux, 603 frames WebP) : testez en direct le hub /web/aviation/index.html ainsi que Azure Sapphire (/web/aviation/sapphire/index.html), Atelier Emerald (/web/aviation/atelier/index.html) et Aurum Horizon (/web/aviation/aurum/index.html).\n\nLivraison instantanée en archive .ZIP marque blanche avec licence commerciale complète ($490 Source / $990 Clé en main), ainsi que 5 portails React Private Aviation liés (1/5 à 5/5) dès /aviation-charter-kit. Contact : info@aitoolsprosmart.com.`,
+      en: `Our newest flagship release is the sunlit Private Aviation 60FPS Fleet — 4 bright portals powered by 603 WebP scroll-scrubbed frames and 63 daylight visuals! Launch the live hub at /web/aviation/index.html or jump directly into Azure Sapphire (/web/aviation/sapphire/index.html), Atelier Emerald (/web/aviation/atelier/index.html), and Aurum Horizon (/web/aviation/aurum/index.html).\n\nEvery license includes instant white-label .ZIP delivery (clean React/Vite source + ready static build with $0/mo hosting) and perpetual commercial rights ($490 Agency Source / $990 Turnkey Brand Setup on /ui-ux/showcases). Plus we offer 5 linked Private Aviation React portals (1/5 to 5/5) starting at /aviation-charter-kit (with /aviation-atelier-kit redirecting cleanly to /aviation-charter-kit). For custom fleet branding or a free sample, reach our desk at info@aitoolsprosmart.com.`
     };
     const picked = /sapphire|atelier|aurum/i.test(lower)
       ? [byId('showcase_60fps_aviation'), byId('showcase_60fps_aviation_sapphire'), byId('showcase_60fps_aviation_atelier'), byId('showcase_60fps_aviation_aurum')]
@@ -1362,8 +1398,8 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 5. Ancient Civilizations / Masterwork / 150MP Mockups, Stock Vault I & II, Print Assets & Commercial Bundles (LIVE FIRESTORE SYNC)
-  if (/ancient|roman|relic|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|stakl|stock|berza|slik|masterwork|150mp|print|photo|fotograf|commercial.?bundle|new.?bundle|latest.?pack|novi.?paket/i.test(lower)) {
+  // 5. Ancient Civilizations / Masterwork / HOME TECH / 150MP Mockups, Stock Vault I & II, Print Assets & Commercial Bundles (LIVE FIRESTORE SYNC)
+  if (/ancient|roman|relic|home.?tech|luxury.?tech|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|stakl|stock|berza|slik|masterwork|150mp|print|photo|fotograf|commercial.?bundle|new.?bundle|latest.?pack|novi.?paket/i.test(lower) && !/mockup.?composer|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|ad.?preflight|heatmap|saliency/i.test(lower)) {
     const liveMatches = matchLivePackagesForQuery(q, livePackages);
     const liveLines = liveMatches.slice(0, 3).map(
       (p) => `• ${p.title} (${p.specs}) — ${p.price} → ${p.route}`
@@ -1431,22 +1467,27 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 7c. V10 Enterprise Browser Apps Suite (/apps + All 13 Zero-Server Studios)
-  if (/ad.?campaign|18.?format|brand.?book|wcag|before.?after|loupe|prepress|preflight|tac|300.?dpi|ux.?audit|teardown|cleanroom|exif|aspect.?convert|mockup.?composer|homography|scroll.?engine|culinary.?studio|sommelier|pitch.?deck|proposal|roi|\bapps\b|browser.?studio/i.test(lower)) {
+  // 7c. V10 Enterprise Browser Apps Suite (/apps + All 21 Zero-Server Studios in 7x3 Grid)
+  if (/ad.?preflight|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|ad.?campaign|18.?format|wcag|before.?after|loupe|prepress|preflight|tac|300.?dpi|ux.?audit|teardown|cleanroom|exif|aspect.?convert|mockup.?composer|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|scroll.?engine|culinary.?studio|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|scope.?gate|change.?order|onboarding.?valid|retainer.?roi|ip.?clearance|campaign.?localiz|sow.?profit|roi|\bapps\b|browser.?studio/i.test(lower)) {
     const replies = {
-      sr: `Otkrij čitav V10 Enterprise Browser Suite na /apps — 13 samostalnih zero-server B2B studija u browseru ($0 API trošak):\n• /apps/ad-campaign-engine — 18 plaćenih oglasnih formata (Meta, LinkedIn, Google, 4K CTV, DOOH) + 1-klik ZIP\n• /apps/brand-book-studio — Brand Book, WCAG 2.1 matrica, HEX/CMYK/PMS, plakete i vektorski PDF\n• /apps/before-after-studio — Split zavesa, 2x/4x lupa, pixel-diff heatmap, pinovi & HTML embed\n• /apps/prepress-preflight — 300 DPI preflight, CMYK TAC >300%, crop markovi & sertifikat PDF\n• /apps/ux-audit-studio — B2B UI/UX teardown pinovi, 6-pillar skor, ROI simulator & predlog PDF\n• Plus svih 8 postojećih studija: /apps/mockup-composer, /apps/scroll-engine-studio, /apps/asset-cleanroom, /apps/culinary-studio, /apps/agency-pitch-deck, /apps/product-3d-studio, /apps/client-vault i /apps/pdf.\n\nZa White-Label otkup ili All-13 Suite paket piši na info@aitoolsprosmart.com.`,
-      en: `Explore the full V10 Enterprise Browser Suite at /apps — 13 zero-server ($0 API cost) B2B production studios running natively in your browser:\n• /apps/ad-campaign-engine — Simultaneous 18-format paid-media renderer (Meta, LinkedIn, Google Display, YouTube 4K, DOOH) + 1-click Batch ZIP\n• /apps/brand-book-studio — Executive Brand Book, WCAG 2.1 contrast matrix, HEX/CMYK/Pantone, live Glass Plaque & Wall previews + Vector PDF & CSS/JSON tokens\n• /apps/before-after-studio — Horizontal/Vertical/Onion-Skin proofing curtain, 2x/4x dual loupe, pixel-diff heatmap, pins, 4K proof & standalone HTML embed\n• /apps/prepress-preflight — 300 DPI large-format & pre-press preflight, viewing distance, CMYK TAC >300% & out-of-gamut heatmaps, crop-marked PNG & signed PDF\n• /apps/ux-audit-studio — B2B UI/UX teardown pins, 6-pillar weighted scorecard, monthly revenue ROI simulator & executive redesign proposal PDF\n• Plus all 8 existing studios: /apps/mockup-composer, /apps/scroll-engine-studio, /apps/asset-cleanroom, /apps/culinary-studio, /apps/agency-pitch-deck, /apps/product-3d-studio, /apps/client-vault & /apps/pdf.\n\nPro licenses ($390–$590) & White-Label source buyouts ($1,690–$1,990). Contact info@aitoolsprosmart.com.`
+      sr: `Otkrij čitav V10 Enterprise Browser Suite na /apps — ${LIVE_APPS_COUNT} samostalnih zero-server B2B studija (7×3 mreža, $0 API trošak, ~$${PER_APP_ANNUAL_COST}/app godišnje u All-Access Agency Pass paketu od $1,490/god):\n• NOVO #20 /apps/ad-preflight-lab — Web Worker 3-sekundni eye-tracking saliency skener, #1→#4 fixation path, ROI attention %, 6-kanalni live UI safe-zone simulator, 300/150 DPI & CMYK TAC >300% inspektor + 4K Board PNG, Audit PDF & 6-Channel ZIP\n• NOVO #21 /apps/brand-book-engine — Custom AI Brand Book & 70-Prompt Commercial English Vault, 6 Luxury Brand DNA preseta, HEX-to-material prevodilac, zaključani Client .HTML Prompt Generator, Brand Bible PDF + naša 48h Turnkey Bespoke AI Brand Engine usluga ($590 Single Brand / $1,490 Agency Multi-Brand)\n• NADOGRAĐENO #5 /apps/mockup-composer — Day / Golden Hour / Night Neon LED rasveta, 20m/50m/100m + Drive-By čitljivost i Export 4K Client Pitch Board (3840×2160 PNG)\n• NADOGRAĐENO #13 /apps/agency-pitch-deck — 3-Tier paketi (Essential/Pro/Enterprise), Add-On dodaci, USD/EUR/GBP/CHF, Milestones, live ?proposal=V10-PROP-XXXX Client Deal Room, Canvas e-Potpis, Firestore zaključavanje ugovora i Executed Contract & Invoice PDF\n• Plus svih ostalih 17 studija: /apps/pdf, /apps/product-3d-studio, /apps/scroll-engine-studio, /apps/ad-campaign-engine, /apps/prepress-preflight, /apps/asset-cleanroom, /apps/brand-book-studio, /apps/culinary-studio, /apps/ux-audit-studio, /apps/before-after-studio, /apps/client-vault, /apps/scope-gatekeeper, /apps/onboarding-validator, /apps/retainer-roi-studio, /apps/ip-clearance-dossier, /apps/campaign-localizer i /apps/sow-profit-architect.\n\nZa White-Label Agency Pass ($199/mo ili $1,490/god) ili 48h Bespoke Brand Engine piši na info@aitoolsprosmart.com.`,
+      en: `Explore the full V10 Enterprise Browser Suite at /apps — ${LIVE_APPS_COUNT} standalone zero-server ($0 cloud API cost) B2B studios in a 7×3 grid (~$${PER_APP_ANNUAL_COST}/app/year with the $1,490/yr White-Label Agency Pass):\n• NEW #20 /apps/ad-preflight-lab — 3-second Web Worker eye-tracking saliency scanner, #1→#4 fixation path, ROI attention %, 6-channel live UI safe-zone simulator, 300/150 DPI & CMYK TAC >300% inspector + 4K Board PNG, Vector Audit PDF & fflate 6-Channel ZIP\n• NEW #21 /apps/brand-book-engine — Custom AI Brand Book & 70-Prompt Commercial English Vault, 6 Luxury Brand DNA presets, HEX-to-material color translator, locked optics/lighting & IP-safe guardrails, standalone locked Client .HTML Prompt Generator, Brand Bible PDF + 48h Turnkey Bespoke AI Brand Engine ($590 Single Brand / $1,490 Agency Multi-Brand System)\n• UPGRADED #5 /apps/mockup-composer — Daylight / Golden Hour / Night Neon LED lighting, 20m/50m/100m + Drive-By OOH legibility & Export 4K Client Pitch Board (3840×2160 PNG)\n• UPGRADED #13 /apps/agency-pitch-deck — 3-Tier packages (Essential/Pro/Enterprise), toggleable Add-Ons, USD/EUR/GBP/CHF, Milestones, live ?proposal=V10-PROP-XXXX Client Deal Room, Canvas e-Signature pad, Firestore contract lock & Executed Contract + Invoice PDF\n• Plus all 17 companion studios: /apps/pdf, /apps/product-3d-studio, /apps/scroll-engine-studio, /apps/ad-campaign-engine, /apps/prepress-preflight, /apps/asset-cleanroom, /apps/brand-book-studio, /apps/culinary-studio, /apps/ux-audit-studio, /apps/before-after-studio, /apps/client-vault, /apps/scope-gatekeeper, /apps/onboarding-validator, /apps/retainer-roi-studio, /apps/ip-clearance-dossier, /apps/campaign-localizer & /apps/sow-profit-architect.\n\nSingle studio buyouts ($349–$790), White-Label Agency Pass ($199/mo or $1,490/yr), or bespoke onboarding via info@aitoolsprosmart.com.`
     };
+    const pickedStudioCards = [
+      byId('utility_apps_suite'),
+      /heatmap|eye.?track|saliency|ad.?preflight|safe.?zone/i.test(lower) ? byId('utility_ad_preflight_lab') : null,
+      /brand.?book.?engine|prompt.?engine|70.?prompt|bespoke.?brand|brand.?dna/i.test(lower) ? byId('utility_brand_book_engine') : null,
+      /mockup.?composer|homography|pitch.?board|golden.?hour|night.?neon|drive.?by/i.test(lower) ? byId('utility_mockup_composer') : null,
+      /pitch.?deck|proposal|deal.?room|e-?sign/i.test(lower) ? byId('utility_agency_pitch_deck') : null,
+      byId('utility_ad_preflight_lab'),
+      byId('utility_brand_book_engine'),
+      byId('utility_mockup_composer'),
+      byId('utility_agency_pitch_deck')
+    ].filter(Boolean);
+    const dedupCards = Array.from(new Map(pickedStudioCards.map((c) => [c.id, c])).values()).slice(0, 4);
     return {
       reply: replies[lang] || replies.en,
-      assets: [
-        byId('utility_apps_suite'),
-        byId('utility_ad_campaign_engine'),
-        byId('utility_brand_book_studio'),
-        byId('utility_before_after_studio'),
-        byId('utility_prepress_preflight'),
-        byId('utility_ux_audit_studio')
-      ].filter(Boolean),
+      assets: dedupCards,
       followUps: fu.afterTools,
       showQuoteButton: wantsQuote
     };
@@ -1538,7 +1579,7 @@ function buildInitialGreeting(vipSession) {
   }
   return {
     role: 'assistant',
-    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Whether you're exploring our NEW 10-in-1 Sunlit Luxury 60FPS Restaurant Portals (/web/restaurants/index.html), our 5 other 60FPS luxury verticals on /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, Jewelry), 150MP commercial mockups & stock vaults, or White-Label AI systems — tell me your industry (in any language) and I'll match the best fit. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
+    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Explore our ${LIVE_APPS_COUNT} Standalone V10 Browser Studios on /apps (incl. NEW Eye-Tracking Heatmap Lab /apps/ad-preflight-lab & AI Brand Book 70-Prompt Engine /apps/brand-book-engine), our 10-in-1 60FPS Restaurants (/web/restaurants/index.html), 5 other 60FPS luxury verticals on /ui-ux/showcases, or 150MP Mockups & Stock Vaults (incl. HOME TECH). Tell me your industry (in any language) and I'll match the best fit. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
     assets: [],
     followUps: [],
     showQuoteButton: false,
@@ -1621,7 +1662,9 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       navigator.clipboard?.writeText(OFFICIAL_EMAIL);
       setEmailCopied(true);
       setTimeout(() => setEmailCopied(false), 2000);
-    } catch (_) {}
+    } catch {
+      // Clipboard API unavailable
+    }
   };
 
   // Pametna navigacija: statične 60fps portale (/web/.../index.html) otvara u novom tabu, a SPA rute unutar sajta
@@ -1689,7 +1732,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
         clearTimeout(timeoutId);
         if (!res.ok) return null;
         return await res.json();
-      } catch (_) {
+      } catch {
         clearTimeout(timeoutId);
         return null;
       }
@@ -1796,7 +1839,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
         tier: '',
         email: '',
       });
-    } catch (_) {
+    } catch {
       const polishedLocalAssets = (smartLocal.assets || []).map((a) => ({
         ...a,
         image: enrichCardThumbnail(a)

@@ -81,15 +81,15 @@ const pages = [
   },
   {
     "route": "apps",
-    "title": "V10 Enterprise Browser Applications Suite | 19 Zero-Server B2B Studios",
-    "description": "Launch 19 zero-server browser-native B2B production & agency ops studios: Scope Creep Gatekeeper, Smart Client Onboarding Validator, Executive Retainer ROI Studio, IP Clearance Dossier, 16-Market Campaign Localizer, Agency Profit Guard & SOW Architect, 18-Format Ad Campaign Engine, Brand Book Studio, Before/After Proofing, 300 DPI Pre-Press Preflight, B2B UX Teardown, 3D Product Studio & Neural PDF Translator.",
+    "title": "V10 Enterprise Browser Applications Suite | 21 Zero-Server B2B Studios",
+    "description": "Launch 21 zero-server browser-native B2B production & agency ops studios: Custom AI Brand Book & Prompt Engine Architect (70-Prompt Vault), Ad Pre-Flight & Eye-Tracking Heatmap Lab, Scope Creep Gatekeeper, Smart Client Onboarding Validator, Executive Retainer ROI Studio, IP Clearance Dossier, 16-Market Campaign Localizer, Agency Profit Guard & SOW Architect, 18-Format Ad Campaign Engine, Brand Book Studio, Before/After Proofing, 300 DPI Pre-Press Preflight, B2B UX Teardown, 3D Product Studio & Neural PDF Translator.",
     "image": "/og/og-apps-suite.jpg",
     "alt": "V10 Enterprise Browser Application Suite hub"
   },
   {
     "route": "apps/mockup-composer",
-    "title": "V10 · Billboard & Perspective Mockup Studio | 4-Corner Homography & Curved Warp",
-    "description": "HTML5 Canvas perspective and curved-billboard compositor with subdivided 4-corner homography, glass specular sheen, ambient shadow blend, and clean sRGB PNG/WebP export.",
+    "title": "V10 · Billboard & Perspective Mockup Studio | Day/Night LED, 20m–100m OOH & 4K Pitch Board",
+    "description": "HTML5 Canvas 4-corner perspective homography and curved billboard warp with Daylight/Golden Hour/Night Neon LED lighting, 20m/50m/100m + Drive-By OOH legibility simulator, and 3840x2160 4K Client Pitch Board PNG export.",
     "image": "/og/og-mockup-composer.jpg",
     "alt": "V10 Billboard and Perspective Mockup Studio compositor"
   },
@@ -116,8 +116,8 @@ const pages = [
   },
   {
     "route": "apps/agency-pitch-deck",
-    "title": "V10 · Executive B2B Proposal, ROI & License Studio | Proposals & Moodboards",
-    "description": "Interactive agency proposal, commercial IP license, visual moodboard, and ROI calculator studio with .JSON brief persistence and print-ready executive PDF export.",
+    "title": "V10 · Executive B2B Proposal, ROI & License Studio | 3-Tier Quotes, Live Deal Room & e-Sign PDF",
+    "description": "Interactive 3-tier Essential/Pro/Enterprise agency proposals with toggleable add-ons, USD/EUR/GBP/CHF currency, delivery milestones, live ?proposal= Client Deal Room, Canvas e-Signature contract lock, and Executed Contract & Invoice PDF.",
     "image": "/og/og-agency-pitch-deck.jpg",
     "alt": "V10 Executive B2B Proposal, ROI and License Studio"
   },
@@ -197,6 +197,20 @@ const pages = [
     "description": "Protect true agency net profit margins across team roles and overhead, apply Rush/IP/Exclusivity multipliers, set 50/30/20 milestones and protective legal clauses, and export a multi-page Ready-to-Sign SOW Vector PDF.",
     "image": "/og/og-sow-profit-architect.jpg",
     "alt": "V10 Agency Profit Guard and SOW Contract Architect drafting scale visual"
+  },
+  {
+    "route": "apps/ad-preflight-lab",
+    "title": "V10 · Ad Pre-Flight & Eye-Tracking Heatmap Lab | 3s Saliency, 6-Channel Safe-Zones & 4K Board",
+    "description": "Predictive 3-second visual attention & eye-tracking heatmap lab with Web Worker perceptual saliency, #1-#4 fixation paths, interactive ROI attention boxes, 6-channel live UI dead-zone collision simulator, 300 DPI print specs, CMYK TAC audit, 4K Diagnostic Board PNG, Audit PDF & 6-Channel ZIP.",
+    "image": "/og/og-ad-preflight-lab.jpg",
+    "alt": "V10 Ad Pre-Flight and Eye-Tracking Heatmap Lab thermal saliency studio visual"
+  },
+  {
+    "route": "apps/brand-book-engine",
+    "title": "V10 · Custom AI Brand Book & Prompt Engine Architect | 70-Prompt Vault & Client .HTML Engine",
+    "description": "Lock a client's visual identity (HEX-to-material descriptors, Camera x Lens optics, lighting rig & strict IP-safe guardrails) across 70 commercial English master prompts and export standalone locked Client .HTML Prompt Generators, Executive Brand Visual Bible PDFs & .TXT/.JSON vaults.",
+    "image": "/og/og-brand-book-engine.jpg",
+    "alt": "V10 Custom AI Brand Book and Prompt Engine Architect obsidian monograph and optical lens visual"
   }
 ];
 

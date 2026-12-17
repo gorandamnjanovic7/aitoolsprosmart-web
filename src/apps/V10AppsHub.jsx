@@ -13,6 +13,7 @@ import { V10WhiteLabelAppsBanner } from '../aiagents/V10WhiteLabelConciergeShowc
 import V10HermesConcierge from '../hermes/V10HermesConcierge';
 
 const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
+const PER_APP_ANNUAL_COST = Math.round(1490 / LIVE_STUDIO_COUNT);
 
 const SUITE_PRODUCTS = {
   pro: {
@@ -79,7 +80,10 @@ export default function V10AppsHub() {
   const [category, setCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeIntentId, setActiveIntentId] = useState('');
-  const [vipOnlyFilter, setVipOnlyFilter] = useState(false);
+  const [vipOnlyFilter, setVipOnlyFilter] = useState(
+    () => new URLSearchParams(location.search || '').get('vipFocus') === '1'
+  );
+  const [prevSearch, setPrevSearch] = useState(location.search);
   const [guideModalApp, setGuideModalApp] = useState(null);
   const catalogRef = useRef(null);
 
@@ -88,15 +92,16 @@ export default function V10AppsHub() {
     [vipIndustryMeta]
   );
 
-  useEffect(() => {
+  if (location.search !== prevSearch) {
+    setPrevSearch(location.search);
     const params = new URLSearchParams(location.search || '');
-    if (params.get('vipFocus') === '1' && vipIndustryMeta?.appsStudioIds?.length) {
+    if (params.get('vipFocus') === '1') {
       setCategory('All');
       setActiveIntentId('');
       setSearchQuery('');
       setVipOnlyFilter(true);
     }
-  }, [location.search, vipIndustryMeta]);
+  }
 
   const entitlement = useV10AppEntitlement('apps-suite', [
     SUITE_PRODUCTS.pro.paketId,
@@ -185,7 +190,7 @@ export default function V10AppsHub() {
       appSubtitle={`${LIVE_STUDIO_COUNT} ZERO-SERVER CLIENT-SIDE B2B PRODUCTION & AGENCY OPS STUDIOS`}
       appPath="/apps"
       metaTitle={`V10 Enterprise Browser Applications Suite | ${LIVE_STUDIO_COUNT} Zero-Server B2B Studios`}
-      metaDescription={`Launch ${LIVE_STUDIO_COUNT} zero-server client-side B2B production & agency operations studios: Neural PDF Translator (160+ languages), 3D Product Studio, 60FPS Scroll Builder, 18-Format Ad Engine, Billboard Mockups, 300 DPI Pre-Press Preflight, Brand Book, Scope Creep Gatekeeper, Retainer ROI & SOW Profit Architect.`}
+      metaDescription={`Launch ${LIVE_STUDIO_COUNT} zero-server client-side B2B production & agency operations studios: Ad Pre-Flight & Eye-Tracking Heatmap Lab, Custom AI Brand Book & 70-Prompt Engine, Neural PDF Translator (160+ languages), 3D Product Studio, 60FPS Scroll Builder, 18-Format Ad Engine, Billboard Mockups, 300 DPI Pre-Press Preflight, Executive Proposal & e-Sign Deal Room, Scope Creep Gatekeeper, Retainer ROI & SOW Profit Architect.`}
       ogImage="/og/og-apps-suite.jpg"
       accentClass="from-emerald-400 to-amber-400"
       products={SUITE_PRODUCTS}
@@ -308,7 +313,7 @@ export default function V10AppsHub() {
                       Option C · Best for Agencies
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-400 text-black text-[9px] font-black uppercase">
-                      SAVE $898/YR
+                      SAVE $898/YR · ~${PER_APP_ANNUAL_COST}/APP
                     </span>
                   </div>
                   <h2 className="text-lg font-black text-white mt-2">
@@ -317,7 +322,10 @@ export default function V10AppsHub() {
                   <p className="text-xs text-zinc-200 mt-1.5 leading-relaxed">
                     <strong className="text-emerald-300">
                       Unlocks ALL current ({LIVE_STUDIO_COUNT}) + ALL future V10 Studios + White-Label Agency Logo on PDF/ZIP exports.
-                    </strong>
+                    </strong>{' '}
+                    <span className="text-zinc-400 font-bold">
+                      (Cost: ~${PER_APP_ANNUAL_COST} per app/year)
+                    </span>
                   </p>
                   <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[10.5px] text-zinc-300 font-semibold">
                     <span className="inline-flex items-center gap-1"><Check className="w-3 h-3 text-emerald-400" /> Custom Logo &amp; Brand Color</span>

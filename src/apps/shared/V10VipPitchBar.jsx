@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
@@ -13,6 +14,10 @@ import {
   sendV10WhatsappAlert,
   subscribeWhatsappActivity,
 } from './v10WhatsappAlert';
+
+import { APPS_REGISTRY } from '../appsRegistry';
+
+const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 
 export const VIP_SESSION_KEY = 'v10_vip_session';
 const VIP_EVENT_NAME = 'v10-vip-session-updated';
@@ -100,10 +105,12 @@ export const VIP_INDUSTRIES = {
     label: 'Creative & Performance Agencies',
     shortLabel: 'Agency Suite',
     valueCopy:
-      'Complete 19-studio zero-server white-label production suite + 150MP commercial stock vaults & 4K motion ads — save 40+ billable hours/month.',
+      `Complete ${LIVE_STUDIO_COUNT}-studio zero-server white-label production suite + 150MP commercial stock vaults & 4K motion ads — save 40+ billable hours/month.`,
     stockTab: 'all',
     stockPillLabel: '150MP Commercial Vaults',
     appsStudioIds: [
+      'ad-preflight-lab',
+      'brand-book-engine',
       'ad-campaign-engine',
       'mockup-composer',
       'scope-gatekeeper',
@@ -112,10 +119,10 @@ export const VIP_INDUSTRIES = {
       'agency-pitch-deck',
     ],
     appsPrimaryStudio: 'agency-pitch-deck',
-    appsPillLabel: '19 White-Label Studios',
+    appsPillLabel: `${LIVE_STUDIO_COUNT} White-Label Studios`,
     videoQuery: '',
     videoPillLabel: '4K Commercial Motion Vault',
-    dmHook: '19 zero-server white-label B2B production & agency-ops studios plus 150MP commercial vaults ($0 cloud API cost)',
+    dmHook: `${LIVE_STUDIO_COUNT} zero-server white-label B2B production & agency-ops studios plus 150MP commercial vaults ($0 cloud API cost)`,
   },
 };
 
@@ -124,7 +131,7 @@ export const VIP_INDUSTRY_LIST = Object.values(VIP_INDUSTRIES);
 export const VIP_LANDING_PAGES = [
   { path: '/', label: 'Executive Home (/)' },
   { path: '/stock', label: '150MP Commercial Stock Vault (/stock)' },
-  { path: '/apps', label: '19 B2B Browser Studios Hub (/apps)' },
+  { path: '/apps', label: `${LIVE_STUDIO_COUNT} B2B Browser Studios Hub (/apps)` },
   { path: '/video-ads', label: '4K Motion Ads & Hero Bridge (/video-ads)' },
 ];
 
@@ -238,7 +245,7 @@ export function useVipSession() {
       const industryParam = params.get('industry') || 'agency';
       const saved = saveVipSession(vipParam, industryParam);
       if (saved) {
-        setSession(saved);
+        queueMicrotask(() => setSession(saved));
         void fireVipOpenAlertOnce({
           vipCompany: saved.clientName,
           industry: saved.industry,
@@ -246,7 +253,7 @@ export function useVipSession() {
         });
       }
     } else {
-      setSession(readVipSession());
+      queueMicrotask(() => setSession(readVipSession()));
     }
   }, [location.pathname, location.search]);
 
@@ -436,7 +443,7 @@ export function V10VipPitchGeneratorModal({ isOpen, onClose, isAdmin = false }) 
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    setRecentActivity(readRecentWhatsappActivity());
+    queueMicrotask(() => setRecentActivity(readRecentWhatsappActivity()));
     const unsub = subscribeWhatsappActivity((list) => setRecentActivity(list));
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose?.();

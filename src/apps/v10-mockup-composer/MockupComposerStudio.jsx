@@ -2,19 +2,28 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom';
 import {
   Download, FolderOpen, Grid, Image as ImageIcon, Layers, RotateCcw, Save,
-  Search, Sliders, Sparkles, Upload, Eye, EyeOff, CheckCircle2, Crown, ShieldCheck, X
+  Search, Sliders, Sparkles, Upload, Eye, EyeOff, CheckCircle2, Crown, ShieldCheck, X,
+  Sun, Sunset, Moon, Car, Activity, Presentation
 } from 'lucide-react';
 import {
   DEMO_ARTWORKS,
+  DISTANCE_PRESETS,
+  LIGHTING_MODES,
   SURFACE_CATEGORIES,
   SURFACE_PRESETS,
+  analyzeCreativeLegibility,
   createDemoArtworkCanvas,
   fileToDataUrl,
   loadImageElement,
+  renderClientPitchBoard4K,
   renderMockupComposite,
 } from './perspectiveEngine';
 import { triggerDownload } from '../shared/vectorPdf';
 import { V10StockMasterBadge } from '../shared/V10AssetLibrary';
+import {
+  DEFAULT_AGENCY_BRAND,
+  WhiteLabelAgencyBar,
+} from '../shared/WhiteLabelAgencyBar';
 import {
   clearAllStudioBridgeSession,
   loadBridgeImageGracefully,
@@ -31,7 +40,7 @@ const BLEND_MODES = [
 
 const CORNER_LABELS = ['TL', 'TR', 'BR', 'BL'];
 
-export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }) {
+export default function MockupComposerStudio({ isProUnlocked, isAdmin = false, openLicenseModal }) {
   const canvasRef = useRef(null);
   const stageRef = useRef(null);
   const artworkInputRef = useRef(null);
@@ -58,13 +67,20 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     artworkZoom: 1,
     artworkOffsetX: 0,
     artworkOffsetY: 0,
+    lightingMode: 'day',
+    lightingIntensity: 75,
   }));
+
+  const [distanceMeters, setDistanceMeters] = useState(0); // 0 | 20 | 50 | 100
+  const [driveByMotion, setDriveByMotion] = useState(false);
 
   const [exportScale, setExportScale] = useState('2x'); // '1x' | '2x' | '4k'
   const [showHandles, setShowHandles] = useState(true);
   const [showMesh, setShowMesh] = useState(false);
   const [draggingCorner, setDraggingCorner] = useState(-1);
   const [exporting, setExporting] = useState(false);
+  const [exportingBoard, setExportingBoard] = useState(false);
+  const [agencyBrand, setAgencyBrand] = useState(() => ({ ...DEFAULT_AGENCY_BRAND }));
   const [toast, setToast] = useState('');
   const [bridgedVideoMeta, setBridgedVideoMeta] = useState(null);
   const [bridgedBundleMeta, setBridgedBundleMeta] = useState(null);
@@ -154,8 +170,48 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
       watermarkDemo: false,
       cols: 24,
       rows: 14,
+      distanceMeters,
+      driveByMotion,
     });
-  }, [backdropImg, artworkSource, corners, settings, showMesh]);
+  }, [backdropImg, artworkSource, corners, settings, showMesh, distanceMeters, driveByMotion]);
+
+  const {
+    brightness: artBrightness,
+    contrast: artContrast,
+    saturation: artSaturation,
+    warmth: artWarmth,
+    blur: artBlur,
+    lightingMode: artLightingMode,
+    lightingIntensity: artLightingIntensity,
+  } = settings;
+
+  const legibilityTelemetry = useMemo(
+    () =>
+      analyzeCreativeLegibility(
+        artworkSource,
+        {
+          brightness: artBrightness,
+          contrast: artContrast,
+          saturation: artSaturation,
+          warmth: artWarmth,
+          blur: artBlur,
+          lightingMode: artLightingMode,
+          lightingIntensity: artLightingIntensity,
+        },
+        { driveByMotion }
+      ),
+    [
+      artworkSource,
+      artBrightness,
+      artContrast,
+      artSaturation,
+      artWarmth,
+      artBlur,
+      artLightingMode,
+      artLightingIntensity,
+      driveByMotion,
+    ]
+  );
 
   const handleSelectSurface = (preset) => {
     setSurfaceId(preset.id);
@@ -211,7 +267,15 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     const preset = SURFACE_PRESETS.find((s) => s.id === surfaceId);
     if (preset) {
       setCorners(preset.corners.map((c) => ({ ...c })));
-      setSettings((prev) => ({ ...prev, ...preset.defaults, artworkZoom: 1, artworkOffsetX: 0, artworkOffsetY: 0 }));
+      setSettings((prev) => ({
+        ...prev,
+        ...preset.defaults,
+        artworkZoom: 1,
+        artworkOffsetX: 0,
+        artworkOffsetY: 0,
+        lightingMode: 'day',
+        lightingIntensity: 75,
+      }));
     } else {
       setCorners([
         { x: 0.2, y: 0.2 },
@@ -219,9 +283,20 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
         { x: 0.8, y: 0.78 },
         { x: 0.2, y: 0.78 },
       ]);
-      setSettings((prev) => ({ ...prev, curve: 0, curveV: 0, artworkZoom: 1, artworkOffsetX: 0, artworkOffsetY: 0 }));
+      setSettings((prev) => ({
+        ...prev,
+        curve: 0,
+        curveV: 0,
+        artworkZoom: 1,
+        artworkOffsetX: 0,
+        artworkOffsetY: 0,
+        lightingMode: 'day',
+        lightingIntensity: 75,
+      }));
     }
-    notify('Perspective quad & optics reset.');
+    setDistanceMeters(0);
+    setDriveByMotion(false);
+    notify('Perspective quad, optics & lighting reset.');
   };
 
   const handleExport = async (format = 'png') => {
@@ -266,6 +341,39 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
     }
   };
 
+  const handleExportPitchBoard4K = async () => {
+    if (!backdropImg || !artworkSource || exporting || exportingBoard) return;
+    setExportingBoard(true);
+    try {
+      const boardCanvas = await renderClientPitchBoard4K({
+        backdropImg,
+        backdropMeta,
+        artworkSource,
+        artworkName,
+        corners,
+        settings,
+        driveByMotion,
+        agencyBrand,
+        isProUnlocked,
+      });
+
+      const blob = await new Promise((resolve) => boardCanvas.toBlob(resolve, 'image/png', 0.96));
+      if (!blob) throw new Error('Pitch board export failed');
+      const slug = (backdropMeta.name || 'ooh-board').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const suffix = isProUnlocked ? '3840x2160-sRGB' : '3840x2160-SPECIMEN';
+      triggerDownload(blob, `V10-Client-Pitch-Board-${slug}-${suffix}.png`);
+      notify(
+        isProUnlocked
+          ? `Exported clean 4K Client Pitch Board (3840×2160 · ${(blob.size / 1024).toFixed(0)} KB)`
+          : `Exported 4K Pitch Board Specimen (3840×2160 · ${(blob.size / 1024).toFixed(0)} KB). Unlock Pro to remove watermark.`
+      );
+    } catch {
+      notify('4K Client Pitch Board export failed. Try another image.');
+    } finally {
+      setExportingBoard(false);
+    }
+  };
+
   const handleSaveProject = () => {
     const payload = {
       schema: 'v10-mockup-composer/1.0',
@@ -277,6 +385,7 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
       artworkName,
       corners,
       settings,
+      agencyBrand,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     triggerDownload(blob, `v10-mockup-project-${Date.now()}.json`);
@@ -295,6 +404,7 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
       setArtworkName(data.artworkName || 'Restored Artwork');
       if (Array.isArray(data.corners) && data.corners.length === 4) setCorners(data.corners);
       if (data.settings) setSettings((prev) => ({ ...prev, ...data.settings }));
+      if (data.agencyBrand) setAgencyBrand((prev) => ({ ...prev, ...data.agencyBrand }));
       notify('Project restored cleanly from .JSON');
     } catch {
       notify('Invalid V10 Mockup Composer .JSON file.');
@@ -321,7 +431,19 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
   const visibleSurfaces = filteredSurfaces.slice(0, visibleSurfaceCount);
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
+    <div className="flex-1 flex flex-col min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
+      {/* White-Label Agency Branding Header (used by 4K Client Pitch Board Export) */}
+      <div className="px-3 sm:px-4 py-2 border-b border-white/10 bg-[#090c13]">
+        <WhiteLabelAgencyBar
+          brand={agencyBrand}
+          onChange={setAgencyBrand}
+          isProUnlocked={isProUnlocked}
+          isAdmin={isAdmin}
+          openLicenseModal={openLicenseModal}
+        />
+      </div>
+
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden">
       {/* Left Rail — Full Harvested V10 Surfaces & Artwork */}
       <aside className="w-full lg:w-80 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-4 overflow-y-auto overflow-x-hidden">
         {bridgedBundleMeta && customArtworkDataUrl && (
@@ -572,6 +694,106 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
           </div>
         </div>
 
+        {/* Street-Distance & Drive-By OOH Legibility Bar + Live Telemetry Pill */}
+        <div
+          data-testid="v10-ooh-distance-bar"
+          className="px-4 py-2 border-b border-white/10 bg-[#090c13]/95 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[9.5px] font-black uppercase tracking-widest text-zinc-400 mr-1">
+              OOH Distance
+            </span>
+            <div className="inline-flex items-center rounded-lg bg-black/50 border border-white/10 p-0.5 gap-0.5">
+              {DISTANCE_PRESETS.map((preset) => {
+                const active = distanceMeters === preset.meters;
+                return (
+                  <button
+                    key={preset.meters}
+                    type="button"
+                    title={preset.fullLabel}
+                    onClick={() => setDistanceMeters(preset.meters)}
+                    className={`px-2 py-1 rounded-md text-[10.5px] font-bold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-amber-400 text-black shadow-sm'
+                        : 'text-zinc-300 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setDriveByMotion((v) => !v)}
+              title="Simulate 60 km/h moving vehicle directional glance blur"
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10.5px] font-bold transition-colors cursor-pointer ${
+                driveByMotion
+                  ? 'bg-sky-500/20 border-sky-400/60 text-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.18)]'
+                  : 'bg-white/5 border-white/10 text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <Car className="w-3.5 h-3.5 shrink-0" />
+              <span>Drive-By (60 km/h)</span>
+            </button>
+          </div>
+
+          {/* Live OOH Legibility Telemetry Pill */}
+          {legibilityTelemetry && (
+            <div
+              data-testid="v10-ooh-legibility-telemetry"
+              className="flex flex-wrap items-center gap-1.5 rounded-xl bg-black/55 border border-white/10 px-2.5 py-1"
+            >
+              <span className="flex items-center gap-1 text-[10px] font-bold text-zinc-300">
+                <Activity className="w-3 h-3 text-amber-400 shrink-0" />
+                {legibilityTelemetry.corsProtected ? (
+                  <span className="text-zinc-400">Optical Sim Active</span>
+                ) : (
+                  <>
+                    <span className="text-zinc-400">Contrast</span>
+                    <span className="font-mono text-white">{legibilityTelemetry.contrastRatio}:1</span>
+                    <span className="text-zinc-600">·</span>
+                    <span className="text-zinc-400">Clarity</span>
+                    <span className="font-mono text-amber-300">{legibilityTelemetry.edgeClarity}%</span>
+                  </>
+                )}
+              </span>
+
+              {!legibilityTelemetry.corsProtected && (
+                <div className="flex items-center gap-1 ml-0.5">
+                  {[
+                    { meters: 20, label: '20m', verdict: legibilityTelemetry.d20 },
+                    { meters: 50, label: '50m', verdict: legibilityTelemetry.d50 },
+                    { meters: 100, label: '100m', verdict: legibilityTelemetry.d100 },
+                  ].map(({ meters, label, verdict }) => {
+                    const toneCls =
+                      verdict.tone === 'emerald'
+                        ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                        : verdict.tone === 'amber'
+                          ? 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+                          : 'bg-rose-500/15 border-rose-400/45 text-rose-300';
+                    const isViewing = distanceMeters === meters;
+                    return (
+                      <button
+                        key={meters}
+                        type="button"
+                        onClick={() => setDistanceMeters(meters)}
+                        title={`Click to preview at ${meters}m (Score ${verdict.score}/100)`}
+                        className={`px-1.5 py-0.5 rounded border text-[9.5px] font-black uppercase tracking-wide cursor-pointer transition-transform hover:scale-105 ${toneCls} ${
+                          isViewing ? 'ring-1 ring-white/60' : ''
+                        }`}
+                      >
+                        {label}: {verdict.status}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         <div
           ref={stageRef}
           onDragOver={(e) => e.preventDefault()}
@@ -582,9 +804,10 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
           }}
           className="flex-1 flex items-center justify-center p-4 sm:p-6 overflow-hidden relative min-w-0"
         >
-          <div className="relative inline-block max-w-full max-h-[72vh] select-none shadow-[0_25px_80px_rgba(0,0,0,0.75)] rounded-xl overflow-hidden border border-white/15">
-            <canvas ref={canvasRef} className="block max-w-full max-h-[72vh] w-auto h-auto" />
+          <div className="relative inline-block max-w-full max-h-[70vh] select-none shadow-[0_25px_80px_rgba(0,0,0,0.75)] rounded-xl overflow-hidden border border-white/15">
+            <canvas ref={canvasRef} className="block max-w-full max-h-[70vh] w-auto h-auto" />
             {showHandles &&
+              distanceMeters === 0 &&
               corners.map((pt, idx) => (
                 <button
                   key={idx}
@@ -606,6 +829,16 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
               ))}
           </div>
 
+          {distanceMeters > 0 && (
+            <button
+              type="button"
+              onClick={() => setDistanceMeters(0)}
+              className="absolute top-3 right-4 px-3 py-1.5 rounded-lg bg-black/80 hover:bg-amber-400 hover:text-black border border-amber-400/45 text-amber-300 text-[10.5px] font-bold transition-colors cursor-pointer shadow-lg"
+            >
+              Viewing {distanceMeters}m Optical Sim · Return to 0m Studio
+            </button>
+          )}
+
           {toast && (
             <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-black/90 border border-emerald-400/50 text-emerald-300 text-xs font-bold flex items-center gap-2 shadow-2xl">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -620,6 +853,87 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
         <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
           <Sliders className="w-3.5 h-3.5 shrink-0" />
           Pro Warp & Surface Optics
+        </div>
+
+        {/* Time-of-Day & Backlight Lighting Engine */}
+        <div
+          data-testid="v10-ooh-lighting-panel"
+          className="rounded-xl border border-white/10 bg-black/35 p-2.5 space-y-2"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+              Time-of-Day &amp; Backlight
+            </span>
+            <span className="text-[9.5px] font-mono text-zinc-400">
+              {settings.lightingMode === 'night'
+                ? 'LED Self-Lit'
+                : settings.lightingMode === 'golden'
+                  ? '3400K Sun'
+                  : 'Neutral'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-1">
+            {LIGHTING_MODES.map((mode) => {
+              const active = (settings.lightingMode || 'day') === mode.id;
+              const Icon = mode.id === 'golden' ? Sunset : mode.id === 'night' ? Moon : Sun;
+              const activeCls =
+                mode.id === 'night'
+                  ? 'bg-indigo-500/25 border-indigo-400/70 text-indigo-200 shadow-[0_0_12px_rgba(99,102,241,0.22)]'
+                  : mode.id === 'golden'
+                    ? 'bg-orange-500/25 border-amber-400/70 text-amber-200 shadow-[0_0_12px_rgba(251,146,60,0.22)]'
+                    : 'bg-amber-400 text-black border-amber-300';
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  title={mode.desc}
+                  onClick={() => setSettings((s) => ({ ...s, lightingMode: mode.id }))}
+                  className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-lg border text-[9.5px] font-bold transition-all cursor-pointer ${
+                    active
+                      ? activeCls
+                      : 'bg-white/5 border-white/10 text-zinc-400 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate max-w-full">{mode.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pt-0.5">
+            <div className="flex justify-between text-[11px]">
+              <span className="text-zinc-300 font-semibold">Atmosphere / Backlight</span>
+              <span
+                className={`font-mono ${
+                  settings.lightingMode === 'night'
+                    ? 'text-indigo-300'
+                    : settings.lightingMode === 'golden'
+                      ? 'text-amber-300'
+                      : 'text-zinc-500'
+                }`}
+              >
+                {settings.lightingIntensity ?? 75}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={settings.lightingIntensity ?? 75}
+              onChange={(e) =>
+                setSettings((s) => ({
+                  ...s,
+                  lightingIntensity: parseInt(e.target.value, 10),
+                }))
+              }
+              className={`w-full ${
+                settings.lightingMode === 'night' ? 'accent-indigo-400' : 'accent-amber-400'
+              }`}
+            />
+          </div>
         </div>
 
         {/* Horizontal + Vertical Bezier Arch/Cylinder Warp */}
@@ -739,13 +1053,29 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={exporting} onClick={() => handleExport('png')} className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
+            <button type="button" disabled={exporting || exportingBoard} onClick={() => handleExport('png')} className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
               <Download className="w-3.5 h-3.5" /> PNG
             </button>
-            <button type="button" disabled={exporting} onClick={() => handleExport('webp')} className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
+            <button type="button" disabled={exporting || exportingBoard} onClick={() => handleExport('webp')} className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
               <Download className="w-3.5 h-3.5 text-amber-400" /> WebP
             </button>
           </div>
+
+          <button
+            type="button"
+            data-testid="v10-export-4k-pitch-board-btn"
+            disabled={exporting || exportingBoard}
+            onClick={handleExportPitchBoard4K}
+            className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#141926] via-[#1c1a12] to-[#111926] hover:from-[#1b2234] hover:via-[#262012] hover:to-[#162233] border border-amber-400/55 text-amber-200 hover:text-amber-100 font-black text-[11px] uppercase tracking-wider flex flex-col items-center justify-center gap-0.5 shadow-[0_8px_24px_rgba(212,175,55,0.14)] transition-all cursor-pointer disabled:opacity-50"
+          >
+            <span className="flex items-center gap-1.5">
+              <Presentation className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>{exportingBoard ? 'Rendering 4K Pitch Board...' : 'Export 4K Client Pitch Board'}</span>
+            </span>
+            <span className="text-[9px] font-semibold tracking-normal text-zinc-400 normal-case">
+              3840×2160 Obsidian Board · Hero + 20m/50m/100m + Top 5 Swatches
+            </span>
+          </button>
 
           {!isProUnlocked && (
             <button type="button" onClick={openLicenseModal} className="w-full py-2 rounded-xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
@@ -754,6 +1084,7 @@ export default function MockupComposerStudio({ isProUnlocked, openLicenseModal }
           )}
         </div>
       </aside>
+      </div>
     </div>
   );
 }

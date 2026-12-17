@@ -1,7 +1,7 @@
 import {
-  BarChart3, BookOpen, Box, Briefcase, FileSignature, FileText, Film,
+  BarChart3, BookOpen, Box, Briefcase, Cpu, FileSignature, FileText, Film,
   Fingerprint, Globe2, Grid3X3, Layers, Lock, Megaphone, Printer,
-  ScanSearch, SlidersHorizontal, Target, Utensils, Vault, Wand2
+  ScanEye, ScanSearch, SlidersHorizontal, Target, Utensils, Vault, Wand2
 } from 'lucide-react';
 
 export const APPS_CATEGORIES = [
@@ -48,6 +48,7 @@ export const APPS_INTENT_CHIPS = [
   { label: 'Place Art on Billboards', studioId: 'mockup-composer', query: 'billboard mockup perspective' },
   { label: 'Turn 2D Photo to 3D', studioId: 'product-3d-studio', query: '2D photo to 3D' },
   { label: 'Check 300 DPI Print', studioId: 'prepress-preflight', query: '300 DPI pre-press print' },
+  { label: 'Eye-Tracking Heatmap Scan', studioId: 'ad-preflight-lab', query: 'eye-tracking heatmap safe-zone pre-flight' },
   { label: 'Stop Free Client Revisions', studioId: 'scope-gatekeeper', query: 'scope creep revisions' },
   { label: 'Turn CSV into Client Report', studioId: 'retainer-roi-studio', query: 'CSV retainer ROI report' },
 ];
@@ -176,7 +177,47 @@ export const APPS_REGISTRY = [
     keywords: '60fps scroll website builder apple style scroll animation video to webp html zip landing page',
   },
 
-  // ── 2. Ad Campaigns, Mockups & Print (4) ──────────────────────────────────
+  // ── 2. Ad Campaigns, Mockups & Print (5) ──────────────────────────────────
+  {
+    id: 'ad-preflight-lab',
+    title: 'V10 · Ad Pre-Flight & Eye-Tracking Heatmap Lab',
+    shortTitle: 'Ad Pre-Flight & Heatmap Lab',
+    subtitle: '3s Eye-Tracking Heatmap, #1→#4 Path, 6-Channel Safe-Zones & 4K Board/PDF/ZIP',
+    category: 'Ad Campaigns, Mockups & Print',
+    path: '/apps/ad-preflight-lab',
+    aliases: ['/ad-preflight-lab'],
+    image: '/og/og-ad-preflight-lab.webp',
+    icon: ScanEye,
+    badge: 'NEW LAB',
+    price: '$490 Pro / $1,890 White-Label',
+    problemSolved: 'Catches weak focal hierarchy, buried CTAs, and Reels/YouTube/LinkedIn UI dead-zone collisions before spending a single dollar on paid media.',
+    summary: 'Web Worker 3-second perceptual eye-tracking saliency scanner with Thermal Heatmap, 75% Fog-of-War Gaze Spotlight, #1→#4 Saccade Fixation Path, draggable ROI Attention Boxes with Auto-Snap, 6-Channel Live UI Safe-Zone Collision Simulator, 300/150 DPI print specs, top-6 HEX/RGB/CMYK + >300% TAC ink inspector, 4K Diagnostic Board PNG, Executive Audit PDF & 6-Channel Campaign ZIP.',
+    ioFlow: {
+      input: 'Drop / paste ad creative or pick V10 Asset',
+      action: 'Scan 3s eye-tracking saliency, ROI % & 6-channel UI dead-zones',
+      output: '4K Board PNG, Audit PDF & 6-Channel Campaign ZIP',
+    },
+    steps3: [
+      {
+        step: 1,
+        title: 'Drop, Paste (Ctrl+V), or Pick a Campaign Creative',
+        detail: 'Inspect the instant pre-loaded luxury ad scan or upload/paste any ad creative to compute perceptual saliency in a local Web Worker.',
+      },
+      {
+        step: 2,
+        title: 'Audit Thermal Heatmap, ROI Boxes & 6-Channel Safe-Zones',
+        detail: 'Switch between Thermal Heatmap, 3s Gaze Spotlight, and #1→#4 Fixation Path, drag or Auto-Snap ROI boxes, and verify Reels, LinkedIn, YouTube, SaaS Hero, DOOH & Meta UI dead-zones.',
+      },
+      {
+        step: 3,
+        title: 'Export 4K Diagnostic Board, Audit PDF or 6-Channel ZIP',
+        detail: 'Download a white-labeled 3840×2160 4K Pre-Flight Board PNG, 2-page Executive Audit Vector PDF, or 6-Channel saliency-cropped campaign .ZIP with technical report.',
+      },
+    ],
+    deliverables: ['4K Diagnostic Board PNG', 'Executive Audit PDF', '6-Channel Safe-Zone ZIP'],
+    idealFor: ['Performance Agencies', 'Creative Directors', 'Paid-Media Buyers'],
+    keywords: 'ad preflight pre-flight eye tracking eye-tracking heatmap saliency 3s gaze spotlight fixation path roi attention safe zone reels tiktok linkedin youtube dooh meta dpi cmyk tac 4k board pdf zip',
+  },
   {
     id: 'ad-campaign-engine',
     title: 'V10 · 18-Format Ad Campaign Engine',
@@ -221,7 +262,7 @@ export const APPS_REGISTRY = [
     id: 'mockup-composer',
     title: 'V10 · Billboard & Perspective Mockup Studio',
     shortTitle: 'Billboard & Perspective Mockup',
-    subtitle: '4-corner homography, curved arch warp & sRGB 4K',
+    subtitle: '4-corner homography, Day/Golden/Night LED, 20m–100m OOH & 4K Pitch Board',
     category: 'Ad Campaigns, Mockups & Print',
     path: '/apps/mockup-composer',
     aliases: ['/mockup-composer'],
@@ -230,11 +271,11 @@ export const APPS_REGISTRY = [
     badge: 'LIVE',
     price: '$390 Pro / $1,690 White-Label',
     problemSolved: 'Removes the need for heavy Photoshop Smart Objects when pitching client artwork on real billboards, glass plaques, and walls.',
-    summary: 'HTML5 Canvas 4-corner perspective homography + curved billboard arch warp, glass specular sheen, ambient shadow blending, sRGB PNG/WebP export & .JSON projects.',
+    summary: 'HTML5 Canvas 4-corner perspective homography + curved billboard arch warp, Time-of-Day & Backlight Lighting Engine (Daylight / Golden Hour / Night Neon Backlit), 20m–100m Street-Distance & 60 km/h Drive-By OOH legibility simulator with live contrast telemetry, white-label 3840×2160 4K Client Pitch Board PNG generator with extracted HEX/RGB swatches, glass specular sheen, sRGB 4K PNG/WebP export & .JSON projects.',
     ioFlow: {
       input: 'Choose billboard/wall + drop brand artwork',
-      action: '4-corner perspective & curved arch warp with glass sheen',
-      output: 'Clean sRGB 4K PNG / WebP mockup',
+      action: '4-corner warp, Day/Night LED lighting & 20m–100m OOH legibility check',
+      output: 'Clean sRGB 4K PNG/WebP + 4K Client Pitch Board',
     },
     steps3: [
       {
@@ -244,18 +285,18 @@ export const APPS_REGISTRY = [
       },
       {
         step: 2,
-        title: 'Drop Artwork & Fine-Tune Perspective Warp',
-        detail: 'Upload your design, drag the 4 corner pins (or enable Curved Arch Warp), and dial glass sheen & ambient shadow blend.',
+        title: 'Warp, Grade Day/Night LED & Test 20m–100m Readability',
+        detail: 'Upload your design, drag 4 corner pins, switch Daylight / Golden Hour / Night Neon Backlit lighting, and verify 20m–100m + 60 km/h drive-by OOH legibility.',
       },
       {
         step: 3,
-        title: 'Export Clean 4K sRGB PNG / WebP',
-        detail: 'Download an unwatermarked 4K presentation mockup or save a reusable .JSON scene file for future client revisions.',
+        title: 'Export Clean 4K sRGB Master or 4K Client Pitch Board',
+        detail: 'Download an unwatermarked 4K composite PNG/WebP, a white-label 3840×2160 architectural Client Pitch Board with 20m/50m/100m proofs & top 5 HEX/RGB swatches, or a reusable .JSON scene file.',
       },
     ],
-    deliverables: ['4K sRGB PNG', 'Fast WebP Pitch File', 'Reusable .JSON Scene'],
+    deliverables: ['4K Client Pitch Board PNG', '4K sRGB PNG / WebP', 'Day / Golden / Night LED', '20m–100m OOH Readability'],
     idealFor: ['Brand Designers', 'OOH & Signage Studios', 'Pitch Teams'],
-    keywords: 'place art on billboards perspective mockup studio homography 4-corner warp curved arch glass plaque wall signage',
+    keywords: 'place art on billboards perspective mockup studio homography 4-corner warp curved arch glass plaque wall signage golden hour night neon backlit ooh legibility distance simulator 60 kmh drive-by contrast telemetry 4k client pitch board white label swatches',
   },
   {
     id: 'prepress-preflight',
@@ -338,7 +379,47 @@ export const APPS_REGISTRY = [
     keywords: 'aspect ratio converter batch crop blur matte frame strip exif ai metadata cleanroom srgb zip 16:9 9:16 21:9',
   },
 
-  // ── 3. Brand, Hospitality & UI/UX (3) ─────────────────────────────────────
+  // ── 3. Brand, Hospitality & UI/UX (4) ─────────────────────────────────────
+  {
+    id: 'brand-book-engine',
+    title: 'V10 · Custom AI Brand Book & Prompt Engine Architect',
+    shortTitle: 'AI Brand Book & Prompt Engine',
+    subtitle: '70-Prompt English Vault, HEX-to-Material DNA Lock, Client .HTML & Brand Bible PDF',
+    category: 'Brand, Hospitality & UI/UX',
+    path: '/apps/brand-book-engine',
+    aliases: ['/brand-book-engine'],
+    image: '/og/og-brand-book-engine.webp',
+    icon: Cpu,
+    badge: '70 VAULT',
+    price: '$590 Single / $1,490 Agency',
+    problemSolved: 'Eliminates inconsistent off-brand AI generations by locking a client’s HEX palette, optics, lighting, materials & IP-safe guardrails across 70 commercial prompts.',
+    summary: '100% English commercial B2B Brand Visual DNA studio featuring 6 luxury presets, automatic HEX-to-natural-material color translation (zero raw #HEX leaks), locked Camera × Lens × Lighting rig overrides across Midjourney v7, Mystic 2.5, Flux Prose, SDXL & GPT Image, full 70-Prompt Commercial Master Vault across 7 luxury verticals, standalone locked Client .HTML Prompt Generator export, Executive Brand Visual Bible Vector PDF, .TXT/.JSON packs & 48h Turnkey Bespoke Engine ($590 / $1,490).',
+    ioFlow: {
+      input: 'Load 1 of 6 Luxury DNA presets or enter client HEX & optics',
+      action: 'Lock color material descriptors, optics & IP-safe guardrails across 70 prompts',
+      output: 'Standalone Client .HTML Generator, Brand Bible PDF & .TXT/.JSON Vault',
+    },
+    steps3: [
+      {
+        step: 1,
+        title: 'Lock Client Brand Visual DNA & Material Palette',
+        detail: 'Pick 1 of 6 curated luxury presets or customize 4 brand HEX swatches — auto-translated into photographic material & light descriptors with zero #HEX leaks.',
+      },
+      {
+        step: 2,
+        title: 'Compile All 70 Commercial Master Prompts by Model',
+        detail: 'Switch between Midjourney v7, Mystic 2.5 Flexible, Flux Prose, SDXL & GPT Image, filter 7 luxury verticals, and copy prompts with permanent Copied badges.',
+      },
+      {
+        step: 3,
+        title: 'Export Client .HTML Engine, Brand Bible PDF or Order 48h Bespoke',
+        detail: 'Download a standalone locked Client .HTML Prompt Generator, Executive Vector Brand Bible PDF, .TXT/.JSON pack, or commission a 48h Turnkey Bespoke Engine ($590 / $1,490).',
+      },
+    ],
+    deliverables: ['Client .HTML Prompt Engine', 'Executive Brand Bible PDF', '70-Prompt .TXT / .JSON Vault'],
+    idealFor: ['Brand Agencies', 'Creative Directors', 'Luxury Marketing Teams'],
+    keywords: 'custom ai brand book prompt engine architect 70 commercial prompts vault hex material color lock midjourney v7 mystic flux sdxl gpt image standalone client html generator vector brand bible pdf 48h bespoke ip-safe luxury',
+  },
   {
     id: 'brand-book-studio',
     title: 'V10 · Executive Brand Book & Identity Guidelines Studio',
@@ -545,7 +626,7 @@ export const APPS_REGISTRY = [
     id: 'agency-pitch-deck',
     title: 'V10 · Executive B2B Proposal, ROI & License Studio',
     shortTitle: 'Executive Proposal & ROI Studio',
-    subtitle: 'B2B quotes, ROI calculator, moodboard & license PDF',
+    subtitle: '3-tier quotes, live ?proposal= deal room, e-Sign & Contract PDF',
     category: 'Client Proofing & Deal Closing',
     path: '/apps/agency-pitch-deck',
     aliases: ['/agency-pitch-deck'],
@@ -553,33 +634,33 @@ export const APPS_REGISTRY = [
     icon: Briefcase,
     badge: 'LIVE',
     price: '$390 Pro / $1,690 White-Label',
-    problemSolved: 'Closes high-ticket B2B deals faster by combining itemized pricing, payback ROI math, visual moodboards, and IP licensing in one PDF.',
-    summary: 'Interactive agency proposal, commercial IP license & ROI calculator with itemized deliverables, visual moodboard grid, .JSON brief save/reopen, and executive vector PDF export.',
+    problemSolved: 'Closes high-ticket B2B deals faster by combining interactive 3-tier pricing, toggleable add-ons, live e-signature contract locking, ROI math, and instant pro-forma invoice PDFs.',
+    summary: 'Interactive B2B agency proposal & deal-closing studio with 3-tier Essential/Pro/Enterprise packages, client-toggleable add-ons, USD/EUR/GBP/CHF multi-currency, configurable delivery milestones, live shareable ?proposal= Client Deal Room, HTML5 Canvas handwritten e-Signature pad with Firestore contract lock, ROI calculator, moodboard grid & Executed Contract + Pro-Forma Invoice Vector PDF.',
     ioFlow: {
-      input: 'Add scope items, agency logo & moodboard',
-      action: 'Auto-compute project quote, ROI & payback period',
-      output: 'Executive Proposal + Commercial License PDF',
+      input: 'Configure 3-tier packages, add-ons, milestones & ROI',
+      action: 'Publish live ?proposal= link for client selection & Canvas e-Sign',
+      output: 'Executed B2B Contract & Pro-Forma Invoice PDF',
     },
     steps3: [
       {
         step: 1,
-        title: 'Brand the Proposal & Add Itemized Scope',
-        detail: 'Upload your Agency Logo, enter client details, and add or edit itemized deliverable line items and pricing tiers.',
+        title: 'Configure White-Label Brand, 3-Tier Packages & Add-Ons',
+        detail: 'Set your agency header, Essential/Pro/Enterprise tiers, optional add-ons, USD/EUR/GBP/CHF currency, and delivery milestone split.',
       },
       {
         step: 2,
-        title: 'Model Client ROI & Curate Visual Moodboard',
-        detail: 'Adjust expected revenue lift to calculate payback period, and populate the visual moodboard from your uploads or V10 Library.',
+        title: 'Publish Live ?proposal= Link & Preview Client Deal Room',
+        detail: 'Generate a shareable client deal link (or test via Preview Client View) where clients compare tiers, toggle add-ons, and inspect ROI live.',
       },
       {
         step: 3,
-        title: 'Export Executive Proposal + License PDF',
-        detail: 'Download a boardroom-ready Proposal & Commercial License PDF and save the .JSON brief to reopen anytime.',
+        title: 'Capture Canvas e-Signature & Export Executed Contract PDF',
+        detail: 'Client signs directly on the HTML5 Canvas pad to lock the contract serial (V10-CNTR-XXXX) and download the signed B2B Contract & Pro-Forma Invoice PDF.',
       },
     ],
-    deliverables: ['Proposal + License PDF', 'Live ROI Payback Model', 'Reusable .JSON Brief'],
+    deliverables: ['Live ?proposal= Deal Room', 'Canvas e-Sign + Contract PDF', '3-Tier Quotes & Milestones'],
     idealFor: ['Agency Founders', 'Account Executives', 'Creative Studios'],
-    keywords: 'executive b2b proposal quote roi calculator payback moodboard commercial license pitch deck pdf',
+    keywords: 'executive b2b proposal quote 3-tier package essential pro enterprise add-ons multi currency usd eur gbp chf milestones live proposal link client deal room canvas e-signature handwritten sign contract lock pro-forma invoice roi calculator payback moodboard commercial license pitch deck pdf',
   },
 
   // ── 5. Agency Operations & Profit Protection (6) ──────────────────────────

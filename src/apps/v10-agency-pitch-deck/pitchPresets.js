@@ -109,20 +109,169 @@ export const MOODBOARD_PACKS = [
 
 export const MOODBOARD_VAULT_PRESETS = MOODBOARD_PACKS.flatMap((p) => p.items);
 
+export const CURRENCIES = {
+  USD: { code: 'USD', symbol: '$', label: 'USD ($)', prefix: '$', suffix: '' },
+  EUR: { code: 'EUR', symbol: '€', label: 'EUR (€)', prefix: '€', suffix: '' },
+  GBP: { code: 'GBP', symbol: '£', label: 'GBP (£)', prefix: '£', suffix: '' },
+  CHF: { code: 'CHF', symbol: 'CHF ', label: 'CHF', prefix: 'CHF ', suffix: '' },
+};
+
+export const CURRENCY_LIST = Object.values(CURRENCIES);
+
+export function normalizeCurrencyCode(raw = 'USD') {
+  const s = String(raw || 'USD').trim().toUpperCase();
+  if (s === '$' || s === 'USD') return 'USD';
+  if (s === '€' || s === 'EUR') return 'EUR';
+  if (s === '£' || s === 'GBP') return 'GBP';
+  if (s.startsWith('CHF')) return 'CHF';
+  return 'USD';
+}
+
+export function getCurrencyConfig(raw = 'USD') {
+  return CURRENCIES[normalizeCurrencyCode(raw)] || CURRENCIES.USD;
+}
+
+export function formatCurrencyAmount(amount, rawCurrency = 'USD', { pdfSafe = false } = {}) {
+  const num = Number(amount) || 0;
+  const cfg = getCurrencyConfig(rawCurrency);
+  const formatted = num.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if (pdfSafe) {
+    const pdfPrefix = cfg.code === 'USD' ? '$' : `${cfg.code} `;
+    return `${pdfPrefix}${formatted}`;
+  }
+  return `${cfg.prefix}${formatted}${cfg.suffix}`;
+}
+
+export const DEFAULT_PACKAGES = [
+  {
+    id: 'essential',
+    name: 'Essential',
+    badge: 'Core Launch',
+    subtitle: 'Focused executive landing portal & flagship visual suite',
+    basePrice: 6900,
+    timelineDays: 10,
+    timelineLabel: '10 Business Days',
+    recommended: false,
+    deliverables: [
+      'Flagship responsive landing architecture & conversion copy system',
+      '6 master 150MP sRGB OOH & digital hero visuals (metadata-stripped)',
+      'Executive brand moodboard & 2 structured revision rounds',
+      'Clean static production handoff ($0/mo recurring hosting)',
+    ],
+  },
+  {
+    id: 'pro',
+    name: 'Pro',
+    badge: 'Recommended',
+    subtitle: 'Full 60FPS flagship portal, 150MP OOH suite & 3D configurator',
+    basePrice: 11150,
+    timelineDays: 17,
+    timelineLabel: '17 Business Days',
+    recommended: true,
+    deliverables: [
+      '60FPS Scroll-Exploded Flagship Web Portal (Sunlit / Obsidian themes)',
+      '12 master 150MP OOH billboard, marble wall & glass plaque visual masters',
+      'Interactive Three.js 3D Product Studio configurator & 4K cutouts',
+      'Executive White-Label AI Concierge integration with direct lead capture',
+      'Agency Multi-Client White-Label & clean sRGB commercial license',
+    ],
+  },
+  {
+    id: 'enterprise',
+    name: 'Enterprise',
+    badge: 'Global Buyout',
+    subtitle: 'Multi-market flagship rollout, exclusive IP buyout & dedicated SLA',
+    basePrice: 18900,
+    timelineDays: 24,
+    timelineLabel: '24 Business Days',
+    recommended: false,
+    deliverables: [
+      'Everything in Pro plus multi-region localization (up to 6 languages)',
+      'Complete 18-format paid-media & DOOH billboard campaign asset suite',
+      'Full exclusive IP assignment & archival catalog withdrawal certificate',
+      'Complete React/Vite source-code escrow + 1-on-1 engineering onboarding',
+      'Dedicated Slack/WhatsApp partner channel & priority 90-day warranty',
+    ],
+  },
+];
+
+export const DEFAULT_ADDONS = [
+  {
+    id: 'addon-rush',
+    title: 'Rush Delivery Acceleration (Priority Sprint)',
+    description: 'Dedicated senior sprint team compressing delivery timeline by 35%.',
+    price: 2400,
+    daysDelta: -5,
+    enabled: false,
+  },
+  {
+    id: 'addon-whitelabel',
+    title: 'White-Label Source Code & Clean Repo Handoff',
+    description: 'Unbranded React/Vite repository, design tokens & zero-lock-in deployment guide.',
+    price: 1950,
+    daysDelta: 0,
+    enabled: false,
+  },
+  {
+    id: 'addon-motion',
+    title: '4K Motion & DOOH Broadcast Pack',
+    description: '60FPS animated billboard loops & vertical Reels/LinkedIn executive trailers.',
+    price: 1600,
+    daysDelta: 3,
+    enabled: false,
+  },
+  {
+    id: 'addon-retainer',
+    title: '90-Day Priority Support & CRO Retainer',
+    description: 'Quarterly visual refreshes, conversion optimization & same-day engineering SLA.',
+    price: 1450,
+    daysDelta: 0,
+    enabled: false,
+  },
+];
+
+export const DEFAULT_MILESTONES = [
+  {
+    id: 'm-1',
+    title: 'Kickoff Initiation Deposit',
+    trigger: 'Due upon contract execution to lock production sprint dates',
+    pct: 50,
+  },
+  {
+    id: 'm-2',
+    title: 'Staging Approval & OOH Proofs',
+    trigger: 'Due upon interactive staging review & visual direction sign-off',
+    pct: 30,
+  },
+  {
+    id: 'm-3',
+    title: 'Final Master & IP Handoff',
+    trigger: 'Due upon final production deployment & clean sRGB/source delivery',
+    pct: 20,
+  },
+];
+
 export const DEFAULT_PITCH_BRIEF = {
   agencyName: 'VISIONARY FACTORY V10',
   agencyTagline: 'Flagship Luxury Digital Architecture & Commercial Visual Studio',
   agencyEmail: 'info@aitoolsprosmart.com',
+  agencyWebsite: 'aitoolsprosmart.com',
   agencyLogo: '',
   accentColor: '#d9a441',
   clientCompany: 'Aurelia Global Holdings SA',
   clientContact: 'Alexander Vance, VP Brand Strategy',
+  clientEmail: 'a.vance@aurelia-global.ch',
   projectTitle: 'Q4 Flagship 60FPS Digital Portal & 150MP OOH Launch Suite',
-  proposalRef: 'V10-PROP-2026-084',
+  proposalRef: 'V10-PROP-2026',
   validUntil: '2026-12-31',
-  currency: '$',
+  currency: 'USD',
+  pricingMode: 'tiers', // 'tiers' | 'itemized'
+  selectedTierId: 'pro',
+  packages: DEFAULT_PACKAGES,
+  addons: DEFAULT_ADDONS,
+  milestones: DEFAULT_MILESTONES,
   depositPct: 50,
-  paymentTerms: '50% Initiation Deposit · 50% Final White-Label Handoff',
+  paymentTerms: '50% Kickoff Deposit · 30% Staging Approval · 20% Final Master Handoff',
   discountPct: 0,
   taxPct: 0,
   licenseTier: 'whitelabel',
@@ -181,3 +330,57 @@ export const DEFAULT_PITCH_BRIEF = {
     { id: 'mb-4', url: '/yachts/1.webp', caption: 'Editorial Flagship Atmosphere' },
   ],
 };
+
+/**
+ * Hydrates any saved legacy or v2 proposal brief cleanly with 100% backwards compatibility.
+ */
+export function normalizePitchBrief(raw = {}) {
+  const base = structuredClone(DEFAULT_PITCH_BRIEF);
+  const merged = {
+    ...base,
+    ...(raw || {}),
+    currency: normalizeCurrencyCode(raw?.currency || base.currency),
+    pricingMode: raw?.pricingMode === 'itemized' ? 'itemized' : 'tiers',
+    selectedTierId: raw?.selectedTierId || 'pro',
+    packages:
+      Array.isArray(raw?.packages) && raw.packages.length === 3
+        ? raw.packages.map((pkg, idx) => ({
+            ...DEFAULT_PACKAGES[idx],
+            ...pkg,
+            deliverables: Array.isArray(pkg?.deliverables)
+              ? pkg.deliverables
+              : DEFAULT_PACKAGES[idx].deliverables,
+          }))
+        : structuredClone(DEFAULT_PACKAGES),
+    addons:
+      Array.isArray(raw?.addons) && raw.addons.length > 0
+        ? raw.addons.map((a, idx) => ({
+            id: a.id || `addon-${idx + 1}`,
+            title: a.title || 'Optional Add-On',
+            description: a.description || '',
+            price: Number(a.price) || 0,
+            daysDelta: Number(a.daysDelta) || 0,
+            enabled: Boolean(a.enabled),
+          }))
+        : structuredClone(DEFAULT_ADDONS),
+    milestones:
+      Array.isArray(raw?.milestones) && raw.milestones.length > 0
+        ? raw.milestones.map((m, idx) => ({
+            id: m.id || `m-${idx + 1}`,
+            title: m.title || `Milestone ${idx + 1}`,
+            trigger: m.trigger || '',
+            pct: Math.max(0, Math.min(100, Number(m.pct) || 0)),
+          }))
+        : structuredClone(DEFAULT_MILESTONES),
+    deliverables:
+      Array.isArray(raw?.deliverables) && raw.deliverables.length > 0
+        ? raw.deliverables
+        : base.deliverables,
+    roi: {
+      ...base.roi,
+      ...(raw?.roi || {}),
+    },
+    moodboard: Array.isArray(raw?.moodboard) ? raw.moodboard : base.moodboard,
+  };
+  return merged;
+}

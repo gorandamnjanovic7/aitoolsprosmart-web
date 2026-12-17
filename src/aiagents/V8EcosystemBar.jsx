@@ -1,10 +1,14 @@
 //V8EcosystemBar.jsx
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { APPS_REGISTRY } from '../apps/appsRegistry';
+
+const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 
 const MAIN_CATEGORIES = [
   { name: '🏛️ V10 Hub', path: '/' },
-  { name: '✈️ Private Aviation (6)', path: '/aviation-charter-kit', match: ['aviation'] },
+  { name: `⚡ ${LIVE_APPS_COUNT} V10 Studios`, path: '/apps', match: ['/apps'] },
+  { name: '✈️ Private Aviation (5)', path: '/aviation-charter-kit', match: ['aviation'] },
   { name: '🛥️ Superyachts (5)', path: '/yacht-page-1', match: ['yacht'] },
   { name: '⌚ Fine Watchmaking (4)', path: '/watch-page-1', match: ['watch', 'abyss', 'atelier-horology', 'meridian', 'lumen'] },
   { name: '🎨 UI/UX Vault', path: '/ui-ux/vault', match: ['/ui-ux'] },
@@ -17,11 +21,10 @@ const MAIN_CATEGORIES = [
 const SUB_KITS = {
   aviation: [
     { label: '01 • Private Aviation', path: '/aviation-charter-kit' },
-    { label: '02 • AeroPrivé Atelier', path: '/aviation-atelier-kit' },
-    { label: '03 • Cloudline Prestige', path: '/aviation-cloudline-kit' },
-    { label: '04 • Midnight Altitude', path: '/aviation-midnight-kit' },
-    { label: '05 • Runway Reserve', path: '/aviation-runway-kit' },
-    { label: '06 • Skyglass Aviation', path: '/aviation-skyglass-kit' },
+    { label: '02 • Cloudline Prestige', path: '/aviation-cloudline-kit' },
+    { label: '03 • Midnight Altitude', path: '/aviation-midnight-kit' },
+    { label: '04 • Runway Reserve', path: '/aviation-runway-kit' },
+    { label: '05 • Skyglass Aviation', path: '/aviation-skyglass-kit' },
   ],
   yachts: [
     { label: '01 • Aqua Yacht Charter', path: '/yacht-page-1' },

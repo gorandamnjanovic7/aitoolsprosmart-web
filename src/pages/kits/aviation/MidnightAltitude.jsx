@@ -78,9 +78,9 @@ const KIT_CONFIG = {
   freeSampleLink: 'https://drive.google.com/file/d/1IRFykjqqczESjuzpyjo7hxrXHCVT_5aI/view?usp=sharing',
 
   prevPageRoute: '/aviation-cloudline-kit',
-  prevPageLabel: 'Prev Jet Page: Cloudline (3/5)',
-  nextLandingRoute: '/aviation-skyglass-kit',
-  nextLandingLabel: 'Next Jet Page: Skyglass (5/5)',
+  prevPageLabel: 'Prev Jet Page: Cloudline (2/5)',
+  nextLandingRoute: '/aviation-runway-kit',
+  nextLandingLabel: 'Next Jet Page: Runway Reserve (4/5)',
 
   heroImage: '/jets/60.webp',
   heroVideoUrl:

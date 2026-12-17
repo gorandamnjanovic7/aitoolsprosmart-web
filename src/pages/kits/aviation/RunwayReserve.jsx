@@ -68,11 +68,11 @@ const KIT_CONFIG = {
   buyoutZipLink: 'https://drive.google.com/your-exclusive-1490-buyout-link',
  freeSampleLink: 'https://drive.google.com/file/d/11RFyWjqgczESJuzpyje7hxrXHCvT_5o1/view?usp=sharing',
 
-  // Navigacija (Stranica 5 od 5 — Završetak avio-sekvence, vodi na jahte):
+  // Navigacija (Stranica 4 od 5 — Runway Reserve):
   prevPageRoute: '/aviation-midnight-kit',
-  prevPageLabel: 'Prev Jet Page: Midnight (4/5)',
-  nextPageRoute: '/superyacht-charter-kit',
-  nextPageLabel: 'Next Kit: Superyachts (1/5)',
+  prevPageLabel: 'Prev Jet Page: Midnight (3/5)',
+  nextPageRoute: '/aviation-skyglass-kit',
+  nextPageLabel: 'Next Jet Page: Skyglass (5/5)',
 
   heroImage: '/jets/V10_Aero_Architectural_Render_Daylight_150MP.png',
   heroFallback: 'https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=2200&q=90',
@@ -724,7 +724,7 @@ const RunwayReserve = () => {
       <LoginRequiredModal isOpen={loginModal.isOpen} onClose={() => setLoginModal({ isOpen: false, tierName: '', price: '0.00', zipLink: '' })} packageName={loginModal.tierName} price={loginModal.price} onLoginSuccess={async (user) => { await recordOrderIntent(user, loginModal.tierName, loginModal.price); setCheckoutData({ isOpen: true, name: loginModal.tierName, price: loginModal.price, zipLink: loginModal.zipLink }); setLoginModal({ isOpen: false, tierName: '', price: '0.00', zipLink: '' }); }} />
       <AnimatePresence>{checkoutData.isOpen && <V8SecureCheckout isOpen={checkoutData.isOpen} productName={checkoutData.name} price={checkoutData.price} zipLink={checkoutData.zipLink} onClose={() => setCheckoutData({ isOpen: false, name: '', price: '0.00', zipLink: '' })} />}</AnimatePresence>
 
-      {/* Plivajuća Prev / Next navigacija između stranica aviona (Stranica 6 - Kraj avio serije) */}
+      {/* Plivajuća Prev / Next navigacija između stranica aviona (Stranica 4/5) */}
       <div className="fixed bottom-24 left-6 z-50 hidden sm:block">
         <button
           type="button"
@@ -734,17 +734,17 @@ const RunwayReserve = () => {
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F0DFE2] text-[#3A202D] transition group-hover:-translate-x-0.5">
             <ArrowLeft size={14} />
           </span>
-          <span>Prev Jet Page: Midnight (5/6)</span>
+          <span>Prev Jet Page: Midnight (3/5)</span>
         </button>
       </div>
 
       <div className="fixed bottom-24 right-6 z-50">
         <button
           type="button"
-          onClick={() => navigate('/superyacht-charter-kit')}
+          onClick={() => navigate('/aviation-skyglass-kit')}
           className="group flex items-center gap-3 rounded-full bg-[#3A202D] px-5 py-3.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white shadow-2xl shadow-black/40 border border-[#B94F65]/40 transition hover:bg-[#4D2A3C] hover:scale-105 cursor-pointer"
         >
-          <span>Next Kit: Superyachts (1/5)</span>
+          <span>Next Jet Page: Skyglass (5/5)</span>
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#B94F65] text-white transition group-hover:translate-x-0.5">
             <ArrowRight size={14} />
           </span>

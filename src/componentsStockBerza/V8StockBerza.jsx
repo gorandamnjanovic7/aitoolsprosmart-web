@@ -131,12 +131,12 @@ const INDUSTRY_TABS = [
   },
   {
     id: 'luxury_tech',
-    label: 'LUXURY TECH & AI',
-    shortLabel: 'LUXURY TECH & AI',
+    label: 'HOME TECH',
+    shortLabel: 'HOME TECH',
     formatCode: 'V10 LUXURY TECH & AI (20x 150MP + 4K + WEBP)',
     icon: Cpu,
-    headline: 'LUXURY TECH PRODUCTS, AI CORES & SAAS HARDWARE',
-    subheadline: 'UNBRANDED BLACK-TITANIUM AI HARDWARE MODULES, CYBERSECURITY VAULTS, SMART-HOME HUBS, OPTICAL SENSORS & LEVITATING LAUNCH OBJECTS WITH CLEAN HERO NEGATIVE SPACE.'
+    headline: 'HOME TECH, SMART-HOME HUBS & AI HARDWARE',
+    subheadline: 'UNBRANDED BLACK-TITANIUM SMART-HOME HUBS, HOME TECH HARDWARE, AI CORE MODULES, CYBERSECURITY VAULTS, OPTICAL SENSORS & LEVITATING LAUNCH OBJECTS WITH CLEAN HERO NEGATIVE SPACE.'
   },
   {
     id: 'watches_horology',
@@ -302,8 +302,8 @@ const buildUnifiedDescription = (formatCode, isAgency45 = false) => {
   if (code.includes('LUXURY INTERIORS')) {
     return `V10 LUXURY INTERIOR DESIGN DELIVERY:\n- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).\n- 100% IP-Safe, Unbranded Designer Living Rooms, Marble Kitchens, Dining Suites, Private Libraries, Master Bedrooms & Executive Offices (Zero humans, zero text, zero logos).\n- Phase One XF IQ4 150MP & Hasselblad X2D Tilt-Shift architectural optics with ARRI LogC4 highlight rolloff, sRGB ICC profile, and stripped EXIF metadata.`;
   }
-  if (code.includes('LUXURY TECH')) {
-    return `V10 LUXURY TECH & AI HARDWARE DELIVERY:\n- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).\n- 100% IP-Safe, Unbranded Black-Titanium AI Core Modules, Smart-Home Hubs, Cybersecurity Vaults, Optical Sensors & Levitating Launch Objects.\n- Phase One IQ4 150MP 120mm Macro optics with anisotropic brushed-metal reflections, clean SaaS hero negative space, and stripped EXIF metadata.`;
+  if (code.includes('LUXURY TECH') || code.includes('HOME TECH')) {
+    return `V10 HOME TECH & SMART HARDWARE DELIVERY:\n- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).\n- 100% IP-Safe, Unbranded Black-Titanium Smart-Home Hubs, AI Core Modules, Cybersecurity Vaults, Optical Sensors & Levitating Launch Objects.\n- Phase One IQ4 150MP 120mm Macro optics with anisotropic brushed-metal reflections, clean SaaS hero negative space, and stripped EXIF metadata.`;
   }
   if (code.includes('WATCHES & HOROLOGY')) {
     return `V10 LUXURY WATCH & HAUTE HORLOGERIE DELIVERY:\n- ${count}x 150MP Master Print JPG + ${count}x 4K UHD JPG + ${count}x Web-Ready WebP (${totalFiles} production files).\n- 100% IP-Safe, Fictional Unbranded Mechanical Timepieces, Exposed Skeleton Calibres, Tourbillon-Inspired Cages, Sapphire Dials & Collector Displays.\n- Shot-matched Phase One IQ4 150MP x Schneider Kreuznach 120mm Macro LS optics with sRGB ICC profile and stripped EXIF metadata.`;
@@ -333,7 +333,7 @@ const detectIndustry = (paket) => {
   if (fmt.startsWith('G08') || fmt.includes('ACTION SPORT') || titleAndCat.includes('ACTION, SPORT') || titleAndCat.includes('ACTION SPORT') || titleAndCat.includes('MOTORCYCLE') || titleAndCat.includes('PANNING') || titleAndCat.includes('DRIFT') || titleAndCat.includes('MOTORSPORT') || titleAndCat.includes('OFF-ROAD') || (titleAndCat.includes('SPORT') && !fmt.includes('EXOTIC AUTO'))) return 'g8_action_sport_auto';
   if (fmt.includes('EXOTIC AUTO') || titleAndCat.includes('EXOTIC AUTO') || titleAndCat.includes('AUTOMOTIVE') || titleAndCat.includes('FORGED CARBON') || titleAndCat.includes('CERAMIC BRAKE')) return 'exotic_auto';
   if (fmt.includes('BEVERAGE') || titleAndCat.includes('BEVERAGE') || titleAndCat.includes('ENERGY DRINK') || titleAndCat.includes('COCKTAIL')) return 'beverage_cocktail';
-  if (fmt.includes('LUXURY TECH') || titleAndCat.includes('TECH PRODUCT') || titleAndCat.includes('AI HARDWARE') || titleAndCat.includes('AI CORE') || titleAndCat.includes('CYBERSECURITY')) return 'luxury_tech';
+  if (fmt.includes('LUXURY TECH') || fmt.includes('HOME TECH') || titleAndCat.includes('HOME TECH') || titleAndCat.includes('SMART HOME') || titleAndCat.includes('TECH PRODUCT') || titleAndCat.includes('AI HARDWARE') || titleAndCat.includes('AI CORE') || titleAndCat.includes('CYBERSECURITY')) return 'luxury_tech';
   if (fmt.includes('WATCHES & HOROLOGY') || titleAndCat.includes('WATCH') || titleAndCat.includes('HOROLOG') || titleAndCat.includes('TOURBILLON') || titleAndCat.includes('TIMEPIECE')) return 'watches_horology';
   if (fmt.includes('BEAUTY') || titleAndCat.includes('BEAUTY') || titleAndCat.includes('SKINCARE') || titleAndCat.includes('COSMETIC') || titleAndCat.includes('SERUM')) return 'beauty';
   if (fmt.includes('JETS & YACHTS') || titleAndCat.includes('JET') || titleAndCat.includes('YACHT') || titleAndCat.includes('AVIATION')) return 'aviation_yachts';

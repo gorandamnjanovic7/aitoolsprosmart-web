@@ -70,7 +70,7 @@ const DIVISION_FALLBACK_SCENES = {
   tech: {
     id: 'local_tech_carbon',
     title: 'Carbon-Weave & Spatial Optical Hardware Macro',
-    vol: '150MP TECH & AI',
+    vol: '150MP HOME TECH',
     url: '/v8_tg/tg_1.webp',
     spots: { center: '52% 48%', detail_a: '56% 36%', detail_b: '52% 72%' }
   },
@@ -231,7 +231,11 @@ export default function V10BeforeAfter150MP({
 
   // Clamp selectedSampleIdx cleanly whenever the active division tab or sample list changes
   useEffect(() => {
-    setSelectedSampleIdx((prev) => (prev >= samples.length ? 0 : prev));
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setSelectedSampleIdx((prev) => (prev >= samples.length ? 0 : prev));
+    });
+    return () => { active = false; };
   }, [samples.length, sectionLabel]);
 
   const safeIdx = selectedSampleIdx < samples.length ? selectedSampleIdx : 0;
