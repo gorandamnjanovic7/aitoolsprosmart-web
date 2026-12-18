@@ -28,7 +28,7 @@ const PRODUCTS = {
     features: [
       'Complete React/Vite + Vector PDF Brand Guidelines engine source code',
       'Deliver client brand portals under your own branding agency domain',
-      'Unlimited client brand books & commercial resale rights',
+      'Unlimited client brand books for agency/client campaigns (non-exclusive; no raw source resale)',
       'Direct onboarding via info@aitoolsprosmart.com',
     ],
   },

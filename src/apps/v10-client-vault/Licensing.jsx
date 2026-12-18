@@ -17,9 +17,14 @@ const plans = [
   },
   {
     product: VAULT_PRODUCTS.agency,
-    title: 'Agency White-Label Source + Cloud Vault',
+    title: 'Non-Exclusive Agency White-Label & Source License',
     icon: Code2,
-    features: ['Everything in Pro Studio', 'Full white-label source code', 'Cloud Vault access'],
+    features: [
+      'Everything in Pro Studio + Cloud Vault access',
+      'Rebrand & self-host full source code for agency/client campaigns',
+      'Non-exclusive license: creator retains full IP & continues selling on aitoolsprosmart.com',
+      'Resale or redistribution of raw source code on marketplaces is prohibited',
+    ],
     action: 'Buy Agency White-Label',
   },
 ];
@@ -51,6 +56,8 @@ export default function Licensing({ onClose, portalTarget }) {
     return (
       <V8SecureCheckout
         {...purchase.product}
+        disableExclusiveBuyout
+        productCategory="software_studio"
         isOpen
         portalTarget={portalTarget}
         onClose={onClose}

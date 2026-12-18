@@ -12,8 +12,13 @@ export const tiers = [
     features: ['Unlimited, clean 4K PNG renders and cutouts', '1080p 360° turntable video', 'Binary .GLB model exports', '3 client storefront embeds with HTML and React code'],
   },
   {
-    paketId: 'v10-3d-studio-whitelabel', name: 'Agency White-Label Engine + Full Source Code', price: 2490, currency: 'USD',
-    features: ['All Studio Pro rendering and modeling tools', 'Complete React and Three.js source', 'One-file rebranding via agencyConfig.js', 'Unlimited client configurator exports', 'Commercial resale rights'],
+    paketId: 'v10-3d-studio-whitelabel', name: 'Non-Exclusive Agency White-Label & Source License', price: 2490, currency: 'USD',
+    features: [
+      'All Studio Pro rendering and modeling tools',
+      'Complete React and Three.js source — rebrand & self-host for agency/client campaigns',
+      'One-file rebranding via agencyConfig.js + unlimited client configurator exports',
+      'Non-exclusive license: creator retains full IP & continues selling on aitoolsprosmart.com (raw source resale prohibited)',
+    ],
   },
 ]
 export default agencyConfig

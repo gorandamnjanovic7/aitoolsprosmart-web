@@ -29,14 +29,14 @@ function parseStudioProPrice(priceStr = '') {
   return 490;
 }
 
-export function buildQuoteTierOptions() {
+function buildQuoteTierOptions() {
   const liveCount = APPS_REGISTRY.length;
   const agencyOptions = [
     {
       id: 'agency-annual',
-      group: 'White-Label Agency All-Access Suite',
-      label: `White-Label Agency Annual Suite — $1,490/yr (All ${liveCount} + Future Studios)`,
-      shortTitle: 'White-Label Agency Annual Suite',
+      group: 'Non-Exclusive White-Label Agency All-Access Suite',
+      label: `Non-Exclusive White-Label Agency Annual Suite — $1,490/yr (All ${liveCount} + Future Studios)`,
+      shortTitle: 'Non-Exclusive White-Label Agency Annual Suite',
       paketId: 'v10-agency-whitelabel-annual',
       price: ANNUAL_AGENCY_SUITE_PRICE,
       billingLabel: 'Annual License ($1,490 / 12 months · Save $898/yr)',
@@ -46,9 +46,9 @@ export function buildQuoteTierOptions() {
     },
     {
       id: 'agency-monthly',
-      group: 'White-Label Agency All-Access Suite',
-      label: `White-Label Agency Monthly Retainer — $199/mo (All ${liveCount} + Future Studios)`,
-      shortTitle: 'White-Label Agency Monthly Retainer',
+      group: 'Non-Exclusive White-Label Agency All-Access Suite',
+      label: `Non-Exclusive White-Label Agency Monthly Retainer — $199/mo (All ${liveCount} + Future Studios)`,
+      shortTitle: 'Non-Exclusive White-Label Agency Monthly Retainer',
       paketId: 'v10-agency-retainer-monthly',
       price: MONTHLY_AGENCY_PASS_PRICE,
       billingLabel: 'Monthly Retainer ($199 / month · Cancel anytime)',
@@ -62,12 +62,12 @@ export function buildQuoteTierOptions() {
     const price = parseStudioProPrice(app.price);
     return {
       id: `studio-${app.id}`,
-      group: 'Single Studio Lifetime Buyout ($349–$790)',
-      label: `${app.shortTitle || app.title.replace(/^V10 · /, '')} — $${price} Lifetime Buyout`,
-      shortTitle: `${app.shortTitle || app.title} (Lifetime Buyout)`,
+      group: 'Single Studio Lifetime License ($99–$790)',
+      label: `${app.shortTitle || app.title.replace(/^V10 · /, '')} — $${price} Lifetime License`,
+      shortTitle: `${app.shortTitle || app.title} (Lifetime License)`,
       paketId: `v10-${app.id}-pro`,
       price,
-      billingLabel: `One-Time Perpetual Commercial License ($${price} USD)`,
+      billingLabel: `One-Time Non-Exclusive Perpetual Commercial License ($${price} USD)`,
       cadence: 'One-Time Lifetime',
       isSuite: false,
       studio: app,
@@ -94,7 +94,7 @@ function formatUsd(amount) {
  * Generates an executive 2-page A4 Official Corporate Proforma Quote & Scope Summary PDF
  * using VectorPdfBuilder (100% client-side, $0 server cost).
  */
-export function buildCorporateProformaQuotePdf({
+function buildCorporateProformaQuotePdf({
   quoteRef,
   companyName,
   billingAddress,
@@ -201,8 +201,8 @@ export function buildCorporateProformaQuotePdf({
   pdf.rect(M, y, W - M * 2, 54, { fill: '#FFFFFF', stroke: '#CBD5E1', lineWidth: 0.75 });
   pdf.text(selectedTier.shortTitle, M + 10, y + 17, { size: 9.8, font: 'F2', color: '#0F172A' });
   const scopeDesc = selectedTier.isSuite
-    ? `Full commercial & white-label access across ALL ${liveCount} current + future V10 Browser Studios, custom agency branding on PDFs/ZIPs, unlimited client projects, and priority B2B support.`
-    : `${selectedTier.studio?.title || selectedTier.shortTitle}: ${selectedTier.studio?.problemSolved || 'Perpetual single-studio commercial buyout with unlimited unwatermarked exports.'}`;
+    ? `Non-Exclusive Agency White-Label & commercial access across ALL ${liveCount} current + future V10 Browser Studios, custom agency branding on PDFs/ZIPs, unlimited client projects, and priority B2B support.`
+    : `${selectedTier.studio?.title || selectedTier.shortTitle}: ${selectedTier.studio?.problemSolved || 'Non-exclusive perpetual single-studio commercial license with unlimited unwatermarked exports.'}`;
   pdf.paragraph(scopeDesc, M + 10, y + 30, { size: 7.8, leading: 10.5, maxChars: 66, font: 'F1', color: '#475569' });
   pdf.text(selectedTier.cadence, M + 312, y + 24, { size: 8.5, font: 'F1', color: '#334155' });
   pdf.text('1', M + 402, y + 24, { size: 8.5, font: 'F1', color: '#334155' });
@@ -294,8 +294,8 @@ export function buildCorporateProformaQuotePdf({
     `1. Validity: This proforma quote (${quoteRef}) is valid for 30 calendar days through ${validStr}.`,
     '2. Commercial Rights: Grants worldwide commercial production & client delivery rights for all exported 4K PNG/WebP, Batch ZIP, HTML, and Vector PDF deliverables.',
     selectedTier.isSuite
-      ? '3. White-Label Entitlement: Licensed agency may inject its custom Agency Name, Logo & Brand Accent Color on all client-facing reports, proposals, SOWs, and clearance dossiers.'
-      : '3. Perpetual Studio Buyout: One-time lifetime license for the selected studio with zero recurring monthly subscription fees and unlimited local client exports.',
+      ? '3. Non-Exclusive Agency White-Label & Source Terms: Licensed agency may rebrand and use for agency/client campaigns. Creator retains full IP ownership and continues selling on aitoolsprosmart.com; raw source code resale or marketplace redistribution is prohibited.'
+      : '3. Non-Exclusive Perpetual Studio License: One-time lifetime commercial license for the selected studio with zero recurring monthly fees. Creator retains full IP ownership and continues selling on aitoolsprosmart.com.',
     `4. Activation & Invoicing: Instant online activation via Card, PayPal, Payoneer, or Crypto at ${ISSUER.website}/apps — or email ${ISSUER.email} quoting ${quoteRef} for formal wire/PO settlement.`,
   ];
   for (const t of terms) {
@@ -338,8 +338,8 @@ export function buildCorporateProformaQuotePdf({
   pdf.rect(M, y2, W - M * 2, 48, { fill: '#F8FAFC', stroke: '#CBD5E1', lineWidth: 0.75 });
   pdf.text(
     selectedTier.isSuite
-      ? `WHITE-LABEL AGENCY ENTITLEMENTS (${selectedTier.shortTitle.toUpperCase()})`
-      : `SINGLE STUDIO LIFETIME ENTITLEMENT (${selectedTier.shortTitle.toUpperCase()})`,
+      ? `NON-EXCLUSIVE WHITE-LABEL AGENCY ENTITLEMENTS (${selectedTier.shortTitle.toUpperCase()})`
+      : `SINGLE STUDIO NON-EXCLUSIVE LIFETIME ENTITLEMENT (${selectedTier.shortTitle.toUpperCase()})`,
     M + 10,
     y2 + 15,
     { size: 8, font: 'F2', color: '#9A7611' }
@@ -435,7 +435,10 @@ export function V10CorporateQuoteRoiSection({ openCheckoutForTier, openCheckoutF
   const [hourlyCost, setHourlyCost] = useState(95);
 
   // Corporate Quote Modal state
-  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [quoteModalOpen, setQuoteModalOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search || '').get('openQuote') === '1';
+  });
   const [quoteRef, setQuoteRef] = useState(() => generateQuoteReference());
   const [companyName, setCompanyName] = useState(() => readVipSession()?.clientName || '');
   const [billingAddress, setBillingAddress] = useState('');
@@ -447,16 +450,12 @@ export function V10CorporateQuoteRoiSection({ openCheckoutForTier, openCheckoutF
 
   useEffect(() => {
     if (!quoteModalOpen) return undefined;
-    const vip = readVipSession();
-    if (vip?.clientName && !companyName) {
-      setCompanyName(vip.clientName);
-    }
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setQuoteModalOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [quoteModalOpen, companyName]);
+  }, [quoteModalOpen]);
 
   const roiMetrics = useMemo(() => {
     const monthlyHoursSaved = Math.round(deliverablesPerMonth * HOURS_SAVED_PER_DELIVERABLE);
@@ -486,22 +485,14 @@ export function V10CorporateQuoteRoiSection({ openCheckoutForTier, openCheckoutF
   );
 
   const handleOpenQuoteModal = () => {
+    const vip = readVipSession();
+    if (vip?.clientName && !companyName) {
+      setCompanyName(vip.clientName);
+    }
     setQuoteRef(generateQuoteReference());
     setLastPdfMeta(null);
     setQuoteModalOpen(true);
   };
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search || '');
-    if (params.get('openQuote') === '1') {
-      const vip = readVipSession();
-      if (vip?.clientName) setCompanyName(vip.clientName);
-      setQuoteRef(generateQuoteReference());
-      setLastPdfMeta(null);
-      setQuoteModalOpen(true);
-    }
-  }, []);
 
   const handleGeneratePdf = (e) => {
     if (e) e.preventDefault();
@@ -552,6 +543,8 @@ export function V10CorporateQuoteRoiSection({ openCheckoutForTier, openCheckoutF
         shortTitle: selectedTier.shortTitle,
         price: selectedTier.price,
         licenseTier: 'enterprise',
+        disableExclusiveBuyout: true,
+        productCategory: 'software_studio',
         zipLink: '',
       });
     } else if (openCheckoutForTier) {
@@ -614,14 +607,14 @@ export function V10CorporateQuoteRoiSection({ openCheckoutForTier, openCheckoutF
                 onChange={(e) => setSelectedTierId(e.target.value)}
                 className="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-[#07090f] border border-[#D4AF37]/45 focus:border-[#D4AF37] text-xs font-bold text-white outline-none"
               >
-                <optgroup label="White-Label Agency All-Access Suite">
+                <optgroup label="Non-Exclusive White-Label Agency All-Access Suite">
                   {agencyGroup.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.label}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label={`Single Studio Lifetime Buyout (${studioGroup.length} Studios)`}>
+                <optgroup label={`Single Studio Lifetime License (${studioGroup.length} Studios)`}>
                   {studioGroup.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.label}

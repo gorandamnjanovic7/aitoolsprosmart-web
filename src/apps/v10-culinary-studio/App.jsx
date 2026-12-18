@@ -28,7 +28,7 @@ const PRODUCTS = {
     features: [
       'Complete React/Vite source code for hotel groups & yacht fleets',
       'Unlimited venues, custom fonts & seasonal menu archives',
-      'Commercial agency resale rights with zero SaaS fees',
+      'Non-exclusive agency/group client campaign license with zero SaaS fees (no raw source resale)',
       'Direct onboarding via info@aitoolsprosmart.com',
     ],
   },

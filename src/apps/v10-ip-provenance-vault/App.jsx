@@ -28,7 +28,7 @@ const PRODUCTS = {
     features: [
       'Complete React/Vite binary PNG/JPEG scrubber & Web Crypto SHA-256 provenance source code',
       'Guarantee NDA-grade zero-cloud hygiene before delivering AI or retouched campaigns to enterprise clients',
-      'Unlimited white-label SHA-256 legal clearance certificates & commercial resale rights',
+      'Unlimited white-label SHA-256 clearance certificates for client campaigns (non-exclusive; no raw source resale)',
       'Direct onboarding via info@aitoolsprosmart.com',
     ],
   },

@@ -20,16 +20,16 @@ const PRODUCTS = {
   },
   whitelabel: {
     paketId: 'v10-brand-book-engine-whitelabel',
-    productName: 'V10 · Custom AI Brand Book & Prompt Engine Architect — Agency Multi-Brand White-Label',
-    shortTitle: 'Agency Multi-Brand White-Label',
+    productName: 'V10 · Custom AI Brand Book & Prompt Engine Architect — Non-Exclusive Agency White-Label & Source License',
+    shortTitle: 'Non-Exclusive Agency White-Label & Source',
     price: 1490,
-    licenseTier: 'enterprise',
+    licenseTier: 'whitelabel',
     zipLink: '',
     features: [
       'Complete White-Label Agency branding across every exported Client .HTML Generator & Brand Bible PDF',
-      'Unlimited multi-client commercial production & resale rights for agency retainers',
-      'Includes React/Vite source code & custom 70-prompt commercial vault architecture',
-      'Direct B2B onboarding & bespoke engine desk via info@aitoolsprosmart.com',
+      'Rebrand & self-host React/Vite source for agency & client campaigns across unlimited retainers',
+      'Non-exclusive license: creator retains full IP ownership & continues selling on aitoolsprosmart.com',
+      'Resale or redistribution of raw source code on marketplaces is prohibited · Desk: info@aitoolsprosmart.com',
     ],
   },
 };

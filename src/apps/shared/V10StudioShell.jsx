@@ -99,8 +99,8 @@ export function V10StudioShell({
       </Helmet>
 
       {/* Top Studio Bar */}
-      <header className="sticky top-0 z-[100] h-14 border-b border-white/10 bg-[#090b10] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      <header className="sticky top-0 z-[100] min-h-14 border-b border-white/10 bg-[#090b10] px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 basis-[260px]">
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -113,34 +113,34 @@ export function V10StudioShell({
           <Link
             to="/apps"
             title={`All ${totalStudios} V10 Browser Studios`}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold tracking-wider uppercase text-zinc-300 hover:text-white transition-colors shrink-0"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold tracking-wider uppercase text-zinc-300 hover:text-white transition-colors shrink-0 whitespace-nowrap"
           >
-            <Grid3X3 className="w-3.5 h-3.5 text-emerald-400" />
+            <Grid3X3 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span>Apps Hub</span>
             <span className="px-1.5 py-0.5 rounded bg-emerald-400 text-black text-[9px] font-black leading-none">
               {totalStudios}
             </span>
           </Link>
 
-          <div className="h-5 w-px bg-white/10 hidden sm:block" />
+          <div className="h-5 w-px bg-white/10 hidden sm:block shrink-0" />
 
           {/* Categorized Switch Studio Selector */}
-          <div className="relative min-w-0">
+          <div className="relative min-w-0 flex-1">
             <button
               type="button"
               data-v10-switcher-btn="true"
               aria-expanded={switcherOpen}
               onClick={() => setSwitcherOpen((v) => !v)}
-              className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white/5 border border-transparent hover:border-white/10 transition-colors min-w-0 cursor-pointer"
+              className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white/5 border border-transparent hover:border-white/10 transition-colors min-w-0 max-w-full overflow-hidden cursor-pointer"
             >
               <span className={`w-2 h-2 rounded-full bg-gradient-to-r ${accentClass} shrink-0`} />
-              <div className="flex flex-col text-left min-w-0">
-                <span className="text-xs sm:text-sm font-black tracking-tight text-white truncate">{appName}</span>
+              <div className="flex flex-col text-left min-w-0 flex-1 overflow-hidden">
+                <span className="block text-xs sm:text-sm font-black tracking-tight text-white truncate">{appName}</span>
                 {appSubtitle && (
-                  <span className="text-[10px] text-zinc-400 truncate hidden md:block leading-none">{appSubtitle}</span>
+                  <span className="text-[10px] text-zinc-400 truncate hidden md:block leading-tight mt-0.5">{appSubtitle}</span>
                 )}
               </div>
-              <span className="hidden lg:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[9px] font-bold uppercase tracking-wider text-zinc-300 shrink-0">
+              <span className="hidden 2xl:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[9px] font-bold uppercase tracking-wider text-zinc-300 shrink-0 whitespace-nowrap">
                 Switch Studio
               </span>
               <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform ${switcherOpen ? 'rotate-180' : ''}`} />
@@ -249,14 +249,14 @@ export function V10StudioShell({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0 max-w-full ml-auto">
           {activeStudio && (
             <>
               <button
                 type="button"
                 data-v10-studio-roi-guide-btn="true"
                 onClick={() => setRoiGuideOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/15 hover:bg-[#D4AF37] border border-[#D4AF37]/50 text-[#F3E5AB] hover:text-black text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/15 hover:bg-[#D4AF37] border border-[#D4AF37]/50 text-[#F3E5AB] hover:text-black text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">Studio Guide &amp; ROI</span>
@@ -268,14 +268,14 @@ export function V10StudioShell({
                 data-v10-guide-toggle="true"
                 aria-expanded={guideOpen}
                 onClick={() => setGuideOpen((v) => !v)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0 ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                   guideOpen
                     ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
                     : 'bg-white/5 hover:bg-white/10 border-white/15 text-zinc-200 hover:text-white'
                 }`}
               >
                 <HelpCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="hidden lg:inline">Quick Bar</span>
+                <span className="hidden xl:inline">Quick Bar</span>
               </button>
             </>
           )}
@@ -288,9 +288,9 @@ export function V10StudioShell({
               data-testid="v10-admin-vip-btn"
               onClick={() => setVipModalOpen(true)}
               title="Open Admin 1-Click VIP Pitch Link & LinkedIn DM Builder"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#F3E5AB] text-[10px] font-black uppercase tracking-wider hover:bg-[#D4AF37] hover:text-black transition-colors cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#F3E5AB] text-[10px] font-black uppercase tracking-wider hover:bg-[#D4AF37] hover:text-black transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <Link2 className="w-3.5 h-3.5" />
+              <Link2 className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden md:inline">VIP Pitch Link</span>
             </button>
           )}
@@ -340,18 +340,18 @@ export function V10StudioShell({
             <button
               type="button"
               onClick={() => setLicenseModalOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase tracking-wider hover:bg-amber-500/25 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase tracking-wider hover:bg-amber-500/25 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <Crown className="w-3.5 h-3.5" />
+              <Crown className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Studio Pro</span>
             </button>
           ) : !isUnlocked ? (
             <button
               type="button"
               onClick={() => setLicenseModalOpen(true)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r ${accentClass} text-black text-[10px] sm:text-xs font-black uppercase tracking-wider hover:brightness-110 transition-all shadow-lg cursor-pointer`}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r ${accentClass} text-black text-[10px] sm:text-xs font-black uppercase tracking-wider hover:brightness-110 transition-all shadow-lg cursor-pointer shrink-0 whitespace-nowrap`}
             >
-              <Crown className="w-3.5 h-3.5" />
+              <Crown className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Unlock Pro / White-Label</span>
               <span className="sm:hidden">Pro</span>
             </button>
@@ -477,7 +477,7 @@ export function V10StudioShell({
                 </div>
                 <h2 className="text-xl sm:text-2xl font-black text-white">{appName}</h2>
                 <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-                  100% browser-native production engine. One-time commercial buyout — zero recurring SaaS fees.
+                  100% browser-native production engine. One-time commercial software license — zero recurring SaaS fees.
                 </p>
               </div>
               <button
@@ -525,18 +525,22 @@ export function V10StudioShell({
               {/* White-Label Tier */}
               <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/[0.06] p-5 flex flex-col justify-between">
                 <div>
-                  <div className="text-[10px] font-black uppercase tracking-widest text-emerald-400 mb-1">Agency Source Buyout</div>
-                  <div className="text-lg font-black text-white">{products?.whitelabel?.shortTitle || 'Agency White-Label + Source'}</div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-emerald-400 mb-1">
+                    Non-Exclusive Agency White-Label &amp; Source License
+                  </div>
+                  <div className="text-lg font-black text-white">
+                    {products?.whitelabel?.shortTitle || 'Non-Exclusive Agency White-Label & Source License'}
+                  </div>
                   <div className="mt-2 flex items-baseline gap-1">
                     <span className="text-3xl font-black text-white">${products?.whitelabel?.price || 1990}</span>
                     <span className="text-xs text-zinc-400">USD one-time</span>
                   </div>
                   <ul className="mt-4 space-y-2 text-xs text-zinc-200">
                     {(products?.whitelabel?.features || [
-                      'Complete React/Vite source code & deploy bundle',
-                      'Rebrand with your agency domain & client colors',
-                      'Unlimited seats & commercial client resale rights',
-                      'Direct onboarding via info@aitoolsprosmart.com',
+                      'Complete React/Vite source code & self-hostable deploy bundle',
+                      'Rebrand with your agency domain & colors for agency/client campaigns',
+                      'Non-exclusive license: creator retains full IP ownership & continues selling on aitoolsprosmart.com',
+                      'Resale or redistribution of raw source code on marketplaces is prohibited · Onboarding via info@aitoolsprosmart.com',
                     ]).map((f, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
@@ -544,6 +548,9 @@ export function V10StudioShell({
                       </li>
                     ))}
                   </ul>
+                  <p className="mt-3 pt-2.5 border-t border-emerald-400/20 text-[10.5px] leading-relaxed text-emerald-200/85">
+                    <strong className="text-emerald-300">Non-Exclusive Agency License:</strong> Rebrand &amp; self-host for agency/client campaigns. Creator retains full IP ownership and continues selling this app on aitoolsprosmart.com. Resale/redistribution of raw source code on marketplaces is prohibited.
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -613,6 +620,8 @@ export function V10StudioShell({
       {purchase?.uid && (
         <V8SecureCheckout
           {...purchase.product}
+          disableExclusiveBuyout
+          productCategory="software_studio"
           projectImage={ogImage || '/og-cover-v10.jpg'}
           isOpen
           simulateBuyerView={isSimulatingBuyer}

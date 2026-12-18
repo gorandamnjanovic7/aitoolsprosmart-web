@@ -67,6 +67,8 @@ export default function Product3DStudioApp() {
       {purchase?.uid && (
         <V8SecureCheckout
           {...purchase.product}
+          disableExclusiveBuyout
+          productCategory="software_studio"
           projectImage="/og/og-product-3d-studio.jpg"
           isOpen
           portalTarget={portalTarget}

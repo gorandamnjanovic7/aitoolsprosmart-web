@@ -21,16 +21,16 @@ const PRODUCTS = {
   },
   whitelabel: {
     paketId: 'v10-agency-pitch-deck-whitelabel',
-    productName: 'V10 · Executive B2B Proposal, ROI & License Studio — White-Label Source Buyout',
-    shortTitle: 'White-Label + Source Code',
+    productName: 'V10 · Executive B2B Proposal, ROI & License Studio — Non-Exclusive Agency White-Label & Source License',
+    shortTitle: 'Non-Exclusive Agency White-Label & Source',
     price: 1690,
-    licenseTier: 'enterprise',
+    licenseTier: 'whitelabel',
     zipLink: '',
     features: [
       'Full React/Vite + Vector PDF engine source code',
-      'Deploy under your agency domain for unlimited sales reps',
-      'Custom legal license templates & commercial resale rights',
-      'Direct onboarding via info@aitoolsprosmart.com',
+      'Rebrand & self-host under your agency domain for unlimited sales reps & client proposals',
+      'Non-exclusive license: creator retains full IP ownership & continues selling on aitoolsprosmart.com',
+      'Resale or redistribution of raw source code on marketplaces is prohibited · Onboarding: info@aitoolsprosmart.com',
     ],
   },
 };

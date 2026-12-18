@@ -28,7 +28,7 @@ const PRODUCTS = {
     features: [
       'Complete React/Vite + HTML5 Canvas Proofing & Embed Generator source code',
       'Host branded client retouching & VFX review portals on your own domain',
-      'Unlimited client proofs, sign-offs & commercial resale rights',
+      'Unlimited client proofs & sign-offs for agency/client campaigns (non-exclusive; no raw source resale)',
       'Direct onboarding via info@aitoolsprosmart.com',
     ],
   },

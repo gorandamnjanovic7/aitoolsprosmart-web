@@ -23,53 +23,61 @@ const SUITE_PRODUCTS = {
     shortTitle: `All ${LIVE_STUDIO_COUNT} Studios Pro Bundle`,
     price: 2490,
     licenseTier: 'enterprise',
+    disableExclusiveBuyout: true,
+    productCategory: 'software_studio',
     zipLink: '',
     features: [
       `Unlocks ALL ${LIVE_STUDIO_COUNT} zero-server B2B Production & Agency Ops studios`,
       'Unlimited unwatermarked 4K sRGB, 18-Format Ad ZIPs, 16-Market Campaigns, SOW & Vector PDFs',
-      'Zero recurring SaaS subscription fees — perpetual commercial studio license',
+      'Zero recurring SaaS subscription fees — perpetual non-exclusive commercial studio license',
       'Worldwide B2B agency client production & white-glove delivery rights',
     ],
   },
   whitelabel: {
     paketId: 'v10-enterprise-apps-suite-whitelabel',
-    productName: `V10 Enterprise Browser Suite — Full ${LIVE_STUDIO_COUNT}-Studio White-Label Source Buyout`,
-    shortTitle: `Full ${LIVE_STUDIO_COUNT}-Studio Source Buyout`,
+    productName: `V10 Enterprise Browser Suite — Non-Exclusive Agency White-Label & Source License (${LIVE_STUDIO_COUNT} Studios)`,
+    shortTitle: `Non-Exclusive Agency White-Label & Source License`,
     price: 7900,
-    licenseTier: 'enterprise',
+    licenseTier: 'whitelabel',
+    disableExclusiveBuyout: true,
+    productCategory: 'software_studio',
     zipLink: '',
     features: [
       `Complete React/Vite source code for all ${LIVE_STUDIO_COUNT} V10 Browser Production & Agency Ops Studios`,
-      'Rebrand & deploy under your own agency domain with unlimited client seats',
-      'Full commercial resale, SaaS embedding & client white-label licensing rights',
-      'Direct white-glove engineering handoff via info@aitoolsprosmart.com',
+      'Rebrand & self-host under your agency domain for unlimited agency/client campaigns',
+      'Non-exclusive license: creator retains full IP ownership & continues selling on aitoolsprosmart.com',
+      'Resale or redistribution of raw source code on marketplaces is prohibited · Onboarding via info@aitoolsprosmart.com',
     ],
   },
   retainerMonthly: {
     paketId: 'v10-agency-retainer-monthly',
-    productName: 'V10 White-Label Agency All-Access Portal Pass — Monthly Retainer ($199/mo)',
+    productName: 'V10 Non-Exclusive White-Label Agency All-Access Portal Pass — Monthly Retainer ($199/mo)',
     shortTitle: 'Agency All-Access Retainer',
     price: 199,
-    licenseTier: 'enterprise',
+    licenseTier: 'whitelabel',
+    disableExclusiveBuyout: true,
+    productCategory: 'software_studio',
     zipLink: '',
     features: [
       `Unlocks ALL ${LIVE_STUDIO_COUNT} current + ALL future V10 Studios as they ship`,
       'Custom Agency Name, Logo & Brand Accent Color on every client-facing Vector PDF & .ZIP',
-      'Includes Scope Gatekeeper, Onboarding Validator, Retainer ROI, IP Dossier, 16-Market Localizer & SOW Architect',
+      'Non-exclusive agency white-label pass for unlimited client campaigns (creator retains full IP on aitoolsprosmart.com)',
       'Cancel anytime — priority B2B support via info@aitoolsprosmart.com',
     ],
   },
   retainerAnnual: {
     paketId: 'v10-agency-whitelabel-annual',
-    productName: 'V10 White-Label Agency Suite — Annual All-Access Portal Pass ($1,490/yr)',
+    productName: 'V10 Non-Exclusive White-Label Agency Suite — Annual All-Access Portal Pass ($1,490/yr)',
     shortTitle: 'White-Label Agency Suite Annual',
     price: 1490,
-    licenseTier: 'enterprise',
+    licenseTier: 'whitelabel',
+    disableExclusiveBuyout: true,
+    productCategory: 'software_studio',
     zipLink: '',
     features: [
-      `Full 12-month White-Label Agency Pass across ALL ${LIVE_STUDIO_COUNT} current + ALL future V10 Studios (Save $898/yr)`,
+      `Full 12-month Non-Exclusive White-Label Agency Pass across ALL ${LIVE_STUDIO_COUNT} current + ALL future V10 Studios (Save $898/yr)`,
       'Unbranded Boardroom ROI PDFs, Signed IP Clearance Dossiers, Change Orders & SOW Contracts',
-      'Unlimited client deliverables, zero API fees, 100% browser-side privacy',
+      'Unlimited client deliverables, zero API fees, 100% browser-side privacy (creator retains full IP on aitoolsprosmart.com)',
       'Dedicated agency onboarding & custom domain consultation',
     ],
   },
@@ -261,21 +269,21 @@ export default function V10AppsHub() {
                 </button>
               </div>
 
-              {/* Option B: Single Studio Buyout */}
+              {/* Option B: Single Studio License */}
               <div className="rounded-2xl border border-amber-400/30 bg-[#11131d]/95 p-5 flex flex-col justify-between gap-4">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-amber-300">
                       <KeyRound className="w-3.5 h-3.5" />
-                      Option B · Own One Studio
+                      Option B · Single Studio Pro
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[9px] font-black uppercase">
-                      $390–$590 Lifetime
+                      $99–$790 Lifetime
                     </span>
                   </div>
-                  <h2 className="text-lg font-black text-white mt-2">Single Studio Buyout</h2>
+                  <h2 className="text-lg font-black text-white mt-2">Single Studio License</h2>
                   <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
-                    Buy only the exact studio you need with a one-time commercial lifetime license ($390–$590). Unlimited unwatermarked 4K, PDF &amp; ZIP exports — zero monthly fees.
+                    License only the exact studio you need with a one-time non-exclusive commercial lifetime license ($99–$790) or Non-Exclusive Agency White-Label &amp; Source License — zero monthly fees.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -291,7 +299,7 @@ export default function V10AppsHub() {
                     onClick={openLicenseModal}
                     className="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-zinc-200 font-bold text-[11px] uppercase tracking-wider transition-colors cursor-pointer shrink-0"
                   >
-                    Full Buyout
+                    Suite &amp; Source
                   </button>
                 </div>
               </div>
@@ -313,7 +321,7 @@ export default function V10AppsHub() {
                   </h2>
                   <p className="text-xs text-zinc-200 mt-1.5 leading-relaxed">
                     <strong className="text-emerald-300">
-                      Unlocks ALL current ({LIVE_STUDIO_COUNT}) + ALL future V10 Studios + White-Label Agency Logo on PDF/ZIP exports.
+                      Non-Exclusive Agency White-Label Pass across ALL current ({LIVE_STUDIO_COUNT}) + ALL future V10 Studios + Agency Logo on PDF/ZIP exports.
                     </strong>{' '}
                     <span className="text-zinc-400 font-bold">
                       (Cost: ~${PER_APP_ANNUAL_COST} per app/year)

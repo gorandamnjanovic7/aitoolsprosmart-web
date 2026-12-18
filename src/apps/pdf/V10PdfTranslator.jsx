@@ -895,8 +895,11 @@ const V10PdfTranslator = () => {
       <V8SecureCheckout
         isOpen={isCheckoutOpen}
         onClose={() => setIsCheckoutOpen(false)}
+        paketId="v10-pdf-translator-pro"
         productName="V10 Enterprise PDF Translator"
         price={399}
+        disableExclusiveBuyout
+        productCategory="software_studio"
         onPaymentSuccess={handlePaymentSuccess} 
         zipLink="" 
       />

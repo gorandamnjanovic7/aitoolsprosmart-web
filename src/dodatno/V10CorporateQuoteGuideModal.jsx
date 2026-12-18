@@ -40,8 +40,14 @@ export default function V10CorporateQuoteGuideModal({
   compactButton = false,
   buttonLabel = 'Download Official B2B Quote (PDF)',
   lightTheme = false,
+  disableExclusiveBuyout = false,
   className = ''
 }) {
+  const normalizeTier = (t) => {
+    const lower = String(t || 'enterprise').toLowerCase();
+    if (disableExclusiveBuyout && lower === 'buyout') return 'enterprise';
+    return lower;
+  };
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('generator'); // 'generator' | 'guide' | 'reload'
   const [companyName, setCompanyName] = useState('');
@@ -50,7 +56,7 @@ export default function V10CorporateQuoteGuideModal({
   const [vatId, setVatId] = useState('');
   const [contactName, setContactName] = useState('');
   const [clientEmail, setClientEmail] = useState(defaultEmail || '');
-  const [selectedTier, setSelectedTier] = useState(defaultTier || 'enterprise');
+  const [selectedTier, setSelectedTier] = useState(() => normalizeTier(defaultTier));
   const [includeCrossSell, setIncludeCrossSell] = useState(Boolean(crossSellSelected));
 
   const [isGenerating, setIsGenerating] = useState(false);
@@ -69,17 +75,23 @@ export default function V10CorporateQuoteGuideModal({
   }, [defaultEmail, clientEmail]);
 
   useEffect(() => {
-    if (defaultTier) setSelectedTier(defaultTier);
-  }, [defaultTier]);
+    if (defaultTier) {
+      const lower = String(defaultTier).toLowerCase();
+      setSelectedTier(disableExclusiveBuyout && lower === 'buyout' ? 'enterprise' : lower);
+    }
+  }, [defaultTier, disableExclusiveBuyout]);
 
   useEffect(() => {
     setIncludeCrossSell(Boolean(crossSellSelected));
   }, [crossSellSelected]);
 
+  const effectiveSelectedTier =
+    disableExclusiveBuyout && selectedTier === 'buyout' ? 'enterprise' : selectedTier;
+
   const basePriceNum =
-    selectedTier === 'buyout'
+    effectiveSelectedTier === 'buyout'
       ? Number(priceBuyout || EXCLUSIVE_BUYOUT_PRICE)
-      : selectedTier === 'enterprise'
+      : effectiveSelectedTier === 'enterprise' || effectiveSelectedTier === 'whitelabel'
       ? Number(priceEnterprise || 590)
       : Number(priceStandard || 349);
 
@@ -103,7 +115,7 @@ export default function V10CorporateQuoteGuideModal({
         paketId,
         productName: subjectTitle,
         items: scenes,
-        licenseTier: selectedTier,
+        licenseTier: effectiveSelectedTier,
         basePrice: basePriceNum,
         crossSellOffer: includeCrossSell ? matchedCrossSell : null,
         totalPrice: totalUsdNum,
@@ -121,7 +133,7 @@ export default function V10CorporateQuoteGuideModal({
 
       trackV8Action('b2b_proforma_quote_generated', {
         quote_code: snapshot.quoteCode,
-        tier: selectedTier,
+        tier: effectiveSelectedTier,
         total_usd: totalUsdNum,
         has_vat: Boolean(vatId.trim()),
         has_cross_sell: Boolean(includeCrossSell)
@@ -142,13 +154,13 @@ export default function V10CorporateQuoteGuideModal({
 
   const handleDownloadSpecimenCert = () => {
     trackV8Action('b2b_specimen_clearance_cert_downloaded', {
-      tier: selectedTier,
+      tier: effectiveSelectedTier,
       scenes: scenes.length
     });
     generateIPClearanceCertificatePdf(
       {
         productName: subjectTitle,
-        licenseTier: selectedTier,
+        licenseTier: effectiveSelectedTier,
         paketId: paketId || mixCode || 'V10-ASSET',
         assetIds: scenes.map((s) => s.uid || s.paketId).filter(Boolean)
       },
@@ -313,7 +325,9 @@ export default function V10CorporateQuoteGuideModal({
                           14-Day Saved Cart Snapshot (V10-MIX-XXXX / V10-QT-XXXX)
                         </h4>
                         <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                          Your exact selected visuals, license tier (Standard, Global Enterprise, or $1,290 Exclusive Buyout), and any +$99 VIP bundle add-on are locked in Firestore for 14 days with a direct reload link for your finance team.
+                          {disableExclusiveBuyout
+                            ? 'Your exact selected software license tier (Standard Pro or Non-Exclusive Agency White-Label) and any +$99 VIP bundle add-on are locked in Firestore for 14 days with a direct reload link for your finance team.'
+                            : 'Your exact selected visuals, license tier (Standard, Global Enterprise, or $1,290 Exclusive Buyout), and any +$99 VIP bundle add-on are locked in Firestore for 14 days with a direct reload link for your finance team.'}
                         </p>
                       </div>
                     </div>
@@ -464,58 +478,68 @@ export default function V10CorporateQuoteGuideModal({
                     <span className="block text-[10px] font-black uppercase tracking-widest text-[#F3E5AB] mb-2">
                       Select License Tier For Pro-Forma Quote:
                     </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div className={`grid grid-cols-1 ${disableExclusiveBuyout ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-2.5`}>
                       <button
                         type="button"
                         onClick={() => setSelectedTier('standard')}
                         className={`p-3 rounded-xl border-2 text-left transition cursor-pointer ${
-                          selectedTier === 'standard'
+                          effectiveSelectedTier === 'standard'
                             ? 'bg-sky-500/15 border-sky-400 shadow-md'
                             : 'bg-[#070E1B] border-white/10 hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-[11px] font-black uppercase text-white">Standard</span>
+                          <span className="text-[11px] font-black uppercase text-white">
+                            {disableExclusiveBuyout ? 'Studio Pro' : 'Standard'}
+                          </span>
                           <span className="text-sm font-black text-sky-300">${Number(priceStandard).toFixed(0)}</span>
                         </div>
-                        <p className="text-[10px] text-slate-300 mt-1">1 Client / 1 Project • Print ≤5K</p>
+                        <p className="text-[10px] text-slate-300 mt-1">
+                          {disableExclusiveBuyout ? 'Single Studio Commercial License' : '1 Client / 1 Project • Print ≤5K'}
+                        </p>
                       </button>
 
                       <button
                         type="button"
-                        onClick={() => setSelectedTier('enterprise')}
+                        onClick={() => setSelectedTier(disableExclusiveBuyout ? 'whitelabel' : 'enterprise')}
                         className={`p-3 rounded-xl border-2 text-left transition cursor-pointer ${
-                          selectedTier === 'enterprise'
+                          effectiveSelectedTier === 'enterprise' || effectiveSelectedTier === 'whitelabel'
                             ? 'bg-amber-500/15 border-[#F3E5AB] shadow-md'
                             : 'bg-[#070E1B] border-white/10 hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="text-[11px] font-black uppercase text-[#F3E5AB] flex items-center gap-1">
-                            <Sparkles size={11} /> Enterprise
+                            <Sparkles size={11} /> {disableExclusiveBuyout ? 'Agency White-Label' : 'Enterprise'}
                           </span>
                           <span className="text-sm font-black text-[#F3E5AB]">${Number(priceEnterprise).toFixed(0)}</span>
                         </div>
-                        <p className="text-[10px] text-slate-300 mt-1">Unlimited Clients, OOH &amp; TV</p>
+                        <p className="text-[10px] text-slate-300 mt-1">
+                          {disableExclusiveBuyout
+                            ? 'Non-Exclusive Agency White-Label & Source License'
+                            : 'Unlimited Clients, OOH & TV'}
+                        </p>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTier('buyout')}
-                        className={`p-3 rounded-xl border-2 text-left transition cursor-pointer ${
-                          selectedTier === 'buyout'
-                            ? 'bg-gradient-to-br from-[#35260C] to-[#1D1508] border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.3)]'
-                            : 'bg-[#070E1B] border-amber-500/30 hover:border-amber-400/60'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[11px] font-black uppercase text-amber-300 flex items-center gap-1">
-                            <Crown size={11} /> Buyout
-                          </span>
-                          <span className="text-sm font-black text-amber-300">${Number(priceBuyout).toFixed(0)}</span>
-                        </div>
-                        <p className="text-[10px] text-amber-100/80 mt-1">Retires Asset From Public Store</p>
-                      </button>
+                      {!disableExclusiveBuyout && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTier('buyout')}
+                          className={`p-3 rounded-xl border-2 text-left transition cursor-pointer ${
+                            effectiveSelectedTier === 'buyout'
+                              ? 'bg-gradient-to-br from-[#35260C] to-[#1D1508] border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.3)]'
+                              : 'bg-[#070E1B] border-amber-500/30 hover:border-amber-400/60'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[11px] font-black uppercase text-amber-300 flex items-center gap-1">
+                              <Crown size={11} /> Buyout
+                            </span>
+                            <span className="text-sm font-black text-amber-300">${Number(priceBuyout).toFixed(0)}</span>
+                          </div>
+                          <p className="text-[10px] text-amber-100/80 mt-1">Retires Asset From Public Store</p>
+                        </button>
+                      )}
                     </div>
                   </div>
 

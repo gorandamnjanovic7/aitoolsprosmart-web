@@ -9,13 +9,17 @@ export const STUDIO_3D_PRODUCTS = {
     productName: 'V10 · 3D Product Studio — Single Studio Pro License',
     price: 790,
     licenseTier: 'standard',
+    disableExclusiveBuyout: true,
+    productCategory: 'software_studio',
     zipLink: '',
   },
   whitelabel: {
     paketId: 'v10-3d-studio-whitelabel',
-    productName: 'V10 · 3D Product Studio — Agency White-Label Engine + Full Source Code',
+    productName: 'V10 · 3D Product Studio — Non-Exclusive Agency White-Label & Source License',
     price: 2490,
-    licenseTier: 'enterprise',
+    licenseTier: 'whitelabel',
+    disableExclusiveBuyout: true,
+    productCategory: 'software_studio',
     zipLink: '',
   },
   customGlbSingle: {
@@ -23,6 +27,8 @@ export const STUDIO_3D_PRODUCTS = {
     productName: 'Commission Custom 360° .GLB Model (48h Turnkey)',
     price: 290,
     licenseTier: 'standard',
+    disableExclusiveBuyout: true,
+    productCategory: 'software_studio',
     zipLink: '',
   },
   customGlbBundle: {
@@ -30,6 +36,8 @@ export const STUDIO_3D_PRODUCTS = {
     productName: 'Flagship 3D .GLB + 60FPS Video + Web Embed Bundle',
     price: 690,
     licenseTier: 'enterprise',
+    disableExclusiveBuyout: true,
+    productCategory: 'software_studio',
     zipLink: '',
   },
 };

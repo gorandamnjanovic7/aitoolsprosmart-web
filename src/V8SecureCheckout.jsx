@@ -38,6 +38,54 @@ const N8N_WHATSAPP_WEBHOOK = "https://aitools-n8n.app.n8n.cloud/webhook/v10-sale
 const TIER_ICONS = [Rocket, Briefcase, Crown, Package];
 const VIP_ORDER_BUMP_PRICE = VIP_CROSS_SELL_PRICE;
 
+const STOCK_MOCKUP_COLLECTIONS = new Set([
+  'v8_stock_paketi',
+  'v8_stock2_paketi',
+  'v8_standard_mockups',
+  'v8_mockup_vault_links',
+  'v8_stock_vault_links'
+]);
+
+const STUDIO_ALIAS_ROUTE_RE =
+  /^\/(pdf-translator|product-3d-studio|scroll-engine-studio|ad-preflight-lab|ad-campaign-engine|mockup-composer|prepress-preflight|asset-cleanroom|brand-book-engine|brand-book-studio|culinary-studio|ux-audit-studio|before-after-studio|client-vault|agency-pitch-deck|scope-gatekeeper|onboarding-validator|retainer-roi-studio|ip-clearance-dossier|campaign-localizer|sow-profit-architect|packaging-dieline-studio|storyboard-animatic-studio|client-proofing-room|ip-provenance-vault)(\/|$)/i;
+
+const isStudioSoftwareCheckout = ({
+  disableExclusiveBuyout = false,
+  productCategory = '',
+  paketId = '',
+  productName = '',
+  sourceCollection = '',
+  availableTiers = []
+}) => {
+  if (disableExclusiveBuyout) return true;
+  if (String(productCategory || '').trim().toLowerCase() === 'software_studio') return true;
+
+  const normalizedCollection = String(sourceCollection || '').trim().toLowerCase();
+  if (normalizedCollection && STOCK_MOCKUP_COLLECTIONS.has(normalizedCollection)) {
+    return false;
+  }
+
+  const normalizedId = String(paketId || '').trim().toLowerCase();
+  if (normalizedId.startsWith('v10-')) return true;
+
+  if (typeof window !== 'undefined') {
+    const pathname = String(window.location?.pathname || '').toLowerCase();
+    if (pathname === '/apps' || pathname.startsWith('/apps/') || STUDIO_ALIAS_ROUTE_RE.test(pathname)) {
+      return true;
+    }
+  }
+
+  const tierText = Array.isArray(availableTiers)
+    ? availableTiers.map((t) => `${t?.id || ''} ${t?.name || ''} ${t?.desc || ''}`).join(' ')
+    : '';
+  const combinedName = `${productName || ''} ${tierText}`;
+  if (/\b(v10\s*enterprise\s*pdf\s*translator|white-?label\s*source|non-?exclusive\s*agency\s*white-?label|agency\s*all-?access|pro\s*studio\s*saas|source\s*code)\b/i.test(combinedName)) {
+    return true;
+  }
+
+  return false;
+};
+
 const isFirebasePaymentConfirmed = (data) => {
   if (!data) return false;
   const statusUpper = String(data.status || '').toUpperCase();
@@ -69,9 +117,20 @@ const V8SecureCheckout = ({
   buyerCompany = "",
   quoteItems = [],
   sourceCollection = "",
+  disableExclusiveBuyout = false,
+  productCategory = "",
   simulateBuyerView = false
 }) => {
   const [user, setUser] = useState(null);
+
+  const exclusiveBuyoutDisabled = isStudioSoftwareCheckout({
+    disableExclusiveBuyout,
+    productCategory,
+    paketId,
+    productName,
+    sourceCollection,
+    availableTiers
+  });
 
   const hasMultipleTiers = availableTiers && availableTiers.length > 0;
   const defaultTierId = hasMultipleTiers ? availableTiers[0].id : 'default';
@@ -80,7 +139,7 @@ const V8SecureCheckout = ({
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [orderBumpSelected, setOrderBumpSelected] = useState(Boolean(preselectedCrossSell));
   const [exclusiveBuyoutUpgraded, setExclusiveBuyoutUpgraded] = useState(
-    String(licenseTier || '').toLowerCase() === 'buyout'
+    !exclusiveBuyoutDisabled && String(licenseTier || '').toLowerCase() === 'buyout'
   );
 
   const [firstName, setFirstName] = useState('');
@@ -110,9 +169,10 @@ const V8SecureCheckout = ({
   const activePlanId = hasMultipleTiers ? activeTierObj?.planId : null;
 
   const isBuyoutLicense =
-    exclusiveBuyoutUpgraded ||
-    String(licenseTier || '').toLowerCase() === 'buyout' ||
-    /EXCLUSIVE.*BUYOUT|RETIRE/i.test(String(baseActiveName || ''));
+    !exclusiveBuyoutDisabled &&
+    (exclusiveBuyoutUpgraded ||
+      String(licenseTier || '').toLowerCase() === 'buyout' ||
+      /EXCLUSIVE.*BUYOUT|RETIRE/i.test(String(baseActiveName || '')));
 
   const baseActivePrice = isBuyoutLicense ? EXCLUSIVE_BUYOUT_PRICE : rawBasePrice;
 
@@ -126,6 +186,7 @@ const V8SecureCheckout = ({
 
   const canShowOrderBump = !activeIsMonthly && (parseFloat(baseActivePrice) || 0) > 0 && Boolean(smartCrossSellOffer);
   const canToggleExclusiveBuyout =
+    !exclusiveBuyoutDisabled &&
     !activeIsMonthly &&
     (parseFloat(rawBasePrice) || 0) > 0 &&
     (parseFloat(rawBasePrice) || 0) < EXCLUSIVE_BUYOUT_NUMERIC &&
@@ -134,9 +195,16 @@ const V8SecureCheckout = ({
   const activePrice = (
     (parseFloat(baseActivePrice) || 0) + (canShowOrderBump && orderBumpSelected ? VIP_ORDER_BUMP_PRICE : 0)
   ).toFixed(2);
+  const isWhiteLabelSoftwareTier =
+    exclusiveBuyoutDisabled &&
+    (/white-?label|source/i.test(`${paketId || ''} ${baseActiveName || ''} ${activeTierObj?.desc || ''}`) ||
+      String(licenseTier || '').toLowerCase() === 'whitelabel');
+
   const effectiveLicenseTier = isBuyoutLicense
     ? 'buyout'
-    : licenseTier
+    : isWhiteLabelSoftwareTier
+    ? 'whitelabel'
+    : licenseTier && !(exclusiveBuyoutDisabled && String(licenseTier).toLowerCase() === 'buyout')
     ? licenseTier
     : (/ENTERPRISE|BESPOKE/i.test(String(baseActiveName || '')) || (!/STANDARD COMMERCIAL/i.test(String(baseActiveName || '')) && parseFloat(rawBasePrice) >= 299))
     ? 'enterprise'
@@ -150,7 +218,8 @@ const V8SecureCheckout = ({
       ? ` + [VIP ADD-ON: ${smartCrossSellOffer.shortTitle} +$${VIP_ORDER_BUMP_PRICE}]`
       : '');
 
-  const isEnterpriseLicense = effectiveLicenseTier === 'enterprise' || isBuyoutLicense;
+  const isEnterpriseLicense =
+    effectiveLicenseTier === 'enterprise' || effectiveLicenseTier === 'whitelabel' || isBuyoutLicense;
   const resolvedLicenseName = getLicenseTierDisplayName(effectiveLicenseTier);
   const resolvedLicensePdf = isEnterpriseLicense
     ? '/PREMIUM ENTERPRISE LICENSE.pdf'
@@ -241,7 +310,7 @@ const V8SecureCheckout = ({
       setSuccess(false);
       setShowPayPalModal(false);
       setOrderBumpSelected(Boolean(preselectedCrossSell));
-      setExclusiveBuyoutUpgraded(String(licenseTier || '').toLowerCase() === 'buyout');
+      setExclusiveBuyoutUpgraded(!exclusiveBuyoutDisabled && String(licenseTier || '').toLowerCase() === 'buyout');
       setFirebaseVerifiedPaid(false);
       setVerifiedDownloadUrl(null);
       setVerifiedCrossSellUrl(null);
@@ -253,10 +322,10 @@ const V8SecureCheckout = ({
       if (hasMultipleTiers) setSelectedTier(defaultTierId);
     } else {
       setOrderBumpSelected(Boolean(preselectedCrossSell));
-      setExclusiveBuyoutUpgraded(String(licenseTier || '').toLowerCase() === 'buyout');
+      setExclusiveBuyoutUpgraded(!exclusiveBuyoutDisabled && String(licenseTier || '').toLowerCase() === 'buyout');
       if (buyerCompany) setCompanyField(buyerCompany);
     }
-  }, [isOpen, defaultTierId, hasMultipleTiers, preselectedCrossSell, licenseTier, buyerCompany]);
+  }, [isOpen, defaultTierId, hasMultipleTiers, preselectedCrossSell, licenseTier, buyerCompany, exclusiveBuyoutDisabled]);
 
   const finalizePostPurchaseFulfillment = async (orderIdRef = '') => {
     const assetIdsList = [
@@ -526,6 +595,19 @@ const V8SecureCheckout = ({
                       </div>
                     )}
 
+                    {/* NON-EXCLUSIVE AGENCY WHITE-LABEL & SOURCE LICENSE CLARITY NOTICE */}
+                    {isWhiteLabelSoftwareTier && !success && (
+                      <div className="p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50/70 text-left space-y-1">
+                        <div className="flex items-center gap-1.5 text-[10.5px] font-black uppercase tracking-wider text-emerald-950">
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          Non-Exclusive Agency White-Label &amp; Source License
+                        </div>
+                        <p className="text-[11px] text-slate-700 leading-snug">
+                          Rebrand and self-host for your agency &amp; client campaigns. Creator retains full IP ownership and continues selling this app on aitoolsprosmart.com. Resale or redistribution of raw source code on marketplaces is prohibited.
+                        </p>
+                      </div>
+                    )}
+
                     {/* EXCLUSIVE MARKET BUYOUT ($1,290 — RETIRE FROM STORE) UPGRADE OPTION */}
                     {canToggleExclusiveBuyout && !success && (
                       <label
@@ -559,6 +641,7 @@ const V8SecureCheckout = ({
                         <V10CorporateQuoteGuideModal
                           compactButton
                           lightTheme
+                          disableExclusiveBuyout={exclusiveBuyoutDisabled}
                           paketId={paketId || ''}
                           scenes={quoteItems}
                           mixCode={quoteCode}

@@ -168,7 +168,7 @@ export async function resolveCrossSellDownloadUrl(crossSellOffer) {
       if (snap.exists() && snap.data()?.zipLink) {
         return snap.data().zipLink;
       }
-    } catch (_) {
+    } catch {
       // fallback to verified direct link below
     }
   }
@@ -198,6 +198,9 @@ export function getLicenseTierDisplayName(tier = 'standard') {
   const t = String(tier || 'standard').toLowerCase();
   if (t === 'buyout' || t === 'exclusive') {
     return 'Exclusive Full Market Buyout — Retired From Store';
+  }
+  if (t === 'whitelabel') {
+    return 'Non-Exclusive Agency White-Label & Source License';
   }
   if (t === 'enterprise') {
     return 'Global Enterprise Commercial License';
@@ -378,7 +381,7 @@ export async function recordExclusiveBuyoutRetirement({
           retiredAt: serverTimestamp()
         });
         break;
-      } catch (_) {
+      } catch {
         // Non-admin clients may not have write access to catalog docs; `v10_exclusive_buyouts` is source of truth
       }
     }
@@ -410,7 +413,7 @@ export function subscribeRetiredAssetIds(callback) {
         console.warn('Retired buyouts listener warning:', err);
       }
     );
-  } catch (_) {
+  } catch {
     return () => {};
   }
 }

@@ -27,7 +27,7 @@ const PRODUCTS = {
     zipLink: '',
     features: [
       'Full React/Vite studio source code & exporter engine',
-      'Unlimited client 60FPS luxury portals & agency resale rights',
+      'Unlimited client 60FPS luxury portals for agency/client campaigns (non-exclusive; no raw source resale)',
       'Custom agency branding & domain deployment',
       'Direct B2B support via info@aitoolsprosmart.com',
     ],

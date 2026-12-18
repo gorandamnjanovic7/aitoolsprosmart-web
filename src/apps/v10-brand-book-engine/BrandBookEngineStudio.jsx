@@ -264,6 +264,8 @@ export default function BrandBookEngineStudio({
           productName: `48h Turnkey Bespoke AI Brand Engine — Single Brand (${brandDna.clientBrand || 'Custom Client'})`,
           price: 590,
           licenseTier: 'enterprise',
+          disableExclusiveBuyout: true,
+          productCategory: 'software_studio',
           buyerCompany: company,
           zipLink: '',
         });
@@ -272,21 +274,25 @@ export default function BrandBookEngineStudio({
       if (mode === 'agency') {
         openCheckoutForProduct({
           paketId: 'v10-bespoke-brand-engine-1490',
-          productName: `48h Agency Multi-Brand White-Label AI Engine System (${agencyBrand?.agencyName || 'Agency Edition'})`,
+          productName: `48h Non-Exclusive Agency White-Label AI Engine System (${agencyBrand?.agencyName || 'Agency Edition'})`,
           price: 1490,
-          licenseTier: 'enterprise',
+          licenseTier: 'whitelabel',
+          disableExclusiveBuyout: true,
+          productCategory: 'software_studio',
           buyerCompany: company,
           zipLink: '',
         });
         return;
       }
 
-      // Multi-tier V8SecureCheckout modal offering both $590 Single Brand & $1,490 Agency Multi-Brand
+      // Multi-tier V8SecureCheckout modal offering both $590 Single Brand & $1,490 Non-Exclusive Agency White-Label
       openCheckoutForProduct({
         paketId: 'v10-bespoke-brand-engine-590',
         productName: '48h Turnkey Bespoke AI Brand Engine',
         price: 590,
         licenseTier: 'enterprise',
+        disableExclusiveBuyout: true,
+        productCategory: 'software_studio',
         buyerCompany: company,
         zipLink: '',
         availableTiers: [
@@ -299,8 +305,8 @@ export default function BrandBookEngineStudio({
           },
           {
             id: 'bespoke-agency-1490',
-            name: '48h Agency Multi-Brand White-Label System',
-            desc: 'Multi-Client White-Label Engine + 50,000-Combination .HTML Architecture + Resale Rights',
+            name: '48h Non-Exclusive Agency White-Label & Source System',
+            desc: 'Rebrand & self-host for client campaigns · Creator retains IP on aitoolsprosmart.com · No raw source resale',
             price: 1490,
             isMonthly: false,
           },
@@ -1152,7 +1158,7 @@ export default function BrandBookEngineStudio({
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-400">
-                      Agency White-Label Flagship · Multi-Client
+                      Non-Exclusive Agency White-Label &amp; Source License
                     </div>
                     <h3 className="text-lg sm:text-xl font-black text-white mt-1">
                       48h Agency Multi-Brand White-Label System
@@ -1160,14 +1166,14 @@ export default function BrandBookEngineStudio({
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-3xl font-black text-emerald-300">$1,490</div>
-                    <div className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">One-Time · Commercial Resale</div>
+                    <div className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">One-Time · Non-Exclusive Agency</div>
                   </div>
                 </div>
 
                 <ul className="space-y-2 text-xs text-zinc-200">
                   {[
                     'Multi-client 50,000-combination locked .HTML generator system branded 100% under your agency',
-                    'Full white-label commercial resale rights — bill clients $2,500–$8,000 per Brand AI Engine deliverable',
+                    'Non-exclusive agency white-label license — rebrand & self-host for client campaigns; creator retains full IP on aitoolsprosmart.com (raw source resale prohibited)',
                     'Bespoke 150MP calibration visual matrix across your agency’s core luxury verticals delivered within 48h',
                     `Direct senior engineering concierge & custom taxonomy calibration via ${B2B_CONCIERGE_EMAIL}`,
                   ].map((item, idx) => (

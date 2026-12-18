@@ -28,7 +28,7 @@ const PRODUCTS = {
     features: [
       'Complete React + HTML5 Canvas Homography source code',
       'Deploy under your own agency domain & brand colors',
-      'Unlimited client mockups & commercial resale rights',
+      'Unlimited client mockups for agency/client campaigns (non-exclusive; no raw source resale)',
       'Priority B2B setup via info@aitoolsprosmart.com',
     ],
   },

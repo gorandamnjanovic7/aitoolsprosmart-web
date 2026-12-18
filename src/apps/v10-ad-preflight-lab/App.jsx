@@ -28,7 +28,7 @@ const PRODUCTS = {
     features: [
       'Complete React + Web Worker Perceptual Saliency + Vector PDF & fflate ZIP source code',
       'Deploy under your own agency domain with custom brand header & client audit exports',
-      'Unlimited client ad creative scans & commercial resale rights',
+      'Unlimited client ad creative scans & client campaign delivery (non-exclusive; no raw source resale)',
       'Direct B2B onboarding via info@aitoolsprosmart.com',
     ],
   },
