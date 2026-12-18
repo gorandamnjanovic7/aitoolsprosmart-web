@@ -3,6 +3,7 @@
 // RUTA / NAMENA: /goran-exif | Visionary Factory V10 — EXIF + 360 English Bundle Dropdown (SL1 Cinematic + RE1 Prime Real Estate Clean Sky Lock) + CSV Reaktor
 // ============================================================================
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 
 export const HIDDEN_EXIF_VAULT_ROUTE = '/goran-exif';
 
@@ -1927,6 +1928,12 @@ export default function GoranExif() {
                 >
                   🖼️ UNIQUE 3×1 (/GORAN-UNIQUE) →
                 </a>
+                <Link
+                  to="/goran-mystic"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 hover:brightness-110 text-slate-950 border border-amber-300/70 text-[11px] font-black tracking-wider uppercase shadow-[0_0_22px_rgba(245,158,11,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                >
+                  ✦ MYSTIC 2.5 FLEXIBLE GENERATOR →
+                </Link>
               </div>
 
               <h1 className="text-3xl sm:text-4xl md:text-[42px] font-black tracking-tight text-white uppercase leading-tight">

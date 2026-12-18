@@ -121,6 +121,7 @@ import V10PromptGenerator from "./hide/V10PromptGenerator";
 import GoranExif, { HIDDEN_EXIF_VAULT_ROUTE } from "./hide/GoranExif";
 import V10RealismEngine, { HIDDEN_META_ROUTE } from "./hide/V10RealismEngine";
 import UniqueKeywords, { HIDDEN_UNIQUE_VAULT_ROUTE } from './hide/UniqueKeywords';
+import GoranMysticGenerator from "./hide/GoranMysticGenerator";
 
 
 import V10ClientPitchPage from './dodatno/V10ClientPitchPage';
@@ -723,11 +724,12 @@ function AppContent({ appsData, refreshData }) {
         {!isPublicMenuRoute && <V8UnlockModal />}
         <div className={`flex-1 text-left ${isPublicMenuRoute ? '' : 'pt-20'}`}>
           {!isPublicMenuRoute && <V10VipPitchBar variant="platform" />}
-                            <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
+          <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<V8PageWrapper><HomePage apps={appsData} openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
               <Route path="/goran" element={<V10PromptGenerator />} />
               <Route path={HIDDEN_EXIF_VAULT_ROUTE} element={<GoranExif />} />
+              <Route path="/goran-mystic" element={<GoranMysticGenerator />} />
               <Route path={HIDDEN_META_ROUTE} element={<V10RealismEngine />} />
               <Route path={HIDDEN_UNIQUE_VAULT_ROUTE} element={<UniqueKeywords />} />
               <Route path="/unique-keywords" element={<UniqueKeywords />} />
@@ -742,12 +744,12 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/neural-forge" element={<V8PageWrapper><V8NeuralForge openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
               <Route path="/raw-reality" element={<V8PageWrapper><V8RawRealityEngine /></V8PageWrapper>} />
               <Route path="/saas-protocol" element={<V8PageWrapper><SaaSProtocolPage openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              
+
               {/* SAFETY REDIRECT ZA STARI TYPO + GLAVNA GOOGLE SEO PUTANJA ZA MOCKUPE */}
               <Route path="/standard-mocup" element={<Navigate to="/standard-mockup" replace />} />
               <Route path="/standard-mocup/*" element={<Navigate to="/standard-mockup" replace />} />
               <Route path="/standard-mockup" element={<V8PageWrapper><StandardMocup /></V8PageWrapper>} />
-              
+
               <Route path="/seedance" element={<V8PageWrapper><CinematikPromptEngine initialEngine="SEEDANCE 2.0" openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
               <Route path="/kling" element={<V8PageWrapper><CinematikPromptEngine initialEngine="KLING 3.0" openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
               <Route path="/enxance" element={<V8PageWrapper><V8Enhancer10x openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
@@ -757,7 +759,7 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/admin" element={<V8PageWrapper><V8DatabaseAdmin apps={appsData} refreshData={refreshData} /></V8PageWrapper>} />
               <Route path="/dashboard" element={<V8PageWrapper><V8AdminDashboard /></V8PageWrapper>} />
               <Route path="/admin-payoneer" element={<V8PageWrapper><V8PayoneerDashboard /></V8PageWrapper>} />
-              
+
               {/* 🔥 5 JETS KITS 🔥 */}
               <Route path="/aviation-charter-kit" element={<V8PageWrapper><PrivateAviationKit /></V8PageWrapper>} />
               <Route path="/aviation-atelier-kit" element={<Navigate to="/aviation-charter-kit" replace />} />
@@ -780,7 +782,7 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/sapphire-yacht-kit" element={<V8PageWrapper><SapphireVoyageYachts /></V8PageWrapper>} />
               <Route path="/yacht-page-5" element={<TideglassYachtSociety />} />
               <Route path="/tideglass-yacht-kit" element={<V8PageWrapper><TideglassYachtSociety /></V8PageWrapper>} />
-              
+
               {/* 🔥 WATCH KITS (1 TO 5) 🔥 */}
               <Route path="/abyss-chronograph" element={<AbyssChronograph />} />
               <Route path="/watch-kit" element={<AbyssChronograph />} />
@@ -797,7 +799,7 @@ function AppContent({ appsData, refreshData }) {
 
               <Route path="/monarch-timepieces" element={<MonarchTimepieces />} />
               <Route path="/watch-page-5" element={<MonarchTimepieces />} />
-              
+
               {/* 🔥 RESTORANI KITS (1 TO 5) 🔥 */}
               <Route path="/ignis-gold-restaurant" element={<IgnisGoldRestaurant />} />
               <Route path="/ignis-gold" element={<IgnisGoldRestaurant />} />
@@ -837,7 +839,7 @@ function AppContent({ appsData, refreshData }) {
               {/* 🔥 REAL ESTATE & PENTHOUSES KITS (IMENA PO .JSX FAJLOVIMA) 🔥 */}
 
               <Route path="/stock" element={<V8PageWrapper><V8StockBerza /></V8PageWrapper>} />
-              <Route path="/stock-2" element={<V8PageWrapper><V8Stock2 /></V8PageWrapper>} /> 
+              <Route path="/stock-2" element={<V8PageWrapper><V8Stock2 /></V8PageWrapper>} />
               <Route path="/pitch/:pitchId" element={<V8PageWrapper><V10ClientPitchPage /></V8PageWrapper>} />
 
               {/* 🔥 COMMERCIAL MOTION VAULTS & BESPOKE VIDEO ADS STUDIO 🔥 */}
@@ -858,14 +860,15 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/apps/pdf" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />
               <Route path="/ui-ux/vault" element={<V8PageWrapper><VaultGrid /></V8PageWrapper>} />
               <Route path="/ui-ux/showcases" element={<V8PageWrapper><LuxuryShowcasesHub openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/ui-ux/commercial" element={<V8PageWrapper><CommercialOps /></V8PageWrapper>} /> 
+              <Route path="/ui-ux/commercial" element={<V8PageWrapper><CommercialOps /></V8PageWrapper>} />
               <Route path="/ui-ux/project/:projectId" element={<V8PageWrapper><V10SplitScreen /></V8PageWrapper>} />
-              
+
               {/* OBE PUTANJE ZA CLIENT VAULT */}
               <Route path="/my-vault" element={<V8PageWrapper><V10MyVault /></V8PageWrapper>} />
               <Route path="/ui-ux/my-vault" element={<V8PageWrapper><V10MyVault /></V8PageWrapper>} />
             </Routes>
           </AnimatePresence>
+
 
         </div>
         {!isPublicMenuRoute && <SmartScrollButton />}
@@ -1116,6 +1119,10 @@ export default function App() {
           <Route path="/client-proofing-room" element={clientProofingRoomStudio} />
           <Route path="/apps/ip-provenance-vault" element={ipProvenanceVaultStudio} />
           <Route path="/ip-provenance-vault" element={ipProvenanceVaultStudio} />
+
+          {/* SKRIVENA RUTA ZA MYSTIC 2.5 FLEXIBLE GENERATOR */}
+          <Route path="/goran-mystic" element={<GoranMysticGenerator />} />
+
           <Route path="*" element={<Platform />} />
         </Routes>
       </Router>
