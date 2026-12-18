@@ -16,6 +16,11 @@ import {
 } from 'lucide-react';
 import { EMBEDDED_ARIA_AVATAR_DATA_URI } from './ariaAvatarData';
 import { APPS_REGISTRY } from '../apps/appsRegistry';
+import {
+  V10_TOTAL_IMAGES,
+  V10_CLEAN_CAMPAIGN_COUNT,
+  V10_ASSET_CATALOG,
+} from '../apps/shared/V10AssetLibrary';
 import { readVipSession, VIP_INDUSTRIES } from '../apps/shared/V10VipPitchBar';
 import { sendV10WhatsappAlert } from '../apps/shared/v10WhatsappAlert';
 import { db } from '../firebase';
@@ -204,6 +209,16 @@ function matchLivePackagesForQuery(userText, livePackages = []) {
 
 const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 const PER_APP_ANNUAL_COST = Math.round(1490 / LIVE_APPS_COUNT);
+const TOTAL_CATALOG_IMAGES = V10_TOTAL_IMAGES;
+const TOTAL_CLEAN_SCENES = V10_CLEAN_CAMPAIGN_COUNT;
+const TOTAL_CATALOG_BUNDLES = V10_ASSET_CATALOG?.totalBundles || 109;
+
+const HIDDEN_ADMIN_ROUTE_RE =
+  /(?:https?:\/\/aitoolsprosmart\.com)?\/goran(?:-[a-z0-9-]+)?\b/gi;
+
+function isHiddenAdminRoute(route) {
+  return /^\/goran(?:-[a-z0-9-]+)?(?:$|[/?#])/i.test(String(route || '').trim());
+}
 
 const OFFICIAL_EMAIL = 'info@aitoolsprosmart.com';
 const OFFICIAL_WHATSAPP = 'https://wa.me/381648201496';
@@ -384,7 +399,7 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: 'V10 · IP, AI-Metadata & Brand-Safety Clearance Dossier (SHA-256 & Sanitized ZIP)', route: '/apps/ip-clearance-dossier', price: '$590 / $1,990' },
       { label: 'V10 · Multi-Market Campaign Localizer (16 Markets, Arabic RTL & 16-Banner ZIP)', route: '/apps/campaign-localizer', price: '$590 / $1,990' },
       { label: 'V10 · Agency Profit Guard & SOW Contract Architect (40–75% Margin & SOW PDF)', route: '/apps/sow-profit-architect', price: '$590 / $1,990' },
-      { label: 'V10 · 18-Format Ad Campaign Engine (Meta, LinkedIn, GDN, 4K CTV, DOOH ZIP)', route: '/apps/ad-campaign-engine', price: '$490 / $1,890' },
+      { label: `UPGRADED • V10 · 20-Format Ad Campaign Engine (Meta, LinkedIn, GDN, 4K CTV, 21:9 & 16:16 OOH Billboards · ${TOTAL_CLEAN_SCENES.toLocaleString()}+ Clean Scenes)`, route: '/apps/ad-campaign-engine', price: '$490 / $1,890' },
       { label: 'V10 · Executive Brand Book & Identity Guidelines Studio (WCAG & Vector PDF)', route: '/apps/brand-book-studio', price: '$490 / $1,890' },
       { label: 'V10 · Before / After Retouch & Revision Proofing Studio (Loupe, Diff & HTML)', route: '/apps/before-after-studio', price: '$390 / $1,690' },
       { label: 'V10 · 300 DPI Large-Format & Pre-Press Preflight Studio (CMYK TAC & Cert PDF)', route: '/apps/prepress-preflight', price: '$590 / $1,990' },
@@ -1018,14 +1033,14 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
   {
     id: 'utility_ad_campaign_engine',
     categoryGroup: 'tools',
-    type: 'NEW APP • 18-FORMAT PAID MEDIA ENGINE',
-    title: 'V10 · 18-Format Ad Campaign Engine',
-    specs: 'Meta, LinkedIn, Google Display, YouTube 4K, X, DOOH • Safe Zones & 1-Click ZIP',
+    type: 'UPGRADED APP • 20-FORMAT PAID MEDIA & OOH ENGINE',
+    title: 'V10 · 20-Format Ad Campaign Engine (incl. 21:9 & 16:16 Billboards)',
+    specs: `20 Formats (Meta, LinkedIn, GDN, 4K CTV, 21:9 Ultra-Wide 3840×1646 & 16:16 2560×2560 Square Mega LED) • ${TOTAL_CLEAN_SCENES.toLocaleString()}+ Clean Commercial Scenes • 1-Click ZIP`,
     price: '$490 Pro / $1,890 White-Label',
     route: '/apps/ad-campaign-engine',
     kitRoute: '/apps/ad-campaign-engine',
     image: VISUAL_THUMBS.adCampaignEngine,
-    keywords: 'ad campaign engine 18 formats meta instagram tiktok linkedin google display youtube 4k dooh billboard banner zip /apps/ad-campaign-engine'
+    keywords: 'ad campaign engine 20 formats 18 formats meta instagram tiktok linkedin google display youtube 4k dooh ooh billboard 21:9 16:16 ultra-wide mega square led clean scenes banner zip /apps/ad-campaign-engine'
   },
   {
     id: 'utility_brand_book_studio',
@@ -1170,7 +1185,9 @@ const QUICK_STARTER_CHIPS = [
 
 function sanitizeOfficialEmail(text) {
   if (!text) return '';
-  return String(text).replace(/aitoolsprosma[tr]*t?@gmail\.com/gi, OFFICIAL_EMAIL);
+  return String(text)
+    .replace(/aitoolsprosma[tr]*t?@gmail\.com/gi, OFFICIAL_EMAIL)
+    .replace(HIDDEN_ADMIN_ROUTE_RE, '/apps');
 }
 
 function enrichCardThumbnail(asset) {
@@ -1527,18 +1544,25 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 7c. V10 Enterprise Browser Apps Suite (/apps + All 21 Zero-Server Studios in 7x3 Grid)
-  if (/ad.?preflight|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|ad.?campaign|18.?format|wcag|before.?after|loupe|prepress|preflight|tac|300.?dpi|ux.?audit|teardown|cleanroom|exif|aspect.?convert|mockup.?composer|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|scroll.?engine|culinary.?studio|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|scope.?gate|change.?order|onboarding.?valid|retainer.?roi|ip.?clearance|campaign.?localiz|sow.?profit|roi|\bapps\b|browser.?studio/i.test(lower)) {
+  // 7c. V10 Enterprise Browser Apps Suite (/apps + All 25 Zero-Server Studios)
+  if (/ad.?preflight|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|ad.?campaign|20.?format|18.?format|21:9|16:16|mega.?billboard|wcag|before.?after|loupe|prepress|preflight|tac|300.?dpi|ux.?audit|teardown|cleanroom|exif|scrubber|provenance|dieline|die.?line|storyboard|animatic|proofing.?room|aspect.?convert|mockup.?composer|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|scroll.?engine|culinary.?studio|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|scope.?gate|change.?order|onboarding.?valid|retainer.?roi|ip.?clearance|campaign.?localiz|sow.?profit|roi|\bapps\b|browser.?studio/i.test(lower)) {
+    const liveVaultCount = livePackages.length;
     const replies = {
-      sr: `Otkrij čitav V10 Enterprise Browser Suite na /apps — ${LIVE_APPS_COUNT} samostalnih zero-server B2B studija (7×3 mreža, $0 API trošak, ~$${PER_APP_ANNUAL_COST}/app godišnje u All-Access Agency Pass paketu od $1,490/god):\n• NOVO #20 /apps/ad-preflight-lab — Web Worker 3-sekundni eye-tracking saliency skener, #1→#4 fixation path, ROI attention %, 6-kanalni live UI safe-zone simulator, 300/150 DPI & CMYK TAC >300% inspektor + 4K Board PNG, Audit PDF & 6-Channel ZIP\n• NOVO #21 /apps/brand-book-engine — Custom AI Brand Book & 70-Prompt Commercial English Vault, 6 Luxury Brand DNA preseta, HEX-to-material prevodilac, zaključani Client .HTML Prompt Generator, Brand Bible PDF + naša 48h Turnkey Bespoke AI Brand Engine usluga ($590 Single Brand / $1,490 Agency Multi-Brand)\n• NADOGRAĐENO #5 /apps/mockup-composer — Day / Golden Hour / Night Neon LED rasveta, 20m/50m/100m + Drive-By čitljivost i Export 4K Client Pitch Board (3840×2160 PNG)\n• NADOGRAĐENO #13 /apps/agency-pitch-deck — 3-Tier paketi (Essential/Pro/Enterprise), Add-On dodaci, USD/EUR/GBP/CHF, Milestones, live ?proposal=V10-PROP-XXXX Client Deal Room, Canvas e-Potpis, Firestore zaključavanje ugovora i Executed Contract & Invoice PDF\n• Plus svih ostalih 17 studija: /apps/pdf, /apps/product-3d-studio, /apps/scroll-engine-studio, /apps/ad-campaign-engine, /apps/prepress-preflight, /apps/asset-cleanroom, /apps/brand-book-studio, /apps/culinary-studio, /apps/ux-audit-studio, /apps/before-after-studio, /apps/client-vault, /apps/scope-gatekeeper, /apps/onboarding-validator, /apps/retainer-roi-studio, /apps/ip-clearance-dossier, /apps/campaign-localizer i /apps/sow-profit-architect.\n\nZa White-Label Agency Pass ($199/mo ili $1,490/god) ili 48h Bespoke Brand Engine piši na info@aitoolsprosmart.com.`,
-      en: `Explore the full V10 Enterprise Browser Suite at /apps — ${LIVE_APPS_COUNT} standalone zero-server ($0 cloud API cost) B2B studios in a 7×3 grid (~$${PER_APP_ANNUAL_COST}/app/year with the $1,490/yr White-Label Agency Pass):\n• NEW #20 /apps/ad-preflight-lab — 3-second Web Worker eye-tracking saliency scanner, #1→#4 fixation path, ROI attention %, 6-channel live UI safe-zone simulator, 300/150 DPI & CMYK TAC >300% inspector + 4K Board PNG, Vector Audit PDF & fflate 6-Channel ZIP\n• NEW #21 /apps/brand-book-engine — Custom AI Brand Book & 70-Prompt Commercial English Vault, 6 Luxury Brand DNA presets, HEX-to-material color translator, locked optics/lighting & IP-safe guardrails, standalone locked Client .HTML Prompt Generator, Brand Bible PDF + 48h Turnkey Bespoke AI Brand Engine ($590 Single Brand / $1,490 Agency Multi-Brand System)\n• UPGRADED #5 /apps/mockup-composer — Daylight / Golden Hour / Night Neon LED lighting, 20m/50m/100m + Drive-By OOH legibility & Export 4K Client Pitch Board (3840×2160 PNG)\n• UPGRADED #13 /apps/agency-pitch-deck — 3-Tier packages (Essential/Pro/Enterprise), toggleable Add-Ons, USD/EUR/GBP/CHF, Milestones, live ?proposal=V10-PROP-XXXX Client Deal Room, Canvas e-Signature pad, Firestore contract lock & Executed Contract + Invoice PDF\n• Plus all 17 companion studios: /apps/pdf, /apps/product-3d-studio, /apps/scroll-engine-studio, /apps/ad-campaign-engine, /apps/prepress-preflight, /apps/asset-cleanroom, /apps/brand-book-studio, /apps/culinary-studio, /apps/ux-audit-studio, /apps/before-after-studio, /apps/client-vault, /apps/scope-gatekeeper, /apps/onboarding-validator, /apps/retainer-roi-studio, /apps/ip-clearance-dossier, /apps/campaign-localizer & /apps/sow-profit-architect.\n\nSingle studio buyouts ($349–$790), White-Label Agency Pass ($199/mo or $1,490/yr), or bespoke onboarding via info@aitoolsprosmart.com.`
+      sr: `Otkrij čitav V10 Enterprise Browser Suite na /apps — ${LIVE_APPS_COUNT} samostalnih zero-server B2B studija ($0 API trošak, ~$${PER_APP_ANNUAL_COST}/app godišnje u All-Access Agency Pass paketu od $1,490/god), povezanih sa ${TOTAL_CATALOG_IMAGES.toLocaleString()} verifikovanih vizuala (${TOTAL_CLEAN_SCENES.toLocaleString()}+ čistih komercijalnih scena iz ${TOTAL_CATALOG_BUNDLES} lokalnih i live Firestore paketa${liveVaultCount ? ` + ${liveVaultCount} aktivnih storefront paketa` : ''}):\n• NADOGRAĐENO /apps/ad-campaign-engine — 20-Format Ad Campaign Engine (Meta, LinkedIn, Google Display, YouTube 4K + NOVI OOH Ultra-Wide 21:9 3840×1646 Cinema/Highway LED i OOH Square 16:16 2560×2560 Mega Billboard, sa svih ${TOTAL_CLEAN_SCENES.toLocaleString()}+ čistih scena bez device okvira i 1-klik Batch ZIP eksportom)\n• NOVO #22–#25: Packaging Die-Line & Gold-Foil (/apps/packaging-dieline-studio), Director's 60FPS Storyboard & Animatic (/apps/storyboard-animatic-studio), Client Visual Proofing Room (/apps/client-proofing-room) i Agency EXIF Scrubber & SHA-256 Vault (/apps/ip-provenance-vault)\n• #20 /apps/ad-preflight-lab (Eye-Tracking Heatmap) & #21 /apps/brand-book-engine (Custom AI Brand Book · 70-Prompt Vault)\n• NADOGRAĐENO #5 /apps/mockup-composer (4K Pitch Board & Day/Night LED) & #13 /apps/agency-pitch-deck (Live ?proposal= Deal Room & Canvas e-Sign)\n• Plus svi ostali studiji: /apps/pdf, /apps/product-3d-studio, /apps/scroll-engine-studio, /apps/prepress-preflight, /apps/asset-cleanroom, /apps/brand-book-studio, /apps/culinary-studio, /apps/ux-audit-studio, /apps/before-after-studio, /apps/client-vault, /apps/scope-gatekeeper, /apps/onboarding-validator, /apps/retainer-roi-studio, /apps/ip-clearance-dossier, /apps/campaign-localizer i /apps/sow-profit-architect.\n\nZa White-Label Agency Pass ($199/mo ili $1,490/god) piši na info@aitoolsprosmart.com.`,
+      en: `Explore the full V10 Enterprise Browser Suite at /apps — ${LIVE_APPS_COUNT} standalone zero-server ($0 cloud API cost) B2B studios (~$${PER_APP_ANNUAL_COST}/app/year on the $1,490/yr White-Label Agency Pass), backed by ${TOTAL_CATALOG_IMAGES.toLocaleString()} verified visuals (${TOTAL_CLEAN_SCENES.toLocaleString()}+ clean commercial scenes across ${TOTAL_CATALOG_BUNDLES} local & live Firestore vaults${liveVaultCount ? ` + ${liveVaultCount} live storefront packages` : ''}):\n• UPGRADED /apps/ad-campaign-engine — 20-Format Ad Campaign Engine (Meta, LinkedIn, Google Display, YouTube 4K + NEW OOH Ultra-Wide 21:9 3840×1646 Cinema/Highway LED & OOH Square 16:16 2560×2560 Mega LED Billboards, powered by ${TOTAL_CLEAN_SCENES.toLocaleString()}+ clean commercial scenes with zero generic device frames & 1-click Batch ZIP)\n• NEW #22–#25: Packaging Die-Line & Gold-Foil (/apps/packaging-dieline-studio), Director's 60FPS Storyboard & Animatic (/apps/storyboard-animatic-studio), Client Visual Proofing Room (/apps/client-proofing-room) & Agency EXIF Scrubber + SHA-256 Vault (/apps/ip-provenance-vault)\n• #20 /apps/ad-preflight-lab (3s Eye-Tracking Heatmap) & #21 /apps/brand-book-engine (Custom AI Brand Book · 70-Prompt Vault)\n• UPGRADED #5 /apps/mockup-composer (Day/Golden/Night LED & 4K Pitch Board) & #13 /apps/agency-pitch-deck (3-Tier Live ?proposal= Deal Room & Canvas e-Sign)\n• Plus all companion studios: /apps/pdf, /apps/product-3d-studio, /apps/scroll-engine-studio, /apps/prepress-preflight, /apps/asset-cleanroom, /apps/brand-book-studio, /apps/culinary-studio, /apps/ux-audit-studio, /apps/before-after-studio, /apps/client-vault, /apps/scope-gatekeeper, /apps/onboarding-validator, /apps/retainer-roi-studio, /apps/ip-clearance-dossier, /apps/campaign-localizer & /apps/sow-profit-architect.\n\nSingle studio buyouts ($349–$790), White-Label Agency Pass ($199/mo or $1,490/yr), or bespoke onboarding via info@aitoolsprosmart.com.`
     };
     const pickedStudioCards = [
+      /ad.?campaign|20.?format|18.?format|21:9|16:16|mega.?billboard/i.test(lower) ? byId('utility_ad_campaign_engine') : null,
       byId('utility_apps_suite'),
       /heatmap|eye.?track|saliency|ad.?preflight|safe.?zone/i.test(lower) ? byId('utility_ad_preflight_lab') : null,
       /brand.?book.?engine|prompt.?engine|70.?prompt|bespoke.?brand|brand.?dna/i.test(lower) ? byId('utility_brand_book_engine') : null,
       /mockup.?composer|homography|pitch.?board|golden.?hour|night.?neon|drive.?by/i.test(lower) ? byId('utility_mockup_composer') : null,
       /pitch.?deck|proposal|deal.?room|e-?sign/i.test(lower) ? byId('utility_agency_pitch_deck') : null,
+      /dieline|die.?line|packaging|foil/i.test(lower) ? byId('utility_packaging_dieline') : null,
+      /storyboard|animatic/i.test(lower) ? byId('utility_storyboard_animatic') : null,
+      /proofing.?room/i.test(lower) ? byId('utility_client_proofing_room') : null,
+      /exif|scrubber|provenance/i.test(lower) ? byId('utility_ip_provenance_vault') : null,
+      byId('utility_ad_campaign_engine'),
       byId('utility_ad_preflight_lab'),
       byId('utility_brand_book_engine'),
       byId('utility_mockup_composer'),
@@ -1845,10 +1869,11 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
         preferLiveVisualSync;
       const replyText = sanitizeOfficialEmail(useLocalReply ? smartLocal.reply : data.reply);
 
-      const sourceAssets =
+      const sourceAssets = (
         !useLocalReply && Array.isArray(data?.recommendedAssets) && data.recommendedAssets.length > 0
           ? data.recommendedAssets
-          : smartLocal.assets;
+          : smartLocal.assets
+      ).filter((a) => !isHiddenAdminRoute(a?.route) && !isHiddenAdminRoute(a?.kitRoute));
 
       const polishedAssets = sourceAssets.map((a) => {
         const liveMatch = freshLivePackages.find((x) => x.id === a.id || (a.docId && x.docId === a.docId));

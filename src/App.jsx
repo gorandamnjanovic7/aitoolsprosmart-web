@@ -981,7 +981,7 @@ export default function App() {
     </React.Suspense>
   );
   const adCampaignEngine = (
-    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading 18-Format Ad Campaign Engine…</div>}>
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#090b10] text-white !cursor-default">Loading 20-Format Ad Campaign Engine…</div>}>
       <AdCampaignEngineStudio />
     </React.Suspense>
   );

@@ -30,7 +30,7 @@ export const VIP_INDUSTRIES = {
     label: 'Luxury Watches & Horology',
     shortLabel: 'Watches',
     valueCopy:
-      '150MP macro tourbillon & dial masters, 4K horology cinema reels, and instant 18-format ad & billboard proofing — 100% IP-safe and zero-install.',
+      '150MP macro tourbillon & dial masters, 4K horology cinema reels, and instant 20-format ad & OOH billboard proofing — 100% IP-safe and zero-install.',
     stockTab: 'watches_horology',
     stockPillLabel: '150MP Horology Vault',
     appsStudioIds: ['product-3d-studio', 'ad-campaign-engine', 'mockup-composer', 'brand-book-studio'],
@@ -38,14 +38,14 @@ export const VIP_INDUSTRIES = {
     appsPillLabel: 'Horology B2B Studios',
     videoQuery: 'watch',
     videoPillLabel: '4K Watch Motion Reels',
-    dmHook: '150MP macro horology vaults, 3D PBR watch renders, and instant 18-format ad & billboard proofing',
+    dmHook: '150MP macro horology vaults, 3D PBR watch renders, and instant 20-format ad & OOH billboard proofing',
   },
   automotive: {
     id: 'automotive',
     label: 'Exotic Automotive & Motorsport',
     shortLabel: 'Automotive',
     valueCopy:
-      'Badge-free 150MP carbon & panning supercar archives, 4K commercial reels, and instant DOOH billboard & 18-format paid-media packs.',
+      'Badge-free 150MP carbon & panning supercar archives, 4K commercial reels, and instant OOH 21:9/16:16 billboard & 20-format paid-media packs.',
     stockTab: 'exotic_auto',
     stockPillLabel: '150MP Auto & Carbon Vault',
     appsStudioIds: ['ad-campaign-engine', 'mockup-composer', 'prepress-preflight', 'scroll-engine-studio'],
@@ -53,7 +53,7 @@ export const VIP_INDUSTRIES = {
     appsPillLabel: 'Automotive Ad & OOH Studios',
     videoQuery: 'car',
     videoPillLabel: '4K Automotive Motion',
-    dmHook: 'badge-free 150MP supercar & carbon archives, 60FPS scroll launch pages, and 1-click 18-format paid-media packs',
+    dmHook: 'badge-free 150MP supercar & carbon archives, 60FPS scroll launch pages, and 1-click 20-format paid-media packs',
   },
   yachts: {
     id: 'yachts',

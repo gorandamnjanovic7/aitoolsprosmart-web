@@ -11,6 +11,22 @@ import { loadLiveFirestoreCatalog } from './hermes-catalog.mjs';
 
 const OFFICIAL_B2B_EMAIL = 'info@aitoolsprosmart.com';
 const OFFICIAL_WHATSAPP = 'https://wa.me/381648201496';
+const VERIFIED_CATALOG_TOTAL_IMAGES = 1620;
+const VERIFIED_CLEAN_CAMPAIGN_SCENES = 1367;
+const VERIFIED_CATALOG_BUNDLES = 109;
+const HIDDEN_ADMIN_ROUTE_RE = /(?:https?:\/\/aitoolsprosmart\.com)?\/goran(?:-(?:exif|meta|unique|mystic))?\b/gi;
+
+function sanitizeHermesOutput(text) {
+  if (!text) return '';
+  return String(text)
+    .replace(/aitoolsprosma[tr]*t?@gmail\.com/gi, OFFICIAL_B2B_EMAIL)
+    .replace(HIDDEN_ADMIN_ROUTE_RE, '/apps');
+}
+
+function isHiddenAdminItem(item) {
+  const r = String(item?.route || item?.kitRoute || '').trim();
+  return /^\/goran(?:-(?:exif|meta|unique|mystic))?(?:$|[/?#])/i.test(r);
+}
 
 const BASELINE_SHOWCASES = [
   {
@@ -175,6 +191,17 @@ const BASELINE_SHOWCASES = [
     keywords: 'custom ai brand book prompt engine architect 70 prompt vault hex material lock client html generator brand bible pdf 48h bespoke 590 1490 /apps/brand-book-engine'
   },
   {
+    id: 'utility_ad_campaign_engine',
+    type: 'UPGRADED • 20-FORMAT PAID MEDIA & OOH BILLBOARD ENGINE',
+    category: 'apps',
+    title: 'V10 · 20-Format Ad Campaign Engine (incl. 21:9 & 16:16 Mega Billboards)',
+    specs: `20 Paid-Media & OOH Formats (Meta, LinkedIn, Google Display, YouTube 4K, 21:9 Ultra-Wide 3840×1646 Cinema/Highway LED & 16:16 2560×2560 Monumental Square LED) • ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Commercial Scenes (zero device frames) • 1-Click Batch ZIP`,
+    price: '$490 Pro / $1,890 White-Label',
+    route: '/apps/ad-campaign-engine',
+    image: '/og/og-ad-campaign-engine.webp',
+    keywords: 'ad campaign engine 20 format 20-format 18-format meta instagram reels tiktok linkedin google display youtube 4k dooh ooh billboard 21:9 16:16 ultra-wide mega square led clean scenes zip /apps/ad-campaign-engine'
+  },
+  {
     id: 'utility_mockup_composer',
     type: 'UPGRADED #5 • BILLBOARD & 4K PITCH BOARD STUDIO',
     category: 'apps',
@@ -211,7 +238,7 @@ function getEnv(name) {
 function isPureGreeting(msg) {
   const q = String(msg || '').trim().toLowerCase();
   if (!q) return true;
-  const hasIntent = /stock|berza|home.?tech|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|print|bundle|paket|photo|fotograf|asset|visual|slik|video|motion|reel|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|villa|vile|penthouse|estate|jewel|diamond|yacht|jaht|aviat|jet|restoran|restaurant|dining|agent|hermes|pdf|prevod|translat|apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|dieline|die.?line|packaging|foil|storyboard|animatic|proofing|exif|scrubber|provenance|sha.?256|cena|price|pricing|cost|quote|predračun|predracun|faktur|invoice|buy|kup|new|newest|latest|novo|novi/i.test(q);
+  const hasIntent = /stock|berza|home.?tech|mockup|mokap|wall|zid|billboard|bilbord|21:9|16:16|ad.?campaign|20.?format|18.?format|glass|plaque|plaket|print|bundle|paket|photo|fotograf|asset|visual|slik|video|motion|reel|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|villa|vile|penthouse|estate|jewel|diamond|yacht|jaht|aviat|jet|restoran|restaurant|dining|agent|hermes|pdf|prevod|translat|apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|dieline|die.?line|packaging|foil|storyboard|animatic|proofing|exif|scrubber|provenance|sha.?256|cena|price|pricing|cost|quote|predračun|predracun|faktur|invoice|buy|kup|new|newest|latest|novo|novi/i.test(q);
   if (hasIntent) return false;
   return q.split(/\s+/).length <= 10;
 }
@@ -260,7 +287,8 @@ function pickRelevantItems(userMessage, liveData) {
       if (/villa|penthouse|estate/i.test(q) && item.id === 'showcase_60fps_villas' && !wantsStock1) score += 18;
       if (/jewel|diamond|nakit/i.test(q) && item.id === 'showcase_60fps_jewelry' && !wantsStock1) score += 18;
       if (/60fps|showcase|portal|website|sajt/i.test(q) && item.category === 'showcases') score += 16;
-      if (/apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|deal.?room|pitch.?board|dieline|die.?line|packaging|foil|storyboard|animatic|proofing|exif|scrubber|provenance|sha.?256/i.test(q) && item.category === 'apps') score += 22;
+      if (/apps|studio|ad.?campaign|20.?format|18.?format|21:9|16:16|mega.?billboard|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|deal.?room|pitch.?board|dieline|die.?line|packaging|foil|storyboard|animatic|proofing|exif|scrubber|provenance|sha.?256/i.test(q) && item.category === 'apps') score += 22;
+      if (/ad.?campaign|20.?format|18.?format|21:9|16:16|mega.?billboard/i.test(q) && item.id === 'utility_ad_campaign_engine') score += 26;
     }
 
     return { item, score };
@@ -435,10 +463,12 @@ export default async (req) => {
 Visitor is currently on page: ${activePath}.
 
 LIVE CATALOG COUNTS (REAL-TIME FIRESTORE SYNC, 60s TTL):
+- Total Verified V10 Asset Archive: ${VERIFIED_CATALOG_TOTAL_IMAGES.toLocaleString()} unique verified visuals across ${VERIFIED_CATALOG_BUNDLES} local & live Firestore bundles/projects (${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean commercial campaign scenes excluding device/billboard mockup frames; live Firestore storefront scenes: ${liveData.totalLiveScenes || 0})
 - Mockups (/standard-mockup): ${liveData.byCategory.mockups.length} live packages
-- Stock Vault I (/stock): ${liveData.byCategory['stock-1'].length} live packages (note: LUXURY TECH & AI category is now named "HOME TECH", keeping internal luxury_tech filter key)
-- Stock Vault II (/stock-2): ${liveData.byCategory['stock-2'].length} live packages (includes HOME TECH, Cinema, Macro & Ancient Civilizations)
+- Stock Vault I (/stock, collection v8_stock_paketi): ${liveData.byCategory['stock-1'].length} live packages (all covers + gallery thumbnails synced; note: LUXURY TECH & AI category is now named "HOME TECH", keeping internal luxury_tech filter key)
+- Stock Vault II (/stock-2, collection v8_stock2_paketi): ${liveData.byCategory['stock-2'].length} live packages (all covers + gallery thumbnails synced; includes HOME TECH, Cinema, Macro & Ancient Civilizations)
 - 25 Standalone V10 Browser Studios on /apps (~$60/app/yr on the $1,490/yr White-Label Agency Pass — every studio includes a 100% English "How It Works & ROI" guide modal on its card and inside the studio header):
+  • UPGRADED /apps/ad-campaign-engine (V10 · 20-Format Ad Campaign Engine): Now supports 20 paid-media & OOH formats including NEW OOH Ultra-Wide 21:9 Billboard (3840×1646 px — Cinema / Highway LED Billboard) and NEW OOH Square 16:16 Mega Billboard (2560×2560 px — Monumental Square LED Billboard), powered by the full clean commercial scene catalog (${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ local & live Firestore scenes across v8_stock_paketi, v8_stock2_paketi & curated vaults, strictly free of generic laptop/iPad/phone/billboard mockup frames) with Focal-Point Smart Crop, Safe-Zone overlays, and 1-click 20-Format Batch ZIP export.
   • NEW #22 /apps/packaging-dieline-studio (Packaging Die-Line & Gold-Foil Pre-Press Studio): Parametric W×H×D (mm), 3mm/5mm bleed & board caliper across 5 luxury templates, color-coded 2D Cut/Fold/Bleed/Glue vector canvas, 24K Gold/Silver/Rose-Gold Foil & Spot-UV light sweep simulator, Vector PDF, separated Pre-Press .SVG & 4K Presentation Board PNG.
   • NEW #23 /apps/storyboard-animatic-studio (Director's Storyboard, Animatic & Motion-Prompt Studio): 6–12 shot commercial workbench, 60FPS HTML5 Canvas Live Animatic Player with SMPTE timecode & VO subtitles, 15s/30s/60s runtime check, auto-compiled Runway Gen-4 / Google Veo / Kling 4.0 / Luma motion prompts, Director Treatment PDF, 4K Contact Sheet PNG & fflate Production .ZIP.
   • NEW #24 /apps/client-proofing-room (Client Visual Proofing & Revision Sign-Off Room): Single Master, A/B Split Wipe & Side-by-Side modes, 4× Pixel Magnifier Loupe, spatial (x%, y%) numbered Revision Pins, shareable ?proof=V10-PRF-XXXX live room, HTML5 Canvas Handwritten Approval Sign-Off Pad (V10-APPR-XXXX), Certificate PDF & 4K Annotated Revision Board PNG.
@@ -459,8 +489,9 @@ STRICT SALES & CONVERSATIONAL RULES:
    - Smart 1-Click VIP Cross-Sell (+$99 Order Bump): Right at checkout and in the Mix Drawer, buyers can add a context-matched 60FPS Luxury Restaurant Portal Template, /ui-ux/vault Design & Landing Kit, or V10 AI Workflow Agent Pack for +$99 (instead of $349-$490 standalone), with both Google Drive .ZIP packages unlocking automatically together.
    - IP-Safe & Legal Clearance Certificate (SPECIMEN + Official V10-CERT-XXXX PDF): Legal teams can preview a watermarked SPECIMEN certificate pre-purchase, and every completed order automatically unlocks a personalized, non-watermarked PDF certificate (V10-CERT-XXXX) certifying zero embedded text, zero watermarks, zero third-party logos/trademarks, 150MP + 4K UHD commercial print/advertising clearance, and buyer/tier verification.
 5. ALWAYS route custom B2B scoping, bespoke quotes, corporate settlement, and free 150MP sample requests to ${OFFICIAL_B2B_EMAIL} (never mention any Gmail address).
-6. Keep replies warm, executive, and concise (1 to 3 short paragraphs).
-7. Return STRICT JSON ONLY:
+6. STRICT SECURITY & PRIVACY RULE: NEVER mention, reveal, hint at, or link ANY internal/private admin routes or hidden generator tools (strictly forbidden: /goran, /goran-exif, /goran-meta, /goran-unique, /goran-mystic, or anything inside internal admin directories). If asked about private/internal admin URLs, politely decline and guide the visitor to public V10 studios on /apps.
+7. Keep replies warm, executive, and concise (1 to 3 short paragraphs).
+8. Return STRICT JSON ONLY:
 {"reply": "your natural response", "pickedIds": [], "showQuoteButton": false}
 - Pick 0 IDs for greetings/small talk.
 - Pick 1 to 3 exact IDs from AVAILABLE CATALOG ITEMS when recommending packages.
@@ -479,15 +510,15 @@ ${catalogSummary}`;
         parsed = null;
       }
 
-      const finalReply = parsed?.reply || llmResult.rawContent.replace(/```json|```/g, '').trim();
+      const finalReply = sanitizeHermesOutput(parsed?.reply || llmResult.rawContent.replace(/```json|```/g, '').trim());
       let finalCards = [];
       if (Array.isArray(parsed?.pickedIds) && parsed.pickedIds.length > 0) {
         finalCards = parsed.pickedIds
           .map((pid) => allIndexed.find((c) => c.id === pid))
-          .filter(Boolean)
+          .filter((c) => c && !isHiddenAdminItem(c))
           .slice(0, 3);
       } else if (!isPureGreeting(message)) {
-        finalCards = matchedItems.slice(0, 3);
+        finalCards = matchedItems.filter((c) => !isHiddenAdminItem(c)).slice(0, 3);
       }
 
       return new Response(
@@ -496,7 +527,11 @@ ${catalogSummary}`;
           liveCatalogCounts: {
             mockups: liveData.byCategory.mockups.length,
             'stock-1': liveData.byCategory['stock-1'].length,
-            'stock-2': liveData.byCategory['stock-2'].length
+            'stock-2': liveData.byCategory['stock-2'].length,
+            totalLiveScenes: liveData.totalLiveScenes || 0,
+            verifiedCatalogImages: VERIFIED_CATALOG_TOTAL_IMAGES,
+            cleanCampaignScenes: VERIFIED_CLEAN_CAMPAIGN_SCENES,
+            studios: 25
           },
           reply: finalReply,
           recommendedAssets: finalCards,
@@ -513,10 +548,14 @@ ${catalogSummary}`;
         liveCatalogCounts: {
           mockups: liveData.byCategory.mockups.length,
           'stock-1': liveData.byCategory['stock-1'].length,
-          'stock-2': liveData.byCategory['stock-2'].length
+          'stock-2': liveData.byCategory['stock-2'].length,
+          totalLiveScenes: liveData.totalLiveScenes || 0,
+          verifiedCatalogImages: VERIFIED_CATALOG_TOTAL_IMAGES,
+          cleanCampaignScenes: VERIFIED_CLEAN_CAMPAIGN_SCENES,
+          studios: 25
         },
-        reply: buildLiveFallbackReply(message, liveData, matchedItems),
-        recommendedAssets: matchedItems.slice(0, 3),
+        reply: sanitizeHermesOutput(buildLiveFallbackReply(message, liveData, matchedItems)),
+        recommendedAssets: matchedItems.filter((c) => !isHiddenAdminItem(c)).slice(0, 3),
         showQuoteButton: wantsQuote,
         whatsappUrl: OFFICIAL_WHATSAPP
       }),

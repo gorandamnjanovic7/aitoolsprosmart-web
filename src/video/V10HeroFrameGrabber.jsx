@@ -124,15 +124,15 @@ export function CapturedFrameBridgeActions({
           </button>
         </div>
 
-        {/* 2. Send to 18-Format Ad Engine -> */}
+        {/* 2. Send to 20-Format Ad Engine -> */}
         <button
           type="button"
-          onClick={() => handleBridgeNavigate('/apps/ad-campaign-engine', '18-Format Ad Engine')}
+          onClick={() => handleBridgeNavigate('/apps/ad-campaign-engine', '20-Format Ad Engine')}
           data-testid="v10-bridge-ad-engine"
           className="px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#C5A059] via-[#F3E5AB] to-[#C5A059] hover:brightness-110 text-slate-950 font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer"
         >
           <LayoutGrid size={13} />
-          <span>Send to 18-Format Ad Engine →</span>
+          <span>Send to 20-Format Ad Engine →</span>
         </button>
 
         {/* 3. Place on 3D Billboard Mockup -> */}
@@ -356,7 +356,7 @@ export default function V10HeroFrameGrabberBar({ defaultOpen = false }) {
                     Drop Any Local .MP4 / .WEBM Commercial Here (Zero Upload • Instant Local Playback)
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    Runs 100% locally in your browser via <code className="text-emerald-300">URL.createObjectURL</code>. Scrub to the exact money frame, extract a clean sRGB 0-EXIF still, and bridge directly to the 18-Format Ad Engine or 3D Billboard Mockup Composer.
+                    Runs 100% locally in your browser via <code className="text-emerald-300">URL.createObjectURL</code>. Scrub to the exact money frame, extract a clean sRGB 0-EXIF still, and bridge directly to the 20-Format Ad Engine or 3D Billboard Mockup Composer.
                   </p>
                 </div>
 

@@ -123,10 +123,10 @@ const pages = [
   },
   {
     "route": "apps/ad-campaign-engine",
-    "title": "V10 · 18-Format Ad Campaign Engine | Meta, LinkedIn, Google, 4K CTV & DOOH ZIP",
-    "description": "Simultaneously render and batch-export 18 paid-media ad formats from 300x250 Google Display to 3840x2160 YouTube/CTV 4K and 2560x1080 DOOH billboards with smart crop, safe-zone overlays, and 1-click ZIP.",
+    "title": "V10 · 20-Format Ad Campaign Engine | Meta, LinkedIn, Google, 4K CTV & 21:9 / 16:16 OOH Billboards",
+    "description": "Simultaneously render and batch-export 20 paid-media and OOH ad formats from 300x250 Google Display to 3840x2160 YouTube/CTV 4K, 3840x1646 21:9 Ultra-Wide Highway Billboards, and 2560x2560 16:16 Monumental Square LED Billboards with clean commercial scenes, smart crop, safe-zone overlays, and 1-click ZIP.",
     "image": "/og/og-ad-campaign-engine.jpg",
-    "alt": "V10 18-Format Ad Campaign Engine studio"
+    "alt": "V10 20-Format Ad Campaign Engine studio"
   },
   {
     "route": "apps/brand-book-studio",

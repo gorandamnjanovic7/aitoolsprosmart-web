@@ -138,6 +138,70 @@ async function fetchAllFirestoreDocs(colName) {
   return docs;
 }
 
+function extractArrayUrls(fieldVal) {
+  const vals = fieldVal?.arrayValue?.values;
+  if (!Array.isArray(vals)) return [];
+  const out = [];
+  for (const v of vals) {
+    if (typeof v?.stringValue === 'string' && v.stringValue.trim()) {
+      out.push(v.stringValue.trim());
+    } else if (v?.mapValue?.fields) {
+      const mf = v.mapValue.fields;
+      const type = (mf.type?.stringValue || '').toLowerCase();
+      if (type === 'video') continue;
+      const candidate =
+        mf.url?.stringValue ||
+        mf.src?.stringValue ||
+        mf.imageUrl?.stringValue ||
+        mf.previewUrl?.stringValue ||
+        mf.thumb?.stringValue ||
+        '';
+      if (candidate.trim()) out.push(candidate.trim());
+    }
+  }
+  return out.filter((u) => !isVideoUrl(u));
+}
+
+function extractAllPackageGalleryUrls(f) {
+  const seen = new Set();
+  const out = [];
+  const arrayFields = [f.primeri, f.images, f.items, f.gallery, f.thumbnails, f.previewImages, f.media];
+  for (const field of arrayFields) {
+    for (const u of extractArrayUrls(field)) {
+      const k = canonicalKey(u);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      out.push(u);
+    }
+  }
+  return out;
+}
+
+const AD_ENGINE_BLOCKED_CATEGORIES = new Set([
+  'billboards',
+  'walls',
+  'hospitalityWalls',
+  'glassPlaques',
+  'urbanDisplays',
+  'saasMockups',
+]);
+
+const AD_ENGINE_BLOCKED_RE =
+  /\b(laptop|macbook|ipad|digital\s*tablet|menu\s*tablet|tablet\s*mockup|tablet\s*screen|macbook\s*&\s*tablet|phygital\s*menu\s*tablet|iphone|smartphone|phone\s*mockup|monitor|ultrawide|triple-screen|multi-device|device\s*mockup|device\s*suite|device\s*stage|saas\s*stage|saas\s*mockup|workspace\s*trio|desktop\s*screen|clean\s*blank|billboard|bilbord|street\s*poster|totem\s*mockup|mockup\s*suite|wall\s*mockup|plaque|plakat|glass\s*display)\b/i;
+
+const AD_ENGINE_BLOCKED_PATH_RE =
+  /^\/(?:(?:6|12|14)\.jpeg|16\.png|magnific_|mocup_|red_?\d_mocup|bilboard|bilbord|bil_\d|wall(?:_\d|1_2)?\.|glass_\d|pague\.|vertical_4\.)/i;
+
+function isCleanCampaignSceneItem(item) {
+  if (!item || !item.src) return false;
+  if (item.isCleanBlank) return false;
+  if (AD_ENGINE_BLOCKED_CATEGORIES.has(item.category)) return false;
+  const hay = `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''}`;
+  if (AD_ENGINE_BLOCKED_RE.test(hay)) return false;
+  if (AD_ENGINE_BLOCKED_PATH_RE.test(String(item.src || ''))) return false;
+  return true;
+}
+
 /**
  * Classify a Firestore bundle into one of the 14 canonical V10 categories.
  */
@@ -208,7 +272,7 @@ function classifyFirestoreBundle(colName, docFields) {
   if (hay.includes('AUTO') || hay.includes('CARBON') || hay.includes('DRIFT') || hay.includes('SUPERCAR')) return 'automotive';
   if (hay.includes('YACHT') || hay.includes('JET') || hay.includes('AVIATION') || hay.includes('MARITIME')) return 'yachtsAndJets';
   if (hay.includes('GASTRONOMY') || hay.includes('CULINARY') || hay.includes('MICHELIN') || hay.includes('FOOD')) return 'culinary';
-  if (hay.includes('HOSPITALITY') || hay.includes('BOUTIQUE HOTEL')) return 'hospitalityWalls';
+  if (hay.includes('HOSPITALITY') || hay.includes('BOUTIQUE HOTEL')) return 'architecture';
   if (hay.includes('VILLA') || hay.includes('REAL ESTATE') || hay.includes('INTERIOR') || hay.includes('PENTHOUSE') || hay.includes('ARCHITECTURE')) {
     if (hay.includes('JOAILLERIE') || hay.includes('GEMSTONE') || hay.includes('DIAMOND')) return 'creativeAndSurreal';
     return 'architecture';
@@ -493,10 +557,10 @@ async function fetchFirestoreItems() {
       const bundlePrice = (f.cena?.stringValue || (f.price?.doubleValue != null ? String(f.price.doubleValue) : '') || '').trim();
       const cover = f.previewUrl?.stringValue || '';
       const coverImage = f.coverImage?.stringValue || '';
-      const coverKeys = new Set([canonicalKey(cover), canonicalKey(coverImage)].filter(Boolean));
-      const primeri = (f.primeri?.arrayValue?.values || [])
-        .map((v) => v.stringValue)
+      const extraSingleCovers = [f.imageUrl?.stringValue, f.img?.stringValue, f.url?.stringValue]
         .filter((u) => typeof u === 'string' && u.trim() && !isVideoUrl(u));
+      const coverKeys = new Set([canonicalKey(cover), canonicalKey(coverImage)].filter(Boolean));
+      const primeri = extractAllPackageGalleryUrls(f);
 
       const cleanTitle = bundleTitle.replace(/^150MP\s+/i, '').replace(/^V10\s+/i, '').trim() || bundleTitle;
       const bundleLabel =
@@ -543,8 +607,14 @@ async function fetchFirestoreItems() {
       }
 
       const rawUrls = [];
-      if (!isMockupBundle && cover && !isVideoUrl(cover)) {
-        rawUrls.push({ url: cover, isHero: true });
+      if (!isMockupBundle) {
+        if (cover && !isVideoUrl(cover)) rawUrls.push({ url: cover, isHero: true });
+        if (coverImage && !isVideoUrl(coverImage) && canonicalKey(coverImage) !== canonicalKey(cover)) {
+          rawUrls.push({ url: coverImage, isHero: true });
+        }
+        for (const extraUrl of extraSingleCovers) {
+          rawUrls.push({ url: extraUrl, isHero: false });
+        }
       }
       for (const u of primeri) {
         if (isMockupBundle && coverKeys.has(canonicalKey(u))) continue;
@@ -762,6 +832,59 @@ async function fetchFirestoreItems() {
   }
   console.log(`   ✓ Live enhancer_gallery showcase stills harvested: ${enhImgCount} clean images`);
 
+  // 5. Live `v8_showroom_baza` image stills (skipping any video entries)
+  try {
+    const showroomDocs = await fetchAllFirestoreDocs('v8_showroom_baza');
+    let showroomCount = 0;
+    for (const doc of showroomDocs) {
+      const docId = doc.name.split('/').pop();
+      const f = doc.fields || {};
+      const type = (f.type?.stringValue || '').toLowerCase();
+      if (type === 'video') continue;
+      const rawUrls = [
+        f.url?.stringValue,
+        f.imageUrl?.stringValue,
+        f.previewUrl?.stringValue,
+        ...extractAllPackageGalleryUrls(f),
+      ].filter((u) => typeof u === 'string' && u.trim() && !isVideoUrl(u));
+      if (!rawUrls.length) continue;
+
+      const title = (f.title?.stringValue || 'V10 Showroom Scene').trim();
+      const catUp = (f.category?.stringValue || '').toUpperCase();
+      let targetCat = 'creativeAndSurreal';
+      if (catUp.includes('CULINARY') || catUp.includes('FRUIT') || catUp.includes('FOOD')) targetCat = 'culinary';
+      else if (catUp.includes('ARCHITECTURE') || catUp.includes('SPACE')) targetCat = 'architecture';
+      else if (catUp.includes('ROMAN') || catUp.includes('CINEMA')) targetCat = 'cinemaAndRelics';
+      else if (catUp.includes('MARINE') || catUp.includes('UNDERWATER') || catUp.includes('NATURE')) targetCat = 'nature';
+      else if (catUp.includes('AUTO')) targetCat = 'automotive';
+
+      for (const [i, rawUrl] of rawUrls.entries()) {
+        const src = toFastWebp(rawUrl, 1200);
+        const thumb = toFastWebp(rawUrl, 480);
+        if (!src) continue;
+        showroomCount += 1;
+        byCategory[targetCat].push({
+          id: slugId('show', `${docId}-${i + 1}`, showroomCount),
+          label: rawUrls.length > 1 ? `${title} #${String(i + 1).padStart(2, '0')}` : title,
+          bundle: 'V10 Showroom Archive',
+          bundleCategory: f.category?.stringValue || 'Showroom',
+          category: targetCat,
+          src,
+          thumb,
+          source: 'firestore',
+          collection: 'v8_showroom_baza',
+          stockRoute: '/showroom',
+          isStockVault: true,
+        });
+      }
+    }
+    if (showroomCount > 0) {
+      console.log(`   ✓ Live v8_showroom_baza stills harvested: ${showroomCount} clean images`);
+    }
+  } catch {
+    // Optional collection
+  }
+
   return { fetchedAny, byCategory, cleanStandard, bundlesMeta };
 }
 
@@ -875,6 +998,18 @@ const ROOT_LOCAL_MAP = {
   'raw-2.webp': { cat: 'cinemaAndRelics', label: 'Glowing Runic Obsidian Stone Tablet', bundle: 'V10 Raw Reality Archive', stockRoute: '/raw-reality' },
   'raw-3.webp': { cat: 'cinemaAndRelics', label: 'Forged Damascus Glowing Temple Blade', bundle: 'V10 Raw Reality Archive', stockRoute: '/raw-reality' },
   'raw-4.webp': { cat: 'cinemaAndRelics', label: 'Crystalline Gold Obelisk Vault', bundle: 'V10 Raw Reality Archive', stockRoute: '/raw-reality' },
+  'banner-v8-fluid.webp': { cat: 'creativeAndSurreal', label: 'Liquid Obsidian Fluid Banner Backdrop', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'bundles-bg.webp': { cat: 'creativeAndSurreal', label: 'Obsidian Architectural Vault Backdrop', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'checkout-bg.webp': { cat: 'creativeAndSurreal', label: 'Executive Dark Luxury Studio Backdrop', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'premium-bg.webp': { cat: 'creativeAndSurreal', label: 'Champagne Gold Luxury Ambient Backdrop', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'standard-bg.webp': { cat: 'creativeAndSurreal', label: 'Noir Studio Matte Ambient Backdrop', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'promo-bg.webp': { cat: 'creativeAndSurreal', label: 'Cinematic Gold Light-Sweep Backdrop', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'promo-stock.webp': { cat: 'creativeAndSurreal', label: 'V10 Commercial Stock Editorial Hero', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'promo-uiux.webp': { cat: 'creativeAndSurreal', label: 'V10 Editorial Visual System Hero', bundle: 'V10 Editorial Backdrops', stockRoute: '/ui-ux' },
+  'pipeline-core.webp': { cat: 'creativeAndSurreal', label: 'Neural Core Optical Render', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'pipeline-prep.webp': { cat: 'creativeAndSurreal', label: 'Optical Studio Prep Render', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'pipeline-upscale.webp': { cat: 'creativeAndSurreal', label: '150MP Optical Upscale Visual', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
+  'v8-supercomputer-bg.jpg': { cat: 'creativeAndSurreal', label: 'Quantum Obsidian Compute Core', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
 };
 
 function harvestLocalPublicAssets() {
@@ -912,9 +1047,9 @@ function harvestLocalPublicAssets() {
       continue;
     }
 
-    // Verify file exists and is non-empty on disk
+    // Verify file exists and is non-empty on disk (keep small thumbnails too; zero KB floor)
     const stat = fs.statSync(absPath);
-    if (!stat.isFile() || stat.size < 512) {
+    if (!stat.isFile() || stat.size <= 0) {
       localSkipped += 1;
       continue;
     }
@@ -1034,10 +1169,27 @@ function harvestLocalPublicAssets() {
       label = 'Obsidian Liquid Gold Wave';
       bundle = 'V10 Obsidian & Gold Archive';
       stockRoute = '/stock';
+    } else if (rel === 'v8-stock/v8-master-bg.jpg') {
+      targetCat = 'creativeAndSurreal';
+      label = 'V10 Master Stock Obsidian Backdrop';
+      bundle = 'V10 Obsidian & Gold Archive';
+      stockRoute = '/stock';
+    } else if (rel === 'v8-showroom/v8-hero.png') {
+      targetCat = 'creativeAndSurreal';
+      label = 'V10 Visual Showroom Hero';
+      bundle = 'V10 Showroom Archive';
+      stockRoute = '/showroom';
     } else if (rel === 'v8_py/v8_py_pozadina.webp') {
       targetCat = 'creativeAndSurreal';
       label = 'Suspended Amber Liquid Sculpture';
       bundle = 'V10 Obsidian & Gold Archive';
+      stockRoute = '/stock';
+    } else if (!rel.startsWith('icons/') && !rel.startsWith('favicons/')) {
+      // Auto-include any other local public/** subfolder image (including small thumbnails)
+      const folderName = rel.split('/')[0];
+      targetCat = 'creativeAndSurreal';
+      label = humanizeFilename(fileName);
+      bundle = `V10 Local ${humanizeFilename(folderName)}`;
       stockRoute = '/stock';
     } else {
       localSkipped += 1;
@@ -1221,11 +1373,19 @@ async function main() {
   const cleanGlassPlaques = dedupeCleanList([...remoteCleanStandard.glassPlaques, ...local.localCleanStandard.glassPlaques]);
   const cleanTotal = cleanBillboards.length + cleanWalls.length + cleanGlassPlaques.length;
 
+  let cleanCampaignSceneCount = 0;
+  for (const cat of CATEGORIES) {
+    for (const item of categories[cat] || []) {
+      if (isCleanCampaignSceneItem(item)) cleanCampaignSceneCount += 1;
+    }
+  }
+
   const catalog = {
-    version: '10.3.0',
+    version: '10.4.0',
     generatedAt: new Date().toISOString(),
     remoteSyncStatus: remoteStatus,
     totalImages,
+    cleanCampaignSceneCount,
     totalBundles: bundlesMeta.length,
     counts,
     bundles: bundlesMeta,
@@ -1251,6 +1411,7 @@ async function main() {
 
   console.log(`\n✅ Wrote ${path.relative(ROOT_DIR, OUTPUT_PATH)}`);
   console.log(`   Total unique verified clean images : ${totalImages} (0 missing local files, 0 duplicates)`);
+  console.log(`   Clean campaign scenes (Ad Engine)  : ${cleanCampaignSceneCount} (zero device/billboard/plaque mockups)`);
   console.log(
     `   Total clean blank mockup surfaces  : ${cleanTotal} (Billboards: ${cleanBillboards.length}, Walls: ${cleanWalls.length}, Glass Plaques: ${cleanGlassPlaques.length})`
   );

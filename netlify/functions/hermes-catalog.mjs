@@ -122,6 +122,26 @@ function shortDescription(raw, maxLen = 220) {
   return `${cleaned.slice(0, maxLen - 1).trim()}…`;
 }
 
+const HIDDEN_ADMIN_ROUTE_RE = /^\/goran(?:-(?:exif|meta|unique|mystic))?(?:$|[/?#])/i;
+
+function countPackageGalleryScenes(d) {
+  const arrs = [d?.primeri, d?.images, d?.items, d?.gallery, d?.thumbnails, d?.previewImages];
+  const seen = new Set();
+  const addUrl = (u) => {
+    if (typeof u === 'string' && u.trim()) seen.add(u.trim().split('?')[0].toLowerCase());
+  };
+  addUrl(d?.previewUrl);
+  addUrl(d?.coverImage);
+  for (const arr of arrs) {
+    if (!Array.isArray(arr)) continue;
+    for (const entry of arr) {
+      if (typeof entry === 'string') addUrl(entry);
+      else if (entry && typeof entry === 'object') addUrl(entry.url || entry.src || entry.imageUrl || entry.thumb);
+    }
+  }
+  return seen.size;
+}
+
 function normalizeLiveItem(colCfg, decoded) {
   const { id, data: d, createTimeMs, updateTimeMs } = decoded;
   if (!id || d.published === false) return null;
@@ -129,6 +149,8 @@ function normalizeLiveItem(colCfg, decoded) {
   let effectiveCategory = d.category || colCfg.category;
   let effectiveRoute = d.route || colCfg.route;
   let effectiveType = colCfg.typeLabel;
+
+  if (HIDDEN_ADMIN_ROUTE_RE.test(String(effectiveRoute || '').trim())) return null;
 
   if (colCfg.name === 'v8_stock_paketi' && isMovedToVault2(d)) {
     effectiveCategory = 'stock-2';
@@ -182,7 +204,8 @@ function normalizeLiveItem(colCfg, decoded) {
       ? `${volTitle} — ${rawTitle}`
       : rawTitle;
   const resolutionSpecs = inferResolutionSpecs(effectiveCategory, d);
-  const itemCount = inferItemCount(effectiveCategory, d);
+  const gallerySceneCount = countPackageGalleryScenes(d);
+  const itemCount = Math.max(inferItemCount(effectiveCategory, d), gallerySceneCount);
   const isFree = Boolean(d.isFree) || parseFloat(d.cena ?? d.price ?? '') === 0;
   const stdRaw = isFree ? '0.00' : String(d.cena ?? d.price ?? (effectiveCategory === 'mockups' ? '49.99' : '149.00'));
   const entRaw = isFree ? '0.00' : String(d.cenaEnterprise || '');
@@ -220,6 +243,7 @@ function normalizeLiveItem(colCfg, decoded) {
     subCategory: String(d.kategorijaEn || ''),
     resolutionSpecs,
     itemCount,
+    gallerySceneCount,
     specs: specsLine,
     price: priceDisplay,
     priceStandard: stdRaw,
@@ -242,9 +266,9 @@ async function fetchCollectionRest(colName) {
   let pageToken = '';
   let safetyPages = 0;
 
-  while (safetyPages < 4) {
+  while (safetyPages < 10) {
     safetyPages += 1;
-    const url = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/${colName}?pageSize=200${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+    const url = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/${colName}?pageSize=300${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
     const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) break;
     const json = await res.json();
@@ -290,10 +314,13 @@ export async function loadLiveFirestoreCatalog({ forceRefresh = false } = {}) {
     'video-ads': allItems.filter((x) => x.category === 'video-ads')
   };
 
+  const totalLiveScenes = allItems.reduce((sum, it) => sum + (Number(it.gallerySceneCount) || Number(it.itemCount) || 0), 0);
+
   if (allItems.length > 0 || catalogCache.items.length === 0) {
     catalogCache = {
       items: allItems,
       byCategory,
+      totalLiveScenes,
       fetchedAt: now,
       expiresAt: now + CATALOG_TTL_MS
     };
@@ -326,6 +353,7 @@ export default async (req) => {
         fetchedAt: data.fetchedAt,
         counts: {
           total: data.items.length,
+          totalLiveScenes: data.totalLiveScenes || 0,
           mockups: data.byCategory.mockups.length,
           'stock-1': data.byCategory['stock-1'].length,
           'stock-2': data.byCategory['stock-2'].length,

@@ -70,8 +70,10 @@ export const AD_FORMATS = [
   { id: 'pinterest-2-3', group: 'Meta & Social', name: 'Pinterest 2:3', w: 1000, h: 1500, safe: { top: 0.1, bottom: 0.16, left: 0.08, right: 0.08 } },
   { id: 'x-landscape', group: 'LinkedIn & X', name: 'X Landscape', w: 1600, h: 900, safe: { top: 0.09, bottom: 0.12, left: 0.07, right: 0.07 } },
   { id: 'x-card', group: 'LinkedIn & X', name: 'X Card Square', w: 800, h: 800, safe: { top: 0.08, bottom: 0.1, left: 0.08, right: 0.08 } },
-  { id: 'dooh-totem', group: 'DOOH & Billboard', name: 'DOOH Portrait Totem', w: 1080, h: 1920, safe: { top: 0.07, bottom: 0.09, left: 0.07, right: 0.07 } },
-  { id: 'dooh-billboard', group: 'DOOH & Billboard', name: 'DOOH Widescreen Billboard', w: 2560, h: 1080, safe: { top: 0.1, bottom: 0.1, left: 0.06, right: 0.06 } },
+  { id: 'dooh-totem', group: 'OOH & Billboard', name: 'DOOH Portrait Totem', subtitle: '9:16 • City Light Portrait Totem', aspectLabel: '9:16', w: 1080, h: 1920, safe: { top: 0.07, bottom: 0.09, left: 0.07, right: 0.07 } },
+  { id: 'dooh-billboard', group: 'OOH & Billboard', name: 'OOH Widescreen Billboard', subtitle: '64:27 • Digital Widescreen Billboard', aspectLabel: '64:27', w: 2560, h: 1080, safe: { top: 0.1, bottom: 0.1, left: 0.06, right: 0.06 } },
+  { id: 'ooh-ultrawide-21-9', group: 'OOH & Billboard', name: 'OOH Ultra-Wide 21:9 Billboard', subtitle: '21:9 • Cinema / Highway LED Billboard', aspectLabel: '21:9', w: 3840, h: 1646, safe: { top: 0.09, bottom: 0.1, left: 0.05, right: 0.05 } },
+  { id: 'ooh-square-16-16', group: 'OOH & Billboard', name: 'OOH Square 16:16 Mega Billboard', subtitle: '16:16 • Monumental Square LED Billboard', aspectLabel: '16:16', w: 2560, h: 2560, safe: { top: 0.08, bottom: 0.1, left: 0.08, right: 0.08 } },
 ];
 
 export const TYPOGRAPHY_STYLES = [
@@ -368,7 +370,7 @@ export async function canvasToCleanBytes(canvas, mime = 'image/png', quality = 0
   return new Uint8Array(buf);
 }
 
-export async function exportAll18FormatsZip(heroImg, logoImg, cfg, { formatType = 'png', isProUnlocked = true, onProgress } = {}) {
+export async function exportAllFormatsZip(heroImg, logoImg, cfg, { formatType = 'png', isProUnlocked = true, onProgress } = {}) {
   const mime = formatType === 'webp' ? 'image/webp' : 'image/png';
   const ext = formatType === 'webp' ? 'webp' : 'png';
   const files = {};
@@ -390,6 +392,8 @@ export async function exportAll18FormatsZip(heroImg, logoImg, cfg, { formatType 
       id: fmt.id,
       group: fmt.group,
       name: fmt.name,
+      ...(fmt.aspectLabel ? { aspectRatio: fmt.aspectLabel } : {}),
+      ...(fmt.subtitle ? { placementSpec: fmt.subtitle } : {}),
       width: fmt.w,
       height: fmt.h,
       file: `masters/${safeSlug}`,
@@ -400,7 +404,7 @@ export async function exportAll18FormatsZip(heroImg, logoImg, cfg, { formatType 
   }
 
   const manifest = {
-    engine: 'V10 · 18-Format Ad Campaign Engine',
+    engine: `V10 · ${AD_FORMATS.length}-Format Ad Campaign Engine`,
     generatedAt: new Date().toISOString(),
     campaign: {
       headline: cfg.headline,
@@ -423,3 +427,5 @@ export async function exportAll18FormatsZip(heroImg, logoImg, cfg, { formatType 
   const zipped = zipSync(files, { level: 1 });
   return new Blob([zipped], { type: 'application/zip' });
 }
+
+export const exportAll18FormatsZip = exportAllFormatsZip;

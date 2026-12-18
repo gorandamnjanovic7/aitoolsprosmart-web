@@ -102,22 +102,22 @@ export const STUDIO_PLAYBOOKS = {
 
   'ad-campaign-engine': {
     overview:
-      'Eliminates 4–6 hours of mind-numbing manual banner resizing by rendering all 18 paid-media ad formats simultaneously from one hero asset and copy set. Built for performance marketers, media buyers, and creative production pods.',
+      'Eliminates 4–6 hours of mind-numbing manual banner resizing by rendering all 20 paid-media & OOH ad formats simultaneously (including 21:9 Ultra-Wide Cinema/Highway LED and 16:16 Monumental Square LED Billboards) from one clean hero asset and copy set. Built for performance marketers, media buyers, and creative production pods.',
     howToUse: [
-      'Upload your hero campaign visual (or select from the V10 Archive) and input headline, supporting copy, CTA button text, and brand accent color.',
-      'Calibrate global Focal Point X/Y coordinates so subjects stay perfectly centered across vertical 9:16 Reels, square 1:1 feeds, and wide 2560×1080 DOOH banners.',
-      'Toggle platform safe-zone overlays to verify zero text clipping behind TikTok, Reels, YouTube, and Google Display chrome.',
-      'Export individual pixel-exact PNGs or download the complete organized 18-format paid-media pack inside a single 1-click .ZIP.',
+      'Upload your hero campaign visual (or select from the full clean V10 Commercial Scene Vault synced across local & Firestore stock vaults) and input headline, supporting copy, CTA button text, and brand accent color.',
+      'Calibrate global Focal Point X/Y coordinates so subjects stay perfectly centered across vertical 9:16 Reels, square 1:1 feeds, 21:9 Ultra-Wide 3840×1646 Highway LED and 16:16 2560×2560 Mega Square OOH billboards.',
+      'Toggle platform safe-zone overlays to verify zero text clipping behind TikTok, Reels, YouTube, Google Display, and OOH LED bezels.',
+      'Export individual pixel-exact PNG/WebP masters or download the complete organized 20-format paid-media & OOH pack inside a single 1-click .ZIP.',
     ],
     advantages: [
-      'Simultaneous real-time rendering of 18 industry-standard placements (Meta, LinkedIn, GDN, YouTube 4K CTV, X, Pinterest, DOOH).',
+      'Simultaneous real-time rendering of 20 industry-standard placements (Meta, LinkedIn, GDN, YouTube 4K CTV, X, Pinterest, OOH 21:9 Ultra-Wide & 16:16 Mega Square LED Billboards).',
       'Zero Figma/Photoshop artboard drift — typography scale, padding, and contrast stay locked across every aspect ratio.',
       '100% client-side canvas export means unlimited A/B creative variants at $0 cloud rendering cost.',
       'Dramatically increases creative testing velocity for paid-media retainers without adding junior designer headcount.',
     ],
     timeSavings: {
-      legacyWorkflow: '5–8 hours of manual Photoshop/Figma resizing, text refitting, and file naming across 18 ad placements',
-      v10Workflow: '5 minutes from single hero drop to organized 18-format campaign .ZIP',
+      legacyWorkflow: '5–8 hours of manual Photoshop/Figma resizing, text refitting, and file naming across 20 ad & OOH billboard placements',
+      v10Workflow: '5 minutes from single hero drop to organized 20-format campaign .ZIP',
       hoursSavedPerProject: '5–7 hours saved per campaign wave',
       agencyDollarValue: '$1,500–$3,000 billable ad pack',
     },

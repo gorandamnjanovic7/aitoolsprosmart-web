@@ -10,19 +10,25 @@ import {
   TYPOGRAPHY_STYLES,
   V10_HERO_SAMPLES,
   canvasToCleanBytes,
-  exportAll18FormatsZip,
+  exportAllFormatsZip,
   renderAdFormatToCanvas,
 } from './adFormats';
 import { triggerDownload } from '../shared/vectorPdf';
-import { V10AssetPicker, V10StockMasterBadge } from '../shared/V10AssetLibrary';
+import {
+  V10AssetPicker,
+  isAdCampaignCleanScene,
+} from '../shared/V10AssetLibrary';
 import {
   clearAllStudioBridgeSession,
   loadBridgeImageGracefully,
   readActiveStudioBridge,
 } from '../shared/v10StudioBridge';
 
-const GROUPS = ['All 18', 'Meta & Social', 'Google Display', 'LinkedIn & X', 'Video & CTV', 'DOOH & Billboard'];
+const FORMAT_COUNT = AD_FORMATS.length;
+const ALL_GROUP_LABEL = `All ${FORMAT_COUNT}`;
+const GROUPS = [ALL_GROUP_LABEL, 'Meta & Social', 'Google Display', 'LinkedIn & X', 'Video & CTV', 'OOH & Billboard'];
 
+// Clean commercial photography scenes ONLY — zero laptops, iPads, phones, monitors, or billboard/wall/plaque mockups
 const AD_CATALOG_GROUPS = [
   { id: 'watches', label: 'Watches', keys: ['watches'] },
   { id: 'automotive', label: 'Automotive', keys: ['automotive'] },
@@ -31,7 +37,6 @@ const AD_CATALOG_GROUPS = [
   { id: 'architecture', label: 'Architecture', keys: ['architecture'] },
   { id: 'cinemaAndSurreal', label: 'Cinema & Surreal', keys: ['cinemaAndRelics', 'creativeAndSurreal'] },
   { id: 'nature', label: 'Nature', keys: ['nature'] },
-  { id: 'saasMockups', label: 'SaaS Mockups', keys: ['saasMockups'] },
 ];
 
 function AdPreviewCard({ format, heroImg, logoImg, cfg, showSafeZone, onInspect, onDownloadSingle }) {
@@ -50,8 +55,8 @@ function AdPreviewCard({ format, heroImg, logoImg, cfg, showSafeZone, onInspect,
       <div className="px-3 py-2 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
         <div className="min-w-0">
           <div className="text-[11px] font-black text-white truncate">{format.name}</div>
-          <div className="text-[10px] text-zinc-400 font-mono">
-            {format.w}×{format.h}px · {format.group}
+          <div className="text-[10px] text-zinc-400 font-mono truncate">
+            {format.w}×{format.h}px · {format.subtitle || format.group}
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -113,7 +118,7 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
   const [scrimStrength, setScrimStrength] = useState(74);
   const [showSafeZone, setShowSafeZone] = useState(true);
   const [exportFormat, setExportFormat] = useState('png');
-  const [activeGroup, setActiveGroup] = useState('All 18');
+  const [activeGroup, setActiveGroup] = useState(ALL_GROUP_LABEL);
 
   const [inspectedFormat, setInspectedFormat] = useState(null);
   const [zipProgress, setZipProgress] = useState(null);
@@ -139,13 +144,13 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
       if (activeBridge.bundleMeta?.division) {
         setBrandBadge(activeBridge.bundleMeta.division.toUpperCase());
       }
-      notify(`Loaded live preview from "${activeBridge.bundleMeta?.title || 'V10 /stock Bundle'}" across all 18 ad formats.`);
+      notify(`Loaded live preview from "${activeBridge.bundleMeta?.title || 'V10 /stock Bundle'}" across all ${FORMAT_COUNT} ad formats.`);
     } else if (activeBridge.source === 'video' && activeBridge.src) {
       setActiveSampleId('video-bridge');
       setHeroSrc(activeBridge.src);
       setBridgedBundleMeta(null);
       setBridgedVideoMeta(activeBridge.videoMeta);
-      notify(`Loaded bridged video frame "${activeBridge.videoMeta?.title || '4K Still'}" across all 18 ad formats.`);
+      notify(`Loaded bridged video frame "${activeBridge.videoMeta?.title || '4K Still'}" across all ${FORMAT_COUNT} ad formats.`);
     }
   }, [notify]);
 
@@ -211,7 +216,7 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
     setCtaText(sample.cta);
     setBrandBadge(sample.badge);
     setCustomAccent(sample.accent);
-    notify(`Loaded ${sample.label} luxury campaign preset across all 18 ad formats.`);
+    notify(`Loaded ${sample.label} luxury campaign preset across all ${FORMAT_COUNT} ad formats.`);
   };
 
   const handleHeroFile = (file) => {
@@ -219,7 +224,7 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
     const url = URL.createObjectURL(file);
     setActiveSampleId('custom');
     setHeroSrc(url);
-    notify(`Loaded custom hero "${file.name}" across 18 formats.`);
+    notify(`Loaded custom hero "${file.name}" across all ${FORMAT_COUNT} formats.`);
   };
 
   const handleLogoFile = (file) => {
@@ -245,15 +250,15 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
 
   const handleBatchZip = async () => {
     if (zipProgress) return;
-    setZipProgress({ done: 0, total: AD_FORMATS.length, label: 'Initializing 18-format batch...' });
+    setZipProgress({ done: 0, total: FORMAT_COUNT, label: `Initializing ${FORMAT_COUNT}-format batch...` });
     try {
-      const zipBlob = await exportAll18FormatsZip(heroImg, logoImg, cfg, {
+      const zipBlob = await exportAllFormatsZip(heroImg, logoImg, cfg, {
         formatType: exportFormat,
         isProUnlocked,
         onProgress: (done, total, label) => setZipProgress({ done, total, label }),
       });
-      triggerDownload(zipBlob, `v10_18_format_campaign_${exportFormat}.zip`);
-      notify(`Exported 18-Format Campaign ZIP (${exportFormat.toUpperCase()} + manifest.json).`);
+      triggerDownload(zipBlob, `v10_${FORMAT_COUNT}_format_campaign_${exportFormat}.zip`);
+      notify(`Exported ${FORMAT_COUNT}-Format Campaign ZIP (${exportFormat.toUpperCase()} + manifest.json).`);
     } catch (err) {
       notify(`Batch export error: ${err?.message || 'Unknown error'}`);
     } finally {
@@ -301,7 +306,7 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
     }
   };
 
-  const visibleFormats = activeGroup === 'All 18' ? AD_FORMATS : AD_FORMATS.filter((f) => f.group === activeGroup);
+  const visibleFormats = activeGroup === ALL_GROUP_LABEL ? AD_FORMATS : AD_FORMATS.filter((f) => f.group === activeGroup);
 
   return (
     <div
@@ -372,7 +377,9 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
                 try {
                   window.sessionStorage.removeItem('v10_bridge_hero_dataurl');
                   window.sessionStorage.removeItem('v10_bridge_hero_meta');
-                } catch {}
+                } catch {
+                  // Ignore sessionStorage restrictions
+                }
                 setBridgedVideoMeta(null);
                 applySample(V10_HERO_SAMPLES[0]);
               }}
@@ -390,7 +397,7 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
             <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" /> V10 Luxury Campaign Presets
             </span>
-            <span className="text-[10px] font-mono text-zinc-400">18 Formats Live</span>
+            <span className="text-[10px] font-mono text-zinc-400">{FORMAT_COUNT} Formats Live</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-1.5">
             {V10_HERO_SAMPLES.map((s) => (
@@ -411,19 +418,20 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
           </div>
         </div>
 
-        {/* Full V10 /stock Image Strip Picker */}
+        {/* Full V10 Clean Campaign Scenes Picker (Local + Live Firestore Merge, zero device/billboard mockups) */}
         <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
           <V10AssetPicker
-            title="V10 /stock Hero Strips"
+            title="V10 Clean Campaign Scenes"
             groups={AD_CATALOG_GROUPS}
+            itemFilter={isAdCampaignCleanScene}
             selectedSrc={heroSrc}
-            pageSize={9}
+            pageSize={24}
             columns={3}
             compact
             onSelect={(item) => {
               setActiveSampleId(item.id);
               setHeroSrc(item.src);
-              notify(`Loaded "${item.label}" across all 18 ad formats.`);
+              notify(`Loaded "${item.label}" across all ${FORMAT_COUNT} ad formats.`);
             }}
           />
         </div>
@@ -611,7 +619,7 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
             ) : (
               <>
                 <FileArchive className="w-4 h-4" />
-                <span>Export All 18 Formats ZIP ({exportFormat.toUpperCase()})</span>
+                <span>Export All {FORMAT_COUNT} Formats ZIP ({exportFormat.toUpperCase()})</span>
               </>
             )}
           </button>
@@ -646,7 +654,7 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
         </div>
       </aside>
 
-      {/* Main 18-Format Wall */}
+      {/* Main 20-Format Wall */}
       <section className="flex-1 min-w-0 p-4 sm:p-6 overflow-y-auto">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2 flex-wrap">
@@ -706,7 +714,7 @@ export default function AdCampaignEngineStudio({ isProUnlocked, openLicenseModal
                   <span>{inspectedFormat.name}</span>
                 </div>
                 <div className="text-xs text-zinc-400 font-mono">
-                  Exact Master Output: {inspectedFormat.w} × {inspectedFormat.h} px · {inspectedFormat.group}
+                  Exact Master Output: {inspectedFormat.w} × {inspectedFormat.h} px · {inspectedFormat.subtitle || inspectedFormat.group}
                 </div>
               </div>
               <div className="flex items-center gap-2">

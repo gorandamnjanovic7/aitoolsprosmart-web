@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Crown, Filter, RefreshCw, Search, Sparkles, X } from 'lucide-react';
 import catalogData from './v10AssetCatalog.json';
 
@@ -168,6 +168,39 @@ export const ALL_V10_ASSETS = (() => {
 
 export const V10_TOTAL_IMAGES = ALL_V10_ASSETS.length;
 
+const AD_CAMPAIGN_BLOCKED_CATEGORIES = new Set([
+  'billboards',
+  'walls',
+  'hospitalityWalls',
+  'glassPlaques',
+  'urbanDisplays',
+  'saasMockups',
+]);
+
+const AD_CAMPAIGN_BLOCKED_TEXT_RE =
+  /\b(laptop|macbook|ipad|digital\s*tablet|menu\s*tablet|tablet\s*mockup|tablet\s*screen|macbook\s*&\s*tablet|phygital\s*menu\s*tablet|iphone|smartphone|phone\s*mockup|monitor|ultrawide|triple-screen|multi-device|device\s*mockup|device\s*suite|device\s*stage|saas\s*stage|saas\s*mockup|workspace\s*trio|desktop\s*screen|clean\s*blank|billboard|bilbord|street\s*poster|totem\s*mockup|mockup\s*suite|wall\s*mockup|plaque|plakat|glass\s*display)\b/i;
+
+const AD_CAMPAIGN_BLOCKED_PATH_RE =
+  /^\/(?:(?:6|12|14)\.jpeg|16\.png|magnific_|mocup_|red_?\d_mocup|bilboard|bilbord|bil_\d|wall(?:_\d|1_2)?\.|glass_\d|pague\.|vertical_4\.)/i;
+
+/**
+ * Strict clean-scene filter for Ad Campaign Engine:
+ * Strips all laptop/MacBook/iPad/tablet/iPhone/monitor device mockups, street/billboard/totem/wall/plaque
+ * mockups, and pre-framed surfaces so ONLY clean commercial campaign photography remains.
+ */
+export function isAdCampaignCleanScene(item) {
+  if (!item || !item.src) return false;
+  if (item.isCleanBlank) return false;
+  if (AD_CAMPAIGN_BLOCKED_CATEGORIES.has(item.category)) return false;
+  const hay = `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''}`;
+  if (AD_CAMPAIGN_BLOCKED_TEXT_RE.test(hay)) return false;
+  if (AD_CAMPAIGN_BLOCKED_PATH_RE.test(String(item.src || ''))) return false;
+  return true;
+}
+
+export const V10_CLEAN_CAMPAIGN_SCENES = ALL_V10_ASSETS.filter(isAdCampaignCleanScene);
+export const V10_CLEAN_CAMPAIGN_COUNT = V10_CLEAN_CAMPAIGN_SCENES.length;
+
 const ASSET_BY_SRC = new Map();
 for (const item of ALL_V10_ASSETS) {
   if (item?.src) ASSET_BY_SRC.set(item.src, item);
@@ -224,6 +257,7 @@ const LIVE_BUNDLE_COLLECTIONS = [
   { name: 'v8_standard_mockups', stockRoute: '/standard-mockup', kind: 'mockups' },
   { name: 'v8_products', stockRoute: '/products', kind: 'products' },
   { name: 'enhancer_gallery', stockRoute: '/enhancer', kind: 'enhancer' },
+  { name: 'v8_showroom_baza', stockRoute: '/showroom', kind: 'showroom' },
 ];
 
 function classifyLiveDoc(colName, f) {
@@ -243,6 +277,17 @@ function classifyLiveDoc(colName, f) {
   }
 
   if (colName === 'enhancer_gallery') return 'creativeAndSurreal';
+
+  if (colName === 'v8_showroom_baza') {
+    const type = (f.type?.stringValue || '').toLowerCase();
+    if (type === 'video') return null;
+    if (hay.includes('CULINARY') || hay.includes('FRUIT') || hay.includes('FOOD')) return 'culinary';
+    if (hay.includes('ARCHITECTURE') || hay.includes('SPACE')) return 'architecture';
+    if (hay.includes('ROMAN') || hay.includes('CINEMA')) return 'cinemaAndRelics';
+    if (hay.includes('MARINE') || hay.includes('UNDERWATER') || hay.includes('NATURE')) return 'nature';
+    if (hay.includes('AUTO')) return 'automotive';
+    return 'creativeAndSurreal';
+  }
 
   if (colName === 'v8_standard_mockups') {
     if (hay.includes('PLAQUE') || hay.includes('GLASS DISPLAY')) return 'glassPlaques';
@@ -276,7 +321,7 @@ function classifyLiveDoc(colName, f) {
   if (hay.includes('HOME TECH') || hay.includes('LUXURY TECH') || hay.includes('SMART-HOME') || hay.includes('SAAS') || hay.includes('DEVICE')) return 'saasMockups';
   if (hay.includes('YACHT') || hay.includes('JET') || hay.includes('AVIATION') || hay.includes('MARITIME')) return 'yachtsAndJets';
   if (hay.includes('GASTRONOMY') || hay.includes('CULINARY') || hay.includes('MICHELIN') || hay.includes('FOOD') || hay.includes('BEVERAGE') || hay.includes('COCKTAIL')) return 'culinary';
-  if (hay.includes('HOSPITALITY') || hay.includes('BOUTIQUE HOTEL')) return 'hospitalityWalls';
+  if (hay.includes('HOSPITALITY') || hay.includes('BOUTIQUE HOTEL')) return 'architecture';
   if (hay.includes('VILLA') || hay.includes('REAL ESTATE') || hay.includes('INTERIOR') || hay.includes('PENTHOUSE') || hay.includes('ARCHITECTURE')) {
     if (hay.includes('JOAILLERIE') || hay.includes('GEMSTONE') || hay.includes('DIAMOND')) return 'creativeAndSurreal';
     return 'architecture';
@@ -289,9 +334,36 @@ function classifyLiveDoc(colName, f) {
 function extractFirestoreArrayStrings(fieldVal) {
   const vals = fieldVal?.arrayValue?.values;
   if (!Array.isArray(vals)) return [];
-  return vals
-    .map((v) => v?.stringValue || v?.mapValue?.fields?.url?.stringValue || v?.mapValue?.fields?.src?.stringValue || '')
-    .filter((u) => typeof u === 'string' && u.trim());
+  const out = [];
+  for (const v of vals) {
+    if (typeof v?.stringValue === 'string' && v.stringValue.trim()) {
+      out.push(v.stringValue.trim());
+    } else if (v?.mapValue?.fields) {
+      const mf = v.mapValue.fields;
+      if ((mf.type?.stringValue || '').toLowerCase() === 'video') continue;
+      const u =
+        mf.url?.stringValue ||
+        mf.src?.stringValue ||
+        mf.imageUrl?.stringValue ||
+        mf.previewUrl?.stringValue ||
+        mf.thumb?.stringValue ||
+        '';
+      if (u.trim()) out.push(u.trim());
+    }
+  }
+  return out;
+}
+
+function extractAllLivePackageUrls(f) {
+  return [
+    ...extractFirestoreArrayStrings(f.primeri),
+    ...extractFirestoreArrayStrings(f.images),
+    ...extractFirestoreArrayStrings(f.items),
+    ...extractFirestoreArrayStrings(f.gallery),
+    ...extractFirestoreArrayStrings(f.thumbnails),
+    ...extractFirestoreArrayStrings(f.previewImages),
+    ...extractFirestoreArrayStrings(f.media),
+  ].filter(Boolean);
 }
 
 let cachedLiveHydration = null;
@@ -313,17 +385,28 @@ export async function fetchLiveV10Assets({ force = false } = {}) {
     try {
       const fetches = await Promise.allSettled(
         LIVE_BUNDLE_COLLECTIONS.map(async (col) => {
-          const url = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/${col.name}?pageSize=200`;
-          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = controller ? setTimeout(() => controller.abort(), 8500) : null;
-          try {
-            const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
-            if (!res.ok) return [];
-            const json = await res.json();
-            return (json.documents || []).map((doc) => ({ doc, col }));
-          } finally {
-            if (timer) clearTimeout(timer);
-          }
+          const allDocs = [];
+          let pageToken = '';
+          let pages = 0;
+          do {
+            const url = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/${col.name}?pageSize=300${
+              pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''
+            }`;
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
+            try {
+              const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+              if (!res.ok) break;
+              const json = await res.json();
+              const docs = json.documents || [];
+              for (const doc of docs) allDocs.push({ doc, col });
+              pageToken = json.nextPageToken || '';
+              pages += 1;
+            } finally {
+              if (timer) clearTimeout(timer);
+            }
+          } while (pageToken && pages < 10);
+          return allDocs;
         })
       );
 
@@ -349,11 +432,14 @@ export async function fetchLiveV10Assets({ force = false } = {}) {
 
           let rawUrls = [];
           if (col.kind === 'mockups') {
-            // Strictly clean blank `primeri` only for standard mockups (skip pre-composited previewUrl hero banners)
+            const isMockupSurface = AD_CAMPAIGN_BLOCKED_CATEGORIES.has(catKey);
             const coverSet = new Set(
               [canonicalV10AssetKey(f.previewUrl?.stringValue), canonicalV10AssetKey(f.coverImage?.stringValue)].filter(Boolean)
             );
-            rawUrls = extractFirestoreArrayStrings(f.primeri).filter((u) => !coverSet.has(canonicalV10AssetKey(u)));
+            const galleryUrls = extractAllLivePackageUrls(f);
+            rawUrls = isMockupSurface
+              ? galleryUrls.filter((u) => !coverSet.has(canonicalV10AssetKey(u)))
+              : [f.previewUrl?.stringValue, f.coverImage?.stringValue, ...galleryUrls].filter(Boolean);
           } else if (col.kind === 'enhancer') {
             rawUrls = [
               f.afterUrl?.stringValue,
@@ -361,20 +447,23 @@ export async function fetchLiveV10Assets({ force = false } = {}) {
               f.imageUrl?.stringValue,
               f.url?.stringValue,
               f.previewUrl?.stringValue,
+              ...extractAllLivePackageUrls(f),
             ].filter(Boolean);
-          } else if (col.kind === 'products') {
+          } else if (col.kind === 'products' || col.kind === 'showroom') {
             rawUrls = [
+              f.url?.stringValue,
               f.imageUrl?.stringValue,
               f.previewUrl?.stringValue,
               f.coverImage?.stringValue,
-              ...extractFirestoreArrayStrings(f.gallery),
-              ...extractFirestoreArrayStrings(f.images),
+              ...extractAllLivePackageUrls(f),
             ].filter(Boolean);
           } else {
             rawUrls = [
               f.previewUrl?.stringValue,
               f.coverImage?.stringValue,
-              ...extractFirestoreArrayStrings(f.primeri),
+              f.imageUrl?.stringValue,
+              f.img?.stringValue,
+              ...extractAllLivePackageUrls(f),
             ].filter(Boolean);
           }
 
@@ -475,6 +564,7 @@ export function V10AssetPicker({
   groups,
   selectedSrc = '',
   onSelect,
+  itemFilter = null,
   pageSize = 24,
   columns = 4,
   compact = false,
@@ -548,6 +638,7 @@ export function V10AssetPicker({
 
   const [activeGroupId, setActiveGroupId] = useState('all');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [sourceFilter, setSourceFilter] = useState('all');
   const [visibleCount, setVisibleCount] = useState(effectivePageSize);
   const [failedIds, setFailedIds] = useState(() => new Set());
@@ -573,18 +664,25 @@ export function V10AssetPicker({
     [fallbackIds]
   );
 
-  const activeGroup = resolvedGroups.find((g) => g.id === activeGroupId) || resolvedGroups[0];
-
   const groupCounts = useMemo(() => {
     const map = {};
     for (const g of resolvedGroups) {
       const items = g.keys
         ? getCategoryAssets(g.keys, mergedCategories)
         : getCategoryAssets('all', mergedCategories);
-      map[g.id] = items.filter((item) => item && !failedIds.has(item.id)).length;
+      map[g.id] = items.filter(
+        (item) => item && !failedIds.has(item.id) && (!itemFilter || itemFilter(item))
+      ).length;
     }
     return map;
-  }, [resolvedGroups, mergedCategories, failedIds]);
+  }, [resolvedGroups, mergedCategories, failedIds, itemFilter]);
+
+  const visibleGroups = useMemo(
+    () => resolvedGroups.filter((g) => g.id === 'all' || (groupCounts[g.id] ?? 0) > 0),
+    [resolvedGroups, groupCounts]
+  );
+
+  const activeGroup = visibleGroups.find((g) => g.id === activeGroupId) || visibleGroups[0];
 
   const pool = useMemo(() => {
     const raw =
@@ -593,8 +691,8 @@ export function V10AssetPicker({
           ? getCategoryAssets(activeGroup.keys, mergedCategories)
           : getCategoryAssets('all', mergedCategories)
         : getCategoryAssets(activeGroup.keys, mergedCategories);
-    return raw.filter((item) => item && !failedIds.has(item.id));
-  }, [activeGroup, mergedCategories, failedIds]);
+    return raw.filter((item) => item && !failedIds.has(item.id) && (!itemFilter || itemFilter(item)));
+  }, [activeGroup, mergedCategories, failedIds, itemFilter]);
 
   // Build Source + Bundle filter options dynamically for the active category pool
   const filterOptions = useMemo(() => {
@@ -621,7 +719,7 @@ export function V10AssetPicker({
   }, [pool]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return pool.filter((item) => {
       if (sourceFilter !== 'all') {
         if (sourceFilter.startsWith('bundle:')) {
@@ -636,7 +734,7 @@ export function V10AssetPicker({
       const hay = `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''} ${item.collection || ''}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [pool, query, sourceFilter]);
+  }, [pool, deferredQuery, sourceFilter]);
 
   const shown = filtered.slice(0, visibleCount);
   const remaining = Math.max(0, filtered.length - shown.length);
@@ -687,9 +785,9 @@ export function V10AssetPicker({
       </div>
 
       {/* Category Filter Pills (ALL first + Every Populated Category) */}
-      {resolvedGroups.length > 1 && (
+      {visibleGroups.length > 1 && (
         <div className="flex flex-wrap gap-1" data-v10-category-pills="true">
-          {resolvedGroups.map((g) => {
+          {visibleGroups.map((g) => {
             const count = groupCounts[g.id] ?? 0;
             const active = g.id === activeGroup?.id;
             return (
@@ -840,7 +938,7 @@ export function V10AssetPicker({
         </div>
       )}
 
-      {/* Batch Pagination Bar (+48 More & Show All in Category) */}
+      {/* Batch Pagination Bar (Show More Scenes + Show All in Category) */}
       {remaining > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -848,14 +946,14 @@ export function V10AssetPicker({
             onClick={() => setVisibleCount((c) => c + 48)}
             className="flex-1 min-w-[180px] py-1.5 px-3 rounded-lg bg-amber-400/15 hover:bg-amber-400 hover:text-black border border-amber-400/35 text-[10.5px] font-black uppercase tracking-wider text-amber-300 transition-colors cursor-pointer"
           >
-            +48 More ({remaining.toLocaleString()} remaining)
+            Show More Scenes (+48 · {remaining.toLocaleString()} left)
           </button>
           <button
             type="button"
             onClick={() => setVisibleCount(filtered.length)}
             className="py-1.5 px-3 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-[10.5px] font-black uppercase tracking-wider text-zinc-200 hover:text-white transition-colors cursor-pointer shrink-0"
           >
-            Show All in Category ({filtered.length.toLocaleString()})
+            Show All ({filtered.length.toLocaleString()})
           </button>
         </div>
       )}
