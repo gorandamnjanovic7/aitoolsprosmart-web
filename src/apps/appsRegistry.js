@@ -3,6 +3,7 @@ import {
   Fingerprint, Globe2, Grid3X3, Layers, Lock, Megaphone, Package, Printer,
   ScanEye, ScanSearch, ShieldCheck, SlidersHorizontal, Target, Utensils, Vault, Wand2
 } from 'lucide-react';
+import { V10_CLEAN_MOCKUP_COUNT } from './shared/V10AssetLibrary';
 
 export const APPS_CATEGORIES = [
   {
@@ -262,26 +263,26 @@ export const APPS_REGISTRY = [
     id: 'mockup-composer',
     title: 'V10 · Billboard & Perspective Mockup Studio',
     shortTitle: 'Billboard & Perspective Mockup',
-    subtitle: '4-corner homography, Day/Golden/Night LED, 20m–100m OOH & 4K Pitch Board',
+    subtitle: `${V10_CLEAN_MOCKUP_COUNT} Blank 150MP/4K Surfaces, 4-Corner Homography, Day/Golden/Night LED & 4K Pitch Board`,
     category: 'Ad Campaigns, Mockups & Print',
     path: '/apps/mockup-composer',
     aliases: ['/mockup-composer'],
     image: '/og/og-mockup-composer.jpg',
     icon: Layers,
-    badge: 'LIVE',
+    badge: `${V10_CLEAN_MOCKUP_COUNT} BLANK`,
     price: '$390 Pro / $1,690 White-Label',
-    problemSolved: 'Removes the need for heavy Photoshop Smart Objects when pitching client artwork on real billboards, glass plaques, and walls.',
-    summary: 'HTML5 Canvas 4-corner perspective homography + curved billboard arch warp, Time-of-Day & Backlight Lighting Engine (Daylight / Golden Hour / Night Neon Backlit), 20m–100m Street-Distance & 60 km/h Drive-By OOH legibility simulator with live contrast telemetry, white-label 3840×2160 4K Client Pitch Board PNG generator with extracted HEX/RGB swatches, glass specular sheen, sRGB 4K PNG/WebP export & .JSON projects.',
+    problemSolved: 'Removes the need for heavy Photoshop Smart Objects when pitching client artwork on real blank billboards, walls, executive plaques, and device screens.',
+    summary: `HTML5 Canvas 4-corner perspective homography + curved billboard arch warp backed by ${V10_CLEAN_MOCKUP_COUNT} verified 100% blank 150MP/4K mockup surfaces synced live from /standard-mockup (Billboards, Wall Mockups, Executive Plaques & Device Screens — strictly zero pre-filled ads or stock images), Time-of-Day & Backlight Lighting Engine (Daylight / Golden Hour / Night Neon Backlit), 20m–100m Street-Distance & 60 km/h Drive-By OOH legibility simulator, white-label 3840×2160 4K Client Pitch Board PNG, Website Hero <250KB WebP & .JSON projects.`,
     ioFlow: {
-      input: 'Choose billboard/wall + drop brand artwork',
+      input: `Pick from ${V10_CLEAN_MOCKUP_COUNT} blank surfaces + drop artwork`,
       action: '4-corner warp, Day/Night LED lighting & 20m–100m OOH legibility check',
       output: 'Clean sRGB 4K PNG/WebP + 4K Client Pitch Board',
     },
     steps3: [
       {
         step: 1,
-        title: 'Select a Billboard, Wall, or Plaque Surface',
-        detail: 'Choose a built-in OOH billboard, architectural wall, or glass plaque stage — or upload your own location photograph.',
+        title: `Select From ${V10_CLEAN_MOCKUP_COUNT} Blank Billboards, Walls, Plaques & Screens`,
+        detail: `Choose any verified 100% blank surface across Billboards, Architectural Walls, Executive Plaques, and Device Screens — synced live from /standard-mockup — or upload your own photo.`,
       },
       {
         step: 2,
@@ -291,12 +292,12 @@ export const APPS_REGISTRY = [
       {
         step: 3,
         title: 'Export Clean 4K sRGB Master or 4K Client Pitch Board',
-        detail: 'Download an unwatermarked 4K composite PNG/WebP, a white-label 3840×2160 architectural Client Pitch Board with 20m/50m/100m proofs & top 5 HEX/RGB swatches, or a reusable .JSON scene file.',
+        detail: 'Download an unwatermarked 4K composite PNG/WebP, a Core-Web-Vitals <250KB Website Hero WebP, a white-label 3840×2160 architectural Client Pitch Board with 20m/50m/100m proofs & top 5 HEX/RGB swatches, or a reusable .JSON scene file.',
       },
     ],
-    deliverables: ['4K Client Pitch Board PNG', '4K sRGB PNG / WebP', 'Day / Golden / Night LED', '20m–100m OOH Readability'],
+    deliverables: [`${V10_CLEAN_MOCKUP_COUNT} Blank Surfaces`, '4K Client Pitch Board PNG', '4K sRGB PNG / WebP', 'Day / Golden / Night LED'],
     idealFor: ['Brand Designers', 'OOH & Signage Studios', 'Pitch Teams'],
-    keywords: 'place art on billboards perspective mockup studio homography 4-corner warp curved arch glass plaque wall signage golden hour night neon backlit ooh legibility distance simulator 60 kmh drive-by contrast telemetry 4k client pitch board white label swatches',
+    keywords: 'place art on billboards perspective mockup studio homography 4-corner warp curved arch glass plaque executive plaque wall signage device screen golden hour night neon backlit ooh legibility distance simulator 60 kmh drive-by contrast telemetry 4k client pitch board white label swatches',
   },
   {
     id: 'prepress-preflight',

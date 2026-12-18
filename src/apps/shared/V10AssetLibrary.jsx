@@ -175,6 +175,7 @@ const AD_CAMPAIGN_BLOCKED_CATEGORIES = new Set([
   'glassPlaques',
   'urbanDisplays',
   'saasMockups',
+  'deviceMockups',
 ]);
 
 const AD_CAMPAIGN_BLOCKED_TEXT_RE =
@@ -200,6 +201,14 @@ export function isAdCampaignCleanScene(item) {
 
 export const V10_CLEAN_CAMPAIGN_SCENES = ALL_V10_ASSETS.filter(isAdCampaignCleanScene);
 export const V10_CLEAN_CAMPAIGN_COUNT = V10_CLEAN_CAMPAIGN_SCENES.length;
+export const V10_CLEAN_MOCKUP_COUNT = catalogData?.cleanStandardMockups?.counts?.total || 0;
+export const V10_CLEAN_MOCKUP_COUNTS = catalogData?.cleanStandardMockups?.counts || {
+  billboards: 0,
+  walls: 0,
+  glassPlaques: 0,
+  deviceMockups: 0,
+  total: 0,
+};
 
 const ASSET_BY_SRC = new Map();
 for (const item of ALL_V10_ASSETS) {
@@ -473,6 +482,7 @@ export async function fetchLiveV10Assets({ force = false } = {}) {
             if (!cKey || existingKeys.has(cKey)) continue;
             const src = toCloudinaryWebp(raw, 1200);
             const thumb = toCloudinaryWebp(raw, 480);
+            const isMockupSurface = col.kind === 'mockups' && AD_CAMPAIGN_BLOCKED_CATEGORIES.has(catKey);
             const item = normalizeV10AssetItem({
               id: `live-${col.kind}-${docId.slice(0, 12)}-${++idx}`,
               label: idx === 1 ? `${rawTitle} — Live` : `${rawTitle} #${String(idx).padStart(2, '0')}`,
@@ -486,6 +496,7 @@ export async function fetchLiveV10Assets({ force = false } = {}) {
               stockRoute: col.stockRoute,
               isStockVault: true,
               isLiveHydrated: true,
+              ...(isMockupSurface ? { isCleanBlank: true } : {}),
             });
             if (!item) continue;
             existingKeys.add(cKey);

@@ -1,15 +1,15 @@
 {
-  "version": "10.4.0",
-  "generatedAt": "2026-12-18T16:20:55.851Z",
+  "version": "10.5.0",
+  "generatedAt": "2026-12-18T17:27:43.221Z",
   "remoteSyncStatus": "live",
-  "totalImages": 1620,
+  "totalImages": 1621,
   "cleanCampaignSceneCount": 1367,
-  "totalBundles": 109,
+  "totalBundles": 111,
   "counts": {
-    "billboards": 55,
+    "billboards": 57,
     "walls": 42,
     "hospitalityWalls": 20,
-    "glassPlaques": 30,
+    "glassPlaques": 29,
     "urbanDisplays": 20,
     "watches": 155,
     "automotive": 86,
@@ -605,7 +605,7 @@
       "category": "perfumes",
       "collection": "v10_projects",
       "stockRoute": "/ui-ux",
-      "count": 2
+      "count": 1
     },
     {
       "id": "v10_projects_frosted-glass-ui-branding",
@@ -731,7 +731,7 @@
       "category": "perfumes",
       "collection": "v10_projects",
       "stockRoute": "/ui-ux",
-      "count": 2
+      "count": 1
     },
     {
       "id": "v10_projects_modern-sunset-glass-wall-art",
@@ -941,6 +941,24 @@
       "count": 1
     },
     {
+      "id": "v10_projects_v10-city-brews-outdoor-billboard-mockup",
+      "title": "V10 City Brews Outdoor Billboard Mockup",
+      "volume": "UI/UX VAULT",
+      "category": "perfumes",
+      "collection": "v10_projects",
+      "stockRoute": "/ui-ux",
+      "count": 1
+    },
+    {
+      "id": "v10_projects_v10-premium-coffee-digital-billboard-mockup",
+      "title": "V10 Premium Coffee Digital Billboard Mockup",
+      "volume": "UI/UX VAULT",
+      "category": "perfumes",
+      "collection": "v10_projects",
+      "stockRoute": "/ui-ux",
+      "count": 1
+    },
+    {
       "id": "v10_projects_venison-tasting-ar-portal",
       "title": "Venison Tasting AR Portal",
       "volume": "UI/UX VAULT",
@@ -965,7 +983,7 @@
       "category": "perfumes",
       "collection": "v10_projects",
       "stockRoute": "/ui-ux",
-      "count": 1
+      "count": 2
     },
     {
       "id": "v8_products_101",
@@ -1005,14 +1023,23 @@
     }
   ],
   "cleanStandardMockups": {
-    "syncedAt": "2026-12-18T16:20:55.852Z",
+    "syncedAt": "2026-12-18T17:27:43.223Z",
     "syncIntervalDays": 5,
     "remoteSyncStatus": "live",
     "counts": {
-      "billboards": 55,
+      "billboards": 57,
       "walls": 72,
-      "glassPlaques": 40,
-      "total": 167
+      "glassPlaques": 39,
+      "deviceMockups": 57,
+      "total": 225
+    },
+    "blockedStats": {
+      "imagesTabPackages": 7,
+      "imagesTabItems": 77,
+      "filledDevicePackages": 4,
+      "filledDeviceItems": 24,
+      "filledOrDupCovers": 19,
+      "filledV10ProjectPhases": 29
     },
     "billboards": [
       {
@@ -1022,7 +1049,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006233/uploads/enou4g0trzwoocfykn3j.jpg",
@@ -1058,7 +1085,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006241/uploads/bhjptngtkdh4l6swtied.jpg",
@@ -1094,7 +1121,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006248/uploads/cz3skl4feytfbhqshmuk.jpg",
@@ -1130,7 +1157,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006257/uploads/kazn44waylk2u7kycbtd.jpg",
@@ -1166,7 +1193,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006263/uploads/mbs7oonnderw7s78jybx.jpg",
@@ -1202,7 +1229,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006270/uploads/guw3kzc9lnfgl99e8lmo.jpg",
@@ -1238,7 +1265,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006306/uploads/dkpchfsxd8i7iymo7c2r.jpg",
@@ -1274,7 +1301,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006320/uploads/wc6wr1amquldiupw2naz.jpg",
@@ -1310,7 +1337,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006337/uploads/eyiatvx6nftie9xvzwue.jpg",
@@ -1346,7 +1373,7 @@
         "bundleId": "cLQOEbsdRDi3zXB7fvaq",
         "bundleCategory": "BILLBOARD MOCUPS",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792006343/uploads/xvenwtvkhhurffg2pcct.jpg",
@@ -1382,7 +1409,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811368/uploads/siavusctxotg2ut8ygg0.webp",
@@ -1418,7 +1445,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811378/uploads/yhd6ib2fxmkndsbfw3ur.webp",
@@ -1454,7 +1481,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811386/uploads/hhepttyo2nsp69p1qx1v.webp",
@@ -1490,7 +1517,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811395/uploads/qirrnghsn3gul42ve61l.webp",
@@ -1526,7 +1553,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811411/uploads/izrdxkvcvmdiha3hcqxi.webp",
@@ -1562,7 +1589,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811420/uploads/me5ywlwzpzlkrbhpn94g.webp",
@@ -1598,7 +1625,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811433/uploads/u2sliopvamcgnil3w8lr.webp",
@@ -1634,7 +1661,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811444/uploads/s347rqgtlom281gv41lb.webp",
@@ -1670,7 +1697,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811456/uploads/hadpamwdh9jze6gbj8tg.webp",
@@ -1706,7 +1733,7 @@
         "bundleId": "faadUe2A98uAeL5LOqTD",
         "bundleCategory": "Architectural & Retail",
         "bundlePrice": "130.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796811467/uploads/a6fea3ukdsclju87ahon.webp",
@@ -1742,7 +1769,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488222/uploads/aqivph71edire2xahstq.png",
@@ -1778,7 +1805,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488234/uploads/kn9k78ixnjijzpjuwape.png",
@@ -1814,7 +1841,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488245/uploads/etokkrfrzmmoglirvfow.png",
@@ -1850,7 +1877,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488257/uploads/hb1ij10onw0gedwjfzgd.png",
@@ -1886,7 +1913,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488264/uploads/vf1wu0vsysf4mr8qc4oy.jpg",
@@ -1922,7 +1949,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488283/uploads/qzojthgg40oonrxh94fc.png",
@@ -1958,7 +1985,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488294/uploads/n3jubi8uvefako0xphtj.png",
@@ -1994,7 +2021,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488303/uploads/kudnxvstpkmv1zgd0ivo.png",
@@ -2030,7 +2057,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488312/uploads/hwtdeb8woqsfvfh34c4o.png",
@@ -2066,7 +2093,7 @@
         "bundleId": "oI18oTamihOoGKFXxHn3",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "120.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793488322/uploads/krmtijuvurlhytukps2c.png",
@@ -2102,7 +2129,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796467976/uploads/ct1nb5oeolqbvcwcscj1.webp",
@@ -2138,7 +2165,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796467983/uploads/fqqext3ijpkeoka6v01m.webp",
@@ -2174,7 +2201,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796467989/uploads/ysyxh8jftjdvdhkfgt7m.webp",
@@ -2210,7 +2237,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796467998/uploads/kbf6qfonj3djxe2cmql5.webp",
@@ -2246,7 +2273,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796468007/uploads/u4calpizjv7gzyrbn41o.webp",
@@ -2282,7 +2309,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796468014/uploads/mzmwtlarjw9abtnenfm7.webp",
@@ -2318,7 +2345,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796468034/uploads/pgxqqzzg9wxxytlx9xiq.webp",
@@ -2354,7 +2381,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796468039/uploads/jyekje5yhqxohdxqm7mk.webp",
@@ -2390,7 +2417,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796468048/uploads/ndg0plzizcqkw4jzg3g2.webp",
@@ -2426,7 +2453,7 @@
         "bundleId": "pnL7OwJrfIsaZCucXH0m",
         "bundleCategory": "Architectural Displays",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1796468066/uploads/zo48sfb62zcsevabaxjw.webp",
@@ -2462,7 +2489,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792782804/uploads/baxdggkdlkyb9dpeyklc.png",
@@ -2498,7 +2525,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792782825/uploads/hhkto9uowswyu2irc7zk.png",
@@ -2534,7 +2561,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792782842/uploads/mkjjk0gwuyuheyp9pfqq.png",
@@ -2570,7 +2597,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792782873/uploads/cr4jezqvrf2ogtjuj6uj.png",
@@ -2606,7 +2633,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792782911/uploads/yyd0xo0sb9afvnayfnme.png",
@@ -2642,7 +2669,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792782942/uploads/apbcksu97tuba31lw02p.jpg",
@@ -2678,7 +2705,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792782968/uploads/xvp4lu03zccvf8zdcpau.png",
@@ -2714,7 +2741,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792783001/uploads/s5nos2nmpkthllpafphv.png",
@@ -2750,7 +2777,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792783071/uploads/px4sgcxdenutfk4mkv34.png",
@@ -2786,7 +2813,7 @@
         "bundleId": "vnvs69oaPZWknAQrfy2f",
         "bundleCategory": "Billboard Mockups",
         "bundlePrice": "100.00",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792783099/uploads/i2jkqmicic7tuc2o7cka.png",
@@ -2821,7 +2848,7 @@
         "bundle": "V10 UI/UX Blank Templates · Apeiron Aperitif Billboard",
         "bundleId": "apeiron-aperitif-billboard",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790587672/uploads/a6w6rnhmrtgfs4wwld40.jpg",
@@ -2856,7 +2883,7 @@
         "bundle": "V10 UI/UX Blank Templates · Necko Alpine Lager Billboard",
         "bundleId": "necko-alpine-lager-billboard",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790586236/uploads/uxldmbyhegaov20ihlyh.png",
@@ -2891,7 +2918,7 @@
         "bundle": "V10 UI/UX Blank Templates · THE SWEET MOMENT CAMPAIGN",
         "bundleId": "the-sweet-moment-campaign",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793312651/uploads/y7nx7blvv2mc1dt1ghtu.jpg",
@@ -2926,7 +2953,7 @@
         "bundle": "V10 UI/UX Blank Templates · V10 CAFE BILLBOARD MOCKUP",
         "bundleId": "v10-cafe-billboard-mockup",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "BILLBOARD MOCKUPS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792269617/uploads/cepxoymq0utfzjp17vy4.jpg",
@@ -2956,11 +2983,81 @@
         ]
       },
       {
+        "id": "clean-uiux-bill-v10-city-brews-outdoor-billboard-moc-3",
+        "label": "V10 Tropical Coastal Billboard Mockup",
+        "bundle": "V10 UI/UX Blank Templates · V10 City Brews Outdoor Billboard Mockup",
+        "bundleId": "v10-city-brews-outdoor-billboard-mockup",
+        "bundleCategory": "V10 Executive Glass Plaques & Billboards",
+        "category": "BILLBOARDS",
+        "categoryKey": "billboards",
+        "surfaceType": "billboard",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790902291/uploads/mgd3tgvq21tqezxgpafd.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790902291/uploads/mgd3tgvq21tqezxgpafd.jpg",
+        "source": "firestore",
+        "collection": "v10_projects",
+        "stockRoute": "/ui-ux",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.22,
+            "y": 0.22
+          },
+          {
+            "x": 0.78,
+            "y": 0.22
+          },
+          {
+            "x": 0.78,
+            "y": 0.64
+          },
+          {
+            "x": 0.22,
+            "y": 0.64
+          }
+        ]
+      },
+      {
+        "id": "clean-uiux-bill-zenith-energy-billboard-storm-ocean--2",
+        "label": "STORMY COASTAL PROMENADE BILLBOARD",
+        "bundle": "V10 UI/UX Blank Templates · Zenith Energy Billboard (Storm & Ocean Theme)",
+        "bundleId": "zenith-energy-billboard-storm-ocean-theme-",
+        "bundleCategory": "V10 Executive Glass Plaques & Billboards",
+        "category": "BILLBOARDS",
+        "categoryKey": "billboards",
+        "surfaceType": "billboard",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793482129/uploads/tcrm4ipwstqn32nc7xgd.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1793482129/uploads/tcrm4ipwstqn32nc7xgd.jpg",
+        "source": "firestore",
+        "collection": "v10_projects",
+        "stockRoute": "/ui-ux",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.22,
+            "y": 0.22
+          },
+          {
+            "x": 0.78,
+            "y": 0.22
+          },
+          {
+            "x": 0.78,
+            "y": 0.64
+          },
+          {
+            "x": 0.22,
+            "y": 0.64
+          }
+        ]
+      },
+      {
         "id": "local-clean-bill-bilboard-webp-1",
         "label": "Luxury Hotel Entrance Billboard",
         "bundle": "V10 Clean Blank Billboards",
-        "bundleCategory": "BILLBOARD MOCKUPS",
-        "category": "BILLBOARD MOCKUPS",
+        "bundleCategory": "BILLBOARDS",
+        "category": "BILLBOARDS",
         "categoryKey": "billboards",
         "surfaceType": "billboard",
         "src": "/bilboard.webp",
@@ -5587,7 +5684,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504578/uploads/eser1nugj7yjbopfhffs.jpg",
@@ -5623,7 +5720,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504586/uploads/tv9q9jtqmbarr4tuhxnu.jpg",
@@ -5659,7 +5756,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504593/uploads/r6iqh4jbnf4v1igo4cun.jpg",
@@ -5695,7 +5792,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504602/uploads/iyj1n2nlwl0kx29njokf.jpg",
@@ -5731,7 +5828,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504610/uploads/evzdyfi5lkom3jllf3qh.jpg",
@@ -5767,7 +5864,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504622/uploads/cxuz0q9xcwil4fk80f96.jpg",
@@ -5803,7 +5900,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504630/uploads/ji1dsiufwgra3lhjlc4b.jpg",
@@ -5839,7 +5936,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504640/uploads/qo6qdjq1u3ddekv0ddef.jpg",
@@ -5875,7 +5972,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504649/uploads/cseqauiebkgimypoo5zb.jpg",
@@ -5911,7 +6008,7 @@
         "bundleId": "3DBBJlJhDGx0NGgHGWRn",
         "bundleCategory": "WALL MOCKUPS",
         "bundlePrice": "250.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792504659/uploads/jrl2zbhdaozi9h5n5fd9.jpg",
@@ -5947,7 +6044,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793498861/uploads/er1kn9p5qvbz0by7mqp9.png",
@@ -5983,7 +6080,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793498877/uploads/eyevi4mpirlo3ytgkmgt.png",
@@ -6019,7 +6116,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793498890/uploads/wg9yss0syagjboykgr5p.png",
@@ -6055,7 +6152,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793498902/uploads/wm7jvhwentdhintm07ge.png",
@@ -6091,7 +6188,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793498914/uploads/l9r7vicogjo6eu3cvyam.png",
@@ -6127,7 +6224,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793498945/uploads/nkf9o1r4zxwcvze4jeub.png",
@@ -6163,7 +6260,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793498958/uploads/y8aqlecpzfqafhidsy1h.png",
@@ -6199,7 +6296,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793498969/uploads/mjich5kjd063xsgekt0g.jpg",
@@ -6235,7 +6332,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793499002/uploads/snuxysbp10373ri5f8ql.png",
@@ -6271,7 +6368,7 @@
         "bundleId": "v3wZyHSbv0NpjOBuubvs",
         "bundleCategory": "Corporate Awards & Displays",
         "bundlePrice": "149.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793499014/uploads/d5rzgjczrrze1drhus9d.png",
@@ -6307,7 +6404,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667623/uploads/thmieeobsw5zv0omzod0.png",
@@ -6343,7 +6440,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667633/uploads/uxln9gkhjh3qvkppjs08.png",
@@ -6379,7 +6476,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667647/uploads/ojcdr79yo0cr67enasre.png",
@@ -6415,7 +6512,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667660/uploads/qtt806abidvio4ttzxfp.png",
@@ -6451,7 +6548,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667691/uploads/jbggqbschfk6u74oxghc.png",
@@ -6487,7 +6584,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667705/uploads/xa8jozsgju1ez0jw7i8o.png",
@@ -6523,7 +6620,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667721/uploads/fakjsualygpnhx2vxfeg.png",
@@ -6559,7 +6656,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667737/uploads/hsi4foirn1otbzfuxevt.png",
@@ -6595,7 +6692,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667749/uploads/pbur5pmbxyq5zacdlfm5.png",
@@ -6631,7 +6728,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667796/uploads/tb1buel5nhrmxgyuby2r.png",
@@ -6667,7 +6764,7 @@
         "bundleId": "x4bHrgGOpEk7XNb8ougc",
         "bundleCategory": "Executive Awards",
         "bundlePrice": "249.00",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792667799/uploads/chxl8qrkhrbiupncay6l.png",
@@ -6702,46 +6799,11 @@
         "bundle": "V10 UI/UX Blank Templates · Coastal Cliff Villa Display",
         "bundleId": "coastal-cliff-villa-display",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790556904/uploads/urenxnjesdi6hnyq9pk0.jpg",
         "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790556904/uploads/urenxnjesdi6hnyq9pk0.jpg",
-        "source": "firestore",
-        "collection": "v10_projects",
-        "stockRoute": "/ui-ux",
-        "isCleanBlank": true,
-        "isStockVault": true,
-        "corners": [
-          {
-            "x": 0.24,
-            "y": 0.22
-          },
-          {
-            "x": 0.76,
-            "y": 0.22
-          },
-          {
-            "x": 0.76,
-            "y": 0.72
-          },
-          {
-            "x": 0.24,
-            "y": 0.72
-          }
-        ]
-      },
-      {
-        "id": "clean-uiux-glas-french-open-gallery-2026-p1-1",
-        "label": "V10 Executive Glass Display | Raw Template",
-        "bundle": "V10 UI/UX Blank Templates · French Open Gallery 2026",
-        "bundleId": "french-open-gallery-2026",
-        "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "GLASS PLAQUES",
-        "categoryKey": "glassPlaques",
-        "surfaceType": "glass",
-        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1789720703/uploads/eznwr0vxwmsedks1pqxw.jpg",
-        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1789720703/uploads/eznwr0vxwmsedks1pqxw.jpg",
         "source": "firestore",
         "collection": "v10_projects",
         "stockRoute": "/ui-ux",
@@ -6772,7 +6834,7 @@
         "bundle": "V10 UI/UX Blank Templates · French Open Gallery 2026",
         "bundleId": "french-open-gallery-2026",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1789720854/uploads/m83fcrqmvmayfcycbu3g.jpg",
@@ -6807,46 +6869,11 @@
         "bundle": "V10 UI/UX Blank Templates · Fruit Soda Advertising Showcase",
         "bundleId": "fruit-soda-advertising-showcase",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790557256/uploads/ytihuomhchpga85bdupu.png",
         "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790557256/uploads/ytihuomhchpga85bdupu.png",
-        "source": "firestore",
-        "collection": "v10_projects",
-        "stockRoute": "/ui-ux",
-        "isCleanBlank": true,
-        "isStockVault": true,
-        "corners": [
-          {
-            "x": 0.24,
-            "y": 0.22
-          },
-          {
-            "x": 0.76,
-            "y": 0.22
-          },
-          {
-            "x": 0.76,
-            "y": 0.72
-          },
-          {
-            "x": 0.24,
-            "y": 0.72
-          }
-        ]
-      },
-      {
-        "id": "clean-uiux-glas-modern-curved-glass-villa-in-snowy-a-3",
-        "label": "Blank Digital Display Mockup",
-        "bundle": "V10 UI/UX Blank Templates · Modern Curved Glass Villa In Snowy Aurora",
-        "bundleId": "modern-curved-glass-villa-in-snowy-aurora",
-        "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "GLASS PLAQUES",
-        "categoryKey": "glassPlaques",
-        "surfaceType": "glass",
-        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790555085/uploads/sijd8sa38dgdvzsp5erz.jpg",
-        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790555085/uploads/sijd8sa38dgdvzsp5erz.jpg",
         "source": "firestore",
         "collection": "v10_projects",
         "stockRoute": "/ui-ux",
@@ -6877,7 +6904,7 @@
         "bundle": "V10 UI/UX Blank Templates · Modern Sunset Glass Wall Art",
         "bundleId": "modern-sunset-glass-wall-art",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1789721143/uploads/oyguc8c4afl3eeut9ldt.jpg",
@@ -6912,7 +6939,7 @@
         "bundle": "V10 UI/UX Blank Templates · Orange Vitality Billboard",
         "bundleId": "orange-vitality-billboard",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790587102/uploads/oqqlkn5qlis5mj9ztrpi.jpg",
@@ -6947,7 +6974,7 @@
         "bundle": "V10 UI/UX Blank Templates · Premium Coffee Cans Display",
         "bundleId": "premium-coffee-cans-display",
         "bundleCategory": "V10 Executive Glass Plaques & Billboards",
-        "category": "GLASS PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790557655/uploads/orxohy0lw9epx0caalqa.jpg",
@@ -6977,11 +7004,46 @@
         ]
       },
       {
+        "id": "clean-uiux-glas-v10-premium-coffee-digital-billboard-3",
+        "label": "V10 Premium Glass Billboard Mockup",
+        "bundle": "V10 UI/UX Blank Templates · V10 Premium Coffee Digital Billboard Mockup",
+        "bundleId": "v10-premium-coffee-digital-billboard-mockup",
+        "bundleCategory": "V10 Executive Glass Plaques & Billboards",
+        "category": "EXECUTIVE PLAQUES",
+        "categoryKey": "glassPlaques",
+        "surfaceType": "glass",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790866140/uploads/rkaztwhiwe53w5icefb3.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790866140/uploads/rkaztwhiwe53w5icefb3.jpg",
+        "source": "firestore",
+        "collection": "v10_projects",
+        "stockRoute": "/ui-ux",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.24,
+            "y": 0.22
+          },
+          {
+            "x": 0.76,
+            "y": 0.22
+          },
+          {
+            "x": 0.76,
+            "y": 0.72
+          },
+          {
+            "x": 0.24,
+            "y": 0.72
+          }
+        ]
+      },
+      {
         "id": "local-clean-glas-vertical-4-webp-1",
         "label": "Executive Crystal Plaque on Black Marble Cradle",
-        "bundle": "V10 Clean Blank Glass Plaques",
-        "bundleCategory": "GLASS PLAQUES",
-        "category": "GLASS PLAQUES",
+        "bundle": "V10 Clean Blank Executive Plaques",
+        "bundleCategory": "EXECUTIVE PLAQUES",
+        "category": "EXECUTIVE PLAQUES",
         "categoryKey": "glassPlaques",
         "surfaceType": "glass",
         "src": "/vertical_4.webp",
@@ -7006,6 +7068,2009 @@
           {
             "x": 0.305,
             "y": 0.675
+          }
+        ]
+      }
+    ],
+    "deviceMockups": [
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-1-1",
+        "label": "Elite Tech Presentation PART 4 #01",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282462/uploads/wohwmjbfgqnwsrxagzox.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282462/uploads/wohwmjbfgqnwsrxagzox.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-2-2",
+        "label": "Elite Tech Presentation PART 4 #02",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282471/uploads/x9vki9kllyhkohi5yxxm.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282471/uploads/x9vki9kllyhkohi5yxxm.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-3-3",
+        "label": "Elite Tech Presentation PART 4 #03",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282479/uploads/d3nmlysj6xnbmcdip6tc.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282479/uploads/d3nmlysj6xnbmcdip6tc.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-4-4",
+        "label": "Elite Tech Presentation PART 4 #04",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282486/uploads/nykeaxyvwhpzegllnjbp.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282486/uploads/nykeaxyvwhpzegllnjbp.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-5-5",
+        "label": "Elite Tech Presentation PART 4 #05",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282494/uploads/tshxggxvbynmxocfjni9.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282494/uploads/tshxggxvbynmxocfjni9.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-6-6",
+        "label": "Elite Tech Presentation PART 4 #06",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282503/uploads/wwuab4dcka0a3giyot5z.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282503/uploads/wwuab4dcka0a3giyot5z.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-7-7",
+        "label": "Elite Tech Presentation PART 4 #07",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282514/uploads/grb8y8nwaabdn6kuqdyd.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282514/uploads/grb8y8nwaabdn6kuqdyd.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-8-8",
+        "label": "Elite Tech Presentation PART 4 #08",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282535/uploads/ibdbow9htjktnam0cocs.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282535/uploads/ibdbow9htjktnam0cocs.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-9-9",
+        "label": "Elite Tech Presentation PART 4 #09",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282543/uploads/ghheybk92q1adbjtwswg.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282543/uploads/ghheybk92q1adbjtwswg.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-dpj0dzmkeddetaky66z2-10-10",
+        "label": "Elite Tech Presentation PART 4 #10",
+        "bundle": "Elite Tech Presentation PART 4 · VOL 4",
+        "bundleId": "DpJ0DZmKEddETaky66Z2",
+        "bundleCategory": "Tech & SaaS Showcases",
+        "bundlePrice": "200.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786282615/uploads/epk9ulmcajw8bitwe9pc.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786282615/uploads/epk9ulmcajw8bitwe9pc.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-1-1",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #01",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785100963/uploads/pc46m9bg7lcldm0bsw7m.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785100963/uploads/pc46m9bg7lcldm0bsw7m.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-2-2",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #02",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785100972/uploads/ivv6tgqxsywxodo9hrgm.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785100972/uploads/ivv6tgqxsywxodo9hrgm.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-3-3",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #03",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785100978/uploads/stpcigmk9xqzfvm5wjxq.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785100978/uploads/stpcigmk9xqzfvm5wjxq.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-4-4",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #04",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785100984/uploads/bihzqnqtmiairgace6jg.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785100984/uploads/bihzqnqtmiairgace6jg.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-5-5",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #05",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785100992/uploads/ij6vqthqgv5xrwsl9hnu.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785100992/uploads/ij6vqthqgv5xrwsl9hnu.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-6-6",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #06",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785101000/uploads/e8zcqc2zozimvftnvw3v.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785101000/uploads/e8zcqc2zozimvftnvw3v.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-7-7",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #07",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785101009/uploads/m6lsn4lpwcqk8tsfz3je.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785101009/uploads/m6lsn4lpwcqk8tsfz3je.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-8-8",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #08",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785101016/uploads/cr4wkgmw4mm6fqnzlos1.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785101016/uploads/cr4wkgmw4mm6fqnzlos1.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-9-9",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #09",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785101023/uploads/g3yegop5flweqb13yjnx.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785101023/uploads/g3yegop5flweqb13yjnx.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-ekx72r0rwy0rbv02fcal-10-10",
+        "label": "Ultra Mockups: Premium Device Suite Part 2 #10",
+        "bundle": "Ultra Mockups: Premium Device Suite Part 2 · VOL 2",
+        "bundleId": "EKx72R0rwY0RBv02FCAL",
+        "bundleCategory": "SaaS & UI/UX Mockups",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1785101032/uploads/pkywqxkwzjaaahyrcdws.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1785101032/uploads/pkywqxkwzjaaahyrcdws.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-1-1",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #01",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268380/uploads/gmu4kj7izzzt0tdb840b.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268380/uploads/gmu4kj7izzzt0tdb840b.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-2-2",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #02",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268389/uploads/crsqxw8kituu98jrcsxw.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268389/uploads/crsqxw8kituu98jrcsxw.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-3-3",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #03",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268394/uploads/f3pbyhhehtnzgdcyof9h.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268394/uploads/f3pbyhhehtnzgdcyof9h.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-4-4",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #04",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268401/uploads/yvm5vyggysp5tfcazosv.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268401/uploads/yvm5vyggysp5tfcazosv.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-5-5",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #05",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268409/uploads/te2alwzyv1mdw0bjeiuz.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268409/uploads/te2alwzyv1mdw0bjeiuz.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-6-6",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #06",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268417/uploads/pmai1wuyevqtqffa69qx.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268417/uploads/pmai1wuyevqtqffa69qx.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-7-7",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #07",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268424/uploads/ebm7w6ph5lvrpac83wrz.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268424/uploads/ebm7w6ph5lvrpac83wrz.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-8-8",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #08",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268431/uploads/dc7vjebgpnizkcjbsx1m.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268431/uploads/dc7vjebgpnizkcjbsx1m.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-9-9",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #09",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268437/uploads/ga5yc3jgyhbnrxkqkm4j.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268437/uploads/ga5yc3jgyhbnrxkqkm4j.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-hzaiaryeluvwwocsfovr-10-10",
+        "label": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 #10",
+        "bundle": "CINEMATIC MULTI-DEVICE WORKSPACE PART 3 · VOL 3",
+        "bundleId": "HZaiAryeluvwwOcSfOvR",
+        "bundleCategory": "Premium Tech Environments",
+        "bundlePrice": "350.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1786268444/uploads/hmzl8mgp4o7j7cqgswxf.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1786268444/uploads/hmzl8mgp4o7j7cqgswxf.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-1-1",
+        "label": "Ultra: Elite Tech Mockups #01",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784864972/uploads/c0hniswopsbze9xlyytt.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784864972/uploads/c0hniswopsbze9xlyytt.jpg",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-2-2",
+        "label": "Ultra: Elite Tech Mockups #02",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784864978/uploads/csxxh5mekn1phf4ysh6l.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784864978/uploads/csxxh5mekn1phf4ysh6l.jpg",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-3-3",
+        "label": "Ultra: Elite Tech Mockups #03",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784864984/uploads/z1l3szbujrrovcuwt7tk.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784864984/uploads/z1l3szbujrrovcuwt7tk.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-4-4",
+        "label": "Ultra: Elite Tech Mockups #04",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784864990/uploads/wy8f7h27qgfsgbct0wry.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784864990/uploads/wy8f7h27qgfsgbct0wry.jpg",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-5-5",
+        "label": "Ultra: Elite Tech Mockups #05",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784864997/uploads/dd1klj7suo55pygkn30k.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784864997/uploads/dd1klj7suo55pygkn30k.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-6-6",
+        "label": "Ultra: Elite Tech Mockups #06",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784865004/uploads/hy0ps926evsbw1dpglop.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784865004/uploads/hy0ps926evsbw1dpglop.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-7-7",
+        "label": "Ultra: Elite Tech Mockups #07",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784865019/uploads/cph019ute2wknm3pxpkt.png",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784865019/uploads/cph019ute2wknm3pxpkt.png",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-8-8",
+        "label": "Ultra: Elite Tech Mockups #08",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784865025/uploads/zxyftohjjk2mcrx0eeqa.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784865025/uploads/zxyftohjjk2mcrx0eeqa.jpg",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-9-9",
+        "label": "Ultra: Elite Tech Mockups #09",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784865034/uploads/lf833yxlpmob4lc0s0rl.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784865034/uploads/lf833yxlpmob4lc0s0rl.jpg",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "clean-devi-b8tzv5yts02y8d5ukkh2-10-10",
+        "label": "Ultra: Elite Tech Mockups #10",
+        "bundle": "Ultra: Elite Tech Mockups · VOL 1",
+        "bundleId": "b8TZv5YTS02Y8D5ukkH2",
+        "bundleCategory": "Premium Presentations",
+        "bundlePrice": "600.00",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1784865044/uploads/ujtxiwrdf2rqdwklcezo.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1784865044/uploads/ujtxiwrdf2rqdwklcezo.jpg",
+        "source": "firestore",
+        "collection": "v8_standard_mockups",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": true,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-6-jpeg-1",
+        "label": "Clean Blank iPad & iPhone Studio Desk",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/6.jpeg",
+        "thumb": "/6.jpeg",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-12-jpeg-2",
+        "label": "Clean Blank MacBook Pro & iPhone Dark Studio",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/12.jpeg",
+        "thumb": "/12.jpeg",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-14-jpeg-3",
+        "label": "Clean Blank Triple-Screen Executive Desk",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/14.jpeg",
+        "thumb": "/14.jpeg",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-16-png-4",
+        "label": "Clean Blank MacBook & iPhone Walnut Dock",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/16.png",
+        "thumb": "/16.png",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-magnific-a-moody-lowkey-tech-scene-2-5",
+        "label": "Clean Blank Multi-Device Stage #06",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/magnific_a-moody-lowkey-tech-scene_2994482255.png",
+        "thumb": "/magnific_a-moody-lowkey-tech-scene_2994482255.png",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-magnific-a-rugged-yet-premium-tech-2-6",
+        "label": "Clean Blank Multi-Device Stage #07",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/magnific_a-rugged-yet-premium-tech_2994476068.png",
+        "thumb": "/magnific_a-rugged-yet-premium-tech_2994476068.png",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-magnific-a-sharp-geometric-arrange-2-7",
+        "label": "Clean Blank Multi-Device Stage #08",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/magnific_a-sharp-geometric-arrange_2994487710.png",
+        "thumb": "/magnific_a-sharp-geometric-arrange_2994487710.png",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-magnific-an-isometric-topdown-view-2-8",
+        "label": "Clean Blank Multi-Device Stage #09",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/magnific_an-isometric-topdown-view_2994477610.png",
+        "thumb": "/magnific_an-isometric-topdown-view_2994477610.png",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-magnific-gritty-highcontrast-mocku-2-9",
+        "label": "Clean Blank Multi-Device Stage #10",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/magnific_gritty-highcontrast-mocku_2994484971.png",
+        "thumb": "/magnific_gritty-highcontrast-mocku_2994484971.png",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-mocup-2-webp-10",
+        "label": "Clean Blank Leather Desk MacBook & iPad",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/mocup_2.webp",
+        "thumb": "/mocup_2.webp",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-mocup-3-webp-11",
+        "label": "Clean Blank Obsidian Glass Multi-Device Stage",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/mocup_3.webp",
+        "thumb": "/mocup_3.webp",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-red-2-mocup-1-jpeg-12",
+        "label": "Clean Blank Pitch-Black Reflective Trio",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/red_2_mocup_1.jpeg",
+        "thumb": "/red_2_mocup_1.jpeg",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-red-3-mocup-1-jpeg-13",
+        "label": "Clean Blank Daylight Executive Workspace Trio",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/red_3_mocup_1.jpeg",
+        "thumb": "/red_3_mocup_1.jpeg",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-red-3-mocup-2-jpeg-14",
+        "label": "Clean Blank Nero Marquina Marble Device Stage",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/red_3_mocup_2.jpeg",
+        "thumb": "/red_3_mocup_2.jpeg",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-red-4-mocup-2-jpeg-15",
+        "label": "Clean Blank Concrete Plinth Loft Device Stage",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/red_4_mocup_2.jpeg",
+        "thumb": "/red_4_mocup_2.jpeg",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-red5-mocup-1-webp-16",
+        "label": "Clean Blank Warm Walnut MacBook & Tablet",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/red5_mocup_1.webp",
+        "thumb": "/red5_mocup_1.webp",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
+      },
+      {
+        "id": "local-clean-devi-red5-mocup-2-webp-17",
+        "label": "Clean Blank Curved Ultrawide Executive Monitor",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "DEVICE SCREENS",
+        "category": "DEVICE SCREENS",
+        "categoryKey": "deviceMockups",
+        "surfaceType": "display",
+        "src": "/red5_mocup_2.webp",
+        "thumb": "/red5_mocup_2.webp",
+        "source": "local",
+        "stockRoute": "/standard-mockup",
+        "isCleanBlank": true,
+        "isStockVault": false,
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
           }
         ]
       }
@@ -8852,6 +10917,72 @@
         "category": "billboards",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1792269617/uploads/cepxoymq0utfzjp17vy4.jpg",
         "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1792269617/uploads/cepxoymq0utfzjp17vy4.jpg",
+        "source": "firestore",
+        "collection": "v10_projects",
+        "stockRoute": "/ui-ux",
+        "isStockVault": true,
+        "isCleanBlank": true,
+        "surfaceType": "billboard",
+        "corners": [
+          {
+            "x": 0.16,
+            "y": 0.16
+          },
+          {
+            "x": 0.84,
+            "y": 0.19
+          },
+          {
+            "x": 0.84,
+            "y": 0.64
+          },
+          {
+            "x": 0.16,
+            "y": 0.67
+          }
+        ]
+      },
+      {
+        "id": "uiux-bill-v10-city-brews-outdoor-billboard-moc-3",
+        "label": "V10 Tropical Coastal Billboard Mockup",
+        "bundle": "V10 UI/UX Vault · V10 City Brews Outdoor Billboard Mockup",
+        "bundleCategory": "perfumes",
+        "category": "billboards",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790902291/uploads/mgd3tgvq21tqezxgpafd.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790902291/uploads/mgd3tgvq21tqezxgpafd.jpg",
+        "source": "firestore",
+        "collection": "v10_projects",
+        "stockRoute": "/ui-ux",
+        "isStockVault": true,
+        "isCleanBlank": true,
+        "surfaceType": "billboard",
+        "corners": [
+          {
+            "x": 0.16,
+            "y": 0.16
+          },
+          {
+            "x": 0.84,
+            "y": 0.19
+          },
+          {
+            "x": 0.84,
+            "y": 0.64
+          },
+          {
+            "x": 0.16,
+            "y": 0.67
+          }
+        ]
+      },
+      {
+        "id": "uiux-bill-zenith-energy-billboard-storm-ocean--2",
+        "label": "STORMY COASTAL PROMENADE BILLBOARD",
+        "bundle": "V10 UI/UX Vault · Zenith Energy Billboard (Storm & Ocean Theme)",
+        "bundleCategory": "perfumes",
+        "category": "billboards",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1793482129/uploads/tcrm4ipwstqn32nc7xgd.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1793482129/uploads/tcrm4ipwstqn32nc7xgd.jpg",
         "source": "firestore",
         "collection": "v10_projects",
         "stockRoute": "/ui-ux",
@@ -10991,8 +13122,8 @@
       {
         "id": "loc-glas-vertical-4-webp-48",
         "label": "Executive Crystal Plaque on Black Marble Cradle",
-        "bundle": "V10 Clean Blank Glass Plaques",
-        "bundleCategory": "V10 Clean Blank Glass Plaques",
+        "bundle": "V10 Clean Blank Executive Plaques",
+        "bundleCategory": "V10 Clean Blank Executive Plaques",
         "category": "glassPlaques",
         "src": "/vertical_4.webp",
         "thumb": "/vertical_4.webp",
@@ -11768,39 +13899,6 @@
         ]
       },
       {
-        "id": "uiux-glas-french-open-gallery-2026-p1-1",
-        "label": "V10 Executive Glass Display | Raw Template",
-        "bundle": "V10 UI/UX Vault · French Open Gallery 2026",
-        "bundleCategory": "perfumes",
-        "category": "glassPlaques",
-        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1789720703/uploads/eznwr0vxwmsedks1pqxw.jpg",
-        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1789720703/uploads/eznwr0vxwmsedks1pqxw.jpg",
-        "source": "firestore",
-        "collection": "v10_projects",
-        "stockRoute": "/ui-ux",
-        "isStockVault": true,
-        "isCleanBlank": true,
-        "surfaceType": "glass",
-        "corners": [
-          {
-            "x": 0.25,
-            "y": 0.22
-          },
-          {
-            "x": 0.75,
-            "y": 0.22
-          },
-          {
-            "x": 0.75,
-            "y": 0.72
-          },
-          {
-            "x": 0.25,
-            "y": 0.72
-          }
-        ]
-      },
-      {
         "id": "uiux-glas-french-open-gallery-2026-p2-2",
         "label": "V10 Corporate Glass Panel | Raw Architectural Mockup",
         "bundle": "V10 UI/UX Vault · French Open Gallery 2026",
@@ -11841,39 +13939,6 @@
         "category": "glassPlaques",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790557256/uploads/ytihuomhchpga85bdupu.png",
         "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790557256/uploads/ytihuomhchpga85bdupu.png",
-        "source": "firestore",
-        "collection": "v10_projects",
-        "stockRoute": "/ui-ux",
-        "isStockVault": true,
-        "isCleanBlank": true,
-        "surfaceType": "glass",
-        "corners": [
-          {
-            "x": 0.25,
-            "y": 0.22
-          },
-          {
-            "x": 0.75,
-            "y": 0.22
-          },
-          {
-            "x": 0.75,
-            "y": 0.72
-          },
-          {
-            "x": 0.25,
-            "y": 0.72
-          }
-        ]
-      },
-      {
-        "id": "uiux-glas-modern-curved-glass-villa-in-snowy-a-3",
-        "label": "Blank Digital Display Mockup",
-        "bundle": "V10 UI/UX Vault · Modern Curved Glass Villa In Snowy Aurora",
-        "bundleCategory": "perfumes",
-        "category": "glassPlaques",
-        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790555085/uploads/sijd8sa38dgdvzsp5erz.jpg",
-        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790555085/uploads/sijd8sa38dgdvzsp5erz.jpg",
         "source": "firestore",
         "collection": "v10_projects",
         "stockRoute": "/ui-ux",
@@ -11973,6 +14038,39 @@
         "category": "glassPlaques",
         "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790557655/uploads/orxohy0lw9epx0caalqa.jpg",
         "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790557655/uploads/orxohy0lw9epx0caalqa.jpg",
+        "source": "firestore",
+        "collection": "v10_projects",
+        "stockRoute": "/ui-ux",
+        "isStockVault": true,
+        "isCleanBlank": true,
+        "surfaceType": "glass",
+        "corners": [
+          {
+            "x": 0.25,
+            "y": 0.22
+          },
+          {
+            "x": 0.75,
+            "y": 0.22
+          },
+          {
+            "x": 0.75,
+            "y": 0.72
+          },
+          {
+            "x": 0.25,
+            "y": 0.72
+          }
+        ]
+      },
+      {
+        "id": "uiux-glas-v10-premium-coffee-digital-billboard-3",
+        "label": "V10 Premium Glass Billboard Mockup",
+        "bundle": "V10 UI/UX Vault · V10 Premium Coffee Digital Billboard Mockup",
+        "bundleCategory": "perfumes",
+        "category": "glassPlaques",
+        "src": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_1600/v1790866140/uploads/rkaztwhiwe53w5icefb3.jpg",
+        "thumb": "https://res.cloudinary.com/drllxycnh/image/upload/f_webp,q_auto:good,w_480/v1790866140/uploads/rkaztwhiwe53w5icefb3.jpg",
         "source": "firestore",
         "collection": "v10_projects",
         "stockRoute": "/ui-ux",
@@ -30506,156 +32604,327 @@
       {
         "id": "loc-saas-6-jpeg-1",
         "label": "Clean Blank iPad & iPhone Studio Desk",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/6.jpeg",
         "thumb": "/6.jpeg",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-12-jpeg-4",
         "label": "Clean Blank MacBook Pro & iPhone Dark Studio",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/12.jpeg",
         "thumb": "/12.jpeg",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-14-jpeg-5",
         "label": "Clean Blank Triple-Screen Executive Desk",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/14.jpeg",
         "thumb": "/14.jpeg",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-16-png-6",
         "label": "Clean Blank MacBook & iPhone Walnut Dock",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/16.png",
         "thumb": "/16.png",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-magnific-a-highly-detailed-photore-2-16",
-        "label": "SaaS Multi-Device Stage #05",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "label": "Clean Blank Multi-Device Stage #05",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/magnific_a-highly-detailed-photore_2994474179.png",
         "thumb": "/magnific_a-highly-detailed-photore_2994474179.png",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
         "isCleanBlank": true
       },
       {
         "id": "loc-saas-magnific-a-moody-lowkey-tech-scene-2-17",
-        "label": "SaaS Multi-Device Stage #06",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "label": "Clean Blank Multi-Device Stage #06",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/magnific_a-moody-lowkey-tech-scene_2994482255.png",
         "thumb": "/magnific_a-moody-lowkey-tech-scene_2994482255.png",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-magnific-a-rugged-yet-premium-tech-2-18",
-        "label": "SaaS Multi-Device Stage #07",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "label": "Clean Blank Multi-Device Stage #07",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/magnific_a-rugged-yet-premium-tech_2994476068.png",
         "thumb": "/magnific_a-rugged-yet-premium-tech_2994476068.png",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-magnific-a-sharp-geometric-arrange-2-19",
-        "label": "SaaS Multi-Device Stage #08",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "label": "Clean Blank Multi-Device Stage #08",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/magnific_a-sharp-geometric-arrange_2994487710.png",
         "thumb": "/magnific_a-sharp-geometric-arrange_2994487710.png",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-magnific-an-isometric-topdown-view-2-20",
-        "label": "SaaS Multi-Device Stage #09",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "label": "Clean Blank Multi-Device Stage #09",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/magnific_an-isometric-topdown-view_2994477610.png",
         "thumb": "/magnific_an-isometric-topdown-view_2994477610.png",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-magnific-gritty-highcontrast-mocku-2-21",
-        "label": "SaaS Multi-Device Stage #10",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "label": "Clean Blank Multi-Device Stage #10",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/magnific_gritty-highcontrast-mocku_2994484971.png",
         "thumb": "/magnific_gritty-highcontrast-mocku_2994484971.png",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-magnific-premium-tech-setup-on-a-p-2-22",
-        "label": "SaaS Multi-Device Stage #11",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "label": "Clean Blank Multi-Device Stage #11",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/magnific_premium-tech-setup-on-a-p_2994483605.png",
         "thumb": "/magnific_premium-tech-setup-on-a-p_2994483605.png",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
         "isCleanBlank": true
       },
       {
         "id": "loc-saas-magnific-slightly-warmer-premium-t-2-23",
-        "label": "SaaS Multi-Device Stage #12",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "label": "Clean Blank Multi-Device Stage #12",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/magnific_slightly-warmer-premium-t_2994486395.png",
         "thumb": "/magnific_slightly-warmer-premium-t_2994486395.png",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
         "isCleanBlank": true
       },
@@ -30675,106 +32944,258 @@
       {
         "id": "loc-saas-mocup-2-webp-25",
         "label": "Clean Blank Leather Desk MacBook & iPad",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/mocup_2.webp",
         "thumb": "/mocup_2.webp",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-mocup-3-webp-26",
         "label": "Clean Blank Obsidian Glass Multi-Device Stage",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/mocup_3.webp",
         "thumb": "/mocup_3.webp",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-red-2-mocup-1-jpeg-38",
         "label": "Clean Blank Pitch-Black Reflective Trio",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/red_2_mocup_1.jpeg",
         "thumb": "/red_2_mocup_1.jpeg",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-red-3-mocup-1-jpeg-39",
         "label": "Clean Blank Daylight Executive Workspace Trio",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/red_3_mocup_1.jpeg",
         "thumb": "/red_3_mocup_1.jpeg",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-red-3-mocup-2-jpeg-40",
         "label": "Clean Blank Nero Marquina Marble Device Stage",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/red_3_mocup_2.jpeg",
         "thumb": "/red_3_mocup_2.jpeg",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-red-4-mocup-2-jpeg-41",
         "label": "Clean Blank Concrete Plinth Loft Device Stage",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/red_4_mocup_2.jpeg",
         "thumb": "/red_4_mocup_2.jpeg",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-red5-mocup-1-webp-42",
         "label": "Clean Blank Warm Walnut MacBook & Tablet",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/red5_mocup_1.webp",
         "thumb": "/red5_mocup_1.webp",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "loc-saas-red5-mocup-2-webp-43",
         "label": "Clean Blank Curved Ultrawide Executive Monitor",
-        "bundle": "V10 Local SaaS Stages",
-        "bundleCategory": "V10 Local SaaS Stages",
+        "bundle": "V10 Clean Blank Device Stages",
+        "bundleCategory": "V10 Clean Blank Device Stages",
         "category": "saasMockups",
         "src": "/red5_mocup_2.webp",
         "thumb": "/red5_mocup_2.webp",
         "source": "local",
-        "stockRoute": "/saas-protocol",
+        "stockRoute": "/standard-mockup",
         "isStockVault": false,
-        "isCleanBlank": true
+        "isCleanBlank": true,
+        "surfaceType": "display",
+        "corners": [
+          {
+            "x": 0.26,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.24
+          },
+          {
+            "x": 0.74,
+            "y": 0.66
+          },
+          {
+            "x": 0.26,
+            "y": 0.66
+          }
+        ]
       },
       {
         "id": "saas-5tzcjujbgjo19dez5k80-1-1",

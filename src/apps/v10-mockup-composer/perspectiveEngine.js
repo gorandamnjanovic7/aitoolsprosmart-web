@@ -52,6 +52,21 @@ export const WALL_DEFAULTS = {
   blur: 0,
 };
 
+export const DEVICE_DEFAULTS = {
+  curve: 0,
+  curveV: 0,
+  blendMode: 'source-over',
+  opacity: 0.98,
+  glassReflection: 0.18,
+  reflectionAngle: 26,
+  ambientShadow: 0.14,
+  brightness: 101,
+  contrast: 104,
+  saturation: 102,
+  warmth: 0,
+  blur: 0,
+};
+
 const Q_BILLBOARD_FLAT = [
   { x: 0.22, y: 0.22 },
   { x: 0.78, y: 0.22 },
@@ -76,12 +91,19 @@ const Q_PLAQUE_FLAT = [
   { x: 0.76, y: 0.72 },
   { x: 0.24, y: 0.72 },
 ];
+const Q_DEVICE_FLAT = [
+  { x: 0.26, y: 0.24 },
+  { x: 0.74, y: 0.24 },
+  { x: 0.74, y: 0.66 },
+  { x: 0.26, y: 0.66 },
+];
 
 export const SURFACE_CATEGORIES = [
-  'ALL',
-  'BILLBOARD MOCKUPS',
+  'ALL CLEAN',
+  'BILLBOARDS',
   'WALL MOCKUPS',
-  'GLASS PLAQUES',
+  'EXECUTIVE PLAQUES',
+  'DEVICE SCREENS',
 ];
 
 export function canonicalSurfaceUrl(url) {
@@ -99,25 +121,39 @@ export function canonicalSurfaceUrl(url) {
 export function normalizeCleanMockupPreset(item) {
   if (!item || !item.src) return null;
   const rawCat = String(item.category || '').toUpperCase();
-  const key = item.categoryKey || (rawCat.includes('GLASS') || rawCat.includes('PLAQUE') ? 'glassPlaques' : rawCat.includes('WALL') ? 'walls' : 'billboards');
+  const key =
+    item.categoryKey ||
+    (rawCat.includes('DEVICE') || rawCat.includes('SCREEN') || rawCat.includes('SAAS')
+      ? 'deviceMockups'
+      : rawCat.includes('GLASS') || rawCat.includes('PLAQUE')
+        ? 'glassPlaques'
+        : rawCat.includes('WALL')
+          ? 'walls'
+          : 'billboards');
   const category =
-    key === 'glassPlaques'
-      ? 'GLASS PLAQUES'
-      : key === 'walls'
-        ? 'WALL MOCKUPS'
-        : 'BILLBOARD MOCKUPS';
+    key === 'deviceMockups'
+      ? 'DEVICE SCREENS'
+      : key === 'glassPlaques'
+        ? 'EXECUTIVE PLAQUES'
+        : key === 'walls'
+          ? 'WALL MOCKUPS'
+          : 'BILLBOARDS';
   const defaults =
-    key === 'glassPlaques'
-      ? { ...GLASS_DEFAULTS }
-      : key === 'walls'
-        ? { ...WALL_DEFAULTS }
-        : { ...BILLBOARD_DEFAULTS };
+    key === 'deviceMockups'
+      ? { ...DEVICE_DEFAULTS }
+      : key === 'glassPlaques'
+        ? { ...GLASS_DEFAULTS }
+        : key === 'walls'
+          ? { ...WALL_DEFAULTS }
+          : { ...BILLBOARD_DEFAULTS };
   const defaultCorners =
-    key === 'glassPlaques'
-      ? Q_PLAQUE_FLAT
-      : key === 'walls'
-        ? Q_WALL_FLAT
-        : Q_BILLBOARD_FLAT;
+    key === 'deviceMockups'
+      ? Q_DEVICE_FLAT
+      : key === 'glassPlaques'
+        ? Q_PLAQUE_FLAT
+        : key === 'walls'
+          ? Q_WALL_FLAT
+          : Q_BILLBOARD_FLAT;
 
   // Give the flagship centered luxury outdoor pedestal billboard its exact frame quad
   const isFlagshipCenteredBillboard = String(item.id || '').includes('clqoebsdrdi3zxb7fvaq-1');
@@ -199,7 +235,7 @@ const VERIFIED_CLEAN_LOCAL_FALLBACKS = [
   {
     id: 'local-clean-hotel-billboard',
     name: 'Luxury Hotel Entrance Billboard',
-    category: 'BILLBOARD MOCKUPS',
+    category: 'BILLBOARDS',
     categoryKey: 'billboards',
     bundle: 'V10 Clean Blank Billboard',
     stockRoute: '/standard-mockup',
@@ -218,13 +254,15 @@ const VERIFIED_CLEAN_LOCAL_FALLBACKS = [
 ];
 
 // STRICT: Pull ONLY clean blank thumbnail mockups (`primeri`) from `/standard-mockup`
-// across Billboard Mockups, Wall Mockups, and Executive Glass Plaques (ZERO pre-composited showcase banners).
+// across Billboards, Wall Mockups, Executive Plaques, and Standard Device Screens
+// (ZERO `IMAGES`-tab packages, ZERO filled showcases, ZERO pre-composited hero covers).
 const _cleanBuckets = catalogData?.cleanStandardMockups || {};
 const _seenSurfaceSrcs = new Set();
 const _harvestedCleanSurfaces = [
   ...(_cleanBuckets.billboards || []),
   ...(_cleanBuckets.walls || []),
   ...(_cleanBuckets.glassPlaques || []),
+  ...(_cleanBuckets.deviceMockups || []),
 ]
   .map((item) => normalizeCleanMockupPreset(item))
   .filter((preset) => {

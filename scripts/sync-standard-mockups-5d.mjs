@@ -26,8 +26,73 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const CATALOG_PATH = path.join(ROOT_DIR, 'src', 'apps', 'shared', 'v10AssetCatalog.json');
 
 const FIRESTORE_PROJECT = 'ai-tools-pro-smart';
-const ENDPOINT = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/v8_standard_mockups?pageSize=200`;
+const BASE_ENDPOINT = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/v8_standard_mockups`;
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|avi|mkv)$/i;
+
+function isVideoUrl(url) {
+  if (!url || typeof url !== 'string') return true;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  if (VIDEO_EXT_RE.test(trimmed.replace(/\?.*$/, ''))) return true;
+  if (trimmed.includes('/video/upload/')) return true;
+  return false;
+}
+
+function extractArrayUrls(fieldVal) {
+  const vals = fieldVal?.arrayValue?.values;
+  if (!Array.isArray(vals)) return [];
+  const out = [];
+  for (const v of vals) {
+    if (typeof v?.stringValue === 'string' && v.stringValue.trim()) {
+      out.push(v.stringValue.trim());
+    } else if (v?.mapValue?.fields) {
+      const mf = v.mapValue.fields;
+      if ((mf.type?.stringValue || '').toLowerCase() === 'video') continue;
+      const candidate =
+        mf.url?.stringValue ||
+        mf.src?.stringValue ||
+        mf.imageUrl?.stringValue ||
+        mf.previewUrl?.stringValue ||
+        mf.thumb?.stringValue ||
+        '';
+      if (candidate.trim()) out.push(candidate.trim());
+    }
+  }
+  return out.filter((u) => !isVideoUrl(u));
+}
+
+function extractAllPackageGalleryUrls(f) {
+  const seen = new Set();
+  const out = [];
+  const arrayFields = [f.primeri, f.images, f.items, f.gallery, f.thumbnails, f.previewImages, f.media];
+  for (const field of arrayFields) {
+    for (const u of extractArrayUrls(field)) {
+      const k = canonicalKey(u);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      out.push(u);
+    }
+  }
+  return out;
+}
+
+async function fetchAllStandardMockupDocs() {
+  const docs = [];
+  let pageToken = '';
+  let pages = 0;
+  do {
+    const endpoint = `${BASE_ENDPOINT}?pageSize=300${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+    const res = await fetch(endpoint, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) {
+      throw new Error(`Firestore HTTP ${res.status} fetching v8_standard_mockups`);
+    }
+    const json = await res.json();
+    docs.push(...(json.documents || []));
+    pageToken = json.nextPageToken || '';
+    pages += 1;
+  } while (pageToken && pages < 20);
+  return docs;
+}
 
 function toFastWebp(url, width = 1600) {
   if (!url || typeof url !== 'string') return '';
@@ -59,6 +124,9 @@ function slugId(prefix, str, idx) {
   return `${prefix}-${clean || 'scene'}-${idx}`;
 }
 
+const FILLED_OR_IMAGES_MOCKUP_RE =
+  /\b(COLLECTION OF IMAGES|SCENIC NATURE|NATURE & SCENIC|ALPINE & VALLEY|SURREAL WORLDS|MYTHIC LANDSCAPES|IMAGINATIVE CONCEPTS|COMMERCIAL PHOTOGRAPHY|CINEMATIC STOCK|BEFORE[ -]?AFTER|FILLED|POPULATED|PREMIUM DEVICE MOCKUPS)\b/i;
+
 function classifyCleanStandardMockup(docFields) {
   if (docFields.published?.booleanValue === false) return null;
   const fmt = (docFields.format?.stringValue || '').toUpperCase();
@@ -69,17 +137,24 @@ function classifyCleanStandardMockup(docFields) {
   if (hay.includes('VIDEO AD') || hay.includes('MOTION AD') || hay.includes('.MP4') || hay.includes('.WEBM')) {
     return null;
   }
-  if (fmt.includes('UI/UX') || fmt.includes('DEVICE MOCKUPS')) {
+  // Strictly block 4th tab `IMAGES` (`150MP UI/UX DESIGN`) and filled `150MP PREMIUM DEVICE MOCKUPS`
+  if (fmt.includes('UI/UX') || fmt.includes('IMAGES') || fmt.includes('PREMIUM DEVICE MOCKUPS')) {
+    return null;
+  }
+  if (FILLED_OR_IMAGES_MOCKUP_RE.test(hay)) {
     return null;
   }
   if (fmt.includes('BILLBOARD')) {
-    return { key: 'billboards', label: 'BILLBOARD MOCKUPS', surfaceType: 'billboard' };
+    return { key: 'billboards', label: 'BILLBOARDS', surfaceType: 'billboard' };
   }
   if (fmt.includes('EXECUTIVE PLAQUES') || fmt.includes('GLASS PLAQUE')) {
-    return { key: 'glassPlaques', label: 'GLASS PLAQUES', surfaceType: 'glass' };
+    return { key: 'glassPlaques', label: 'EXECUTIVE PLAQUES', surfaceType: 'glass' };
   }
   if (fmt.includes('WALL MOCKUPS')) {
     return { key: 'walls', label: 'WALL MOCKUPS', surfaceType: 'wall' };
+  }
+  if (fmt.includes('STANDARD DEVICE MOCKUPS')) {
+    return { key: 'deviceMockups', label: 'DEVICE SCREENS', surfaceType: 'display' };
   }
   return null;
 }
@@ -99,6 +174,14 @@ function getCleanFlatCorners(key) {
       { x: 0.76, y: 0.22 },
       { x: 0.76, y: 0.72 },
       { x: 0.24, y: 0.72 },
+    ];
+  }
+  if (key === 'deviceMockups') {
+    return [
+      { x: 0.26, y: 0.24 },
+      { x: 0.74, y: 0.24 },
+      { x: 0.74, y: 0.66 },
+      { x: 0.26, y: 0.66 },
     ];
   }
   return [
@@ -121,17 +204,13 @@ async function runFiveDaySync() {
       ...(catalog.cleanStandardMockups?.billboards || []),
       ...(catalog.cleanStandardMockups?.walls || []),
       ...(catalog.cleanStandardMockups?.glassPlaques || []),
+      ...(catalog.cleanStandardMockups?.deviceMockups || []),
     ].map((item) => canonicalKey(item.src))
   );
 
-  const res = await fetch(ENDPOINT, { signal: AbortSignal.timeout(20000) });
-  if (!res.ok) {
-    throw new Error(`Firestore HTTP ${res.status} fetching v8_standard_mockups`);
-  }
-  const json = await res.json();
-  const docs = json.documents || [];
+  const docs = await fetchAllStandardMockupDocs();
 
-  const buckets = { billboards: [], walls: [], glassPlaques: [] };
+  const buckets = { billboards: [], walls: [], glassPlaques: [], deviceMockups: [] };
   const seen = new Set();
 
   for (const doc of docs) {
@@ -148,9 +227,7 @@ async function runFiveDaySync() {
     const coverImage = f.coverImage?.stringValue || '';
     const coverKeys = new Set([canonicalKey(cover), canonicalKey(coverImage)].filter(Boolean));
 
-    const primeri = (f.primeri?.arrayValue?.values || [])
-      .map((v) => v.stringValue)
-      .filter((u) => typeof u === 'string' && u.trim() && !VIDEO_EXT_RE.test(u));
+    const primeri = extractAllPackageGalleryUrls(f);
 
     const cleanTitle = bundleTitle.replace(/^150MP\s+/i, '').replace(/^V10\s+/i, '').trim() || bundleTitle;
     const bundleLabel =
@@ -192,7 +269,7 @@ async function runFiveDaySync() {
   }
 
   // Preserve verified blank mockup templates from `v10_projects` and verified clean local blank surfaces
-  for (const keyName of ['billboards', 'walls', 'glassPlaques']) {
+  for (const keyName of ['billboards', 'walls', 'glassPlaques', 'deviceMockups']) {
     for (const prevItem of catalog.cleanStandardMockups?.[keyName] || []) {
       if (prevItem.collection === 'v8_standard_mockups') continue;
       const k = canonicalKey(prevItem.src);
@@ -202,9 +279,13 @@ async function runFiveDaySync() {
     }
   }
 
-  const total = buckets.billboards.length + buckets.walls.length + buckets.glassPlaques.length;
+  const total =
+    buckets.billboards.length +
+    buckets.walls.length +
+    buckets.glassPlaques.length +
+    buckets.deviceMockups.length;
   let newlyDiscovered = 0;
-  for (const list of [buckets.billboards, buckets.walls, buckets.glassPlaques]) {
+  for (const list of [buckets.billboards, buckets.walls, buckets.glassPlaques, buckets.deviceMockups]) {
     for (const item of list) {
       if (!prevKeys.has(canonicalKey(item.src))) newlyDiscovered += 1;
     }
@@ -215,15 +296,19 @@ async function runFiveDaySync() {
     prevClean.counts?.billboards === buckets.billboards.length &&
     prevClean.counts?.walls === buckets.walls.length &&
     prevClean.counts?.glassPlaques === buckets.glassPlaques.length &&
+    prevClean.counts?.deviceMockups === buckets.deviceMockups.length &&
     newlyDiscovered === 0;
 
   if (unchanged) {
-    console.log(`✅ Catalog already up to date (${total} clean blank mockups: ${buckets.billboards.length} Billboards, ${buckets.walls.length} Walls, ${buckets.glassPlaques.length} Glass Plaques). No file diff written.`);
+    console.log(
+      `✅ Catalog already up to date (${total} clean blank mockups: ${buckets.billboards.length} Billboards, ${buckets.walls.length} Walls, ${buckets.glassPlaques.length} Executive Plaques, ${buckets.deviceMockups.length} Device Screens). No file diff written.`
+    );
     return;
   }
 
-  catalog.version = '10.2.0';
+  catalog.version = '10.5.0';
   catalog.cleanStandardMockups = {
+    ...(catalog.cleanStandardMockups || {}),
     syncedAt: new Date().toISOString(),
     syncIntervalDays: 5,
     remoteSyncStatus: 'live',
@@ -231,19 +316,22 @@ async function runFiveDaySync() {
       billboards: buckets.billboards.length,
       walls: buckets.walls.length,
       glassPlaques: buckets.glassPlaques.length,
+      deviceMockups: buckets.deviceMockups.length,
       total,
     },
     billboards: buckets.billboards,
     walls: buckets.walls,
     glassPlaques: buckets.glassPlaques,
+    deviceMockups: buckets.deviceMockups,
   };
 
   fs.writeFileSync(CATALOG_PATH, JSON.stringify(catalog, null, 2), 'utf8');
   console.log(`✅ Updated cleanStandardMockups in ${path.relative(ROOT_DIR, CATALOG_PATH)}`);
   console.log(`   Total clean blank mockups : ${total} (+${newlyDiscovered} newly discovered)`);
-  console.log(`   - BILLBOARD MOCKUPS       : ${buckets.billboards.length}`);
+  console.log(`   - BILLBOARDS              : ${buckets.billboards.length}`);
   console.log(`   - WALL MOCKUPS            : ${buckets.walls.length}`);
-  console.log(`   - GLASS PLAQUES           : ${buckets.glassPlaques.length}`);
+  console.log(`   - EXECUTIVE PLAQUES       : ${buckets.glassPlaques.length}`);
+  console.log(`   - DEVICE SCREENS          : ${buckets.deviceMockups.length}`);
 }
 
 runFiveDaySync().catch((err) => {

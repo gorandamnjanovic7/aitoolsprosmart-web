@@ -76,7 +76,7 @@ const CORNER_LABELS = ['TL', 'TR', 'BR', 'BL'];
 const DEFAULT_SURFACE = SURFACE_PRESETS[0] || {
   id: 'fallback-billboard',
   name: 'Clean Blank Billboard',
-  category: 'BILLBOARD MOCKUPS',
+  category: 'BILLBOARDS',
   src: '/bilboard.webp',
   thumb: '/bilboard.webp',
   corners: [
@@ -114,8 +114,8 @@ export default function MockupComposerStudio({ isProUnlocked, isAdmin = false, o
       if (summary?.manual) {
         notify(
           summary.newlyDiscovered > 0
-            ? `Synced ${summary.totalLive} clean mockups (+${summary.newlyDiscovered} new offers discovered!)`
-            : `Catalog verified: ${summary.totalLive} clean blank Billboard, Wall & Glass Plaque mockups up to date.`
+            ? `Synced ${summary.totalLive} clean blank mockups (+${summary.newlyDiscovered} new offers discovered!)`
+            : `Catalog verified: ${summary.totalLive} live /standard-mockup blank surfaces up to date.`
         );
       } else if (summary?.newlyDiscovered > 0) {
         notify(`5-Day Auto-Sync discovered +${summary.newlyDiscovered} new clean mockup surfaces!`);
@@ -123,9 +123,9 @@ export default function MockupComposerStudio({ isProUnlocked, isAdmin = false, o
     },
   });
 
-  const [surfaceCategory, setSurfaceCategory] = useState('ALL');
+  const [surfaceCategory, setSurfaceCategory] = useState('ALL CLEAN');
   const [surfaceSearch, setSurfaceSearch] = useState('');
-  const [visibleSurfaceCount, setVisibleSurfaceCount] = useState(16);
+  const [visibleSurfaceCount, setVisibleSurfaceCount] = useState(24);
   const [surfaceId, setSurfaceId] = useState(DEFAULT_SURFACE.id);
   const [customBackdropDataUrl, setCustomBackdropDataUrl] = useState('');
   const [backdropImg, setBackdropImg] = useState(null);
@@ -697,10 +697,11 @@ export default function MockupComposerStudio({ isProUnlocked, isAdmin = false, o
 
   const categoryCounts = useMemo(() => {
     const counts = {
-      ALL: syncedSurfaces.length,
-      'BILLBOARD MOCKUPS': 0,
+      'ALL CLEAN': syncedSurfaces.length,
+      BILLBOARDS: 0,
       'WALL MOCKUPS': 0,
-      'GLASS PLAQUES': 0,
+      'EXECUTIVE PLAQUES': 0,
+      'DEVICE SCREENS': 0,
     };
     for (const s of syncedSurfaces) {
       if (counts[s.category] !== undefined) counts[s.category] += 1;
@@ -710,7 +711,7 @@ export default function MockupComposerStudio({ isProUnlocked, isAdmin = false, o
 
   const filteredSurfaces = useMemo(() => {
     const byCat =
-      surfaceCategory === 'ALL'
+      surfaceCategory === 'ALL CLEAN'
         ? syncedSurfaces
         : syncedSurfaces.filter((s) => s.category === surfaceCategory);
     const q = surfaceSearch.trim().toLowerCase();
@@ -861,27 +862,28 @@ export default function MockupComposerStudio({ isProUnlocked, isAdmin = false, o
                 value={surfaceSearch}
                 onChange={(e) => {
                   setSurfaceSearch(e.target.value);
-                  setVisibleSurfaceCount(16);
+                  setVisibleSurfaceCount(24);
                 }}
-                placeholder="Search clean billboards, walls, plaques..."
+                placeholder="Search blank billboards, walls, plaques, screens..."
                 className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-[11px] text-white placeholder:text-zinc-500 focus:border-amber-400 outline-none"
               />
             </div>
 
-            {/* 4 Clean Category Filter Tabs: ALL, BILLBOARD MOCKUPS, WALL MOCKUPS, GLASS PLAQUES */}
+            {/* 5 Clean Blank Category Filter Tabs: ALL CLEAN + 4 Exact /standard-mockup Blank Divisions */}
             <div className="grid grid-cols-2 gap-1 mb-2.5">
               {SURFACE_CATEGORIES.map((cat) => {
                 const active = surfaceCategory === cat;
                 const count = categoryCounts[cat] ?? 0;
+                const isAll = cat === 'ALL CLEAN';
                 return (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => {
                       setSurfaceCategory(cat);
-                      setVisibleSurfaceCount(16);
+                      setVisibleSurfaceCount(24);
                     }}
-                    className={`px-2 py-1.5 rounded-lg text-[9.5px] font-black uppercase tracking-wide transition-colors cursor-pointer truncate border ${
+                    className={`${isAll ? 'col-span-2 ' : ''}px-2 py-1.5 rounded-lg text-[9.5px] font-black uppercase tracking-wide transition-colors cursor-pointer truncate border ${
                       active
                         ? 'bg-amber-400 text-black border-amber-300 shadow-sm'
                         : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:text-white hover:bg-white/10'
@@ -931,13 +933,22 @@ export default function MockupComposerStudio({ isProUnlocked, isAdmin = false, o
               })}
             </div>
             {filteredSurfaces.length > visibleSurfaceCount && (
-              <button
-                type="button"
-                onClick={() => setVisibleSurfaceCount((c) => c + 24)}
-                className="mt-2 w-full py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold text-amber-300 cursor-pointer"
-              >
-                Show More Clean Surfaces ({filteredSurfaces.length - visibleSurfaceCount} remaining)
-              </button>
+              <div className="mt-2 flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setVisibleSurfaceCount((c) => c + 36)}
+                  className="flex-1 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold text-amber-300 cursor-pointer"
+                >
+                  +36 More ({filteredSurfaces.length - visibleSurfaceCount} left)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleSurfaceCount(filteredSurfaces.length)}
+                  className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-400 text-amber-200 hover:text-black border border-amber-400/40 text-[10px] font-black uppercase cursor-pointer transition-colors"
+                >
+                  All ({filteredSurfaces.length})
+                </button>
+              </div>
             )}
 
             {/* Direct Bundle Offer Link to /standard-mockup */}

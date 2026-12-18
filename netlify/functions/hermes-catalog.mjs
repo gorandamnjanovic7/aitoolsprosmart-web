@@ -224,8 +224,9 @@ function normalizeLiveItem(colCfg, decoded) {
     const fmt = String(d.format || '').toUpperCase();
     if (fmt.includes('BILLBOARD')) effectiveType = '150MP BILLBOARD MOCKUP';
     else if (fmt.includes('WALL')) effectiveType = '150MP WALL MOCKUP';
-    else if (fmt.includes('PLAQUE')) effectiveType = '150MP GLASS PLAQUE MOCKUP';
-    else if (fmt.includes('UI/UX')) effectiveType = '150MP DIGITAL UI MOCKUP';
+    else if (fmt.includes('PLAQUE')) effectiveType = '150MP EXECUTIVE PLAQUE MOCKUP';
+    else if (fmt.includes('DEVICE')) effectiveType = '150MP DEVICE SCREEN MOCKUP';
+    else if (fmt.includes('UI/UX')) effectiveType = '150MP COMMERCIAL IMAGES BUNDLE';
     else effectiveType = '150MP COMMERCIAL MOCKUP';
   }
 

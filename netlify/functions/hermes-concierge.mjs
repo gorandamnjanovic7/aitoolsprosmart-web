@@ -11,9 +11,11 @@ import { loadLiveFirestoreCatalog } from './hermes-catalog.mjs';
 
 const OFFICIAL_B2B_EMAIL = 'info@aitoolsprosmart.com';
 const OFFICIAL_WHATSAPP = 'https://wa.me/381648201496';
-const VERIFIED_CATALOG_TOTAL_IMAGES = 1620;
+const VERIFIED_CATALOG_TOTAL_IMAGES = 1621;
 const VERIFIED_CLEAN_CAMPAIGN_SCENES = 1367;
-const VERIFIED_CATALOG_BUNDLES = 109;
+const VERIFIED_CLEAN_MOCKUP_SURFACES = 225;
+const VERIFIED_CLEAN_MOCKUP_BREAKDOWN = '57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 57 Device Screens';
+const VERIFIED_CATALOG_BUNDLES = 111;
 const HIDDEN_ADMIN_ROUTE_RE = /(?:https?:\/\/aitoolsprosmart\.com)?\/goran(?:-(?:exif|meta|unique|mystic))?\b/gi;
 
 function sanitizeHermesOutput(text) {
@@ -203,14 +205,14 @@ const BASELINE_SHOWCASES = [
   },
   {
     id: 'utility_mockup_composer',
-    type: 'UPGRADED #5 • BILLBOARD & 4K PITCH BOARD STUDIO',
+    type: `UPGRADED #5 • ${VERIFIED_CLEAN_MOCKUP_SURFACES} BLANK SURFACES & 4K PITCH BOARD STUDIO`,
     category: 'apps',
     title: 'V10 · Billboard & Perspective Mockup Studio',
-    specs: 'Day / Golden Hour / Night Neon LED • 20m/50m/100m + Drive-By OOH Legibility • Export 4K Client Pitch Board (3840×2160 PNG)',
+    specs: `${VERIFIED_CLEAN_MOCKUP_SURFACES} Verified Blank 150MP/4K Surfaces (${VERIFIED_CLEAN_MOCKUP_BREAKDOWN}) • 4-Corner Homography & Warp • Day / Golden Hour / Night Neon LED • 20m/50m/100m + Drive-By OOH • 4K Client Pitch Board (3840×2160 PNG)`,
     price: '$390 Pro / $1,690 White-Label',
     route: '/apps/mockup-composer',
     image: '/og/og-mockup-composer.jpg',
-    keywords: 'mockup composer billboard perspective day golden hour night neon led 20m 50m 100m drive-by 4k client pitch board /apps/mockup-composer'
+    keywords: 'mockup composer billboard perspective wall executive plaque glass plaque device screen blank surfaces day golden hour night neon led 20m 50m 100m drive-by 4k client pitch board /apps/mockup-composer'
   },
   {
     id: 'utility_agency_pitch_deck',
@@ -475,7 +477,8 @@ LIVE CATALOG COUNTS (REAL-TIME FIRESTORE SYNC, 60s TTL):
   • NEW #25 /apps/ip-provenance-vault (Agency EXIF Scrubber, IPTC Copyright & Provenance Vault): 100% browser-local batch binary scanner & full-res scrubber for 1–50+ PNG/JPEG/WebP files, strips PNG tEXt/iTXt/zTXt/eXIf AI prompt leaks & JPEG EXIF/GPS data, embeds clean Agency Copyright/License headers, computes Web Crypto SHA-256 digests, exports Scrubbed Masters .ZIP & SHA-256 Clearance Certificate PDF.
   • UPGRADED #1 /apps/pdf (/pdf-translator): Enterprise Neural DTP PDF Translator (160+ languages, up to 1,000 pages, 3-page free preview, async progress-tracked queue, Noto/DejaVu bold/italic fonts, 90°/270° rotated text preservation, adaptive overflow fallback).
   • #20 /apps/ad-preflight-lab (Ad Pre-Flight & Eye-Tracking Heatmap Lab) & #21 /apps/brand-book-engine (Custom AI Brand Book & 70-Prompt Engine Architect).
-  • UPGRADED #5 /apps/mockup-composer & #13 /apps/agency-pitch-deck.
+  • UPGRADED #5 /apps/mockup-composer (Billboard & Perspective Mockup Studio): Powered by ${VERIFIED_CLEAN_MOCKUP_SURFACES} verified 100% blank 150MP/4K mockup surfaces synced live from /standard-mockup (${VERIFIED_CLEAN_MOCKUP_BREAKDOWN} — strictly excluding the IMAGES tab & pre-filled showcase ads) with 4-corner homography, curved arch warp, Day/Golden/Night LED lighting, 20m–100m OOH legibility, Website Hero <250KB WebP & 4K Client Pitch Board PNG.
+  • UPGRADED #13 /apps/agency-pitch-deck (3-Tier Live ?proposal= Deal Room & Canvas e-Sign).
 - Private Aviation Showcases: 5 linked React aviation portals (1/5 to 5/5) starting at /aviation-charter-kit (/aviation-atelier-kit redirects cleanly to /aviation-charter-kit), plus the 4-portal 60FPS Private Aviation Fleet (/web/aviation/index.html).
 - Flagship 60FPS Luxury Portals (/ui-ux/showcases): 10-in-1 Sunlit Luxury Restaurants (/web/restaurants/index.html, Portals 01–10: $490 single / $990 Turnkey / $1,490 Master 10-in-1 Bundle) + Aviation, Superyachts, Watches, Villas, High Jewelry.
 
@@ -531,6 +534,7 @@ ${catalogSummary}`;
             totalLiveScenes: liveData.totalLiveScenes || 0,
             verifiedCatalogImages: VERIFIED_CATALOG_TOTAL_IMAGES,
             cleanCampaignScenes: VERIFIED_CLEAN_CAMPAIGN_SCENES,
+            cleanMockupSurfaces: VERIFIED_CLEAN_MOCKUP_SURFACES,
             studios: 25
           },
           reply: finalReply,
@@ -552,6 +556,7 @@ ${catalogSummary}`;
           totalLiveScenes: liveData.totalLiveScenes || 0,
           verifiedCatalogImages: VERIFIED_CATALOG_TOTAL_IMAGES,
           cleanCampaignScenes: VERIFIED_CLEAN_CAMPAIGN_SCENES,
+          cleanMockupSurfaces: VERIFIED_CLEAN_MOCKUP_SURFACES,
           studios: 25
         },
         reply: sanitizeHermesOutput(buildLiveFallbackReply(message, liveData, matchedItems)),

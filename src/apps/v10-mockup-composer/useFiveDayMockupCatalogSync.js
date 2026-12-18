@@ -8,10 +8,59 @@ import {
 
 export const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 const STORAGE_SYNC_AT_KEY = 'v10_mockup_composer_last_catalog_sync_at';
-const STORAGE_CACHE_KEY = 'v10_mockup_composer_5d_clean_cache_v1';
-const FIRESTORE_STANDARD_MOCKUPS_URL =
-  'https://firestore.googleapis.com/v1/projects/ai-tools-pro-smart/databases/(default)/documents/v8_standard_mockups?pageSize=200';
+const STORAGE_CACHE_KEY = 'v10_mockup_composer_5d_clean_cache_v2';
+const FIRESTORE_STANDARD_MOCKUPS_BASE_URL =
+  'https://firestore.googleapis.com/v1/projects/ai-tools-pro-smart/databases/(default)/documents/v8_standard_mockups';
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|avi|mkv)$/i;
+const FILLED_OR_IMAGES_MOCKUP_RE =
+  /\b(COLLECTION OF IMAGES|SCENIC NATURE|NATURE & SCENIC|ALPINE & VALLEY|SURREAL WORLDS|MYTHIC LANDSCAPES|IMAGINATIVE CONCEPTS|COMMERCIAL PHOTOGRAPHY|CINEMATIC STOCK|BEFORE[ -]?AFTER|FILLED|POPULATED|PREMIUM DEVICE MOCKUPS)\b/i;
+
+function isVideoUrl(url) {
+  if (!url || typeof url !== 'string') return true;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  if (VIDEO_EXT_RE.test(trimmed.replace(/\?.*$/, ''))) return true;
+  if (trimmed.includes('/video/upload/')) return true;
+  return false;
+}
+
+function extractArrayUrls(fieldVal) {
+  const vals = fieldVal?.arrayValue?.values;
+  if (!Array.isArray(vals)) return [];
+  const out = [];
+  for (const v of vals) {
+    if (typeof v?.stringValue === 'string' && v.stringValue.trim()) {
+      out.push(v.stringValue.trim());
+    } else if (v?.mapValue?.fields) {
+      const mf = v.mapValue.fields;
+      if ((mf.type?.stringValue || '').toLowerCase() === 'video') continue;
+      const candidate =
+        mf.url?.stringValue ||
+        mf.src?.stringValue ||
+        mf.imageUrl?.stringValue ||
+        mf.previewUrl?.stringValue ||
+        mf.thumb?.stringValue ||
+        '';
+      if (candidate.trim()) out.push(candidate.trim());
+    }
+  }
+  return out.filter((u) => !isVideoUrl(u));
+}
+
+function extractAllPackageGalleryUrls(f) {
+  const seen = new Set();
+  const out = [];
+  const arrayFields = [f.primeri, f.images, f.items, f.gallery, f.thumbnails, f.previewImages, f.media];
+  for (const field of arrayFields) {
+    for (const u of extractArrayUrls(field)) {
+      const k = canonicalSurfaceUrl(u);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      out.push(u);
+    }
+  }
+  return out;
+}
 
 function toFastWebp(url, width = 1600) {
   if (!url || typeof url !== 'string') return '';
@@ -40,17 +89,24 @@ function classifyStandardMockupDoc(fields) {
   ) {
     return null;
   }
-  if (fmt.includes('UI/UX') || fmt.includes('DEVICE MOCKUPS')) {
+  // STRICT: Block 4th tab `IMAGES` (`150MP UI/UX DESIGN`) & filled `150MP PREMIUM DEVICE MOCKUPS`
+  if (fmt.includes('UI/UX') || fmt.includes('IMAGES') || fmt.includes('PREMIUM DEVICE MOCKUPS')) {
+    return null;
+  }
+  if (FILLED_OR_IMAGES_MOCKUP_RE.test(hay)) {
     return null;
   }
   if (fmt.includes('BILLBOARD')) {
-    return { key: 'billboards', category: 'BILLBOARD MOCKUPS', surfaceType: 'billboard' };
+    return { key: 'billboards', category: 'BILLBOARDS', surfaceType: 'billboard' };
   }
   if (fmt.includes('EXECUTIVE PLAQUES') || fmt.includes('GLASS PLAQUE')) {
-    return { key: 'glassPlaques', category: 'GLASS PLAQUES', surfaceType: 'glass' };
+    return { key: 'glassPlaques', category: 'EXECUTIVE PLAQUES', surfaceType: 'glass' };
   }
   if (fmt.includes('WALL MOCKUPS')) {
     return { key: 'walls', category: 'WALL MOCKUPS', surfaceType: 'wall' };
+  }
+  if (fmt.includes('STANDARD DEVICE MOCKUPS')) {
+    return { key: 'deviceMockups', category: 'DEVICE SCREENS', surfaceType: 'display' };
   }
   return null;
 }
@@ -79,9 +135,7 @@ function parseFirestoreCleanMockups(docs) {
     const coverImage = f.coverImage?.stringValue || '';
     const coverKeys = new Set([canonicalSurfaceUrl(cover), canonicalSurfaceUrl(coverImage)].filter(Boolean));
 
-    const primeri = (f.primeri?.arrayValue?.values || [])
-      .map((v) => v.stringValue)
-      .filter((u) => typeof u === 'string' && u.trim() && !VIDEO_EXT_RE.test(u));
+    const primeri = extractAllPackageGalleryUrls(f);
 
     const cleanTitle =
       bundleTitle.replace(/^150MP\s+/i, '').replace(/^V10\s+/i, '').trim() || bundleTitle;
@@ -208,12 +262,23 @@ export function useFiveDayMockupCatalogSync({ onSynced } = {}) {
       setIsSyncing(true);
       setSyncError('');
       try {
-        const res = await fetch(FIRESTORE_STANDARD_MOCKUPS_URL, {
-          signal: AbortSignal.timeout(15000),
-        });
-        if (!res.ok) throw new Error(`Catalog HTTP ${res.status}`);
-        const json = await res.json();
-        const freshClean = parseFirestoreCleanMockups(json.documents || []);
+        const allDocs = [];
+        let pageToken = '';
+        let pages = 0;
+        do {
+          const url = `${FIRESTORE_STANDARD_MOCKUPS_BASE_URL}?pageSize=300${
+            pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''
+          }`;
+          const res = await fetch(url, {
+            signal: AbortSignal.timeout(15000),
+          });
+          if (!res.ok) throw new Error(`Catalog HTTP ${res.status}`);
+          const json = await res.json();
+          allDocs.push(...(json.documents || []));
+          pageToken = json.nextPageToken || '';
+          pages += 1;
+        } while (pageToken && pages < 15);
+        const freshClean = parseFirestoreCleanMockups(allDocs);
 
         const newlyAdded = freshClean.filter((item) => !staticKeySet.has(canonicalSurfaceUrl(item.src)));
         const now = Date.now();

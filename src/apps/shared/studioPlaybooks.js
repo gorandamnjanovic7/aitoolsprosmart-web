@@ -125,9 +125,9 @@ export const STUDIO_PLAYBOOKS = {
 
   'mockup-composer': {
     overview:
-      'Replaces bloated 1.5GB Photoshop Smart Object files with a real-time 4-corner perspective homography and curved arch billboard studio complete with Time-of-Day LED lighting and street-distance legibility testing. Built for brand studios, OOH buyers, and pitch teams.',
+      'Replaces bloated 1.5GB Photoshop Smart Object files with a real-time 4-corner perspective homography and curved arch billboard studio packed with 225 verified 100% blank 150MP/4K mockup surfaces synced live from /standard-mockup (Billboards, Architectural Walls, Executive Plaques & Device Screens), Time-of-Day LED lighting, and street-distance legibility testing. Built for brand studios, OOH buyers, and pitch teams.',
     howToUse: [
-      'Select a built-in OOH billboard, architectural marble wall, or glass plaque stage — or upload a real client street-location photograph.',
+      'Select from 225 verified 100% blank Billboards, Architectural Walls, Executive Glass Plaques, and Device Screens (strictly zero pre-filled showcase ads) — or upload a real client street-location photograph.',
       'Drop your campaign artwork onto the surface, drag the 4 corner homography pins, and apply curved arch warp or glass specular sheen as needed.',
       'Switch between Daylight, Golden Hour, and Night Neon Backlit LED lighting modes to validate color vibrancy in every environment.',
       'Test 20m, 50m, 100m, and 60 km/h Drive-By OOH legibility with live contrast telemetry.',

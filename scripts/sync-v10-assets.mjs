@@ -64,6 +64,7 @@ const MOCKUP_SURFACE_CATEGORIES = new Set([
   'glassPlaques',
   'urbanDisplays',
   'saasMockups',
+  'deviceMockups',
 ]);
 
 const IMAGE_EXT_RE = /\.(webp|jpg|jpeg|png)$/i;
@@ -184,6 +185,7 @@ const AD_ENGINE_BLOCKED_CATEGORIES = new Set([
   'glassPlaques',
   'urbanDisplays',
   'saasMockups',
+  'deviceMockups',
 ]);
 
 const AD_ENGINE_BLOCKED_RE =
@@ -349,36 +351,56 @@ function getPerspectivePresetForCategory(category, url) {
 }
 
 /**
- * Classify a Firestore `v8_standard_mockups` bundle strictly into the 3 clean blank
+ * Classify a Firestore `v8_standard_mockups` bundle strictly into the clean blank
  * `/standard-mockup` categories used by Studio #5 (`/apps/mockup-composer`):
- *   - 'billboards'   ('BILLBOARD MOCKUPS')
- *   - 'walls'        ('WALL MOCKUPS')
- *   - 'glassPlaques' ('GLASS PLAQUES')
- * Excludes UI/UX, SaaS device mockups, videos, and unpublished items.
+ *   - 'billboards'    ('BILLBOARDS')        — `150MP BILLBOARD MOCKUPS`
+ *   - 'walls'         ('WALL MOCKUPS')      — `150MP WALL MOCKUPS`
+ *   - 'glassPlaques'  ('EXECUTIVE PLAQUES') — `150MP EXECUTIVE PLAQUES EXTIME / EXTREME`
+ *   - 'deviceMockups' ('DEVICE SCREENS')    — `150MP STANDARD DEVICE MOCKUPS` (100% blank screens)
+ *
+ * STRICT EXCLUSIONS:
+ *   - Blocks the entire 4th tab `IMAGES` (`150MP UI/UX DESIGN` — pure landscape/architecture/surreal photography).
+ *   - Blocks filled/populated `150MP PREMIUM DEVICE MOCKUPS` (fintech/ops dashboards with UI charts inside screens).
+ *   - Blocks videos, before/after showcase frames, and unpublished items.
  */
+const FILLED_OR_IMAGES_MOCKUP_RE =
+  /\b(COLLECTION OF IMAGES|SCENIC NATURE|NATURE & SCENIC|ALPINE & VALLEY|SURREAL WORLDS|MYTHIC LANDSCAPES|IMAGINATIVE CONCEPTS|COMMERCIAL PHOTOGRAPHY|CINEMATIC STOCK|BEFORE[ -]?AFTER|FILLED|POPULATED|PREMIUM DEVICE MOCKUPS)\b/i;
+
 function classifyCleanStandardMockup(docFields) {
-  if (docFields.published?.booleanValue === false) return null;
+  if (docFields.published?.booleanValue === false) return { bucket: null, blockReason: 'unpublished' };
   const fmt = (docFields.format?.stringValue || '').toUpperCase();
   const title = (docFields.nazivEn?.stringValue || '').toUpperCase();
   const cat = (docFields.kategorijaEn?.stringValue || '').toUpperCase();
   const hay = `${fmt} | ${cat} | ${title}`;
 
   if (hay.includes('VIDEO AD') || hay.includes('MOTION AD') || hay.includes('.MP4') || hay.includes('.WEBM')) {
-    return null;
+    return { bucket: null, blockReason: 'video' };
   }
-  if (fmt.includes('UI/UX') || fmt.includes('DEVICE MOCKUPS')) {
-    return null;
+  // Strictly block 4th tab `IMAGES` (`150MP UI/UX DESIGN`)
+  if (fmt.includes('UI/UX') || fmt.includes('IMAGES')) {
+    return { bucket: null, blockReason: 'imagesTab' };
+  }
+  // Strictly block filled `150MP PREMIUM DEVICE MOCKUPS` (screens populated with fintech/ops charts & UI)
+  if (fmt.includes('PREMIUM DEVICE MOCKUPS')) {
+    return { bucket: null, blockReason: 'filledDeviceShowcase' };
+  }
+  if (FILLED_OR_IMAGES_MOCKUP_RE.test(hay)) {
+    return { bucket: null, blockReason: 'filledOrImages' };
   }
   if (fmt.includes('BILLBOARD')) {
-    return { key: 'billboards', label: 'BILLBOARD MOCKUPS', surfaceType: 'billboard' };
+    return { bucket: { key: 'billboards', label: 'BILLBOARDS', surfaceType: 'billboard' }, blockReason: null };
   }
   if (fmt.includes('EXECUTIVE PLAQUES') || fmt.includes('GLASS PLAQUE')) {
-    return { key: 'glassPlaques', label: 'GLASS PLAQUES', surfaceType: 'glass' };
+    return { bucket: { key: 'glassPlaques', label: 'EXECUTIVE PLAQUES', surfaceType: 'glass' }, blockReason: null };
   }
   if (fmt.includes('WALL MOCKUPS')) {
-    return { key: 'walls', label: 'WALL MOCKUPS', surfaceType: 'wall' };
+    return { bucket: { key: 'walls', label: 'WALL MOCKUPS', surfaceType: 'wall' }, blockReason: null };
   }
-  return null;
+  // `150MP STANDARD DEVICE MOCKUPS` (rendered inside WALL MOCKUP tab on /standard-mockup; 100% blank empty screens)
+  if (fmt.includes('STANDARD DEVICE MOCKUPS')) {
+    return { bucket: { key: 'deviceMockups', label: 'DEVICE SCREENS', surfaceType: 'display' }, blockReason: null };
+  }
+  return { bucket: null, blockReason: 'unmatchedFormat' };
 }
 
 function getCleanFlatCorners(key) {
@@ -396,6 +418,14 @@ function getCleanFlatCorners(key) {
       { x: 0.76, y: 0.22 },
       { x: 0.76, y: 0.72 },
       { x: 0.24, y: 0.72 },
+    ];
+  }
+  if (key === 'deviceMockups') {
+    return [
+      { x: 0.26, y: 0.24 },
+      { x: 0.74, y: 0.24 },
+      { x: 0.74, y: 0.66 },
+      { x: 0.26, y: 0.66 },
     ];
   }
   return [
@@ -420,6 +450,33 @@ function classifyV10ProjectPhase(projectCat, projectId, phaseTitle, phaseSubtitl
 
   // 1. Explicitly BLANK / RAW mockup templates inside `perfumes` (Executive Glass Plaques / Billboards)
   if (cat === 'perfumes') {
+    // Visually verified FILLED showcase (contains sunset villa photo + "FRENCH OPEN GALLERY 2026" text)
+    if (projectId === 'french-open-gallery-2026' && titleUp.includes('EXECUTIVE GLASS DISPLAY')) {
+      return null;
+    }
+    // Visually identical duplicate of `coastal-cliff-villa-display` P3
+    if (projectId === 'modern-curved-glass-villa-in-snowy-aurora' && titleUp.includes('BLANK DIGITAL DISPLAY MOCKUP')) {
+      return null;
+    }
+    // Visually verified 100% clean blank billboards & glass display inside `perfumes`
+    if (
+      (projectId === 'v10-city-brews-outdoor-billboard-mockup' && titleUp.includes('TROPICAL COASTAL BILLBOARD')) ||
+      (projectId === 'zenith-energy-billboard-storm-ocean-theme-' && titleUp.includes('STORMY COASTAL PROMENADE BILLBOARD'))
+    ) {
+      return {
+        kind: 'cleanBlankMockup',
+        category: 'billboards',
+        cleanBucket: { key: 'billboards', label: 'BILLBOARDS', surfaceType: 'billboard' },
+      };
+    }
+    if (projectId === 'v10-premium-coffee-digital-billboard-mockup' && titleUp.includes('PREMIUM GLASS BILLBOARD')) {
+      return {
+        kind: 'cleanBlankMockup',
+        category: 'glassPlaques',
+        cleanBucket: { key: 'glassPlaques', label: 'EXECUTIVE PLAQUES', surfaceType: 'glass' },
+      };
+    }
+
     const isExplicitBlank =
       titleUp.includes('BLANK ') ||
       titleUp.includes('RAW TEMPLATE') ||
@@ -433,7 +490,7 @@ function classifyV10ProjectPhase(projectCat, projectId, phaseTitle, phaseSubtitl
         return {
           kind: 'cleanBlankMockup',
           category: 'billboards',
-          cleanBucket: { key: 'billboards', label: 'BILLBOARD MOCKUPS', surfaceType: 'billboard' },
+          cleanBucket: { key: 'billboards', label: 'BILLBOARDS', surfaceType: 'billboard' },
         };
       }
       if (titleUp.includes('ILLUMINATED SCREEN') && subUp.includes('CORPORATE INTERIOR')) {
@@ -446,7 +503,7 @@ function classifyV10ProjectPhase(projectCat, projectId, phaseTitle, phaseSubtitl
       return {
         kind: 'cleanBlankMockup',
         category: 'glassPlaques',
-        cleanBucket: { key: 'glassPlaques', label: 'GLASS PLAQUES', surfaceType: 'glass' },
+        cleanBucket: { key: 'glassPlaques', label: 'EXECUTIVE PLAQUES', surfaceType: 'glass' },
       };
     }
 
@@ -536,7 +593,15 @@ function classifyV10ProjectPhase(projectCat, projectId, phaseTitle, phaseSubtitl
 
 async function fetchFirestoreItems() {
   const byCategory = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
-  const cleanStandard = { billboards: [], walls: [], glassPlaques: [] };
+  const cleanStandard = { billboards: [], walls: [], glassPlaques: [], deviceMockups: [] };
+  const blockedStats = {
+    imagesTabPackages: 0,
+    imagesTabItems: 0,
+    filledDevicePackages: 0,
+    filledDeviceItems: 0,
+    filledOrDupCovers: 0,
+    filledV10ProjectPhases: 0,
+  };
   const bundlesMeta = [];
   let fetchedAny = false;
 
@@ -574,34 +639,46 @@ async function fetchFirestoreItems() {
 
       // Harvest clean blank `primeri` thumbnails for Studio #5 (`/apps/mockup-composer`)
       if (col.name === 'v8_standard_mockups') {
-        const cleanBucket = classifyCleanStandardMockup(f);
-        if (cleanBucket && primeri.length > 0) {
-          let thumbIdx = 0;
-          for (const rawUrl of primeri) {
-            if (coverKeys.has(canonicalKey(rawUrl))) continue;
-            const src = toFastWebp(rawUrl, 1600);
-            const thumb = toFastWebp(rawUrl, 480);
-            if (!src) continue;
-            thumbIdx += 1;
-            cleanStandard[cleanBucket.key].push({
-              id: slugId(`clean-${cleanBucket.key.slice(0, 4)}`, `${docId}-${thumbIdx}`, thumbIdx),
-              label: `${cleanTitle} #${String(thumbIdx).padStart(2, '0')}`,
-              bundle: bundleLabel,
-              bundleId: docId,
-              bundleCategory,
-              bundlePrice: bundlePrice || undefined,
-              category: cleanBucket.label,
-              categoryKey: cleanBucket.key,
-              surfaceType: cleanBucket.surfaceType,
-              src,
-              thumb,
-              source: 'firestore',
-              collection: col.name,
-              stockRoute: '/standard-mockup',
-              isCleanBlank: true,
-              isStockVault: true,
-              corners: getCleanFlatCorners(cleanBucket.key),
-            });
+        const { bucket: cleanBucket, blockReason } = classifyCleanStandardMockup(f);
+        const totalInDoc = primeri.length + (cover && !isVideoUrl(cover) ? 1 : 0);
+        if (!cleanBucket) {
+          if (blockReason === 'imagesTab') {
+            blockedStats.imagesTabPackages += 1;
+            blockedStats.imagesTabItems += totalInDoc;
+          } else if (blockReason === 'filledDeviceShowcase') {
+            blockedStats.filledDevicePackages += 1;
+            blockedStats.filledDeviceItems += totalInDoc;
+          }
+        } else {
+          if (cover && !isVideoUrl(cover)) blockedStats.filledOrDupCovers += 1;
+          if (primeri.length > 0) {
+            let thumbIdx = 0;
+            for (const rawUrl of primeri) {
+              if (coverKeys.has(canonicalKey(rawUrl))) continue;
+              const src = toFastWebp(rawUrl, 1600);
+              const thumb = toFastWebp(rawUrl, 480);
+              if (!src) continue;
+              thumbIdx += 1;
+              cleanStandard[cleanBucket.key].push({
+                id: slugId(`clean-${cleanBucket.key.slice(0, 4)}`, `${docId}-${thumbIdx}`, thumbIdx),
+                label: `${cleanTitle} #${String(thumbIdx).padStart(2, '0')}`,
+                bundle: bundleLabel,
+                bundleId: docId,
+                bundleCategory,
+                bundlePrice: bundlePrice || undefined,
+                category: cleanBucket.label,
+                categoryKey: cleanBucket.key,
+                surfaceType: cleanBucket.surfaceType,
+                src,
+                thumb,
+                source: 'firestore',
+                collection: col.name,
+                stockRoute: '/standard-mockup',
+                isCleanBlank: true,
+                isStockVault: true,
+                corners: getCleanFlatCorners(cleanBucket.key),
+              });
+            }
           }
         }
       }
@@ -678,7 +755,10 @@ async function fetchFirestoreItems() {
       if (!rawUrl || isVideoUrl(rawUrl)) continue;
 
       const decision = classifyV10ProjectPhase(projCat, docId, phaseTitle, phaseSub);
-      if (!decision) continue;
+      if (!decision) {
+        if (projCat === 'perfumes') blockedStats.filledV10ProjectPhases += 1;
+        continue;
+      }
 
       const isBlank = decision.kind === 'cleanBlankMockup';
       const src = toFastWebp(rawUrl, isBlank ? 1600 : 1200);
@@ -885,7 +965,7 @@ async function fetchFirestoreItems() {
     // Optional collection
   }
 
-  return { fetchedAny, byCategory, cleanStandard, bundlesMeta };
+  return { fetchedAny, byCategory, cleanStandard, blockedStats, bundlesMeta };
 }
 
 function listFilesRecursive(dir) {
@@ -918,7 +998,7 @@ const ROOT_LOCAL_MAP = {
     stockRoute: '/standard-mockup',
     cleanBlankBucket: {
       key: 'billboards',
-      label: 'BILLBOARD MOCKUPS',
+      label: 'BILLBOARDS',
       surfaceType: 'billboard',
       corners: [
         { x: 0.2, y: 0.26 },
@@ -948,11 +1028,11 @@ const ROOT_LOCAL_MAP = {
   'vertical_4.webp': {
     cat: 'glassPlaques',
     label: 'Executive Crystal Plaque on Black Marble Cradle',
-    bundle: 'V10 Clean Blank Glass Plaques',
+    bundle: 'V10 Clean Blank Executive Plaques',
     stockRoute: '/standard-mockup',
     cleanBlankBucket: {
       key: 'glassPlaques',
-      label: 'GLASS PLAQUES',
+      label: 'EXECUTIVE PLAQUES',
       surfaceType: 'glass',
       corners: [
         { x: 0.305, y: 0.145 },
@@ -963,20 +1043,21 @@ const ROOT_LOCAL_MAP = {
     },
   },
 
-  // Verified 100% Clean Blank Multi-Device & Ultrawide Monitor Mockups (zero screen artwork)
-  '6.jpeg': { cat: 'saasMockups', label: 'Clean Blank iPad & iPhone Studio Desk', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  '12.jpeg': { cat: 'saasMockups', label: 'Clean Blank MacBook Pro & iPhone Dark Studio', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  '14.jpeg': { cat: 'saasMockups', label: 'Clean Blank Triple-Screen Executive Desk', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  '16.png': { cat: 'saasMockups', label: 'Clean Blank MacBook & iPhone Walnut Dock', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  // Verified 100% Clean Blank Multi-Device & Ultrawide Monitor Mockups (zero screen artwork; promoted to Studio #5 Device Screens)
+  '6.jpeg': { cat: 'saasMockups', label: 'Clean Blank iPad & iPhone Studio Desk', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  '12.jpeg': { cat: 'saasMockups', label: 'Clean Blank MacBook Pro & iPhone Dark Studio', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  '14.jpeg': { cat: 'saasMockups', label: 'Clean Blank Triple-Screen Executive Desk', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  '16.png': { cat: 'saasMockups', label: 'Clean Blank MacBook & iPhone Walnut Dock', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  // Note: mocup_1.webp duplicates Firestore `b8TZv5 #5` so it stays out of cleanStandardMockups to prevent visual duplication
   'mocup_1.webp': { cat: 'saasMockups', label: 'Clean Blank Triple-Device Dark Oak Desk', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  'mocup_2.webp': { cat: 'saasMockups', label: 'Clean Blank Leather Desk MacBook & iPad', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  'mocup_3.webp': { cat: 'saasMockups', label: 'Clean Blank Obsidian Glass Multi-Device Stage', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  'red_2_mocup_1.jpeg': { cat: 'saasMockups', label: 'Clean Blank Pitch-Black Reflective Trio', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  'red_3_mocup_1.jpeg': { cat: 'saasMockups', label: 'Clean Blank Daylight Executive Workspace Trio', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  'red_3_mocup_2.jpeg': { cat: 'saasMockups', label: 'Clean Blank Nero Marquina Marble Device Stage', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  'red_4_mocup_2.jpeg': { cat: 'saasMockups', label: 'Clean Blank Concrete Plinth Loft Device Stage', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  'red5_mocup_1.webp': { cat: 'saasMockups', label: 'Clean Blank Warm Walnut MacBook & Tablet', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
-  'red5_mocup_2.webp': { cat: 'saasMockups', label: 'Clean Blank Curved Ultrawide Executive Monitor', bundle: 'V10 Local SaaS Stages', stockRoute: '/saas-protocol', isCleanBlank: true },
+  'mocup_2.webp': { cat: 'saasMockups', label: 'Clean Blank Leather Desk MacBook & iPad', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  'mocup_3.webp': { cat: 'saasMockups', label: 'Clean Blank Obsidian Glass Multi-Device Stage', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  'red_2_mocup_1.jpeg': { cat: 'saasMockups', label: 'Clean Blank Pitch-Black Reflective Trio', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  'red_3_mocup_1.jpeg': { cat: 'saasMockups', label: 'Clean Blank Daylight Executive Workspace Trio', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  'red_3_mocup_2.jpeg': { cat: 'saasMockups', label: 'Clean Blank Nero Marquina Marble Device Stage', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  'red_4_mocup_2.jpeg': { cat: 'saasMockups', label: 'Clean Blank Concrete Plinth Loft Device Stage', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  'red5_mocup_1.webp': { cat: 'saasMockups', label: 'Clean Blank Warm Walnut MacBook & Tablet', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
+  'red5_mocup_2.webp': { cat: 'saasMockups', label: 'Clean Blank Curved Ultrawide Executive Monitor', bundle: 'V10 Clean Blank Device Stages', stockRoute: '/standard-mockup', isCleanBlank: true, promoteCleanDevice: true },
 
   // Verified 100% Clean Standalone Luxury Stock Visuals
   'vertikal_1.webp': { cat: 'watches', label: 'Swiss Tourbillon Calibre Macro', bundle: 'V10 Local Horology Archive', stockRoute: '/stock' },
@@ -1012,9 +1093,16 @@ const ROOT_LOCAL_MAP = {
   'v8-supercomputer-bg.jpg': { cat: 'creativeAndSurreal', label: 'Quantum Obsidian Compute Core', bundle: 'V10 Editorial Backdrops', stockRoute: '/stock' },
 };
 
+// Magnific PNG originals that duplicate WebP versions (`mocup_1/2/3.webp` / `b8TZv5 #5`)
+const MAGNIFIC_VISUAL_DUPS = new Set([
+  'magnific_a-highly-detailed-photore_2994474179.png',
+  'magnific_premium-tech-setup-on-a-p_2994483605.png',
+  'magnific_slightly-warmer-premium-t_2994486395.png',
+]);
+
 function harvestLocalPublicAssets() {
   const byCategory = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
-  const localCleanStandard = { billboards: [], walls: [], glassPlaques: [] };
+  const localCleanStandard = { billboards: [], walls: [], glassPlaques: [], deviceMockups: [] };
   const allFiles = listFilesRecursive(PUBLIC_DIR);
 
   // Order canonical folders before mirrored `web/...` copies so MD5 dedup always retains the canonical path
@@ -1069,14 +1157,29 @@ function harvestLocalPublicAssets() {
         bundle = cfg.bundle;
         stockRoute = cfg.stockRoute || '/stock';
         isCleanBlank = Boolean(cfg.isCleanBlank || cfg.cleanBlankBucket);
-        cleanBlankBucket = cfg.cleanBlankBucket || null;
+        cleanBlankBucket = cfg.cleanBlankBucket || (cfg.promoteCleanDevice
+          ? {
+              key: 'deviceMockups',
+              label: 'DEVICE SCREENS',
+              surfaceType: 'display',
+              corners: getCleanFlatCorners('deviceMockups'),
+            }
+          : null);
       } else if (fileName.startsWith('magnific_')) {
         targetCat = 'saasMockups';
         const idx = byCategory.saasMockups.length + 1;
-        label = `SaaS Multi-Device Stage #${String(idx).padStart(2, '0')}`;
-        bundle = 'V10 Local SaaS Stages';
-        stockRoute = '/saas-protocol';
+        label = `Clean Blank Multi-Device Stage #${String(idx).padStart(2, '0')}`;
+        bundle = 'V10 Clean Blank Device Stages';
+        stockRoute = '/standard-mockup';
         isCleanBlank = true;
+        if (!MAGNIFIC_VISUAL_DUPS.has(fileName)) {
+          cleanBlankBucket = {
+            key: 'deviceMockups',
+            label: 'DEVICE SCREENS',
+            surfaceType: 'display',
+            corners: getCleanFlatCorners('deviceMockups'),
+          };
+        }
       } else {
         localSkipped += 1;
         continue;
@@ -1269,7 +1372,15 @@ async function main() {
 
   // 2. Harvest live Firestore collections (or preserve cached if offline)
   let remoteByCategory = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
-  let remoteCleanStandard = { billboards: [], walls: [], glassPlaques: [] };
+  let remoteCleanStandard = { billboards: [], walls: [], glassPlaques: [], deviceMockups: [] };
+  let blockedStats = {
+    imagesTabPackages: 0,
+    imagesTabItems: 0,
+    filledDevicePackages: 0,
+    filledDeviceItems: 0,
+    filledOrDupCovers: 0,
+    filledV10ProjectPhases: 0,
+  };
   let bundlesMeta = [];
   let remoteStatus = 'live';
 
@@ -1277,15 +1388,20 @@ async function main() {
     const remote = await fetchFirestoreItems();
     remoteByCategory = remote.byCategory;
     remoteCleanStandard = remote.cleanStandard;
+    blockedStats = remote.blockedStats || blockedStats;
     bundlesMeta = remote.bundlesMeta;
     const remoteTotal = Object.values(remoteByCategory).reduce((s, arr) => s + arr.length, 0);
     const cleanStdTotal =
       remoteCleanStandard.billboards.length +
       remoteCleanStandard.walls.length +
-      remoteCleanStandard.glassPlaques.length;
+      remoteCleanStandard.glassPlaques.length +
+      remoteCleanStandard.deviceMockups.length;
     console.log(`   ✓ Live Firestore total harvested: ${remoteTotal} clean images across ${bundlesMeta.length} bundles/projects`);
     console.log(
-      `   ✓ Live Firestore clean blank mockups: ${cleanStdTotal} (Billboards: ${remoteCleanStandard.billboards.length}, Walls: ${remoteCleanStandard.walls.length}, Glass Plaques: ${remoteCleanStandard.glassPlaques.length})`
+      `   ✓ Live Firestore clean blank mockups: ${cleanStdTotal} (Billboards: ${remoteCleanStandard.billboards.length}, Walls: ${remoteCleanStandard.walls.length}, Executive Plaques: ${remoteCleanStandard.glassPlaques.length}, Device Screens: ${remoteCleanStandard.deviceMockups.length})`
+    );
+    console.log(
+      `   ✓ Blocked non-blank / IMAGES items: ${blockedStats.imagesTabItems} IMAGES-tab items (${blockedStats.imagesTabPackages} pkgs), ${blockedStats.filledDeviceItems} filled Premium Device items (${blockedStats.filledDevicePackages} pkgs), ${blockedStats.filledOrDupCovers} hero covers, ${blockedStats.filledV10ProjectPhases} filled v10_projects phases`
     );
   } catch (err) {
     const prev = loadPreviousCatalog();
@@ -1299,7 +1415,11 @@ async function main() {
           billboards: (prev.cleanStandardMockups.billboards || []).filter((i) => i.source === 'firestore'),
           walls: (prev.cleanStandardMockups.walls || []).filter((i) => i.source === 'firestore'),
           glassPlaques: (prev.cleanStandardMockups.glassPlaques || []).filter((i) => i.source === 'firestore'),
+          deviceMockups: (prev.cleanStandardMockups.deviceMockups || []).filter((i) => i.source === 'firestore'),
         };
+        if (prev.cleanStandardMockups.blockedStats) {
+          blockedStats = prev.cleanStandardMockups.blockedStats;
+        }
       }
       bundlesMeta = prev.bundles || [];
       const preservedTotal = Object.values(remoteByCategory).reduce((s, arr) => s + arr.length, 0);
@@ -1371,7 +1491,8 @@ async function main() {
   const cleanBillboards = dedupeCleanList([...remoteCleanStandard.billboards, ...local.localCleanStandard.billboards]);
   const cleanWalls = dedupeCleanList([...remoteCleanStandard.walls, ...local.localCleanStandard.walls]);
   const cleanGlassPlaques = dedupeCleanList([...remoteCleanStandard.glassPlaques, ...local.localCleanStandard.glassPlaques]);
-  const cleanTotal = cleanBillboards.length + cleanWalls.length + cleanGlassPlaques.length;
+  const cleanDeviceMockups = dedupeCleanList([...remoteCleanStandard.deviceMockups, ...local.localCleanStandard.deviceMockups]);
+  const cleanTotal = cleanBillboards.length + cleanWalls.length + cleanGlassPlaques.length + cleanDeviceMockups.length;
 
   let cleanCampaignSceneCount = 0;
   for (const cat of CATEGORIES) {
@@ -1381,7 +1502,7 @@ async function main() {
   }
 
   const catalog = {
-    version: '10.4.0',
+    version: '10.5.0',
     generatedAt: new Date().toISOString(),
     remoteSyncStatus: remoteStatus,
     totalImages,
@@ -1397,11 +1518,14 @@ async function main() {
         billboards: cleanBillboards.length,
         walls: cleanWalls.length,
         glassPlaques: cleanGlassPlaques.length,
+        deviceMockups: cleanDeviceMockups.length,
         total: cleanTotal,
       },
+      blockedStats,
       billboards: cleanBillboards,
       walls: cleanWalls,
       glassPlaques: cleanGlassPlaques,
+      deviceMockups: cleanDeviceMockups,
     },
     categories,
   };
@@ -1413,7 +1537,7 @@ async function main() {
   console.log(`   Total unique verified clean images : ${totalImages} (0 missing local files, 0 duplicates)`);
   console.log(`   Clean campaign scenes (Ad Engine)  : ${cleanCampaignSceneCount} (zero device/billboard/plaque mockups)`);
   console.log(
-    `   Total clean blank mockup surfaces  : ${cleanTotal} (Billboards: ${cleanBillboards.length}, Walls: ${cleanWalls.length}, Glass Plaques: ${cleanGlassPlaques.length})`
+    `   Total clean blank mockup surfaces  : ${cleanTotal} (Billboards: ${cleanBillboards.length}, Walls: ${cleanWalls.length}, Executive Plaques: ${cleanGlassPlaques.length}, Device Screens: ${cleanDeviceMockups.length})`
   );
   for (const cat of CATEGORIES) {
     console.log(`   - ${cat.padEnd(20)}: ${String(counts[cat]).padStart(4)}`);
