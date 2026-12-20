@@ -53,15 +53,29 @@ const pages = [
   },
   {
     "route": "ui-ux/showcases",
-    "title": "Luxury React Website Showcases | Visionary Factory V10",
-    "description": "Explore multi-page React website designs for luxury real estate, private aviation, yacht charters, fine jewelry, watches and restaurants.",
+    "title": "60FPS Luxury React Website Showcases & 10-in-1 Restaurants | Visionary Factory V10",
+    "description": "Explore 60FPS scroll-exploded React website portals for 10 sunlit luxury restaurants, private aviation fleets, superyachts, Swiss watches, high jewelry, and architectural villas.",
     "image": "/og/og-luxury-showcases.jpg",
     "alt": "Luxury property from the React showcase collection"
   },
   {
+    "route": "obsidian-gold",
+    "title": "Obsidian & 24K Gold Prompt Vault (7,200 Dark-Luxury Prompts) | Visionary Factory V10",
+    "description": "Explore 7,200 composition-locked Obsidian & 24K Gold luxury dark-mode commercial prompts with live Left, Center & Right UI negative-space framing and RAW optical metadata.",
+    "image": "/og/og-brand-book-engine.jpg",
+    "alt": "Obsidian and 24K Gold Prompt Vault dark-luxury composition visual"
+  },
+  {
+    "route": "video-ads",
+    "title": "4K Commercial Motion & Video Ads Studio | Visionary Factory V10",
+    "description": "License unbranded 4K commercial video packs and commission bespoke Kling 4.0 & Seedance 2.5 luxury commercials with instant clean ZIP delivery.",
+    "image": "/og/og-storyboard-animatic-studio.jpg",
+    "alt": "4K Commercial Motion and Video Ads Studio cinema visual"
+  },
+  {
     "route": "portfolio",
-    "title": "Corporate Portfolio & Documents | V8 Smart",
-    "description": "Explore the V8 Smart corporate portfolio, browse selected projects on Behance and review company documents for your next creative partnership.",
+    "title": "Corporate Portfolio & Documents | Visionary Factory V10",
+    "description": "Explore the Visionary Factory V10 corporate portfolio, enterprise architecture credentials, and commercial B2B documentation for creative agencies.",
     "image": "/og/og-portfolio.jpg",
     "alt": "Jewelry photography from the corporate portfolio"
   },
@@ -82,7 +96,7 @@ const pages = [
   {
     "route": "apps",
     "title": "V10 Enterprise Browser Applications Suite | 25 Zero-Server B2B Studios",
-    "description": "Launch 25 zero-server browser-native B2B production & agency ops studios: Packaging Die-Line & Gold-Foil Studio, Director's Storyboard & 60FPS Animatic Studio, Client Visual Proofing & Sign-Off Room, Agency EXIF Scrubber & SHA-256 Provenance Vault, Custom AI Brand Book (70-Prompt Vault), Ad Pre-Flight & Eye-Tracking Heatmap Lab, Neural PDF Translator (160+ languages) & 18 more studios.",
+    "description": "Launch 25 zero-server browser-native B2B production & agency ops studios: Packaging Die-Line & Gold-Foil Studio, Director's Storyboard & 60FPS Animatic Studio, Client Visual Proofing & Sign-Off Room, Agency EXIF Scrubber & SHA-256 Provenance Vault, Custom AI Brand Book (80-Prompt Vault), Ad Pre-Flight & Eye-Tracking Heatmap Lab, Neural PDF Translator (160+ languages) & 18 more studios.",
     "image": "/og/og-apps-suite.jpg",
     "alt": "V10 Enterprise Browser Application Suite hub"
   },
@@ -109,15 +123,15 @@ const pages = [
   },
   {
     "route": "apps/culinary-studio",
-    "title": "V10 · Michelin Culinary & Hospitality Menu Studio | 6 Languages, QR & Vector PDF",
-    "description": "Tasting menu and sommelier pairing studio for fine-dining restaurants, hotels, and superyachts with 3 luxury palettes, 6 languages, live QR mobile preview, and print-ready vector PDF export.",
+    "title": "V10 · Michelin Culinary & Hospitality Menu Studio | 5 Languages (EN/FR/IT/DE/ES), QR & Vector PDF",
+    "description": "Tasting menu and sommelier pairing studio for fine-dining restaurants, hotels, and superyachts with custom dish & logo uploads, inline editing, 3 luxury palettes, 5 languages (EN/FR/IT/DE/ES), custom Table Stand QR, and print-ready vector PDF export.",
     "image": "/og/og-culinary-studio.jpg",
     "alt": "V10 Michelin Culinary and Hospitality Menu Studio"
   },
   {
     "route": "apps/agency-pitch-deck",
-    "title": "V10 · Executive B2B Proposal, ROI & License Studio | 3-Tier Quotes, Live Deal Room & e-Sign PDF",
-    "description": "Interactive 3-tier Essential/Pro/Enterprise agency proposals with toggleable add-ons, USD/EUR/GBP/CHF currency, delivery milestones, live ?proposal= Client Deal Room, Canvas e-Signature contract lock, and Executed Contract & Invoice PDF.",
+    "title": "V10 · Executive B2B Proposal, ROI & License Studio | 3-Tier Quotes, Clean Moodboard & e-Sign PDF",
+    "description": "Interactive 3-tier Essential/Pro/Enterprise agency proposals with 4 B2B industry presets, fully editable tiers, add-ons, milestones & license clauses, consistent USD/EUR/GBP/CHF ROI & PDFs, custom moodboard uploads + 1,366+ clean luxury V10 Vault scenes, live ?proposal= Client Deal Room & Canvas e-Sign Contract PDF ($399 Pro / $1,490 White-Label).",
     "image": "/og/og-agency-pitch-deck.jpg",
     "alt": "V10 Executive B2B Proposal, ROI and License Studio"
   },
@@ -131,49 +145,56 @@ const pages = [
   {
     "route": "apps/brand-book-studio",
     "title": "V10 · Executive Brand Book & Identity Guidelines Studio | WCAG 2.1 & Vector PDF",
-    "description": "Create executive brand identity books in the browser with luxury monogram crests, 5-swatch HEX/RGB/CMYK/Pantone & WCAG 2.1 contrast matrix, clear-space visualizer, live Glass Plaque & Wall previews, Vector PDF & CSS/JSON tokens.",
+    "description": "Create executive brand identity books in the browser with luxury monogram crests, 5-swatch HEX/RGB/CMYK/Pantone & WCAG 2.1 contrast matrix, clear-space visualizer, auto-contrast Glass Plaque & Architectural Wall previews, Vector PDF & CSS/JSON tokens ($499 Pro / $1,990 White-Label).",
     "image": "/og/og-brand-book-studio.jpg",
     "alt": "V10 Executive Brand Book and Identity Guidelines Studio"
   },
   {
     "route": "apps/before-after-studio",
-    "title": "V10 · Before / After Retouch & Revision Proofing Studio | Loupe, Diff & HTML Embed",
-    "description": "Interactive Before/After retouching and client revision proofing studio with Horizontal, Vertical & Onion-Skin curtains, 2x/4x synchronized loupe, pixel-difference heatmap, callout pins, 4K PNG/PDF proof, and standalone HTML embed.",
+    "title": "V10 · Before / After Retouch & Revision Proofing Studio | 1,366+ Clean Luxury Scenes, Live Loupe & HTML/PDF",
+    "description": "Interactive Before/After retouching and client revision proofing studio with prominent Drag & Drop Before/After uploads, Swap, Auto-Simulate Raw, 1,366+ clean luxury scenes (zero blank mockup frames), Horizontal/Vertical/Onion-Skin curtains, live 2x/4x synchronized loupe, Pixel-Diff Heatmap, draggable revision pins, Studio Logo branding, 4K PNG, Vector PDF & offline Standalone HTML embed ($349 Pro / $1,290 White-Label).",
     "image": "/og/og-before-after-studio.jpg",
     "alt": "V10 Before and After Retouch and Revision Proofing Studio"
   },
   {
+    "route": "apps/client-vault",
+    "title": "V10 · Client Proofing Vault | Private PIN Rooms, 1,366+ Clean Scenes & Unlocked .ZIP",
+    "description": "Branded PIN-gated client proofing rooms with 6 luxury 150MP samples, 1,366+ clean V10 Luxury Vault scenes, batch PC & Ctrl+V uploads, custom studio watermarks (Subtle/Standard/Heavy Protection), 3x optical loupe, draggable comment pins, and invoice-gated unlocked Master .PNG / .ZIP delivery ($199 Pro / $690 White-Label).",
+    "image": "/og/og-ui-ux-vault.jpg",
+    "alt": "V10 Client Proofing Vault private PIN review room"
+  },
+  {
     "route": "apps/prepress-preflight",
     "title": "V10 · 300 DPI Large-Format & Pre-Press Preflight Studio | CMYK TAC & Cert PDF",
-    "description": "Preflight mega-billboards, city light totems, luxury magazines, packaging die-lines, and 150MP gallery prints with live effective-DPI & viewing-distance metrics, CMYK TAC >300% & out-of-gamut heatmaps, crop-marked PNG, and signed Preflight PDF.",
+    "description": "Preflight 16 commercial print formats — mega-billboards, city lights, A4/US Letter/B4 magazines, A5/DL/A6 flyers, tri-fold brochures, B2/A3/21x21 posters, VIP business cards, packaging & 150MP gallery prints — with effective-DPI & viewing-distance metrics, CMYK TAC >300% heatmaps, crop-marked PNG, and signed Preflight PDF.",
     "image": "/og/og-prepress-preflight.jpg",
     "alt": "V10 300 DPI Large-Format and Pre-Press Preflight Studio"
   },
   {
     "route": "apps/ux-audit-studio",
-    "title": "V10 · B2B UI/UX & Conversion Teardown Studio | 6-Pillar Scorecard & ROI Proposal PDF",
-    "description": "Interactive B2B website and app UX teardown studio with numbered friction pins, 6-pillar weighted conversion scorecard, live monthly revenue ROI simulator, and multi-page Executive UX Audit & Redesign Proposal Vector PDF.",
+    "title": "V10 · B2B UI/UX & Conversion Teardown Studio | Draggable UX Pins, 1,366+ Clean Luxury Visuals & White-Label PDF",
+    "description": "Audit client websites and luxury portals with batch & Ctrl+V screenshot uploads, 1,366+ clean luxury hero visuals (zero blank device mockups), draggable numbered UX friction pins, a 6-pillar weighted B2B scorecard, multi-currency ($, EUR, GBP, CHF) ROI simulator, Agency Logo & 3-Page White-Label Proposal Vector PDF ($499 Pro / $1,890 White-Label).",
     "image": "/og/og-ux-audit-studio.jpg",
     "alt": "V10 B2B UI/UX and Conversion Teardown Studio"
   },
   {
     "route": "apps/scope-gatekeeper",
-    "title": "V10 · Scope Creep & Change-Order Gatekeeper | Revision Token Lock & Addendum PDF",
-    "description": "Enforce contracted revision caps with a visual Revision Token Tracker, Out-of-Scope Lock, Rush Turnaround Multipliers (1.0x-2.0x), multi-currency pricing, and formal Change-Order Addendum Vector PDF export.",
+    "title": "V10 · Scope Creep & Change-Order Gatekeeper | Revision Token Lock, Visual Proofs & Canvas e-Sign PDF",
+    "description": "Eliminate unpaid agency revisions with 4 B2B industry presets, Start Blank mode, Visual Revision Token Tracker, normal TAX/VAT (%) & Mobilization Deposit (%), Visual Scope Attachments (Ctrl+V / PDF / 1,366+ clean scenes), Canvas e-Signature pad, Email/Slack approval summary & Change-Order Vector PDF ($499 Pro / $1,690 White-Label).",
     "image": "/og/og-scope-gatekeeper.jpg",
     "alt": "V10 Scope Creep and Change-Order Gatekeeper monolith visual"
   },
   {
     "route": "apps/onboarding-validator",
-    "title": "V10 · Smart Client Onboarding & Asset Validator | 300 DPI, Alpha, HEX/CMYK & Intake ZIP",
-    "description": "Inspect client brand assets live in-browser for 300 DPI print readiness, alpha transparency, aspect ratio, and EXIF metadata, extract dominant HEX/RGB/CMYK palettes, and export Validated Intake .ZIP + Audit Certificate PDF.",
-    "image": "/og/og-onboarding-validator.jpg",
+    "title": "V10 · Smart Client Onboarding & Asset Validator | 300 DPI / 4K / Web HD Gate, 1,366+ Clean Scenes & Intake ZIP",
+    "description": "Inspect client brand assets live in-browser across 300 DPI Print Master (>=2400px), 4K UHD Digital (>=3840px), and Web & Social HD (>=1200px) standards with batch & Ctrl+V uploads, Start Blank Intake, 1,366+ clean luxury scenes (zero blank mockups), per-file HEX/RGB/CMYK palette & CSS tokens, 4 B2B Kickoff Presets, Client Remediation Email/Slack Summary, localStorage Auto-Save & White-Label Intake .ZIP + Cert PDF ($399 Pro / $1,490 White-Label).",
+    "image": "/og/og-onboarding-validator.webp",
     "alt": "V10 Smart Client Onboarding and Asset Validator optical scanner visual"
   },
   {
     "route": "apps/retainer-roi-studio",
-    "title": "V10 · Executive Retainer ROI & CSV Report Studio | Blended ROAS & Boardroom Vector PDF",
-    "description": "Parse Meta, Google, LinkedIn, and Shopify CSV exports privately in the browser with live Blended ROAS, CPA/CPL, CTR, Top Creative Winners, Next-Month Scaling Simulator, and White-Label Boardroom Vector PDF export.",
+    "title": "V10 · Executive Retainer ROI & CSV Report Studio | USD/EUR/GBP/CHF, 1,366+ Clean Scenes & Boardroom PDF",
+    "description": "Parse Meta, Google, LinkedIn, and Shopify CSV exports privately in-browser across USD ($), EUR (€), GBP (£), and CHF with 4 B2B Retainer Presets, Start Blank Report, live Blended ROAS, CPA/CPL, CTR, customizable MoM Revenue Lift, inline-editable Top Creative Winners (per-card Upload, Drag & Drop, Ctrl+V & 1,366+ clean luxury scenes), Next-Month Scaling Simulator, localStorage Auto-Save, Email/Slack Summary & White-Label Boardroom Vector PDF ($449 Pro / $1,590 White-Label).",
     "image": "/og/og-retainer-roi-studio.jpg",
     "alt": "V10 Executive Retainer ROI and CSV Report Studio financial sculpture visual"
   },
@@ -207,8 +228,8 @@ const pages = [
   },
   {
     "route": "apps/brand-book-engine",
-    "title": "V10 · Custom AI Brand Book & Prompt Engine Architect | 70-Prompt Vault & Client .HTML Engine",
-    "description": "Lock a client's visual identity (HEX-to-material descriptors, Camera x Lens optics, lighting rig & strict IP-safe guardrails) across 70 commercial English master prompts and export standalone locked Client .HTML Prompt Generators, Executive Brand Visual Bible PDFs & .TXT/.JSON vaults.",
+    "title": "V10 · Custom AI Brand Book & Prompt Engine Architect | 80-Prompt Vault & Client .HTML Engine",
+    "description": "Lock a client's visual identity (HEX-to-material descriptors, Camera x Lens optics, lighting rig, 21:9 ultrawide framing & strict IP-safe guardrails) across 80 commercial English master prompts in 8 luxury verticals including Architecture & Villas, and export standalone locked Client .HTML Prompt Generators, Executive Brand Visual Bible PDFs & .TXT/.JSON vaults ($499 Pro / $1,690 Agency White-Label).",
     "image": "/og/og-brand-book-engine.jpg",
     "alt": "V10 Custom AI Brand Book and Prompt Engine Architect obsidian monograph and optical lens visual"
   },

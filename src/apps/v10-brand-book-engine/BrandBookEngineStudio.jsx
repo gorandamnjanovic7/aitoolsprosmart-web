@@ -1,8 +1,8 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Aperture, BookOpen, Check, CheckCircle2, Code2, Copy, Crown, Download,
-  FileJson, FileText, Layers, Lock, Mail, Palette, RefreshCw, Search,
-  ShieldCheck, Sliders, Sparkles, Unlock, Zap
+  Eye, FileJson, FileText, Layers, Lock, Mail, Palette, RefreshCw, Search,
+  ShieldCheck, Sliders, Sparkles, Unlock, X, Zap
 } from 'lucide-react';
 import {
   DEFAULT_AGENCY_BRAND,
@@ -11,6 +11,11 @@ import {
 import { triggerDownload } from '../shared/vectorPdf';
 import { useV10AppEntitlement } from '../shared/useV10AppEntitlement';
 import { COMMERCIAL_PROMPTS_VAULT, PROMPT_CATEGORIES } from './commercialPromptsVault';
+import {
+  getCategoryStyleRef,
+  getPresetStyleRef,
+  getShotStyleRef,
+} from './v10StyleReferences';
 import {
   AI_MODELS,
   ASPECT_RATIOS,
@@ -32,12 +37,27 @@ import {
   normalizeHex,
 } from './brandBookEngine';
 
+const TOTAL_VAULT_PROMPTS = COMMERCIAL_PROMPTS_VAULT.length;
+const COPIED_SESSION_KEY = 'v10_brand_engine_copied_ids_v2';
+
 const BATCH_OPTIONS = [
   { id: 10, label: '10' },
   { id: 20, label: '20' },
   { id: 50, label: '50' },
-  { id: 70, label: 'All 70' },
+  { id: TOTAL_VAULT_PROMPTS, label: `All ${TOTAL_VAULT_PROMPTS}` },
 ];
+
+function loadCopiedSession() {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.sessionStorage.getItem(COPIED_SESSION_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 
 function copyToClipboard(text) {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -83,16 +103,26 @@ export default function BrandBookEngineStudio({
 
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [batchLimit, setBatchLimit] = useState(70);
+  const [batchLimit, setBatchLimit] = useState(TOTAL_VAULT_PROMPTS);
   const [viewMode, setViewMode] = useState('compiled'); // 'compiled' | 'master'
 
-  // Permanent copied status per prompt ID (value = copy count so re-copy works anytime)
-  const [copiedCounts, setCopiedCounts] = useState({});
+  // Permanent copied status per prompt ID (persisted across session; value = copy count so re-copy works anytime)
+  const [copiedIds, setCopiedIds] = useState(() => loadCopiedSession());
   const [recentFlashId, setRecentFlashId] = useState(null);
   const [exportNotice, setExportNotice] = useState('');
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [previewRef, setPreviewRef] = useState(null);
 
   const bespokeSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.sessionStorage.setItem(COPIED_SESSION_KEY, JSON.stringify(copiedIds));
+    } catch {
+      /* ignore sessionStorage quota errors */
+    }
+  }, [copiedIds]);
 
   const flashNotice = useCallback((msg) => {
     setExportNotice(msg);
@@ -107,8 +137,16 @@ export default function BrandBookEngineStudio({
       ...preset,
       swatches: preset.swatches.map((s) => ({ ...s })),
     });
-    flashNotice(`Loaded "${preset.name}" Brand DNA preset across all 70 prompts.`);
-  }, [flashNotice]);
+    if (activeCategory !== 'all' && preset.primaryCategoryId) {
+      setActiveCategory(preset.primaryCategoryId);
+      const matchedCat = PROMPT_CATEGORIES.find((c) => c.id === preset.primaryCategoryId);
+      flashNotice(
+        `Loaded "${preset.name}" Brand DNA & switched Vault to ${matchedCat?.shortLabel || preset.vertical}.`
+      );
+      return;
+    }
+    flashNotice(`Loaded "${preset.name}" Brand DNA preset across all ${TOTAL_VAULT_PROMPTS} prompts.`);
+  }, [activeCategory, flashNotice]);
 
   const updateDna = useCallback((patch) => {
     setBrandDna((prev) => ({ ...prev, ...patch }));
@@ -131,7 +169,7 @@ export default function BrandBookEngineStudio({
     [brandDna.swatches]
   );
 
-  // Compile all 70 commercial prompts deterministically
+  // Compile all 80 commercial prompts deterministically
   const allCompiledPrompts = useMemo(
     () => compilePromptVault(brandDna, COMMERCIAL_PROMPTS_VAULT),
     [brandDna]
@@ -153,8 +191,18 @@ export default function BrandBookEngineStudio({
   );
 
   const totalCopiedUnique = useMemo(
-    () => Object.keys(copiedCounts).length,
-    [copiedCounts]
+    () => Object.keys(copiedIds).length,
+    [copiedIds]
+  );
+
+  const activeCategoryMeta = useMemo(
+    () => PROMPT_CATEGORIES.find((c) => c.id === activeCategory) || null,
+    [activeCategory]
+  );
+
+  const activeCategoryRef = useMemo(
+    () => (activeCategory !== 'all' ? getCategoryStyleRef(activeCategory) : null),
+    [activeCategory]
   );
 
   const activeModelMeta = useMemo(
@@ -165,7 +213,7 @@ export default function BrandBookEngineStudio({
   const handleCopyPrompt = useCallback(async (shot) => {
     const textToCopy = viewMode === 'master' ? shot.basePrompt : shot.compiledPrompt;
     await copyToClipboard(textToCopy);
-    setCopiedCounts((prev) => ({
+    setCopiedIds((prev) => ({
       ...prev,
       [shot.id]: (prev[shot.id] || 0) + 1,
     }));
@@ -179,7 +227,7 @@ export default function BrandBookEngineStudio({
     if (!visiblePrompts.length) return;
     const content = buildPromptsTxtExport(visiblePrompts, brandDna, agencyBrand, { isProUnlocked });
     await copyToClipboard(content);
-    setCopiedCounts((prev) => {
+    setCopiedIds((prev) => {
       const next = { ...prev };
       visiblePrompts.forEach((p) => {
         next[p.id] = (next[p.id] || 0) + 1;
@@ -188,6 +236,11 @@ export default function BrandBookEngineStudio({
     });
     flashNotice(`Copied ${visiblePrompts.length} compiled commercial prompts to clipboard.`);
   }, [visiblePrompts, brandDna, agencyBrand, isProUnlocked, flashNotice]);
+
+  const handleResetCopied = useCallback(() => {
+    setCopiedIds({});
+    flashNotice('Cleared copied prompt session tracker.');
+  }, [flashNotice]);
 
   const getSlug = () =>
     (brandDna.clientBrand || 'v10-brand')
@@ -216,12 +269,12 @@ export default function BrandBookEngineStudio({
   const handleExportStandaloneHtml = useCallback(() => {
     const html = buildStandaloneClientHtml(brandDna, agencyBrand, { isProUnlocked });
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const suffix = isProUnlocked ? '70-prompt-client-engine' : 'demo-5-prompt-preview';
+    const suffix = isProUnlocked ? `${TOTAL_VAULT_PROMPTS}-prompt-client-engine` : 'demo-5-prompt-preview';
     triggerDownload(blob, `${getSlug()}-${suffix}.html`);
     flashNotice(
       isProUnlocked
-        ? `Exported standalone White-Label Client .HTML Prompt Engine (all 70 locked prompts).`
-        : `Exported Demo .HTML Preview (5 prompts). Unlock Pro / White-Label for all 70 prompts unwatermarked.`
+        ? `Exported standalone White-Label Client .HTML Prompt Engine (all ${TOTAL_VAULT_PROMPTS} locked prompts).`
+        : `Exported Demo .HTML Preview (5 prompts). Unlock Pro / White-Label for all ${TOTAL_VAULT_PROMPTS} prompts unwatermarked.`
     );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandDna, agencyBrand, isProUnlocked, flashNotice]);
@@ -240,14 +293,14 @@ export default function BrandBookEngineStudio({
       flashNotice(
         isProUnlocked
           ? `Exported Executive AI Brand Visual Bible PDF (${exportList.length} prompts, White-Label).`
-          : `Exported Demo AI Brand Bible PDF (first 10 prompts). Unlock Pro for all 70 prompts.`
+          : `Exported Demo AI Brand Bible PDF (first 10 prompts). Unlock Pro for all ${TOTAL_VAULT_PROMPTS} prompts.`
       );
     } finally {
       setPdfBusy(false);
     }
   }, [pdfBusy, visiblePrompts, allCompiledPrompts, brandDna, agencyBrand, isProUnlocked, flashNotice]);
 
-  // Wire 48h Turnkey Bespoke AI Brand Engine ($590 / $1,490) cleanly to V8SecureCheckout
+  // Wire 48h Turnkey Bespoke AI Brand Engine ($499 Pro / $1,690 Agency White-Label) cleanly to V8SecureCheckout
   const handleCommissionBespoke = useCallback(
     (mode = 'multi') => {
       if (!openCheckoutForProduct) {
@@ -260,9 +313,9 @@ export default function BrandBookEngineStudio({
 
       if (mode === 'single') {
         openCheckoutForProduct({
-          paketId: 'v10-bespoke-brand-engine-590',
-          productName: `48h Turnkey Bespoke AI Brand Engine — Single Brand (${brandDna.clientBrand || 'Custom Client'})`,
-          price: 590,
+          paketId: 'v10-bespoke-brand-engine-499',
+          productName: `48h Turnkey Bespoke AI Brand Engine — Pro Single Brand (${brandDna.clientBrand || 'Custom Client'})`,
+          price: 499,
           licenseTier: 'enterprise',
           disableExclusiveBuyout: true,
           productCategory: 'software_studio',
@@ -273,9 +326,9 @@ export default function BrandBookEngineStudio({
       }
       if (mode === 'agency') {
         openCheckoutForProduct({
-          paketId: 'v10-bespoke-brand-engine-1490',
-          productName: `48h Non-Exclusive Agency White-Label AI Engine System (${agencyBrand?.agencyName || 'Agency Edition'})`,
-          price: 1490,
+          paketId: 'v10-bespoke-brand-engine-1690',
+          productName: `48h Agency White-Label AI Brand Engine System (${agencyBrand?.agencyName || 'Agency Edition'})`,
+          price: 1690,
           licenseTier: 'whitelabel',
           disableExclusiveBuyout: true,
           productCategory: 'software_studio',
@@ -285,11 +338,11 @@ export default function BrandBookEngineStudio({
         return;
       }
 
-      // Multi-tier V8SecureCheckout modal offering both $590 Single Brand & $1,490 Non-Exclusive Agency White-Label
+      // Multi-tier V8SecureCheckout modal offering both $499 Pro (Single Brand) & $1,690 Agency White-Label
       openCheckoutForProduct({
-        paketId: 'v10-bespoke-brand-engine-590',
+        paketId: 'v10-bespoke-brand-engine-499',
         productName: '48h Turnkey Bespoke AI Brand Engine',
-        price: 590,
+        price: 499,
         licenseTier: 'enterprise',
         disableExclusiveBuyout: true,
         productCategory: 'software_studio',
@@ -297,17 +350,17 @@ export default function BrandBookEngineStudio({
         zipLink: '',
         availableTiers: [
           {
-            id: 'bespoke-single-590',
-            name: '48h Custom Brand Engine — Single Brand',
+            id: 'bespoke-pro-499',
+            name: '48h Custom Brand Engine — Pro (Single Brand)',
             desc: 'Locked 50,000-Combination .HTML Generator + 150MP Calibration Visuals · 1 Client Brand',
-            price: 590,
+            price: 499,
             isMonthly: false,
           },
           {
-            id: 'bespoke-agency-1490',
-            name: '48h Non-Exclusive Agency White-Label & Source System',
+            id: 'bespoke-agency-1690',
+            name: '48h Agency White-Label & Source System',
             desc: 'Rebrand & self-host for client campaigns · Creator retains IP on aitoolsprosmart.com · No raw source resale',
-            price: 1490,
+            price: 1690,
             isMonthly: false,
           },
         ],
@@ -340,7 +393,7 @@ export default function BrandBookEngineStudio({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/45 text-[#F3E5AB] text-[10px] font-black uppercase tracking-[0.18em]">
                   <Sparkles className="w-3 h-3 text-[#D4AF37]" />
-                  STUDIO #21 · 70-PROMPT COMMERCIAL ENGLISH VAULT
+                  STUDIO #21 · {TOTAL_VAULT_PROMPTS}-PROMPT COMMERCIAL ENGLISH VAULT
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
                   <ShieldCheck className="w-3 h-3" />
@@ -356,7 +409,7 @@ export default function BrandBookEngineStudio({
               </h1>
               <p className="text-xs sm:text-sm text-zinc-400 max-w-3xl leading-relaxed">
                 Lock a client’s visual identity — HEX-to-material color descriptors, Camera × Lens optical signature, lighting rig, surface textures, and strict IP-safe guardrails — across all{' '}
-                <strong className="text-[#F3E5AB]">70 Commercial Master Prompts</strong>, then export a standalone locked Client <code className="text-[#F3E5AB]">.HTML</code> Generator, Executive Vector Brand Bible PDF, or <code className="text-[#F3E5AB]">.TXT / .JSON</code> vault.
+                <strong className="text-[#F3E5AB]">{TOTAL_VAULT_PROMPTS} Commercial Master Prompts</strong>, then export a standalone locked Client <code className="text-[#F3E5AB]">.HTML</code> Generator, Executive Vector Brand Bible PDF, or <code className="text-[#F3E5AB]">.TXT / .JSON</code> vault.
               </p>
             </div>
 
@@ -368,7 +421,7 @@ export default function BrandBookEngineStudio({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#e5c35c] to-[#C5A059] hover:brightness-110 text-black font-black text-[11px] uppercase tracking-wider shadow-[0_10px_30px_rgba(212,175,55,0.28)] transition-all cursor-pointer"
               >
                 <Code2 className="w-4 h-4" />
-                <span>{isProUnlocked ? 'Export Client .HTML Engine (70)' : 'Export Demo .HTML (5)'}</span>
+                <span>{isProUnlocked ? `Export Client .HTML Engine (${TOTAL_VAULT_PROMPTS})` : 'Export Demo .HTML (5)'}</span>
               </button>
 
               <button
@@ -405,7 +458,7 @@ export default function BrandBookEngineStudio({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-black text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5 text-emerald-400" />
-                <span>48h Bespoke ($590/$1,490)</span>
+                <span>48h Bespoke ($499/$1,690)</span>
               </button>
             </div>
           </div>
@@ -419,7 +472,7 @@ export default function BrandBookEngineStudio({
             <div className="rounded-xl bg-black/45 border border-white/10 px-3 py-2">
               <div className="text-[9.5px] font-black uppercase tracking-widest text-zinc-400">Commercial Vault</div>
               <div className="text-xs font-black text-[#F3E5AB] mt-0.5">
-                {visiblePrompts.length} Shown · 70 Master Shots
+                {visiblePrompts.length} Shown · {TOTAL_VAULT_PROMPTS} Master Shots
               </div>
             </div>
             <div className="rounded-xl bg-black/45 border border-white/10 px-3 py-2">
@@ -431,8 +484,17 @@ export default function BrandBookEngineStudio({
             </div>
             <div className="rounded-xl bg-black/45 border border-white/10 px-3 py-2">
               <div className="text-[9.5px] font-black uppercase tracking-widest text-zinc-400">Copied Progress</div>
-              <div className="text-xs font-black text-emerald-300 mt-0.5">
-                {totalCopiedUnique} / 70 Copied
+              <div className="text-xs font-black text-emerald-300 mt-0.5 flex items-center justify-between gap-2">
+                <span>Copied: {totalCopiedUnique} / {TOTAL_VAULT_PROMPTS}</span>
+                {totalCopiedUnique > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleResetCopied}
+                    className="text-[9.5px] underline text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
               </div>
             </div>
             <div className="rounded-xl bg-black/45 border border-white/10 px-3 py-2 col-span-2 sm:col-span-4 lg:col-span-1">
@@ -462,7 +524,7 @@ export default function BrandBookEngineStudio({
           )}
         </section>
 
-        {/* Main 2-Column Architect + 70-Prompt Vault Workspace */}
+        {/* Main 2-Column Architect + 80-Prompt Vault Workspace */}
         <div className="grid grid-cols-1 xl:grid-cols-[410px_minmax(0,1fr)] gap-5 items-start">
           {/* LEFT COLUMN: BRAND VISUAL DNA ARCHITECT */}
           <aside className="flex flex-col gap-4 xl:sticky xl:top-20">
@@ -481,30 +543,43 @@ export default function BrandBookEngineStudio({
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2">
                 {BRAND_DNA_PRESETS.map((preset) => {
                   const active = activePresetId === preset.id;
+                  const presetRef = getPresetStyleRef(preset.id);
                   return (
                     <button
                       key={preset.id}
                       type="button"
                       onClick={() => applyPreset(preset)}
-                      className={`text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                      className={`text-left px-2.5 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
                         active
                           ? 'bg-[#1a150a] border-[#D4AF37]/75 shadow-[0_0_20px_rgba(212,175,55,0.12)]'
                           : 'bg-black/35 border-white/10 hover:border-white/25 hover:bg-white/[0.04]'
                       }`}
                     >
-                      <div className="min-w-0">
-                        <div className={`text-xs font-black truncate ${active ? 'text-[#F3E5AB]' : 'text-zinc-100'}`}>
-                          {preset.name}
-                        </div>
-                        <div className="text-[10px] text-zinc-400 truncate mt-0.5">
-                          {preset.clientBrand} · {preset.cameraBody}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {presetRef?.thumb && (
+                          <div className={`w-11 h-11 rounded-lg overflow-hidden shrink-0 border ${active ? 'border-[#D4AF37]/80' : 'border-white/15'} bg-black`}>
+                            <img
+                              src={presetRef.thumb}
+                              alt={preset.name}
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className={`text-xs font-black truncate ${active ? 'text-[#F3E5AB]' : 'text-zinc-100'}`}>
+                            {preset.name}
+                          </div>
+                          <div className="text-[10px] text-zinc-400 truncate mt-0.5">
+                            {preset.clientBrand} · {preset.cameraBody}
+                          </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         {preset.swatches.map((s, idx) => (
                           <span
                             key={idx}
-                            className="w-3.5 h-3.5 rounded-full border border-white/25"
+                            className="w-3 h-3 rounded-full border border-white/25"
                             style={{ backgroundColor: s.hex }}
                           />
                         ))}
@@ -640,7 +715,7 @@ export default function BrandBookEngineStudio({
 
               <p className="text-[11px] text-zinc-400 leading-snug">
                 {brandDna.brandDnaLock
-                  ? 'DNA Lock ON unifies all 70 commercial prompts under your client’s locked Camera × Lens, Lighting Rig, and Surface Materials.'
+                  ? `DNA Lock ON unifies all ${TOTAL_VAULT_PROMPTS} commercial prompts under your client’s locked Camera × Lens, Lighting Rig, and Surface Materials.`
                   : 'Native Optics mode preserves each prompt’s original Phase One / Hasselblad optical spec while applying your brand color harmony and model syntax.'}
               </p>
 
@@ -775,7 +850,7 @@ export default function BrandBookEngineStudio({
                     <span>Strict IP-Safe Guardrail</span>
                   </div>
                   <p className="text-[10.5px] text-zinc-300 leading-snug">
-                    Enforces zero text, zero letters, zero numbers, zero logos, zero watermarks, zero third-party trademarks &amp; zero biometric faces across all 70 outputs.
+                    Enforces zero text, zero letters, zero numbers, zero logos, zero watermarks, zero third-party trademarks &amp; zero biometric faces across all {TOTAL_VAULT_PROMPTS} outputs.
                   </p>
                 </div>
                 <button
@@ -799,18 +874,22 @@ export default function BrandBookEngineStudio({
             </div>
           </aside>
 
-          {/* RIGHT COLUMN: 70-PROMPT COMMERCIAL MASTER VAULT */}
+          {/* RIGHT COLUMN: 80-PROMPT COMMERCIAL MASTER VAULT */}
           <section className="flex flex-col gap-4 min-w-0">
-            {/* Category Filter Tabs Across All 7 Verticals */}
+            {/* Category Filter Tabs Across All 8 Verticals */}
             <div className="rounded-2xl border border-white/10 bg-[#0d1119] p-4 flex flex-col gap-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Layers className="w-4 h-4 text-[#D4AF37]" />
                   <h2 className="text-xs sm:text-sm font-black uppercase tracking-[0.14em] text-white">
-                    70-Prompt Commercial Master Vault
+                    {TOTAL_VAULT_PROMPTS}-Prompt Commercial Master Vault
                   </h2>
                 </div>
-                <div className="flex items-center gap-2 text-[11px]">
+                <div className="flex flex-wrap items-center gap-2.5 text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold">
+                    <Check className="w-3 h-3" />
+                    <span>Copied: {totalCopiedUnique} / {TOTAL_VAULT_PROMPTS}</span>
+                  </span>
                   <span className="text-zinc-400">
                     Showing <strong className="text-white">{visiblePrompts.length}</strong> of{' '}
                     <strong className="text-[#F3E5AB]">{filteredPrompts.length}</strong> matching shots
@@ -818,7 +897,7 @@ export default function BrandBookEngineStudio({
                 </div>
               </div>
 
-              {/* 7 Vertical Category Tabs + All 70 */}
+              {/* 8 Vertical Category Tabs + All (80) */}
               <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Commercial Prompt Verticals">
                 <button
                   type="button"
@@ -831,7 +910,7 @@ export default function BrandBookEngineStudio({
                       : 'bg-black/40 text-zinc-300 border-white/10 hover:border-white/25 hover:text-white'
                   }`}
                 >
-                  All 70
+                  All ({TOTAL_VAULT_PROMPTS})
                 </button>
                 {PROMPT_CATEGORIES.map((cat) => {
                   const active = activeCategory === cat.id;
@@ -862,12 +941,12 @@ export default function BrandBookEngineStudio({
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search all 70 prompts (e.g., tourbillon, travertine, flacon, superyacht, titanium, caliper)..."
+                    placeholder={`Search all ${TOTAL_VAULT_PROMPTS} prompts (e.g., tourbillon, travertine, villa, flacon, superyacht, titanium, caliper)...`}
                     className="w-full pl-9 pr-3 py-2 rounded-xl bg-black/55 border border-white/15 focus:border-[#D4AF37] text-xs text-white placeholder:text-zinc-500 outline-none"
                   />
                 </div>
 
-                {/* Batch Count Selector: 10 / 20 / 50 / All 70 */}
+                {/* Batch Count Selector: 10 / 20 / 50 / All 80 */}
                 <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-black/50 border border-white/10">
                   <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 px-2">Batch:</span>
                   {BATCH_OPTIONS.map((opt) => (
@@ -924,7 +1003,7 @@ export default function BrandBookEngineStudio({
                 {totalCopiedUnique > 0 && (
                   <button
                     type="button"
-                    onClick={() => setCopiedCounts({})}
+                    onClick={handleResetCopied}
                     title="Reset copied status badges"
                     className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold text-zinc-400 hover:text-white cursor-pointer"
                   >
@@ -935,16 +1014,37 @@ export default function BrandBookEngineStudio({
               </div>
             </div>
 
-            {/* Active Category Description Banner */}
-            {activeCategory !== 'all' && (
-              <div className="rounded-xl border border-[#D4AF37]/25 bg-[#12100a] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-bold text-[#F3E5AB]">
-                  {PROMPT_CATEGORIES.find((c) => c.id === activeCategory)?.label} (Shots{' '}
-                  {PROMPT_CATEGORIES.find((c) => c.id === activeCategory)?.range})
-                </span>
-                <span className="text-zinc-400">
-                  {PROMPT_CATEGORIES.find((c) => c.id === activeCategory)?.description}
-                </span>
+            {/* Active Category Description Banner + V10 Visual Style Ref */}
+            {activeCategoryMeta && (
+              <div className="rounded-xl border border-[#D4AF37]/25 bg-[#12100a] px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-3 min-w-0">
+                  {activeCategoryRef?.thumb && (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewRef(activeCategoryRef)}
+                      title="Inspect clean V10 150MP Style Reference"
+                      className="relative w-20 h-12 rounded-lg overflow-hidden border border-[#D4AF37]/45 shrink-0 bg-black cursor-pointer group"
+                    >
+                      <img
+                        src={activeCategoryRef.thumb}
+                        alt={activeCategoryMeta.label}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                      <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[#F3E5AB] text-[8px] font-black uppercase tracking-wider text-center py-0.5">
+                        V10 Style Ref
+                      </span>
+                    </button>
+                  )}
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#F3E5AB] truncate">
+                      {activeCategoryMeta.label} (Shots {activeCategoryMeta.range})
+                    </div>
+                    <div className="text-zinc-400 text-[11px] leading-snug mt-0.5">
+                      {activeCategoryMeta.description}
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -954,7 +1054,7 @@ export default function BrandBookEngineStudio({
                 <Sliders className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
                 <div className="text-sm font-bold text-white">No commercial prompts match &ldquo;{searchQuery}&rdquo;</div>
                 <p className="text-xs text-zinc-400 mt-1">
-                  Try clearing your search or switching back to &ldquo;All 70&rdquo; categories.
+                  Try clearing your search or switching back to &ldquo;All ({TOTAL_VAULT_PROMPTS})&rdquo; categories.
                 </p>
                 <button
                   type="button"
@@ -964,29 +1064,30 @@ export default function BrandBookEngineStudio({
                   }}
                   className="mt-4 px-4 py-2 rounded-xl bg-[#D4AF37] text-black text-xs font-black uppercase tracking-wider cursor-pointer"
                 >
-                  Show All 70 Prompts
+                  Show All {TOTAL_VAULT_PROMPTS} Prompts
                 </button>
               </div>
             ) : (
               <div className="grid grid-cols-1 2xl:grid-cols-2 gap-3.5">
                 {visiblePrompts.map((shot) => {
-                  const copyCount = copiedCounts[shot.id] || 0;
+                  const copyCount = copiedIds[shot.id] || 0;
                   const isCopied = copyCount > 0;
                   const isFlashing = recentFlashId === shot.id;
                   const displayPrompt = viewMode === 'master' ? shot.basePrompt : shot.compiledPrompt;
+                  const styleRef = getShotStyleRef(shot);
 
                   return (
                     <article
                       key={shot.id}
                       className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
                         isCopied
-                          ? 'bg-[#0b1313] border-emerald-500/35'
+                          ? 'bg-[#0b1313] border-emerald-500/40'
                           : 'bg-[#0d1119] border-white/10 hover:border-[#D4AF37]/40'
                       }`}
                     >
                       <div className="space-y-2.5">
-                        <div className="flex items-start justify-between gap-2.5">
-                          <div className="min-w-0">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="px-2 py-0.5 rounded-md bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F3E5AB] text-[10.5px] font-black font-mono">
                                 #{shot.code}
@@ -1000,16 +1101,37 @@ export default function BrandBookEngineStudio({
                               <span>·</span>
                               <span className="text-zinc-300 font-semibold">{shot.shotType}</span>
                             </div>
+                            <div className="flex items-center gap-1.5 flex-wrap mt-2">
+                              <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-zinc-300 font-mono">
+                                {shot.effectiveAspect}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-[#F3E5AB]">
+                                {viewMode === 'master' ? 'Master' : activeModelMeta.shortLabel}
+                              </span>
+                            </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-zinc-300 font-mono">
-                              {shot.effectiveAspect}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-[#F3E5AB]">
-                              {viewMode === 'master' ? 'Master' : activeModelMeta.shortLabel}
-                            </span>
-                          </div>
+                          {styleRef?.thumb && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewRef({ ...styleRef, shotTitle: `#${shot.code} · ${shot.title}` })}
+                              title={`Inspect 150MP V10 Style Reference: ${styleRef.label}`}
+                              className="relative w-24 sm:w-28 h-[68px] rounded-xl overflow-hidden border border-white/15 hover:border-[#D4AF37]/70 shrink-0 bg-black cursor-pointer group"
+                            >
+                              <img
+                                src={styleRef.thumb}
+                                alt={`V10 Style Ref — ${shot.title}`}
+                                loading="lazy"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                              <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-[#F3E5AB] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Eye className="w-3 h-3" />
+                              </span>
+                              <span className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/70 to-transparent px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.14em] text-[#F3E5AB] text-left">
+                                V10 STYLE REF
+                              </span>
+                            </button>
+                          )}
                         </div>
 
                         <div className="rounded-xl bg-[#07090e] border border-white/10 p-3 font-mono text-[11.5px] leading-relaxed text-zinc-200 whitespace-pre-wrap break-words select-all">
@@ -1024,8 +1146,7 @@ export default function BrandBookEngineStudio({
                               data-copied-badge="true"
                               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black uppercase tracking-wider"
                             >
-                              <Check className="w-3 h-3" />
-                              <span>{isFlashing ? 'Copied!' : copyCount > 1 ? `Copied ×${copyCount}` : 'Copied'}</span>
+                              <span>{copyCount > 1 ? `COPIED ✓ ×${copyCount}` : 'COPIED ✓'}</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
@@ -1047,7 +1168,7 @@ export default function BrandBookEngineStudio({
                           }`}
                         >
                           {isFlashing ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                          <span>{isFlashing ? 'Copied' : isCopied ? 'Copy Again' : 'Copy Prompt'}</span>
+                          <span>{isFlashing ? 'Copied ✓' : isCopied ? 'Copy Again' : 'Copy Prompt'}</span>
                         </button>
                       </div>
                     </article>
@@ -1058,7 +1179,7 @@ export default function BrandBookEngineStudio({
           </section>
         </div>
 
-        {/* EMBEDDED HIGH-TICKET B2B SERVICE OFFER: 48H TURNKEY BESPOKE AI BRAND ENGINE ($590 / $1,490) */}
+        {/* EMBEDDED HIGH-TICKET B2B SERVICE OFFER: 48H TURNKEY BESPOKE AI BRAND ENGINE ($499 / $1,690) */}
         <section
           ref={bespokeSectionRef}
           aria-label="48h Turnkey Bespoke AI Brand Engine Service Offer"
@@ -1072,7 +1193,7 @@ export default function BrandBookEngineStudio({
               </span>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
                 48h Turnkey Bespoke AI Brand Engine{' '}
-                <span className="text-[#D4AF37]">($590 / $1,490)</span>
+                <span className="text-[#D4AF37]">($499 / $1,690)</span>
               </h2>
               <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
                 Need a custom-engineered, client-locked <strong className="text-white">50,000-combination standalone <code>.HTML</code> AI Prompt Generator</strong> +{' '}
@@ -1087,7 +1208,7 @@ export default function BrandBookEngineStudio({
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#ebd074] to-[#C5A059] hover:brightness-110 text-black font-black text-xs uppercase tracking-wider shadow-[0_12px_36px_rgba(212,175,55,0.35)] transition-all cursor-pointer"
               >
                 <Zap className="w-4 h-4" />
-                <span>Commission 48h Bespoke Engine ($590 / $1,490)</span>
+                <span>Commission 48h Bespoke Engine ($499 / $1,690)</span>
               </button>
 
               <a
@@ -1101,20 +1222,20 @@ export default function BrandBookEngineStudio({
           </div>
 
           <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* Tier 1: $590 Single Brand */}
+            {/* Tier 1: $499 Pro (Single Brand) */}
             <div className="rounded-2xl border border-white/15 bg-black/45 p-5 sm:p-6 flex flex-col justify-between gap-5">
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#D4AF37]">
-                      Single Brand Turnkey Build
+                      Pro License · Single Brand Turnkey Build
                     </div>
                     <h3 className="text-lg sm:text-xl font-black text-white mt-1">
-                      48h Custom Brand Engine — Single Brand
+                      48h Custom Brand Engine — Pro (Single Brand)
                     </h3>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-3xl font-black text-white">$590</div>
+                    <div className="text-3xl font-black text-white">$499</div>
                     <div className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">One-Time · 48h Delivery</div>
                   </div>
                 </div>
@@ -1141,10 +1262,10 @@ export default function BrandBookEngineStudio({
                   className="flex-1 min-w-[200px] py-3 px-4 rounded-xl bg-[#D4AF37] hover:bg-[#e5c35c] text-black font-black text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Commission Single Brand · $590</span>
+                  <span>Commission Pro (Single Brand) · $499</span>
                 </button>
                 <a
-                  href={buildBespokeBriefMailto(brandDna, agencyBrand, '$590 Single Brand 48h Engine')}
+                  href={buildBespokeBriefMailto(brandDna, agencyBrand, '$499 Pro (Single Brand) 48h Engine')}
                   className="py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-zinc-200 font-bold text-xs uppercase tracking-wider transition-colors"
                 >
                   Email Brief
@@ -1152,21 +1273,21 @@ export default function BrandBookEngineStudio({
               </div>
             </div>
 
-            {/* Tier 2: $1,490 Multi-Client Agency License */}
+            {/* Tier 2: $1,690 Agency White-Label */}
             <div className="rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-950/35 via-black/50 to-[#141008] p-5 sm:p-6 flex flex-col justify-between gap-5">
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-400">
-                      Non-Exclusive Agency White-Label &amp; Source License
+                      Agency White-Label &amp; Source License
                     </div>
                     <h3 className="text-lg sm:text-xl font-black text-white mt-1">
-                      48h Agency Multi-Brand White-Label System
+                      48h Agency White-Label Multi-Brand System
                     </h3>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-3xl font-black text-emerald-300">$1,490</div>
-                    <div className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">One-Time · Non-Exclusive Agency</div>
+                    <div className="text-3xl font-black text-emerald-300">$1,690</div>
+                    <div className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">One-Time · Agency White-Label</div>
                   </div>
                 </div>
 
@@ -1192,10 +1313,10 @@ export default function BrandBookEngineStudio({
                   className="flex-1 min-w-[200px] py-3 px-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Crown className="w-4 h-4" />
-                  <span>Commission Agency Multi-Brand · $1,490</span>
+                  <span>Commission Agency White-Label · $1,690</span>
                 </button>
                 <a
-                  href={buildBespokeBriefMailto(brandDna, agencyBrand, '$1,490 Agency Multi-Brand 48h System')}
+                  href={buildBespokeBriefMailto(brandDna, agencyBrand, '$1,690 Agency White-Label 48h System')}
                   className="py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-zinc-200 font-bold text-xs uppercase tracking-wider transition-colors"
                 >
                   Email Brief
@@ -1215,6 +1336,52 @@ export default function BrandBookEngineStudio({
           </div>
         </section>
       </div>
+
+      {/* V10 150MP Visual Style Reference Lightbox Modal */}
+      {previewRef && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="V10 Style Reference Preview"
+          onClick={() => setPreviewRef(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-4xl w-full rounded-2xl border border-[#D4AF37]/40 bg-[#0b0e15] overflow-hidden shadow-[0_30px_100px_rgba(0,0,0,0.85)]"
+          >
+            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10">
+              <div className="min-w-0">
+                <div className="text-[10px] font-black uppercase tracking-[0.18em] text-[#D4AF37]">
+                  V10 STYLE REF · 150MP COMMERCIAL QUALITY BENCHMARK
+                </div>
+                <div className="text-sm font-black text-white truncate">
+                  {previewRef.shotTitle || previewRef.label}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewRef(null)}
+                aria-label="Close style reference preview"
+                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-200 flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="bg-black flex items-center justify-center max-h-[75vh] overflow-hidden">
+              <img
+                src={previewRef.src || previewRef.thumb}
+                alt={previewRef.label || 'V10 Style Reference'}
+                className="max-h-[75vh] w-auto object-contain"
+              />
+            </div>
+            <div className="px-4 py-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+              <span className="truncate">{previewRef.bundle}</span>
+              <span className="text-emerald-300 font-bold">Clean V10 Commercial Scene · Zero Mockup Frames</span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

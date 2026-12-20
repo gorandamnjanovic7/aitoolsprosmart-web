@@ -3,6 +3,7 @@
 // RUTA / NAMENA: Sekcija "The V10 Pipeline" na HomePage.jsx — uklopljena u #121822 (rgb 18, 24, 34) dark temu
 // ============================================================================
 import React, { useState } from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cpu, Maximize, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -177,6 +178,12 @@ export default function V10PipelineMatrix() {
                   key={activeStep}
                   src={pipelineSteps[activeStep].image}
                   alt={pipelineSteps[activeStep].title}
+                  onError={(e) => {
+                    if (e.currentTarget.getAttribute('data-fb') !== '1') {
+                      e.currentTarget.setAttribute('data-fb', '1');
+                      e.currentTarget.src = '/og-cover-v10.jpg';
+                    }
+                  }}
                   initial={{ opacity: 0, scale: 1.06, filter: 'blur(8px)' }}
                   animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, scale: 0.97, filter: 'blur(8px)' }}

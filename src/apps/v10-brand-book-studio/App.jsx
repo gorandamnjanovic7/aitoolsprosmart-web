@@ -8,7 +8,7 @@ const PRODUCTS = {
     paketId: 'v10-brand-book-studio-pro',
     productName: 'V10 · Executive Brand Book & Identity Guidelines Studio — Studio Pro License',
     shortTitle: 'Studio Pro License',
-    price: 490,
+    price: 499,
     licenseTier: 'standard',
     zipLink: '',
     features: [
@@ -22,7 +22,7 @@ const PRODUCTS = {
     paketId: 'v10-brand-book-studio-whitelabel',
     productName: 'V10 · Executive Brand Book & Identity Guidelines Studio — Agency White-Label + Source',
     shortTitle: 'Agency White-Label + Source',
-    price: 1890,
+    price: 1990,
     licenseTier: 'enterprise',
     zipLink: '',
     features: [

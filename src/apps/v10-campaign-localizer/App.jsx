@@ -12,10 +12,10 @@ const PRODUCTS = {
     licenseTier: 'standard',
     zipLink: '',
     features: [
-      'Simultaneous 16-market live campaign rendering including Arabic (AE-AR) RTL layout support',
-      'Automatic Typography Expansion & Overflow Stress Meter (+30%–45% DE/FR/PL overflow alerts)',
-      'Live multi-currency price formatter ($ / € / £ / CHF / AED / ¥) across all 16 global regions',
-      '1-Click 16-Market Localized Banner .ZIP + Localization QA Vector PDF + .JSON save/load',
+      'Simultaneous 16-market live campaign rendering including Arabic (AR-AE) RTL, CJK & Serbian (SR-RS) Unicode support',
+      'Real-time Typography Expansion & Per-Slot Overflow Stress Meter (flags >+25% DE/FR/PL expansion or slot overflows)',
+      'Live multi-currency FX converter ($ / £ / € / CHF / AED / ¥ / ₩ / R$ / zł / kr / RSD) with per-market Custom lock',
+      '1-Click 16-Market Localized PNG Banner .ZIP + Full-Unicode Localization QA PDF + .JSON save/load',
     ],
   },
   whitelabel: {

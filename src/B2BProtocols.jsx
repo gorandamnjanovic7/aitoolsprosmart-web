@@ -3,12 +3,14 @@
 // RUTA / NAMENA: Sekcija "V10 Commercial Protocol" (Licenciranje, Fakture i B2B Plaćanja) u #121822 temi
 // ============================================================================
 import React from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
-import { ShieldCheck, FileText, Zap, Bitcoin } from 'lucide-react';
+import { ShieldCheck, FileText, Zap, Bitcoin, Mail } from 'lucide-react';
 
 export default function B2BProtocols() {
   return (
     <motion.section
+      id="v10-150mp-protocol"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, delay: 0.15 }}
@@ -170,6 +172,33 @@ export default function B2BProtocols() {
               Fast, borderless settlement via USDT, USDC, Ethereum, or Bitcoin with instant vault
               provisioning upon network confirmation.
             </p>
+          </div>
+        </div>
+
+        {/* Direct B2B Desk & Free Commercial Samples CTA */}
+        <div className="relative z-10 mt-10 pt-8 border-t border-white/10 flex flex-col lg:flex-row items-center justify-between gap-5 bg-[#0c1018]/80 rounded-3xl p-6 border border-amber-400/30">
+          <div className="text-center lg:text-left">
+            <span className="inline-block text-[10px] font-black uppercase tracking-[0.22em] text-amber-300 mb-1">
+              Free Commercial Samples Upon Request · Agency &amp; Enterprise Desk
+            </span>
+            <p className="text-slate-200 text-xs sm:text-sm font-medium leading-relaxed max-w-2xl">
+              Evaluate 150MP ultra-print sharpness, OOH billboard mockups, 60FPS portals, or multi-seat white-label licensing before ordering. Direct response from our architecture team.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+            <a
+              href="mailto:info@aitoolsprosmart.com?subject=Free%20Commercial%20Samples%20%26%20B2B%20Enterprise%20Inquiry"
+              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black uppercase tracking-wider text-xs hover:brightness-110 transition-all shadow-lg"
+            >
+              <Mail size={15} />
+              <span>Request Free Samples</span>
+            </a>
+            <a
+              href="mailto:info@aitoolsprosmart.com?subject=Corporate%20Proforma%20Invoice%20Request"
+              className="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl bg-[#121822] hover:bg-white/10 border border-white/15 text-slate-200 font-black uppercase tracking-wider text-[11px] transition-colors"
+            >
+              info@aitoolsprosmart.com
+            </a>
           </div>
         </div>
       </div>

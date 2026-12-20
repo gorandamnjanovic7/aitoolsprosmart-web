@@ -107,45 +107,214 @@ export const TYPOGRAPHY_PAIRINGS = [
   },
 ];
 
+export const ETCH_MODES = [
+  { id: 'auto', label: 'Auto', desc: 'Auto-detect central surface brightness' },
+  { id: 'obsidian', label: 'Dark', desc: 'Obsidian Etch — deep etched charcoal for white & light glass' },
+  { id: 'frosted', label: 'Frost', desc: 'Frosted Etch — satin frosted glass plate high-contrast finish' },
+  { id: 'gold', label: 'Gold', desc: '18K Gold Foil — metallic gold foil for dark marble & walls' },
+];
+
+export function pickClientDarkHex(swatches = []) {
+  const darkSwatch = swatches.find((s) => s?.hex && relativeLuminance(s.hex) <= 0.16);
+  if (darkSwatch?.hex) return darkSwatch.hex;
+  let darkest = null;
+  let minLum = Infinity;
+  for (const s of swatches) {
+    if (!s?.hex) continue;
+    const lum = relativeLuminance(s.hex);
+    if (lum < minLum) {
+      minLum = lum;
+      darkest = s.hex;
+    }
+  }
+  return darkest && minLum <= 0.28 ? darkest : '#0B0D12';
+}
+
+export function pickClientGoldAccentHex(swatches = []) {
+  const candidate = swatches[1]?.hex || '#D4AF37';
+  if (relativeLuminance(candidate) >= 0.22) return candidate;
+  const brighter = swatches.find((s) => s?.hex && relativeLuminance(s.hex) >= 0.35);
+  return brighter?.hex || '#D4AF37';
+}
+
+const SURFACE_LUMINANCE_CACHE = new Map();
+
+/**
+ * Samples perceptual relative luminance inside the central logo zone (x: 26%..74%, y: 22%..74%)
+ * of a surface image using an offscreen HTML5 canvas.
+ * Automatically recommends 'obsidian' deep-etched dark ink on white/bright glass plaques
+ * and 'gold' 18K metallic foil on dark marble / obsidian walls.
+ */
+export function sampleSurfaceCenterLuminance(src) {
+  if (!src || typeof window === 'undefined') {
+    return Promise.resolve({ avgLum: 0.2, brightPct: 0, darkPct: 0.8, tone: 'dark', recommendedEtch: 'gold' });
+  }
+  if (SURFACE_LUMINANCE_CACHE.has(src)) {
+    return Promise.resolve(SURFACE_LUMINANCE_CACHE.get(src));
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (/^https?:\/\//i.test(src)) {
+      img.crossOrigin = 'anonymous';
+    }
+    let settled = false;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      SURFACE_LUMINANCE_CACHE.set(src, result);
+      resolve(result);
+    };
+
+    const timer = window.setTimeout(() => {
+      finish({ avgLum: 0.24, brightPct: 0, darkPct: 0.72, tone: 'dark', recommendedEtch: 'gold', fallback: true });
+    }, 6500);
+
+    img.onload = () => {
+      window.clearTimeout(timer);
+      try {
+        const w = 96;
+        const h = 60;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) throw new Error('no-ctx');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const x0 = Math.floor(w * 0.26);
+        const y0 = Math.floor(h * 0.22);
+        const cw = Math.max(8, Math.floor(w * 0.48));
+        const ch = Math.max(8, Math.floor(h * 0.52));
+        const { data } = ctx.getImageData(x0, y0, cw, ch);
+
+        let sumLum = 0;
+        let brightCount = 0;
+        let darkCount = 0;
+        const total = data.length / 4;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const lum = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+          sumLum += lum;
+          if (lum >= 0.7) brightCount += 1;
+          if (lum <= 0.28) darkCount += 1;
+        }
+
+        const avgLum = total > 0 ? sumLum / total : 0.24;
+        const brightPct = total > 0 ? brightCount / total : 0;
+        const darkPct = total > 0 ? darkCount / total : 0.72;
+        const isLight = avgLum >= 0.48 || brightPct >= 0.34;
+        const tone = isLight ? 'light' : avgLum >= 0.34 ? 'mid' : 'dark';
+        const recommendedEtch = isLight ? 'obsidian' : 'gold';
+
+        finish({ avgLum, brightPct, darkPct, tone, recommendedEtch });
+      } catch {
+        finish({ avgLum: 0.24, brightPct: 0, darkPct: 0.72, tone: 'dark', recommendedEtch: 'gold', fallback: true });
+      }
+    };
+
+    img.onerror = () => {
+      window.clearTimeout(timer);
+      finish({ avgLum: 0.24, brightPct: 0, darkPct: 0.72, tone: 'dark', recommendedEtch: 'gold', fallback: true });
+    };
+
+    img.src = src;
+  });
+}
+
 export const BRAND_APPLICATIONS = [
   {
     id: 'glass-plaque',
     label: 'Executive Glass Plaque',
     src: '/glass_1.webp',
+    etchMode: 'auto',
     overlay: { xPct: 50, yPct: 48, scale: 0.34, tint: 'rgba(255,255,255,0.92)', blend: 'screen' },
   },
   {
     id: 'marble-wall',
     label: 'Architectural Marble Wall',
     src: '/wall_1.webp',
+    etchMode: 'auto',
     overlay: { xPct: 50, yPct: 44, scale: 0.36, tint: 'rgba(212,175,55,0.94)', blend: 'normal' },
   },
   {
     id: 'lobby-facade',
     label: 'Headquarters Lobby Wall',
     src: '/wall_2.webp',
+    etchMode: 'auto',
     overlay: { xPct: 50, yPct: 45, scale: 0.34, tint: 'rgba(248,250,252,0.94)', blend: 'normal' },
   },
 ];
 
-export function buildMonogramSvgDataUrl({ monogram = 'VA', shape = 'diamond', accent = '#D4AF37', bg = '#0B0D12', strokeWidth = 2.5 }) {
+export function buildMonogramSvgDataUrl({
+  monogram = 'VA',
+  shape = 'diamond',
+  accent = '#D4AF37',
+  bg = '#0B0D12',
+  strokeWidth = 2.5,
+  etchMode = 'default',
+}) {
   const safe = String(monogram || 'VA').toUpperCase().slice(0, 3);
-  let frame = '';
-  if (shape === 'diamond') {
-    frame = `<polygon points="100,12 188,100 100,188 12,100" fill="${bg}" stroke="${accent}" stroke-width="${strokeWidth}"/>
-             <polygon points="100,24 176,100 100,176 24,100" fill="none" stroke="${accent}" stroke-opacity="0.4" stroke-width="1"/>`;
-  } else if (shape === 'hexagon') {
-    frame = `<polygon points="100,12 178,56 178,144 100,188 22,144 22,56" fill="${bg}" stroke="${accent}" stroke-width="${strokeWidth}"/>
-             <polygon points="100,24 166,62 166,138 100,176 34,138 34,62" fill="none" stroke="${accent}" stroke-opacity="0.4" stroke-width="1"/>`;
-  } else if (shape === 'shield') {
-    frame = `<path d="M100 14 L176 42 L166 132 C160 162 132 180 100 190 C68 180 40 162 34 132 L24 42 Z" fill="${bg}" stroke="${accent}" stroke-width="${strokeWidth}"/>`;
-  } else {
-    frame = `<rect x="16" y="16" width="168" height="168" rx="18" fill="${bg}" stroke="${accent}" stroke-width="${strokeWidth}"/>
-             <rect x="28" y="28" width="144" height="144" rx="12" fill="none" stroke="${accent}" stroke-opacity="0.4" stroke-width="1"/>`;
+  const fontSize = safe.length > 2 ? 48 : 58;
+
+  const buildShapeMarkup = (fillVal, strokeVal, sw, innerStrokeVal, innerOp = '0.4') => {
+    if (shape === 'diamond') {
+      return `<polygon points="100,12 188,100 100,188 12,100" fill="${fillVal}" stroke="${strokeVal}" stroke-width="${sw}"/>
+              <polygon points="100,24 176,100 100,176 24,100" fill="none" stroke="${innerStrokeVal}" stroke-opacity="${innerOp}" stroke-width="1.2"/>`;
+    }
+    if (shape === 'hexagon') {
+      return `<polygon points="100,12 178,56 178,144 100,188 22,144 22,56" fill="${fillVal}" stroke="${strokeVal}" stroke-width="${sw}"/>
+              <polygon points="100,24 166,62 166,138 100,176 34,138 34,62" fill="none" stroke="${innerStrokeVal}" stroke-opacity="${innerOp}" stroke-width="1.2"/>`;
+    }
+    if (shape === 'shield') {
+      return `<path d="M100 14 L176 42 L166 132 C160 162 132 180 100 190 C68 180 40 162 34 132 L24 42 Z" fill="${fillVal}" stroke="${strokeVal}" stroke-width="${sw}"/>
+              <path d="M100 26 L165 50 L156 128 C151 153 127 169 100 177 C73 169 49 153 44 128 L35 50 Z" fill="none" stroke="${innerStrokeVal}" stroke-opacity="${innerOp}" stroke-width="1.2"/>`;
+    }
+    return `<rect x="16" y="16" width="168" height="168" rx="18" fill="${fillVal}" stroke="${strokeVal}" stroke-width="${sw}"/>
+            <rect x="28" y="28" width="144" height="144" rx="12" fill="none" stroke="${innerStrokeVal}" stroke-opacity="${innerOp}" stroke-width="1.2"/>`;
+  };
+
+  if (etchMode === 'obsidian') {
+    const ink = bg || '#0B0D12';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+      <g transform="translate(1.5,1.5)" opacity="0.65">
+        ${buildShapeMarkup('none', '#FFFFFF', 4.5, '#FFFFFF', '0.55')}
+        <text x="100" y="114" text-anchor="middle" font-family="Georgia, serif" font-size="${fontSize}" font-weight="700" letter-spacing="4" fill="#FFFFFF">${safe}</text>
+      </g>
+      ${buildShapeMarkup('rgba(255,255,255,0.22)', ink, 4.2, ink, '0.62')}
+      <text x="100" y="114" text-anchor="middle" font-family="Georgia, serif" font-size="${fontSize}" font-weight="700" letter-spacing="4" fill="${ink}">${safe}</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   }
+
+  if (etchMode === 'frosted') {
+    const ink = bg || '#0B0D12';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+      ${buildShapeMarkup('rgba(248,250,252,0.82)', ink, 3.6, accent, '0.85')}
+      <text x="100" y="114" text-anchor="middle" font-family="Georgia, serif" font-size="${fontSize}" font-weight="700" letter-spacing="4" fill="${ink}">${safe}</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+
+  if (etchMode === 'gold') {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+      <defs>
+        <linearGradient id="v10GoldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFF2B2"/>
+          <stop offset="45%" stop-color="${accent}"/>
+          <stop offset="100%" stop-color="#A67C1E"/>
+        </linearGradient>
+      </defs>
+      ${buildShapeMarkup('rgba(11,13,18,0.78)', 'url(#v10GoldFoil)', 3.6, '#FFF2B2', '0.55')}
+      <text x="100" y="114" text-anchor="middle" font-family="Georgia, serif" font-size="${fontSize}" font-weight="700" letter-spacing="4" fill="url(#v10GoldFoil)">${safe}</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+
+  const frame = buildShapeMarkup(bg, accent, strokeWidth, accent, '0.4');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
     ${frame}
-    <text x="100" y="114" text-anchor="middle" font-family="Georgia, serif" font-size="${safe.length > 2 ? 48 : 58}" font-weight="700" letter-spacing="4" fill="${accent}">${safe}</text>
+    <text x="100" y="114" text-anchor="middle" font-family="Georgia, serif" font-size="${fontSize}" font-weight="700" letter-spacing="4" fill="${accent}">${safe}</text>
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -183,6 +352,7 @@ export async function generateBrandBookVectorPdf({
   minPrintMm,
   minDigitalPx,
   logoDataUrl,
+  applications,
   isProUnlocked,
 }) {
   const primary = swatches[0]?.hex || '#0B0D12';
@@ -312,15 +482,17 @@ export async function generateBrandBookVectorPdf({
   pdf.rect(0, 0, 595.28, 72, { fill: '#121622' });
   pdf.text('04 · ARCHITECTURAL & EXECUTIVE SIGNAGE APPLICATIONS', 46, 44, { size: 12, font: 'F2', color: accent });
 
-  const plaqueImg = await imageUrlToPdfJpeg('/glass_1.webp', 720, 480, 0.85);
-  const wallImg = await imageUrlToPdfJpeg('/wall_1.webp', 720, 480, 0.85);
+  const slot1 = applications?.[0] || { src: '/glass_1.webp', label: 'Executive Glass Plaque — Reception & Boardroom Specification' };
+  const slot2 = applications?.[1] || { src: '/wall_1.webp', label: 'Architectural Flagship Wall — Brushed Metallic Signage Finish' };
+  const plaqueImg = (await imageUrlToPdfJpeg(slot1.src, 720, 480, 0.85)) || (await imageUrlToPdfJpeg('/glass_1.webp', 720, 480, 0.85));
+  const wallImg = (await imageUrlToPdfJpeg(slot2.src, 720, 480, 0.85)) || (await imageUrlToPdfJpeg('/wall_1.webp', 720, 480, 0.85));
   if (plaqueImg) {
     pdf.addJpegImage(plaqueImg, 46, 98, 503, 280);
-    pdf.text('Executive Glass Plaque — Reception & Boardroom Specification', 46, 396, { size: 9.5, font: 'F2', color: '#E2E8F0' });
+    pdf.text(`SLOT #1 · ${slot1.label}`, 46, 396, { size: 9.5, font: 'F2', color: '#E2E8F0' });
   }
   if (wallImg) {
     pdf.addJpegImage(wallImg, 46, 424, 503, 280);
-    pdf.text('Architectural Flagship Wall — Brushed Metallic Signage Finish', 46, 722, { size: 9.5, font: 'F2', color: '#E2E8F0' });
+    pdf.text(`SLOT #2 · ${slot2.label}`, 46, 722, { size: 9.5, font: 'F2', color: '#E2E8F0' });
   }
   pdf.text('Generated 100% Client-Side by V10 Executive Brand Book Studio · info@aitoolsprosmart.com', 46, 796, { size: 8, font: 'F1', color: '#94A3B8' });
   pdf.text('PAGE 04 / 04', 549, 796, { size: 8.5, font: 'F2', color: accent, align: 'right' });

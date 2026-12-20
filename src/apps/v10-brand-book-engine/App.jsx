@@ -6,23 +6,23 @@ import BrandBookEngineStudio from './BrandBookEngineStudio';
 const PRODUCTS = {
   pro: {
     paketId: 'v10-brand-book-engine-pro',
-    productName: 'V10 · Custom AI Brand Book & Prompt Engine Architect — Studio Pro License',
-    shortTitle: 'Studio Pro License',
-    price: 590,
+    productName: 'V10 · Custom AI Brand Book & Prompt Engine Architect — Pro License (Single Brand)',
+    shortTitle: 'Pro License (Single Brand)',
+    price: 499,
     licenseTier: 'enterprise',
     zipLink: '',
     features: [
-      'Unlocks full 70-Prompt Standalone Locked Client .HTML Prompt Generator export (zero watermark)',
+      'Unlocks full 80-Prompt Standalone Locked Client .HTML Prompt Generator export (zero watermark)',
       'Multi-page Executive AI Brand Visual Bible Vector PDF with HEX/RGB/CMYK & material light translation',
       'Deterministic Brand DNA Optical & Lighting Lock across Midjourney v7, Mystic 2.5, Flux, SDXL & GPT Image',
-      'Full 70-prompt .TXT & structured .JSON Brand DNA Vault exports with strict IP-safe guardrails',
+      'Full 80-prompt .TXT & structured .JSON Brand DNA Vault exports with strict IP-safe guardrails',
     ],
   },
   whitelabel: {
     paketId: 'v10-brand-book-engine-whitelabel',
-    productName: 'V10 · Custom AI Brand Book & Prompt Engine Architect — Non-Exclusive Agency White-Label & Source License',
-    shortTitle: 'Non-Exclusive Agency White-Label & Source',
-    price: 1490,
+    productName: 'V10 · Custom AI Brand Book & Prompt Engine Architect — Agency White-Label & Source License',
+    shortTitle: 'Agency White-Label & Source',
+    price: 1690,
     licenseTier: 'whitelabel',
     zipLink: '',
     features: [
@@ -36,6 +36,8 @@ const PRODUCTS = {
 
 const PACKAGE_IDS = [
   ...Object.values(PRODUCTS).map((p) => p.paketId),
+  'v10-bespoke-brand-engine-499',
+  'v10-bespoke-brand-engine-1690',
   'v10-bespoke-brand-engine-590',
   'v10-bespoke-brand-engine-1490',
 ];
@@ -47,10 +49,10 @@ export default function BrandBookEngineApp() {
     <V10StudioShell
       appId="brand-book-engine"
       appName="V10 · Custom AI Brand Book & Prompt Engine Architect"
-      appSubtitle="70-Prompt Commercial Vault · HEX-to-Material DNA Lock · Client .HTML Engine & Brand Bible PDF"
+      appSubtitle="80-Prompt Commercial Vault · HEX-to-Material DNA Lock · Client .HTML Engine & Brand Bible PDF"
       appPath="/apps/brand-book-engine"
       metaTitle="V10 · Custom AI Brand Book & Prompt Engine Architect | AI Tools Pro Smart"
-      metaDescription="Lock a client's visual identity (HEX-to-material descriptors, Camera x Lens optical signature, lighting rig, surface materials & strict IP-safe guardrails) across 70 commercial English master prompts and export standalone locked Client .HTML Prompt Generators & Executive Brand Visual Bible PDFs."
+      metaDescription="Lock a client's visual identity (HEX-to-material descriptors, Camera x Lens optical signature, lighting rig, surface materials & strict IP-safe guardrails) across 80 commercial English master prompts and export standalone locked Client .HTML Prompt Generators & Executive Brand Visual Bible PDFs."
       ogImage="/og/og-brand-book-engine.jpg"
       accentClass="from-amber-300 to-yellow-500"
       products={PRODUCTS}

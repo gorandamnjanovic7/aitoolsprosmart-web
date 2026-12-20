@@ -12,7 +12,7 @@ const PRODUCTS = {
     licenseTier: 'standard',
     zipLink: '',
     features: [
-      'Real OOH Billboard, City Light Totem, Magazine, Packaging & 150MP Gallery presets',
+      '16 print presets: OOH Billboards, Magazines, Flyers, Brochures, Posters, Business Cards & 150MP Gallery',
       'Live effective-DPI, optimal viewing distance & Bleed/Trim/Safe-Zone guide overlay',
       'CMYK FOGRA39 soft-proof + TAC >300% Ink Coverage & Out-of-Gamut Neon heatmaps',
       'Crop-marked print master PNG + Signed Pre-Press Preflight Certificate Vector PDF',
@@ -45,7 +45,7 @@ export default function PrepressPreflightApp() {
       appSubtitle="Effective DPI · Viewing Distance · CMYK TAC >300% · Crop Marks & Preflight PDF"
       appPath="/apps/prepress-preflight"
       metaTitle="V10 · 300 DPI Large-Format & Pre-Press Preflight Studio | AI Tools Pro Smart"
-      metaDescription="Inspect large-format billboards, luxury magazines, packaging die-lines, and 150MP gallery prints in the browser with effective-DPI & viewing distance calculation, Trim/Bleed/Safe guides, CMYK TAC >300% & out-of-gamut heatmaps, crop-marked PNG, and signed Preflight PDF."
+      metaDescription="Inspect 16 print formats (Highway Billboards, City Lights, A4/US Letter/B4 Magazines, A5/DL/A6 Flyers & Tri-Fold Brochures, B2/A3/21x21 Posters, VIP Business Cards, Packaging & 150MP Gallery) with effective DPI, viewing distance, Trim/Bleed/Safe guides, CMYK TAC >300% heatmaps, crop-marked PNG, and signed Preflight PDF."
       ogImage="/og/og-prepress-preflight.jpg"
       accentClass="from-cyan-400 to-amber-400"
       products={PRODUCTS}

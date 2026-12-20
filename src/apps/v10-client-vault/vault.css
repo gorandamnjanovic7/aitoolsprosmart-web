@@ -19,6 +19,12 @@
 .v10-client-vault-app input:is([type=checkbox],[type=radio],[type=color],[type=file]) { cursor:pointer !important }
 .v10-client-vault-app :is(button,input,select,textarea):disabled { cursor:not-allowed !important; opacity:.55 }
 .v10-client-vault-app > .fixed.inset-0 { overflow-y:auto; align-items:safe center; overscroll-behavior:contain }
+.v10-client-vault-app.cv-in-shell {
+  min-height:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
 .v10-client-vault-app .cv-surface {
   background:radial-gradient(ellipse 66% 42% at 12% 0%,#14203280,transparent),#090d14;
   height:100vh;
@@ -27,9 +33,28 @@
   overscroll-behavior:contain;
   color-scheme:dark;
 }
+.v10-client-vault-app.cv-in-shell .cv-surface {
+  height:auto;
+  min-height:100%;
+  flex:1;
+  overflow:visible;
+  padding-bottom:32px;
+}
+.v10-client-vault-app .cv-open-sandbox-btn {
+  width:100%;
+  margin-top:10px;
+  border-color:#e3bd7b58;
+  background:linear-gradient(125deg,#221a0d,#131924);
+  color:#f5dda9;
+}
+.v10-client-vault-app .cv-open-sandbox-btn:hover {
+  border-color:#f3d28e;
+  background:linear-gradient(125deg,#302410,#1a2232);
+  color:#fff2d1;
+}
 .v10-client-vault-app .cv-surface:is([inert],:has(dialog[open]),:has(.cv-proof[data-expanded=true])) { overflow:hidden }
 .v10-client-vault-app .cv-surface[data-protected=true] { -webkit-touch-callout:none }
-.v10-client-vault-app :is(.cv-surface,dialog) :is(button,a) {
+.v10-client-vault-app :is(.cv-surface,dialog) :is(button,a):not([data-v10-asset-picker] *) {
   text-transform:none !important;
   font-weight:550 !important;
   letter-spacing:0 !important;
@@ -44,7 +69,7 @@
 .v10-client-vault-app .cv-surface h3 { font-size:17px; margin-bottom:7px }
 .v10-client-vault-app .cv-surface :is(p,small) { color:var(--muted); overflow-wrap:anywhere }
 .v10-client-vault-app .cv-surface small { font-size:12px }
-.v10-client-vault-app .cv-surface :is(input:not([type=checkbox]),textarea,select) {
+.v10-client-vault-app .cv-surface :is(input:not([type=checkbox]),textarea,select):not([data-v10-asset-picker] *) {
   border:1px solid #364254;
   border-radius:9px;
   background:#090e17;

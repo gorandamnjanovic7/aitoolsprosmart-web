@@ -1,9 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Crown, Filter, RefreshCw, Search, Sparkles, X } from 'lucide-react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, Check, Crown, Film, Filter, Play, RefreshCw, Search, Sparkles, Upload, X } from 'lucide-react';
 import catalogData from './v10AssetCatalog.json';
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|avi|mkv)(?:[?#].*)?$/i;
+const HTML5_VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v)(?:[?#].*)?$/i;
+const EMBED_VIDEO_HOST_RE = /(?:youtube\.com|youtu\.be|vimeo\.com|player\.vimeo\.com|dailymotion\.com|loom\.com)/i;
 const FIRESTORE_PROJECT = 'ai-tools-pro-smart';
 const LIVE_CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -46,12 +48,29 @@ export function canonicalV10AssetKey(url) {
   if (!url || typeof url !== 'string') return '';
   const s = url.trim();
   if (s.includes('res.cloudinary.com') && s.includes('/upload/')) {
-    return s
+    const clean = s.replace(/[?#].*$/, '');
+    const splitIdx = clean.indexOf('/upload/');
+    if (splitIdx !== -1) {
+      const head = clean.slice(0, splitIdx);
+      const tail = clean.slice(splitIdx + '/upload/'.length);
+      const segs = tail.split('/').filter(Boolean);
+      let i = 0;
+      while (
+        i < segs.length &&
+        (/^(?:[a-z]{1,3}_[^/]+)(?:,[a-z]{1,3}_[^/]+)*$/i.test(segs[i]) || /^v\d+$/i.test(segs[i]))
+      ) {
+        i += 1;
+      }
+      const publicPath = segs.slice(i).join('/').replace(/\.(?:webp|jpe?g|png|avif)$/i, '');
+      if (publicPath) {
+        return `${head}/upload/${publicPath}`.toLowerCase();
+      }
+    }
+    return clean
       .replace(/\/upload\/(?:f_[^/]+|q_[^/]+|w_[^/]+|c_[^/]+)(?:,[^/]+)*\//, '/upload/')
-      .replace(/\?.*$/, '')
       .toLowerCase();
   }
-  return s.replace(/\?.*$/, '').toLowerCase();
+  return s.replace(/[?#].*$/, '').toLowerCase();
 }
 
 function toCloudinaryWebp(url, width = 1200) {
@@ -73,6 +92,77 @@ export function normalizeV10AssetItem(item) {
   const thumb = normalizeV10AssetUrl(item.thumb) || src;
   return {
     ...item,
+    src,
+    thumb,
+  };
+}
+
+export function normalizeV10VideoUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed || EMBED_VIDEO_HOST_RE.test(trimmed)) return '';
+  if (trimmed.startsWith('blob:')) return trimmed;
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    if (!HTML5_VIDEO_EXT_RE.test(trimmed) && !trimmed.includes('/video/upload/')) return '';
+    try {
+      const parsed = new URL(trimmed.replace(/\s+/g, '%20'));
+      if (parsed.hostname.includes('res.cloudinary.com')) {
+        parsed.pathname = parsed.pathname.replace(/\/upload\/+/g, '/upload/');
+      }
+      return parsed.toString();
+    } catch {
+      return '';
+    }
+  }
+
+  const cleanRel = trimmed.replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!cleanRel || cleanRel.includes('..') || !HTML5_VIDEO_EXT_RE.test(cleanRel)) return '';
+  const encodedSegments = cleanRel.split('/').map((seg) => {
+    try {
+      return encodeURIComponent(decodeURIComponent(seg));
+    } catch {
+      return encodeURIComponent(seg);
+    }
+  });
+  return `/${encodedSegments.join('/')}`;
+}
+
+export function canonicalV10VideoKey(url) {
+  if (!url || typeof url !== 'string') return '';
+  const s = url.trim();
+  if (s.includes('res.cloudinary.com') && s.includes('/video/upload/')) {
+    return s
+      .replace(/\/video\/upload\/(?:[^/]+,)?(?:so_|f_|q_|w_|vc_|c_)[^/]*\//, '/video/upload/')
+      .replace(/[?#].*$/, '')
+      .toLowerCase();
+  }
+  return s.replace(/[?#].*$/, '').toLowerCase();
+}
+
+function toCloudinaryVideoPosterUrl(url, width = 480) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed.includes('res.cloudinary.com') || !trimmed.includes('/video/upload/')) return '';
+  const clean = trimmed
+    .replace(/\/video\/upload\/(?:[^/]+,)?(?:so_|f_|q_|w_|vc_|c_)[^/]*\//, '/video/upload/')
+    .replace(/\.(mp4|webm|mov|m4v)(?:[?#].*)?$/i, '.jpg');
+  return clean.replace('/video/upload/', `/video/upload/so_1,f_webp,q_auto:good,w_${width}/`);
+}
+
+export function normalizeV10VideoItem(item) {
+  if (!item || typeof item !== 'object') return null;
+  const src = normalizeV10VideoUrl(item.src || item.url);
+  if (!src) return null;
+  const rawThumb = item.thumb || item.posterUrl || toCloudinaryVideoPosterUrl(src, 480);
+  const thumb = rawThumb ? normalizeV10AssetUrl(rawThumb) : '';
+  const extMatch = src.replace(/[?#].*$/, '').match(/\.([a-z0-9]+)$/i);
+  const format = (item.format || (extMatch ? extMatch[1] : 'MP4')).toUpperCase();
+  return {
+    ...item,
+    mediaType: 'video',
+    category: 'videos',
+    format,
     src,
     thumb,
   };
@@ -168,6 +258,23 @@ export const ALL_V10_ASSETS = (() => {
 
 export const V10_TOTAL_IMAGES = ALL_V10_ASSETS.length;
 
+export const V10_VIDEO_ASSETS = (() => {
+  const raw = Array.isArray(catalogData?.videos) ? catalogData.videos : [];
+  const seen = new Set();
+  const out = [];
+  for (const entry of raw) {
+    const item = normalizeV10VideoItem(entry);
+    if (!item) continue;
+    const key = canonicalV10VideoKey(item.src);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+})();
+
+export const V10_TOTAL_VIDEOS = V10_VIDEO_ASSETS.length;
+
 const AD_CAMPAIGN_BLOCKED_CATEGORIES = new Set([
   'billboards',
   'walls',
@@ -193,7 +300,13 @@ export function isAdCampaignCleanScene(item) {
   if (!item || !item.src) return false;
   if (item.isCleanBlank) return false;
   if (AD_CAMPAIGN_BLOCKED_CATEGORIES.has(item.category)) return false;
-  const hay = `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''}`;
+  // Curated v10_projects clean base photography inherits the parent project title in `item.bundle`
+  // (e.g. "Parisian Café Mockup Suite", "Phygital Menu Tablet", "Zenith Energy Billboard"),
+  // while its blank mockup templates are already marked `isCleanBlank: true` + blocked category.
+  const hay =
+    item.collection === 'v10_projects'
+      ? `${item.label || ''} ${item.category || ''}`
+      : `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''}`;
   if (AD_CAMPAIGN_BLOCKED_TEXT_RE.test(hay)) return false;
   if (AD_CAMPAIGN_BLOCKED_PATH_RE.test(String(item.src || ''))) return false;
   return true;
@@ -229,13 +342,16 @@ export function isV10StockPreviewSrc(src) {
 }
 
 export function getCategoryAssets(keys, categoriesSource = V10_CATEGORIES) {
+  const dedupeKey = (item) =>
+    item?.mediaType === 'video' ? `v:${canonicalV10VideoKey(item?.src)}` : canonicalV10AssetKey(item?.src);
+
   if (!keys || keys === 'all') {
     if (categoriesSource === V10_CATEGORIES) return ALL_V10_ASSETS;
     const seen = new Set();
     const out = [];
     for (const list of Object.values(categoriesSource || {})) {
       for (const item of list || []) {
-        const k = canonicalV10AssetKey(item?.src);
+        const k = dedupeKey(item);
         if (!k || seen.has(k)) continue;
         seen.add(k);
         out.push(item);
@@ -248,7 +364,7 @@ export function getCategoryAssets(keys, categoriesSource = V10_CATEGORIES) {
   const out = [];
   for (const k of list) {
     for (const item of categoriesSource?.[k] || []) {
-      const ck = canonicalV10AssetKey(item?.src);
+      const ck = dedupeKey(item);
       if (!ck || seen.has(ck)) continue;
       seen.add(ck);
       out.push(item);
@@ -299,24 +415,40 @@ function classifyLiveDoc(colName, f) {
   }
 
   if (colName === 'v8_standard_mockups') {
-    if (hay.includes('PLAQUE') || hay.includes('GLASS DISPLAY')) return 'glassPlaques';
-    if (hay.includes('URBAN BILLBOARD') || hay.includes('MEGA-SCALE')) return 'urbanDisplays';
-    if (hay.includes('BILLBOARD')) return 'billboards';
-    if (hay.includes('HOSPITALITY') || hay.includes('LOUNGE')) return 'hospitalityWalls';
-    if (hay.includes('WALL MOCKUP') || hay.includes('ARCHITECTURAL WALL')) return 'walls';
     if (
+      hay.includes('PREMIUM DEVICE MOCKUPS') ||
+      hay.includes('STANDARD DEVICE MOCKUPS') ||
       hay.includes('DEVICE') ||
       hay.includes('SAAS') ||
-      hay.includes('TECH') ||
+      hay.includes('LAPTOP') ||
+      hay.includes('MACBOOK') ||
+      hay.includes('IPHONE') ||
+      hay.includes('IPAD') ||
+      hay.includes('TABLET') ||
+      hay.includes('SMARTPHONE') ||
       hay.includes('HOME TECH') ||
       hay.includes('FINTECH')
     ) {
       return 'saasMockups';
     }
+    if (
+      fmt.includes('UI/UX') ||
+      fmt.includes('IMAGES') ||
+      hay.includes('COLLECTION OF IMAGES') ||
+      hay.includes('COMMERCIAL PHOTOGRAPHY') ||
+      hay.includes('CINEMATIC STOCK')
+    ) {
+      return 'creativeAndSurreal';
+    }
+    if (hay.includes('PLAQUE') || hay.includes('GLASS DISPLAY')) return 'glassPlaques';
+    if (hay.includes('URBAN BILLBOARD') || hay.includes('MEGA-SCALE')) return 'urbanDisplays';
+    if (hay.includes('BILLBOARD')) return 'billboards';
+    if (hay.includes('HOSPITALITY') || hay.includes('LOUNGE')) return 'hospitalityWalls';
+    if (hay.includes('WALL MOCKUP') || hay.includes('ARCHITECTURAL WALL') || hay.includes('PREMIUM CORPORATE')) return 'walls';
     if (hay.includes('NATURE') || hay.includes('ALPINE') || hay.includes('SCENIC')) return 'nature';
     if (hay.includes('SURREAL') || hay.includes('MYTHIC') || hay.includes('FANTASY')) return 'creativeAndSurreal';
     if (hay.includes('ARCHITECTURE')) return 'architecture';
-    return 'walls';
+    return 'creativeAndSurreal';
   }
 
   if (colName === 'v8_stock2_paketi') {
@@ -327,7 +459,8 @@ function classifyLiveDoc(colName, f) {
 
   if (hay.includes('WATCH') || hay.includes('HOROLOG') || hay.includes('TOURBILLON')) return 'watches';
   if (hay.includes('AUTO') || hay.includes('CARBON') || hay.includes('DRIFT') || hay.includes('SUPERCAR')) return 'automotive';
-  if (hay.includes('HOME TECH') || hay.includes('LUXURY TECH') || hay.includes('SMART-HOME') || hay.includes('SAAS') || hay.includes('DEVICE')) return 'saasMockups';
+  if (hay.includes('SAAS') || hay.includes('DEVICE MOCKUP')) return 'saasMockups';
+  if (hay.includes('HOME TECH') || hay.includes('LUXURY TECH') || hay.includes('SMART-HOME')) return 'creativeAndSurreal';
   if (hay.includes('YACHT') || hay.includes('JET') || hay.includes('AVIATION') || hay.includes('MARITIME')) return 'yachtsAndJets';
   if (hay.includes('GASTRONOMY') || hay.includes('CULINARY') || hay.includes('MICHELIN') || hay.includes('FOOD') || hay.includes('BEVERAGE') || hay.includes('COCKTAIL')) return 'culinary';
   if (hay.includes('HOSPITALITY') || hay.includes('BOUTIQUE HOTEL')) return 'architecture';
@@ -370,7 +503,12 @@ function extractAllLivePackageUrls(f) {
     ...extractFirestoreArrayStrings(f.items),
     ...extractFirestoreArrayStrings(f.gallery),
     ...extractFirestoreArrayStrings(f.thumbnails),
+    ...extractFirestoreArrayStrings(f.thumbs),
     ...extractFirestoreArrayStrings(f.previewImages),
+    ...extractFirestoreArrayStrings(f.slike),
+    ...extractFirestoreArrayStrings(f.samples),
+    ...extractFirestoreArrayStrings(f.photos),
+    ...extractFirestoreArrayStrings(f.extraImages),
     ...extractFirestoreArrayStrings(f.media),
   ].filter(Boolean);
 }
@@ -478,10 +616,11 @@ export async function fetchLiveV10Assets({ force = false } = {}) {
 
           let idx = 0;
           for (const raw of rawUrls) {
-            const cKey = canonicalV10AssetKey(raw);
+            const normRaw = normalizeV10AssetUrl(raw);
+            const cKey = canonicalV10AssetKey(normRaw);
             if (!cKey || existingKeys.has(cKey)) continue;
-            const src = toCloudinaryWebp(raw, 1200);
-            const thumb = toCloudinaryWebp(raw, 480);
+            const src = toCloudinaryWebp(normRaw, 1200);
+            const thumb = toCloudinaryWebp(normRaw, 480);
             const isMockupSurface = col.kind === 'mockups' && AD_CAMPAIGN_BLOCKED_CATEGORIES.has(catKey);
             const item = normalizeV10AssetItem({
               id: `live-${col.kind}-${docId.slice(0, 12)}-${++idx}`,
@@ -522,9 +661,136 @@ export async function fetchLiveV10Assets({ force = false } = {}) {
   return liveHydrationPromise;
 }
 
+const LIVE_VIDEO_COLLECTIONS = [
+  { name: 'v10_motion_studio_items', bundle: 'V10 /video-ads 4K Commercial Vault', stockRoute: '/video-ads' },
+  { name: 'v8_products', bundle: 'V10 Flagship Product Motion', stockRoute: '/products' },
+  { name: 'v10_projects', bundle: 'V10 UI/UX Project Motion', stockRoute: '/ui-ux' },
+  { name: 'v8_video_baza', bundle: 'V10 Video Baza Archive', stockRoute: '/video-ads' },
+  { name: 'v8_showroom_baza', bundle: 'V10 Showroom Motion Archive', stockRoute: '/showroom' },
+  { name: 'v8_stock_paketi', bundle: 'Stock Vault I Motion', stockRoute: '/stock' },
+  { name: 'v8_stock2_paketi', bundle: 'Stock Vault II Motion', stockRoute: '/stock-2' },
+];
+
+function collectDirectVideoUrlsFromFsObj(obj, out = []) {
+  if (!obj) return out;
+  if (typeof obj === 'string') {
+    const norm = normalizeV10VideoUrl(obj);
+    if (norm) out.push(norm);
+    return out;
+  }
+  if (Array.isArray(obj)) {
+    for (const v of obj) collectDirectVideoUrlsFromFsObj(v, out);
+  } else if (typeof obj === 'object') {
+    for (const v of Object.values(obj)) collectDirectVideoUrlsFromFsObj(v, out);
+  }
+  return out;
+}
+
+let cachedLiveVideos = null;
+let cachedLiveVideosFetchedAt = 0;
+let liveVideosPromise = null;
+
+export async function fetchLiveV10Videos({ force = false } = {}) {
+  const now = Date.now();
+  if (!force && cachedLiveVideos && now - cachedLiveVideosFetchedAt < LIVE_CACHE_TTL_MS) {
+    return cachedLiveVideos;
+  }
+  if (!force && liveVideosPromise) return liveVideosPromise;
+
+  liveVideosPromise = (async () => {
+    const existingKeys = new Set(V10_VIDEO_ASSETS.map((v) => canonicalV10VideoKey(v.src)).filter(Boolean));
+    const added = [];
+
+    try {
+      const fetches = await Promise.allSettled(
+        LIVE_VIDEO_COLLECTIONS.map(async (col) => {
+          const allDocs = [];
+          let pageToken = '';
+          let pages = 0;
+          do {
+            const url = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT}/databases/(default)/documents/${col.name}?pageSize=300${
+              pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''
+            }`;
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
+            try {
+              const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+              if (!res.ok) break;
+              const json = await res.json();
+              for (const doc of json.documents || []) allDocs.push({ doc, col });
+              pageToken = json.nextPageToken || '';
+              pages += 1;
+            } finally {
+              if (timer) clearTimeout(timer);
+            }
+          } while (pageToken && pages < 5);
+          return allDocs;
+        })
+      );
+
+      for (const result of fetches) {
+        if (result.status !== 'fulfilled') continue;
+        for (const { doc, col } of result.value) {
+          const f = doc.fields || {};
+          if (f.published?.booleanValue === false) continue;
+          const docId = doc.name?.split('/').pop() || 'vid';
+          const rawTitle = (
+            f.title?.stringValue ||
+            f.nazivEn?.stringValue ||
+            f.name?.stringValue ||
+            col.bundle
+          )
+            .replace(/^150MP\s+/i, '')
+            .trim();
+          const aspectHint = `${f.aspect?.stringValue || ''} ${f.format?.stringValue || ''} ${rawTitle}`;
+          const aspect = /(?:9[:x_]16|916|vertical|vertikal|reels?|tiktok)/i.test(aspectHint) ? '9:16' : '16:9';
+          const urls = collectDirectVideoUrlsFromFsObj(f);
+
+          let idx = 0;
+          for (const rawUrl of urls) {
+            const cKey = canonicalV10VideoKey(rawUrl);
+            if (!cKey || existingKeys.has(cKey)) continue;
+            const item = normalizeV10VideoItem({
+              id: `live-vid-${col.name.slice(0, 6)}-${docId.slice(0, 12)}-${++idx}`,
+              label: urls.length > 1 ? `${rawTitle} #${String(idx).padStart(2, '0')}` : rawTitle,
+              bundle: col.bundle,
+              bundleCategory: `Live Cloud 4K · ${aspect}`,
+              aspect,
+              src: rawUrl,
+              source: 'firestore',
+              collection: col.name,
+              stockRoute: col.stockRoute,
+              isStockVault: true,
+              isLiveHydrated: true,
+            });
+            if (!item) continue;
+            existingKeys.add(cKey);
+            added.push(item);
+          }
+        }
+      }
+    } catch {
+      // Offline / network blocked: rely on static verified video catalog
+    }
+
+    const payload = { videos: added, addedCount: added.length, syncedAt: new Date().toISOString() };
+    cachedLiveVideos = payload;
+    cachedLiveVideosFetchedAt = Date.now();
+    liveVideosPromise = null;
+    return payload;
+  })();
+
+  return liveVideosPromise;
+}
+
 function getSourceBucket(item) {
   if (!item) return { key: 'local', label: 'Local Archive' };
   const col = item.collection || '';
+  if (col === 'download_video') return { key: 'col:download_video', label: 'Downloads / Video Vault' };
+  if (col === 'local_videos') return { key: 'col:local_videos', label: 'Local Studio Videos' };
+  if (col === 'v10_motion_studio_items') return { key: 'col:v10_motion_studio_items', label: 'Video Ads Vault (/video-ads)' };
+  if (col === 'v8_video_baza') return { key: 'col:v8_video_baza', label: 'Video Baza Archive' };
+  if (col === 'v8_showroom_baza') return { key: 'col:v8_showroom_baza', label: 'Showroom Archive (/showroom)' };
   if (col === 'v8_stock_paketi' || item.stockRoute === '/stock') return { key: 'col:v8_stock_paketi', label: 'Stock Vault I (/stock)' };
   if (col === 'v8_stock2_paketi' || item.stockRoute === '/stock-2') return { key: 'col:v8_stock2_paketi', label: 'Stock Vault II (/stock-2)' };
   if (col === 'v8_standard_mockups' || item.stockRoute === '/standard-mockup') return { key: 'col:v8_standard_mockups', label: 'Standard Mockups (/standard-mockup)' };
@@ -533,6 +799,219 @@ function getSourceBucket(item) {
   if (col === 'v8_products') return { key: 'col:v8_products', label: 'Flagship Products (v8_products)' };
   if (item.source === 'local') return { key: 'src:local', label: 'Local Verified Archive' };
   return { key: 'src:firestore', label: 'Firestore Cloud Vault' };
+}
+
+const FALLBACK_IMAGE_EXTENSIONS = ['.webp', '.jpg', '.jpeg', '.png'];
+
+export function buildV10ImageFallbackCandidates(item) {
+  const candidates = [];
+  const pushUnique = (u) => {
+    if (!u || typeof u !== 'string') return;
+    if (!candidates.includes(u)) candidates.push(u);
+  };
+
+  const primaryThumb = item?.thumb || item?.src || '';
+  const primarySrc = item?.src || item?.thumb || '';
+  pushUnique(primaryThumb);
+  pushUnique(primarySrc);
+
+  // Try fallback extensions (.webp -> .jpg -> .jpeg -> .png) before hiding a card
+  const baseForExt = primarySrc || primaryThumb;
+  if (baseForExt && !baseForExt.startsWith('data:') && !baseForExt.startsWith('blob:')) {
+    const [cleanPath, suffix = ''] = baseForExt.split(/(?=[?#])/);
+    const extMatch = cleanPath.match(/\.(webp|jpg|jpeg|png)$/i);
+    if (extMatch) {
+      const stem = cleanPath.slice(0, -extMatch[0].length);
+      for (const ext of FALLBACK_IMAGE_EXTENSIONS) {
+        pushUnique(`${stem}${ext}${suffix}`);
+      }
+    }
+  }
+
+  return candidates;
+}
+
+function decodeSearchPath(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+const V10ImageThumb = React.memo(function V10ImageThumb({
+  item,
+  compact,
+  onFailed,
+  onResolvedSrc,
+}) {
+  const candidates = useMemo(() => buildV10ImageFallbackCandidates(item), [item]);
+  const [attemptIdx, setAttemptIdx] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef(null);
+  const failedNotifiedRef = useRef(false);
+
+  const currentSrc = candidates[attemptIdx] || '';
+
+  const advanceOrFail = useCallback(() => {
+    setLoaded(false);
+    setAttemptIdx((prev) => {
+      if (prev + 1 < candidates.length) {
+        return prev + 1;
+      }
+      if (!failedNotifiedRef.current) {
+        failedNotifiedRef.current = true;
+        queueMicrotask(() => onFailed?.(item));
+      }
+      return prev;
+    });
+  }, [candidates.length, item, onFailed]);
+
+  // Catch cached/pre-hydration loads or silent 0-width failures so no empty dark-gray box lingers
+  useEffect(() => {
+    const el = imgRef.current;
+    if (!el || !currentSrc) return undefined;
+    if (!el.complete || !el.currentSrc) return undefined;
+    const rafId = window.requestAnimationFrame(() => {
+      if (el.naturalWidth > 0) {
+        setLoaded(true);
+        if (attemptIdx > 0) onResolvedSrc?.(item.id, currentSrc);
+      } else {
+        advanceOrFail();
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [currentSrc, attemptIdx, item.id, onResolvedSrc, advanceOrFail]);
+
+  if (!currentSrc) return null;
+
+  return (
+    <div
+      className={`relative ${
+        compact ? 'aspect-[16/10]' : 'aspect-[4/3]'
+      } w-full overflow-hidden bg-[#070a11]`}
+    >
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-800/40 to-zinc-900 animate-pulse"
+        />
+      )}
+      <img
+        ref={imgRef}
+        src={currentSrc}
+        alt={item.label}
+        loading="lazy"
+        decoding="async"
+        crossOrigin={/^https?:\/\//i.test(currentSrc) ? 'anonymous' : undefined}
+        onLoad={(e) => {
+          if (e.currentTarget.naturalWidth === 0) {
+            advanceOrFail();
+            return;
+          }
+          setLoaded(true);
+          if (attemptIdx > 0) onResolvedSrc?.(item.id, currentSrc);
+        }}
+        onError={advanceOrFail}
+        className={`w-full h-full object-cover group-hover:scale-105 transition-all duration-300 ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </div>
+  );
+});
+
+function V10VideoPreviewThumb({ item, compact, onError }) {
+  const videoRef = useRef(null);
+  const [hovered, setHovered] = useState(false);
+  const [posterFailed, setPosterFailed] = useState(false);
+  const hasPoster = Boolean(item.thumb) && !posterFailed;
+
+  const handleMouseEnter = () => {
+    setHovered(true);
+    const v = videoRef.current;
+    if (v) {
+      v.play().catch(() => {});
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setHovered(false);
+    const v = videoRef.current;
+    if (v) {
+      v.pause();
+      try {
+        v.currentTime = 0.2;
+      } catch {
+        // Ignore seek errors on unready streams
+      }
+    }
+  };
+
+  return (
+    <div
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className={`relative ${compact ? 'aspect-[16/10]' : 'aspect-[4/3]'} w-full overflow-hidden bg-[#060912]`}
+    >
+      {hasPoster && !hovered ? (
+        <img
+          src={item.thumb}
+          alt={item.label}
+          loading="lazy"
+          decoding="async"
+          crossOrigin={/^https?:\/\//i.test(item.thumb) ? 'anonymous' : undefined}
+          onError={() => setPosterFailed(true)}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+      ) : (
+        <video
+          ref={videoRef}
+          src={item.src}
+          poster={hasPoster ? item.thumb : undefined}
+          muted
+          playsInline
+          loop
+          autoPlay={hovered}
+          preload={hovered ? 'auto' : 'metadata'}
+          crossOrigin={/^https?:\/\//i.test(item.src) ? 'anonymous' : undefined}
+          onLoadedMetadata={(e) => {
+            if (!hovered) {
+              try {
+                const dur = e.currentTarget.duration || 0;
+                e.currentTarget.currentTime = Math.min(0.4, dur > 0 ? dur * 0.15 : 0.2);
+              } catch {
+                // Ignore seek error
+              }
+            }
+          }}
+          onError={onError}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+      )}
+
+      {/* Top-Left VIDEO badge */}
+      <span className="pointer-events-none absolute top-1 left-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-sky-500/90 text-black text-[7.5px] font-black uppercase tracking-wider shadow">
+        <Film className="w-2.5 h-2.5 shrink-0" />
+        VIDEO
+      </span>
+
+      {/* Top-Right format / aspect pill */}
+      <span className="pointer-events-none absolute top-1 right-1 px-1 py-0.5 rounded bg-black/75 border border-white/15 text-[7.5px] font-mono font-bold text-zinc-200">
+        {item.format || 'MP4'}{item.aspect ? ` · ${item.aspect}` : ''}
+      </span>
+
+      {/* Center Play Indicator when not hovering */}
+      {!hovered && (
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span className="w-6 h-6 rounded-full bg-black/65 border border-sky-400/60 text-sky-300 flex items-center justify-center shadow-lg">
+            <Play className="w-3 h-3 fill-current ml-0.5" />
+          </span>
+        </span>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -574,8 +1053,19 @@ export function V10AssetPicker({
   title = 'V10 /stock & Vault Image Archive',
   groups,
   selectedSrc = '',
+  addedSrcs = null,
   onSelect,
   itemFilter = null,
+  includeVideos = false,
+  userUploads = null,
+  alwaysShowUploadsTab = false,
+  onUploadFiles = null,
+  uploadButtonLabel = '+ Upload',
+  uploadMultiple = true,
+  uploadAccept = 'image/png,image/jpeg,image/webp,image/*',
+  onRemoveUserUpload = null,
+  renderUploadActions = null,
+  searchPlaceholder = 'Search scenes, filenames, bundles, vaults (e.g. Watch, Jet, Culinary, Obsidian)...',
   pageSize = 24,
   columns = 4,
   compact = false,
@@ -585,6 +1075,7 @@ export function V10AssetPicker({
   const effectivePageSize = Math.max(24, Number(pageSize) || 24);
 
   const [liveData, setLiveData] = useState(() => cachedLiveHydration);
+  const [liveVideosData, setLiveVideosData] = useState(() => cachedLiveVideos);
   const [syncingLive, setSyncingLive] = useState(false);
 
   useEffect(() => {
@@ -592,52 +1083,111 @@ export function V10AssetPicker({
     fetchLiveV10Assets().then((res) => {
       if (active && res) setLiveData(res);
     });
+    if (includeVideos) {
+      fetchLiveV10Videos().then((res) => {
+        if (active && res) setLiveVideosData(res);
+      });
+    }
     return () => {
       active = false;
     };
-  }, []);
+  }, [includeVideos]);
 
   const handleManualRefresh = useCallback(async () => {
     setSyncingLive(true);
     try {
-      const res = await fetchLiveV10Assets({ force: true });
-      if (res) setLiveData(res);
+      const [imgRes, vidRes] = await Promise.all([
+        fetchLiveV10Assets({ force: true }),
+        includeVideos ? fetchLiveV10Videos({ force: true }) : Promise.resolve(null),
+      ]);
+      if (imgRes) setLiveData(imgRes);
+      if (vidRes) setLiveVideosData(vidRes);
     } finally {
       setSyncingLive(false);
     }
-  }, []);
+  }, [includeVideos]);
 
-  // Merge static verified catalog with any newly hydrated live Firestore assets
+  // Merge static verified catalog with any newly hydrated live Firestore assets,
+  // strictly deduplicating by canonical URL across all categories (specific collections first,
+  // catch-all creativeAndSurreal last) so tab counts and ALL always match with zero overlap.
   const mergedCategories = useMemo(() => {
     const out = {};
-    const allKeys = new Set([
-      ...Object.keys(V10_CATEGORIES),
-      ...Object.keys(liveData?.byCategory || {}),
-    ]);
+    const seenGlobal = new Set();
+    const rawKeys = [
+      ...V10_CATEGORY_META.map((m) => m.key),
+      ...Object.keys(V10_CATEGORIES).filter((k) => !V10_CATEGORY_META.some((m) => m.key === k)),
+      ...Object.keys(liveData?.byCategory || {}).filter((k) => !V10_CATEGORIES[k]),
+    ];
+    const allKeys = [
+      ...rawKeys.filter((k) => k !== 'creativeAndSurreal'),
+      ...(rawKeys.includes('creativeAndSurreal') ? ['creativeAndSurreal'] : []),
+    ];
     for (const key of allKeys) {
       const base = V10_CATEGORIES[key] || [];
       const extra = liveData?.byCategory?.[key] || [];
-      out[key] = extra.length ? [...extra, ...base] : base;
+      const deduped = [];
+      for (const item of [...base, ...extra]) {
+        if (!item?.src) continue;
+        const ck = canonicalV10AssetKey(item.src);
+        if (!ck || seenGlobal.has(ck)) continue;
+        seenGlobal.add(ck);
+        deduped.push(item);
+      }
+      out[key] = deduped;
+    }
+    if (includeVideos) {
+      const extraVids = liveVideosData?.videos || [];
+      const seenVid = new Set();
+      const mergedVids = [];
+      for (const v of [...extraVids, ...V10_VIDEO_ASSETS]) {
+        const k = canonicalV10VideoKey(v?.src);
+        if (!k || seenVid.has(k)) continue;
+        seenVid.add(k);
+        mergedVids.push(v);
+      }
+      out.videos = mergedVids;
     }
     return out;
-  }, [liveData]);
+  }, [liveData, liveVideosData, includeVideos]);
 
   const dynamicCategoryMeta = useMemo(
     () => buildDynamicCategoryMeta(mergedCategories),
     [mergedCategories]
   );
 
+  const normalizedUserUploads = useMemo(() => {
+    if (!Array.isArray(userUploads)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const u of userUploads) {
+      if (!u || !u.src) continue;
+      const key = u.fingerprint || u.src;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(u);
+    }
+    return out;
+  }, [userUploads]);
+
+  const showUploadsControls =
+    normalizedUserUploads.length > 0 || Boolean(alwaysShowUploadsTab) || typeof onUploadFiles === 'function';
+
   const resolvedGroups = useMemo(() => {
+    const uploadTab = showUploadsControls
+      ? [{ id: 'userUploads', label: 'MY UPLOADS', keys: null, isUserUploadsTab: true }]
+      : [];
     if (Array.isArray(groups) && groups.length > 0) {
       const hasAll = groups.some((g) => g.id === 'all');
-      if (hasAll) return groups;
+      if (hasAll) return [...uploadTab, ...groups];
       const groupKeys = [...new Set(groups.flatMap((g) => g.keys || []))];
       return [
+        ...uploadTab,
         { id: 'all', label: 'ALL', keys: groupKeys.length ? groupKeys : null },
         ...groups,
       ];
     }
     return [
+      ...uploadTab,
       { id: 'all', label: 'ALL', keys: null },
       ...dynamicCategoryMeta.map((m) => ({
         id: m.key,
@@ -645,65 +1195,158 @@ export function V10AssetPicker({
         keys: [m.key],
       })),
     ];
-  }, [groups, dynamicCategoryMeta]);
+  }, [groups, dynamicCategoryMeta, showUploadsControls]);
 
   const [activeGroupId, setActiveGroupId] = useState('all');
+  const pickerUploadInputRef = useRef(null);
+  const prevUploadsLenRef = useRef(normalizedUserUploads.length);
+  useEffect(() => {
+    if (normalizedUserUploads.length > prevUploadsLenRef.current) {
+      setActiveGroupId('userUploads');
+    } else if (
+      normalizedUserUploads.length === 0 &&
+      activeGroupId === 'userUploads' &&
+      !alwaysShowUploadsTab &&
+      typeof onUploadFiles !== 'function'
+    ) {
+      setActiveGroupId('all');
+    }
+    prevUploadsLenRef.current = normalizedUserUploads.length;
+  }, [normalizedUserUploads.length, activeGroupId, alwaysShowUploadsTab, onUploadFiles]);
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [sourceFilter, setSourceFilter] = useState('all');
   const [visibleCount, setVisibleCount] = useState(effectivePageSize);
   const [failedIds, setFailedIds] = useState(() => new Set());
-  const [fallbackIds, setFallbackIds] = useState(() => new Set());
+  const [failedKeys, setFailedKeys] = useState(() => new Set());
+  const resolvedSrcByIdRef = useRef(new Map());
 
-  const handleThumbError = useCallback(
-    (item) => {
-      if (item.thumb && item.src && item.thumb !== item.src && !fallbackIds.has(item.id)) {
-        setFallbackIds((prev) => {
-          const next = new Set(prev);
-          next.add(item.id);
-          return next;
-        });
-        return;
-      }
+  const handleAssetFailed = useCallback((item) => {
+    if (!item?.id && !item?.src) return;
+    if (item?.id) {
       setFailedIds((prev) => {
         if (prev.has(item.id)) return prev;
         const next = new Set(prev);
         next.add(item.id);
         return next;
       });
+    }
+    const ck = canonicalV10AssetKey(item?.src);
+    if (ck) {
+      setFailedKeys((prev) => {
+        if (prev.has(ck)) return prev;
+        const next = new Set(prev);
+        next.add(ck);
+        return next;
+      });
+    }
+  }, []);
+
+  const isAssetAvailable = useCallback(
+    (item) => {
+      if (!item || !item.src) return false;
+      if (item.id && failedIds.has(item.id)) return false;
+      const ck = canonicalV10AssetKey(item.src);
+      if (ck && failedKeys.has(ck)) return false;
+      if (itemFilter && !itemFilter(item)) return false;
+      return true;
     },
-    [fallbackIds]
+    [failedIds, failedKeys, itemFilter]
   );
 
-  const groupCounts = useMemo(() => {
+  const handleResolvedSrc = useCallback((id, resolvedUrl) => {
+    if (id && resolvedUrl) {
+      resolvedSrcByIdRef.current.set(id, resolvedUrl);
+    }
+  }, []);
+
+  const addedKeySet = useMemo(() => {
+    if (!addedSrcs) return null;
+    const set = new Set();
+    const list = addedSrcs instanceof Set ? Array.from(addedSrcs) : Array.isArray(addedSrcs) ? addedSrcs : [];
+    for (const raw of list) {
+      if (!raw || typeof raw !== 'string') continue;
+      set.add(raw);
+      const ck = canonicalV10AssetKey(raw);
+      if (ck) set.add(ck);
+    }
+    return set;
+  }, [addedSrcs]);
+
+  // Build strictly disjoint per-tab pools so no asset is ever counted twice across
+  // category tabs and the sum of all category tabs always equals ALL (N) exactly.
+  const { groupPools, groupCounts, visibleLiveCount } = useMemo(() => {
+    const pools = {};
     const map = {};
-    for (const g of resolvedGroups) {
+    const claimedInCategoryTabs = new Set();
+    const allUnion = [];
+    const dedupeKey = (item) =>
+      item?.mediaType === 'video' ? `v:${canonicalV10VideoKey(item?.src)}` : canonicalV10AssetKey(item?.src);
+
+    const categoryGroups = resolvedGroups.filter((g) => g.id !== 'all' && !g.isUserUploadsTab);
+    // Process specific category tabs before catch-all creativeAndSurreal tabs
+    const orderedCategoryGroups = [
+      ...categoryGroups.filter((g) => g.id !== 'creativeAndSurreal'),
+      ...categoryGroups.filter((g) => g.id === 'creativeAndSurreal'),
+    ];
+
+    for (const g of orderedCategoryGroups) {
       const items = g.keys
         ? getCategoryAssets(g.keys, mergedCategories)
         : getCategoryAssets('all', mergedCategories);
-      map[g.id] = items.filter(
-        (item) => item && !failedIds.has(item.id) && (!itemFilter || itemFilter(item))
-      ).length;
+      const disjointValid = [];
+      for (const item of items) {
+        if (!isAssetAvailable(item)) continue;
+        const dk = dedupeKey(item);
+        if (!dk || claimedInCategoryTabs.has(dk)) continue;
+        claimedInCategoryTabs.add(dk);
+        disjointValid.push(item);
+      }
+      pools[g.id] = disjointValid;
+      map[g.id] = disjointValid.length;
     }
-    return map;
-  }, [resolvedGroups, mergedCategories, failedIds, itemFilter]);
+
+    // Preserve UI tab order inside ALL union
+    for (const g of categoryGroups) {
+      for (const item of pools[g.id] || []) {
+        allUnion.push(item);
+      }
+    }
+
+    let liveCount = 0;
+    for (const g of resolvedGroups) {
+      if (g.isUserUploadsTab) {
+        pools[g.id] = normalizedUserUploads;
+        map[g.id] = normalizedUserUploads.length;
+        continue;
+      }
+      if (g.id === 'all') {
+        const allItems =
+          categoryGroups.length > 0
+            ? allUnion
+            : (g.keys ? getCategoryAssets(g.keys, mergedCategories) : getCategoryAssets('all', mergedCategories)).filter(
+                isAssetAvailable
+              );
+        pools.all = allItems;
+        map.all = allItems.length;
+        liveCount = allItems.reduce((acc, it) => acc + (it.isLiveHydrated ? 1 : 0), 0);
+      }
+    }
+
+    return { groupPools: pools, groupCounts: map, visibleLiveCount: liveCount };
+  }, [resolvedGroups, mergedCategories, isAssetAvailable, normalizedUserUploads]);
 
   const visibleGroups = useMemo(
-    () => resolvedGroups.filter((g) => g.id === 'all' || (groupCounts[g.id] ?? 0) > 0),
+    () => resolvedGroups.filter((g) => g.id === 'all' || g.isUserUploadsTab || (groupCounts[g.id] ?? 0) > 0),
     [resolvedGroups, groupCounts]
   );
 
-  const activeGroup = visibleGroups.find((g) => g.id === activeGroupId) || visibleGroups[0];
+  const activeGroup = visibleGroups.find((g) => g.id === activeGroupId) || visibleGroups.find((g) => g.id === 'all') || visibleGroups[0];
 
   const pool = useMemo(() => {
-    const raw =
-      !activeGroup || activeGroup.id === 'all'
-        ? activeGroup?.keys
-          ? getCategoryAssets(activeGroup.keys, mergedCategories)
-          : getCategoryAssets('all', mergedCategories)
-        : getCategoryAssets(activeGroup.keys, mergedCategories);
-    return raw.filter((item) => item && !failedIds.has(item.id) && (!itemFilter || itemFilter(item)));
-  }, [activeGroup, mergedCategories, failedIds, itemFilter]);
+    if (!activeGroup) return [];
+    return groupPools[activeGroup.id] || [];
+  }, [activeGroup, groupPools]);
 
   // Build Source + Bundle filter options dynamically for the active category pool
   const filterOptions = useMemo(() => {
@@ -742,13 +1385,14 @@ export function V10AssetPicker({
         }
       }
       if (!q) return true;
-      const hay = `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''} ${item.collection || ''}`.toLowerCase();
+      const hay = `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''} ${item.collection || ''} ${decodeSearchPath(item.src)}`.toLowerCase();
       return hay.includes(q);
     });
   }, [pool, deferredQuery, sourceFilter]);
 
   const shown = filtered.slice(0, visibleCount);
   const remaining = Math.max(0, filtered.length - shown.length);
+  const nextBatchStep = Math.min(48, remaining);
 
   const gridColsClass =
     columns === 2
@@ -760,25 +1404,38 @@ export function V10AssetPicker({
       : 'grid-cols-2 sm:grid-cols-3';
 
   const totalCatalogCount = groupCounts.all ?? V10_TOTAL_IMAGES;
+  const activeCollectionCount = visibleGroups.filter((g) => g.id !== 'all' && !g.isUserUploadsTab).length;
+  const resolvedTitle =
+    typeof title === 'function'
+      ? title({
+          collectionCount: activeCollectionCount,
+          totalCount: totalCatalogCount,
+          filteredCount: filtered.length,
+          liveCount: visibleLiveCount,
+        })
+      : title;
   const hasActiveFilters = Boolean(query.trim() || sourceFilter !== 'all');
 
   return (
     <div className={`space-y-2.5 min-w-0 ${className}`} data-v10-asset-picker="true">
       {/* Header Row */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5 min-w-0 flex-wrap">
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">{title}</span>
+          <span className="whitespace-normal break-words leading-tight">{resolvedTitle}</span>
           <span
             data-v10-asset-count="true"
-            className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-zinc-200 border border-white/10 shrink-0"
+            className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-zinc-200 border border-white/10 shrink-0 whitespace-nowrap"
           >
             {filtered.length.toLocaleString()}
-            {filtered.length !== totalCatalogCount ? ` / ${totalCatalogCount.toLocaleString()}` : ''} assets
+            {!activeGroup?.isUserUploadsTab && filtered.length !== totalCatalogCount
+              ? ` / ${totalCatalogCount.toLocaleString()}`
+              : ''}{' '}
+            {activeGroup?.isUserUploadsTab ? (filtered.length === 1 ? 'upload' : 'uploads') : 'assets'}
           </span>
-          {liveData?.addedCount > 0 && (
-            <span className="text-[8.5px] font-black px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 shrink-0">
-              +{liveData.addedCount} LIVE
+          {visibleLiveCount > 0 && (
+            <span className="text-[8.5px] font-black px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 shrink-0 whitespace-nowrap">
+              +{visibleLiveCount} LIVE
             </span>
           )}
           <button
@@ -786,21 +1443,71 @@ export function V10AssetPicker({
             onClick={handleManualRefresh}
             disabled={syncingLive}
             title="Hydrate newest Firestore bundles live"
-            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[9px] font-bold text-zinc-300 hover:text-white cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[9px] font-bold text-zinc-300 hover:text-white cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
           >
-            <RefreshCw className={`w-2.5 h-2.5 ${syncingLive ? 'animate-spin text-cyan-400' : 'text-cyan-400'}`} />
+            <RefreshCw className={`w-2.5 h-2.5 shrink-0 ${syncingLive ? 'animate-spin text-cyan-400' : 'text-cyan-400'}`} />
             <span>Sync</span>
           </button>
         </div>
-        {showUpsell && <V10StockMasterBadge src={selectedSrc} compact />}
+
+        <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+          {showUploadsControls && (
+            <button
+              type="button"
+              data-v10-header-uploads-btn="true"
+              onClick={() => {
+                setActiveGroupId('userUploads');
+                setSourceFilter('all');
+                setVisibleCount(effectivePageSize);
+              }}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+                activeGroup?.isUserUploadsTab
+                  ? 'bg-emerald-400 text-black border-emerald-300 shadow-sm'
+                  : 'bg-emerald-500/15 text-emerald-200 border-emerald-400/45 hover:bg-emerald-500/25'
+              }`}
+            >
+              <span>MY UPLOADS ({normalizedUserUploads.length})</span>
+            </button>
+          )}
+          {typeof onUploadFiles === 'function' && (
+            <>
+              <input
+                ref={pickerUploadInputRef}
+                type="file"
+                accept={uploadAccept}
+                multiple={uploadMultiple}
+                onChange={(e) => {
+                  const files = Array.from(e.target.files || []);
+                  if (files.length > 0) {
+                    onUploadFiles(files);
+                  }
+                  e.target.value = '';
+                }}
+                className="hidden"
+              />
+              <button
+                type="button"
+                data-v10-header-upload-action="true"
+                onClick={() => pickerUploadInputRef.current?.click()}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0 whitespace-nowrap shadow-sm"
+              >
+                <Upload className="w-3 h-3 shrink-0" />
+                <span>{uploadButtonLabel}</span>
+              </button>
+            </>
+          )}
+          {showUpsell && <V10StockMasterBadge src={selectedSrc} compact />}
+        </div>
       </div>
 
       {/* Category Filter Pills (ALL first + Every Populated Category) */}
       {visibleGroups.length > 1 && (
-        <div className="flex flex-wrap gap-1" data-v10-category-pills="true">
+        <div className="flex flex-wrap gap-1.5" data-v10-category-pills="true">
           {visibleGroups.map((g) => {
             const count = groupCounts[g.id] ?? 0;
             const active = g.id === activeGroup?.id;
+            const isVideoPill = g.id === 'videos' || g.isVideoTab;
+            const isUploadPill = Boolean(g.isUserUploadsTab);
             return (
               <button
                 key={g.id}
@@ -811,13 +1518,23 @@ export function V10AssetPicker({
                   setSourceFilter('all');
                   setVisibleCount(effectivePageSize);
                 }}
-                className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer inline-flex items-center gap-1 shrink-0 whitespace-nowrap ${
                   active
-                    ? 'bg-amber-400 text-black border-amber-300 shadow-sm'
+                    ? isUploadPill
+                      ? 'bg-emerald-400 text-black border-emerald-300 shadow-sm'
+                      : isVideoPill
+                      ? 'bg-sky-400 text-black border-sky-300 shadow-sm'
+                      : 'bg-amber-400 text-black border-amber-300 shadow-sm'
+                    : isUploadPill
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40 hover:bg-emerald-500/25'
+                    : isVideoPill
+                    ? 'bg-sky-500/15 text-sky-300 border-sky-400/40 hover:bg-sky-500/25'
                     : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/10'
                 }`}
               >
-                {g.label} <span className="opacity-75">({count.toLocaleString()})</span>
+                {isVideoPill && <Film className="w-3 h-3 shrink-0" />}
+                <span>{g.label}</span>
+                <span className="opacity-75">({count.toLocaleString()})</span>
               </button>
             );
           })}
@@ -835,7 +1552,7 @@ export function V10AssetPicker({
               setQuery(e.target.value);
               setVisibleCount(effectivePageSize);
             }}
-            placeholder="Search scenes, bundles, vaults (e.g. Watch, Jet, Culinary, Obsidian, SaaS)..."
+            placeholder={searchPlaceholder}
             className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-black/50 border border-white/10 text-[11px] text-white placeholder:text-zinc-500 focus:border-amber-400 outline-none"
           />
           {query && (
@@ -905,9 +1622,30 @@ export function V10AssetPicker({
 
       {/* Responsive Multi-Row Scrollable Thumbnail Grid (24+ cards per batch) */}
       {shown.length === 0 ? (
-        <div className="py-8 text-center rounded-xl bg-black/40 border border-white/10 text-xs text-zinc-400">
-          No scenes match the current search or bundle filter.
-        </div>
+        activeGroup?.isUserUploadsTab ? (
+          <div className="py-7 px-4 text-center rounded-xl bg-emerald-500/[0.04] border border-dashed border-emerald-400/35 space-y-2.5">
+            <div className="text-xs font-bold text-emerald-200">
+              No client frames uploaded yet.
+            </div>
+            <div className="text-[11px] text-zinc-400">
+              Upload PNG, JPG, or WebP works here or drag &amp; drop onto the monitor, inspector, or any shot card.
+            </div>
+            {typeof onUploadFiles === 'function' && (
+              <button
+                type="button"
+                onClick={() => pickerUploadInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-black text-[10.5px] font-black uppercase tracking-wider cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload Own Images</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="py-8 text-center rounded-xl bg-black/40 border border-white/10 text-xs text-zinc-400">
+            No scenes match the current search or bundle filter.
+          </div>
+        )
       ) : (
         <div
           className={`grid ${gridColsClass} gap-1.5 ${
@@ -916,34 +1654,86 @@ export function V10AssetPicker({
         >
           {shown.map((item) => {
             const isSelected = selectedSrc === item.src;
+            const isAdded = Boolean(
+              addedKeySet &&
+                (addedKeySet.has(item.src) || addedKeySet.has(canonicalV10AssetKey(item.src)))
+            );
+            const isVideoItem = item.mediaType === 'video' || item.category === 'videos';
+            const canDeleteUpload = Boolean(activeGroup?.isUserUploadsTab && onRemoveUserUpload);
             return (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                onClick={() => onSelect?.(item)}
-                title={`${item.label} — ${item.bundle || item.category}`}
-                className={`group relative rounded-lg overflow-hidden border text-left transition-all cursor-pointer bg-black/60 ${
-                  isSelected
-                    ? 'border-amber-400 ring-1 ring-amber-400/60'
+                className={`group relative rounded-lg overflow-hidden border text-left transition-all bg-black/60 ${
+                  isAdded
+                    ? 'border-emerald-400/75 ring-1 ring-emerald-400/40'
+                    : isSelected
+                    ? isVideoItem
+                      ? 'border-sky-400 ring-1 ring-sky-400/60'
+                      : 'border-amber-400 ring-1 ring-amber-400/60'
+                    : isVideoItem
+                    ? 'border-sky-400/25 hover:border-sky-400/75'
                     : 'border-white/10 hover:border-amber-400/60'
                 }`}
               >
-                <div className={compact ? 'aspect-[16/10] w-full overflow-hidden bg-[#070a11]' : 'aspect-[4/3] w-full overflow-hidden bg-[#070a11]'}>
-                  <img
-                    src={fallbackIds.has(item.id) ? item.src : item.thumb || item.src}
-                    alt={item.label}
-                    loading="lazy"
-                    decoding="async"
-                    crossOrigin={/^https?:\/\//i.test(item.thumb || item.src) ? 'anonymous' : undefined}
-                    onError={() => handleThumbError(item)}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <div className="px-1.5 py-1 bg-[#0b0e16]/95 border-t border-white/5">
-                  <div className="text-[9px] font-bold text-zinc-200 truncate">{item.label}</div>
-                  <div className="text-[8px] text-zinc-500 truncate">{item.bundle}</div>
-                </div>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const resolved = resolvedSrcByIdRef.current.get(item.id);
+                    onSelect?.(resolved && resolved !== item.src ? { ...item, resolvedSrc: resolved } : item);
+                  }}
+                  title={`${item.label} — ${item.bundle || item.category}${item.sizeLabel ? ` (${item.sizeLabel})` : ''}${isAdded ? ' · Already in batch' : ''}`}
+                  className="w-full text-left cursor-pointer block"
+                >
+                  {isVideoItem ? (
+                    <V10VideoPreviewThumb
+                      item={item}
+                      compact={compact}
+                      onError={() => handleAssetFailed(item)}
+                    />
+                  ) : (
+                    <V10ImageThumb
+                      item={item}
+                      compact={compact}
+                      onFailed={handleAssetFailed}
+                      onResolvedSrc={handleResolvedSrc}
+                    />
+                  )}
+                  <div className="px-1.5 py-1 bg-[#0b0e16]/95 border-t border-white/5">
+                    <div className="text-[9px] font-bold text-zinc-200 truncate">{item.label}</div>
+                    <div className="text-[8px] text-zinc-500 truncate">
+                      {isVideoItem ? `${item.bundle}${item.sizeLabel ? ` · ${item.sizeLabel}` : ''}` : item.bundle}
+                    </div>
+                  </div>
+                </button>
+                {isAdded && !canDeleteUpload && (
+                  <span
+                    data-v10-added-badge="true"
+                    className="pointer-events-none absolute top-1 right-1 z-10 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-400 text-black text-[8px] font-black uppercase tracking-wider shadow-md"
+                  >
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    ADDED
+                  </span>
+                )}
+                {activeGroup?.isUserUploadsTab && typeof renderUploadActions === 'function' && (
+                  <div className="px-1.5 pb-1.5 pt-0.5 bg-[#0b0e16]/95 border-t border-white/5">
+                    {renderUploadActions(item)}
+                  </div>
+                )}
+                {canDeleteUpload && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveUserUpload(item.id);
+                    }}
+                    title="Remove uploaded image"
+                    aria-label={`Remove ${item.label}`}
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 hover:bg-red-500 text-white border border-white/20 flex items-center justify-center cursor-pointer transition-colors shadow"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
@@ -957,7 +1747,7 @@ export function V10AssetPicker({
             onClick={() => setVisibleCount((c) => c + 48)}
             className="flex-1 min-w-[180px] py-1.5 px-3 rounded-lg bg-amber-400/15 hover:bg-amber-400 hover:text-black border border-amber-400/35 text-[10.5px] font-black uppercase tracking-wider text-amber-300 transition-colors cursor-pointer"
           >
-            Show More Scenes (+48 · {remaining.toLocaleString()} left)
+            Show More Scenes (+{nextBatchStep} · {remaining.toLocaleString()} left)
           </button>
           <button
             type="button"

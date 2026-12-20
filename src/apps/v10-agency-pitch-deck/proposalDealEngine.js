@@ -163,7 +163,7 @@ function fromBase64Url(b64url) {
   return new TextDecoder().decode(bytes);
 }
 
-function stripHeavyBinaryForStorage(brief, agencyBrand, { forUrl = false } = {}) {
+function stripHeavyBinaryForStorage(brief, agencyBrand, { forUrl = false, forFirestore = false } = {}) {
   const cleanBrief = normalizePitchBrief(brief);
   const maxUrlDataLen = forUrl ? 0 : 140000;
 
@@ -177,10 +177,31 @@ function stripHeavyBinaryForStorage(brief, agencyBrand, { forUrl = false } = {})
     .filter((m) => m?.url && (!forUrl || !String(m.url).startsWith('data:')))
     .map((m) => ({
       id: m.id,
-      url: String(m.url).length <= 240000 ? m.url : '',
+      url: String(m.url).length <= 220000 ? m.url : '',
       caption: m.caption || '',
     }))
     .filter((m) => m.url);
+
+  let cleanAttachedPdf = null;
+  if (cleanBrief.attachedPdf && cleanBrief.attachedPdf.name) {
+    const rawPdf = cleanBrief.attachedPdf;
+    const maxPdfDataLen = forUrl ? 0 : forFirestore ? 620000 : 4500000;
+    cleanAttachedPdf = {
+      id: rawPdf.id || 'pdf-attached',
+      name: rawPdf.name,
+      title: rawPdf.title || 'Official Client Spec / Contract Annex',
+      sizeBytes: Number(rawPdf.sizeBytes) || 0,
+      pageCount: Number(rawPdf.pageCount) || 1,
+      sha256Short: rawPdf.sha256Short || '',
+      uploadedAtIso: rawPdf.uploadedAtIso || '',
+      showOnProposal: rawPdf.showOnProposal !== false,
+      extractedText: String(rawPdf.extractedText || '').slice(0, forUrl ? 400 : 4000),
+      dataUrl:
+        rawPdf.dataUrl && String(rawPdf.dataUrl).length <= maxPdfDataLen
+          ? rawPdf.dataUrl
+          : '',
+    };
+  }
 
   const cleanBrand = {
     ...DEFAULT_AGENCY_BRAND,
@@ -196,6 +217,7 @@ function stripHeavyBinaryForStorage(brief, agencyBrand, { forUrl = false } = {})
       ...cleanBrief,
       agencyLogo: cleanLogo,
       moodboard: cleanMoodboard,
+      attachedPdf: cleanAttachedPdf,
     },
     agencyBrand: cleanBrand,
   };
@@ -271,14 +293,15 @@ export async function publishProposalLive({
       : mintProposalSerialId();
 
   const updatedBrief = normalizePitchBrief({ ...brief, proposalRef: proposalId });
-  const cleaned = stripHeavyBinaryForStorage(updatedBrief, agencyBrand, { forUrl: false });
+  const cleanedLocal = stripHeavyBinaryForStorage(updatedBrief, agencyBrand, { forUrl: false, forFirestore: false });
+  const cleanedFirestore = stripHeavyBinaryForStorage(updatedBrief, agencyBrand, { forUrl: false, forFirestore: true });
 
   const localRecord = {
     proposalId,
     status: executedContract ? 'SIGNED' : 'LIVE',
     pro: Boolean(isProUnlocked),
-    brief: cleaned.brief,
-    agencyBrand: cleaned.agencyBrand,
+    brief: cleanedLocal.brief,
+    agencyBrand: cleanedLocal.agencyBrand,
     executedContract: executedContract || null,
     updatedAtIso: new Date().toISOString(),
   };
@@ -294,8 +317,8 @@ export async function publishProposalLive({
         status: executedContract ? 'SIGNED' : 'LIVE',
         pro: Boolean(isProUnlocked),
         ownerUid: auth?.currentUser?.uid || null,
-        brief: cleaned.brief,
-        agencyBrand: cleaned.agencyBrand,
+        brief: cleanedFirestore.brief,
+        agencyBrand: cleanedFirestore.agencyBrand,
         executedContract: executedContract || null,
         updatedAt: serverTimestamp(),
       },
@@ -307,7 +330,13 @@ export async function publishProposalLive({
   }
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://aitoolsprosmart.com';
-  const baseUrl = `${origin}/apps/agency-pitch-deck?proposal=${encodeURIComponent(proposalId)}`;
+  const activePath =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/apps/b2b-proposal-studio' ||
+      window.location.pathname === '/apps/agency-pitch-deck')
+      ? window.location.pathname
+      : '/apps/b2b-proposal-studio';
+  const baseUrl = `${origin}${activePath}?proposal=${encodeURIComponent(proposalId)}`;
   const snap = encodeProposalSnapshot({
     proposalId,
     brief: updatedBrief,
@@ -360,11 +389,22 @@ export async function loadProposalLive(proposalId, hashStr = '') {
   }
 
   if (remoteData) {
-    // Prefer authoritative Firestore doc; if local has newer executed contract while offline, honor it
-    if (!remoteData.executedContract && localData?.executedContract) {
-      return { ...remoteData, executedContract: localData.executedContract };
+    // Prefer authoritative Firestore doc; merge local PDF binary if remote stripped a >620KB PDF, and honor newer local contract
+    const mergedBrief = { ...remoteData.brief };
+    if (
+      mergedBrief.attachedPdf &&
+      !mergedBrief.attachedPdf.dataUrl &&
+      localData?.brief?.attachedPdf?.dataUrl
+    ) {
+      mergedBrief.attachedPdf = {
+        ...mergedBrief.attachedPdf,
+        dataUrl: localData.brief.attachedPdf.dataUrl,
+      };
     }
-    return remoteData;
+    if (!remoteData.executedContract && localData?.executedContract) {
+      return { ...remoteData, brief: mergedBrief, executedContract: localData.executedContract };
+    }
+    return { ...remoteData, brief: mergedBrief };
   }
 
   if (localData?.brief) {
@@ -448,14 +488,15 @@ export async function executeAndLockProposalContract({
   };
 
   const lockedBrief = normalizePitchBrief({ ...brief, proposalRef: safeProposalId });
-  const cleaned = stripHeavyBinaryForStorage(lockedBrief, agencyBrand, { forUrl: false });
+  const cleanedLocal = stripHeavyBinaryForStorage(lockedBrief, agencyBrand, { forUrl: false, forFirestore: false });
+  const cleanedFirestore = stripHeavyBinaryForStorage(lockedBrief, agencyBrand, { forUrl: false, forFirestore: true });
 
   writeLocalProposalCache(safeProposalId, {
     proposalId: safeProposalId,
     status: 'SIGNED',
     pro: Boolean(isProUnlocked),
-    brief: cleaned.brief,
-    agencyBrand: cleaned.agencyBrand,
+    brief: cleanedLocal.brief,
+    agencyBrand: cleanedLocal.agencyBrand,
     executedContract,
     updatedAtIso: executedAtUtc,
   });
@@ -469,8 +510,8 @@ export async function executeAndLockProposalContract({
         proposalId: safeProposalId,
         status: 'SIGNED',
         pro: Boolean(isProUnlocked),
-        brief: cleaned.brief,
-        agencyBrand: cleaned.agencyBrand,
+        brief: cleanedFirestore.brief,
+        agencyBrand: cleanedFirestore.agencyBrand,
         executedContract,
         executedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -518,7 +559,14 @@ export async function exportExecutedContractPdf({
   const contractId = executedContract?.contractId || mintContractSerialId();
   const proposalId = executedContract?.proposalId || safeBrief.proposalRef || 'V10-PROP-2026';
   const executedAtUtc = executedContract?.executedAtUtc || new Date().toISOString();
-  const licenseObj = LICENSE_SCHEDULES[safeBrief.licenseTier] || LICENSE_SCHEDULES.whitelabel;
+  const licenseFallback = LICENSE_SCHEDULES[safeBrief.licenseTier] || LICENSE_SCHEDULES.whitelabel;
+  const licenseObj = {
+    title: safeBrief.licenseTitle || licenseFallback.title,
+    clauses:
+      Array.isArray(safeBrief.licenseClauses) && safeBrief.licenseClauses.length > 0
+        ? safeBrief.licenseClauses
+        : licenseFallback.clauses,
+  };
 
   const logoJpeg = effectiveBrand.logoDataUrl
     ? await imageUrlToPdfJpeg(effectiveBrand.logoDataUrl, 240, 240, 0.9)
@@ -763,7 +811,7 @@ export async function exportExecutedContractPdf({
     color: accent,
   });
   const clausesBoxY = y2 + 24;
-  const clausesBoxH = 160;
+  const clausesBoxH = Math.max(150, licenseObj.clauses.length * 26 + 56);
   pdf.rect(40, clausesBoxY, 515, clausesBoxH, { fill: '#FFFFFF', stroke: accent, lineWidth: 0.9 });
   let cy = clausesBoxY + 18;
   licenseObj.clauses.forEach((clause, idx) => {
@@ -776,7 +824,7 @@ export async function exportExecutedContractPdf({
     }) + 5;
   });
   pdf.paragraph(
-    '5. Electronic Signature Binding Clause: By affixing the handwritten electronic signature below, Client authorizes immediate production initiation under the chosen package tier, add-ons, and milestone schedule above.',
+    `${licenseObj.clauses.length + 1}. Electronic Signature Binding Clause: By affixing the handwritten electronic signature below, Client authorizes immediate production initiation under the chosen package tier, add-ons, and milestone schedule above.`,
     52,
     cy + 2,
     { size: 8.2, leading: 11.5, maxChars: 88, font: 'F2', color: '#0F172A' }

@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router-dom";
 
 // ============================================================================
 // 1. 28 MYSTIC & UNIQUE PHOTOREALISTIC TRIGGERS (FROM GORAN-EXIF PANEL)
@@ -550,14 +549,8 @@ export default function GoranMysticGenerator() {
             </div>
           </div>
 
-          {/* LIVE STATS, HIDDEN VAULT LINK & .TXT EXPORT */}
+          {/* LIVE STATS & .TXT EXPORT */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              to="/goran-exif"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-500/45 bg-amber-500/10 hover:bg-amber-400 hover:text-black text-amber-300 text-xs font-extrabold uppercase tracking-wider shadow-[0_0_18px_rgba(245,158,11,0.18)] transition-all duration-200"
-            >
-              ← GORAN EXIF PANEL
-            </Link>
             <div className="px-3 py-1.5 rounded-lg bg-[#111622] border border-gray-800 text-xs">
               Generated:{" "}
               <span className="font-extrabold text-amber-400">

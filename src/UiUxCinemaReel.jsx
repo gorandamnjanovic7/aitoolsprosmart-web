@@ -66,7 +66,7 @@ const CINEMA_REEL_FRAMES = [
     title: 'Executive Plaque & OOH',
     subtitle: '150MP Billboard, Marble Wall & Crystal Mockups',
     images: ['/pague.webp', '/bilboard.webp', '/wall.webp'],
-    route: '/standard-mocup'
+    route: '/standard-mockup'
   },
   {
     code: '70MM // FRM 08',

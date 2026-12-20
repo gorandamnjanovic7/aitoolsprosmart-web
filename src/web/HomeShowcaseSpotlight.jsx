@@ -4,6 +4,7 @@
 // ============================================================================
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 import {
   Watch,
@@ -18,6 +19,7 @@ import {
   ShieldCheck,
   Cpu
 } from 'lucide-react';
+import { trackQuickLaunchClick } from '../utils/v10Analytics';
 
 const SPOTLIGHT_PORTALS = [
   {
@@ -33,7 +35,7 @@ const SPOTLIGHT_PORTALS = [
     images: [
       '/web/watches/preview.webp',
       '/web/watches/frames/watch1/frame_0201.webp',
-      '/web/watches/gallery/hero_1.webp'
+      '/vertikal_1.webp'
     ],
     icon: Watch,
     glow: 'from-amber-500/30 via-orange-500/10 to-transparent',
@@ -148,6 +150,7 @@ const SPOTLIGHT_PORTALS = [
   }
 ];
 
+// eslint-disable-next-line no-unused-vars
 const PortalPreviewMedia = ({ sources, title, Icon, glow }) => {
   const [imgIdx, setImgIdx] = useState(0);
   const [failedAll, setFailedAll] = useState(false);
@@ -195,7 +198,7 @@ const PortalPreviewMedia = ({ sources, title, Icon, glow }) => {
 
 export default function HomeShowcaseSpotlight() {
   return (
-    <section className="w-full max-w-7xl mx-auto px-6 pt-14 pb-6 relative z-20">
+    <section id="interactive-showcases" className="scroll-mt-24 w-full max-w-7xl mx-auto px-6 pt-14 pb-6 relative z-20">
       <style>{`
         @keyframes v10ScanLine {
           0% { transform: translateY(-100%); opacity: 0; }
@@ -333,6 +336,14 @@ export default function HomeShowcaseSpotlight() {
                       href={portal.directUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() =>
+                        trackQuickLaunchClick({
+                          source: 'home_60fps_spotlight',
+                          label: portal.btnLabel,
+                          destination: portal.directUrl,
+                          category: 'launch_live_portal',
+                        })
+                      }
                       className="flex-1 py-3 px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black text-[11px] uppercase tracking-widest hover:brightness-110 transition-all inline-flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(249,115,22,0.3)]"
                     >
                       <span>{portal.btnLabel}</span>
@@ -341,6 +352,14 @@ export default function HomeShowcaseSpotlight() {
                   ) : (
                     <Link
                       to={portal.directUrl}
+                      onClick={() =>
+                        trackQuickLaunchClick({
+                          source: 'home_60fps_spotlight',
+                          label: portal.btnLabel,
+                          destination: portal.directUrl,
+                          category: 'launch_live_portal',
+                        })
+                      }
                       className="flex-1 py-3 px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black text-[11px] uppercase tracking-widest hover:brightness-110 transition-all inline-flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(249,115,22,0.3)]"
                     >
                       <span>{portal.btnLabel}</span>

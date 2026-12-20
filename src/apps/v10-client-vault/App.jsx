@@ -1,55 +1,49 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { onAuthStateChanged, signInWithPopup } from 'firebase/auth'
 import { doc, getDocFromServer } from 'firebase/firestore'
 import {
-  Aperture, Archive, ArrowLeft, ArrowRight, ChevronRight, CirclePlay, FolderOpen,
-  Home, KeyRound, LogIn, LogOut, Play, Plus, Sparkles,
+  Aperture, Archive, ArrowRight, ChevronRight, CirclePlay, FolderOpen,
+  KeyRound, LogIn, LogOut, Play, Plus, Sparkles, UserCheck,
 } from 'lucide-react'
 import { auth, db, provider } from '../../firebase'
+import { V10StudioShell } from '../shared/V10StudioShell'
+import { V10_CLEAN_CAMPAIGN_COUNT } from '../shared/V10AssetLibrary'
 import './vault.css'
-import { useEntitlement } from './entitlements'
+import { VAULT_PRODUCTS, useEntitlement } from './entitlements'
 import { useClientRoom, useShield, useStudioRooms } from './live'
+import { saveWatermarkPrefs } from './media'
 import { archiveRoom, endVisit, enterRoom, gold, messageFor, money, promoteRoom, roomsPath, saveRoom } from './rooms'
 import VideoGuide from './VideoGuide'
 import { CopyLink, Dialog, RoomView } from './Review'
 import SampleRoom, { UploadZone } from './SampleRoom'
-import Licensing from './Licensing'
 import RoomWizard from './RoomWizard'
 
-function StudioHeader({ user, signIn, pro, upgrade, watch }) {
-  return <header className="cv-top">
-    <div className="cv-wrap cv-studio-nav">
-      <div className="cv-brand"><Aperture size={31}/><div>Client Proofing Vault<small>V10 Studio</small></div></div>
-      <Link className="cv-btn cv-pdf" to="/apps/pdf"><ArrowLeft/>PDF Translator</Link>
-      <Link className="cv-btn cv-home" to="/"><Home/>Home</Link>
-      <button className="cv-btn primary cv-watch" onClick={watch} aria-controls="cv-video-guide">
-        <Play fill="currentColor"/>Watch 30s Video Guide
-      </button>
-      {user ? <span className="cv-account cv-user" title={user.email}>{user.displayName || user.email}</span>
-        : <button className="cv-btn cv-account" onClick={signIn}><LogIn/>Sign in</button>}
-      <button className="cv-btn cv-upgrade" onClick={upgrade}><Sparkles/>{pro ? 'Licenses' : 'Upgrade to Pro'}</button>
-    </div>
-  </header>
+const SHELL_PRODUCTS = {
+  pro: VAULT_PRODUCTS.studio,
+  whitelabel: VAULT_PRODUCTS.agency,
 }
 
-function Dashboard({ rooms, plan, create, open, onArchive, loading, onTest, children }) {
+function Dashboard({ rooms, plan, create, open, onArchive, loading, onTest, onOpenSandbox, canPaste, children }) {
   const onboarding = !loading && !rooms.length
   return <main className={'cv-wrap cv-dashboard' + (onboarding ? ' cv-onboarding' : '')}>
     <div className="cv-page-head">
       <div>
         <div className="cv-kicker">{plan.checking ? 'Checking access' : plan.pro ? 'Pro studio' : 'Free studio'}</div>
         <h1>My Client Rooms</h1>
-        <p>{plan.pro ? 'Unlimited live rooms · Up to 25 images per room' :
+        <p>{plan.pro ? 'Unlimited live rooms · Up to 25 images per room · Custom watermarks & unlocked .ZIP delivery' :
           'One free live room with up to 3 images. Share a private link and a separate PIN.'}</p>
       </div>
       <button className="cv-btn primary" disabled={plan.checking || loading} onClick={create}><Plus/>Create Client Room</button>
     </div>
     {onboarding && <section className="cv-try">
-      <h2>Test with your own image</h2>
-      <p>No sign-in needed. Your image stays on this device until you create a room.</p>
-      <UploadZone onOpen={onTest}/>
+      <h2>Test with your own image(s) or {V10_CLEAN_CAMPAIGN_COUNT.toLocaleString()}+ V10 Luxury Scenes</h2>
+      <p>No sign-in needed. Drag &amp; drop multiple images, press <strong>Ctrl+V</strong>, or explore 6 luxury samples + V10 Vault.</p>
+      <UploadZone onOpen={onTest} enablePaste={canPaste}/>
+      <button type="button" className="cv-btn cv-open-sandbox-btn" onClick={onOpenSandbox}>
+        <Sparkles size={15}/>Open Interactive Sample Room (6 Luxury Proofs + {V10_CLEAN_CAMPAIGN_COUNT.toLocaleString()}+ Vault)
+      </button>
     </section>}
     {children}
     {loading ? <p role="status">Loading your rooms…</p> :
@@ -71,7 +65,7 @@ function Dashboard({ rooms, plan, create, open, onArchive, loading, onTest, chil
   </main>
 }
 
-function Workspace({ user, plan, upgrade, licensing, signIn, guideRef, test, setTest, signingIn, authError }) {
+function Workspace({ user, plan, upgrade, signIn, guideRef, test, setTest, signingIn, authError }) {
   const { rooms, loading, error, offline } = useStudioRooms(user?.uid)
   const [openId, open] = useState(null)
   const [wizard, setWizard] = useState(null)
@@ -87,7 +81,7 @@ function Workspace({ user, plan, upgrade, licensing, signIn, guideRef, test, set
     : atLimit ? 'Your free room is in use. Archive it or upgrade to create another room.' : '')
   // Once opened, keep all wizard input intact across subsequent connection/plan changes.
   if (sharing && !waiting && !notice && !wizard) {
-    setWizard({ initial: null, initialFile: test.file })
+    setWizard({ initial: null, initialFile: test.file, initialFiles: test.files })
   }
 
   useEffect(() => {
@@ -109,7 +103,7 @@ function Workspace({ user, plan, upgrade, licensing, signIn, guideRef, test, set
   async function shareTest() {
     const buyer = user || await signIn()
     if (!buyer) return
-    // Google sign-in remounts the keyed Workspace. Resume only for this file and account.
+    // Google sign-in remounts the keyed Workspace. Resume only for this upload batch and account.
     setTest(active => active?.file === test.file ? { ...active, targetUid: buyer.uid, owner: buyer.uid } : active)
   }
 
@@ -121,6 +115,12 @@ function Workspace({ user, plan, upgrade, licensing, signIn, guideRef, test, set
   async function save(values) {
     try {
       const id = await saveRoom(values, wizard.initial, plan)
+      if (id && (values.watermarkText || values.watermarkDensity)) {
+        saveWatermarkPrefs(id, {
+          watermarkText: values.watermarkText,
+          watermarkDensity: values.watermarkDensity,
+        })
+      }
       setTest(null)
       setWizard(null)
       open(id)
@@ -128,7 +128,9 @@ function Workspace({ user, plan, upgrade, licensing, signIn, guideRef, test, set
   }
 
   const guide = <VideoGuide ref={guideRef} collapsible={loading || rooms.length > 0}
-    suspended={!!(test || archive || wizard || licensing)} onTour={() => startTest()}/>
+    suspended={!!(test || archive || wizard)} onTour={() => startTest()}/>
+
+  const testSessionKey = test?.assets?.map(a => a.id).join(',') || test?.asset?.url || 'samples'
 
   return <>
     <div className="cv-wrap" role="status">
@@ -142,15 +144,16 @@ function Workspace({ user, plan, upgrade, licensing, signIn, guideRef, test, set
         onEdit={initial => setWizard({ initial })}/>
     </> :
       <Dashboard plan={plan} rooms={rooms} loading={loading} create={create} open={open}
-        onArchive={setArchive} onTest={startTest}>{guide}</Dashboard>}
+        onArchive={setArchive} onTest={startTest} onOpenSandbox={() => startTest()}
+        canPaste={!test && !wizard && !archive}>{guide}</Dashboard>}
     {!!rooms.length && !current && <div className="cv-wrap cv-dashboard">
-      <button className="cv-text" onClick={() => startTest()}><CirclePlay size={16}/>Open Interactive Sample Tour</button>
+      <button className="cv-text" onClick={() => startTest()}><CirclePlay size={16}/>Open Interactive Sample Room (6 Luxury Proofs + {V10_CLEAN_CAMPAIGN_COUNT.toLocaleString()}+ Vault)</button>
     </div>}
-    {test && <SampleRoom key={test.asset?.url || 'samples'} test={test} onOpen={startTest} onClose={() => setTest(null)}
-      onShare={shareTest} suspended={licensing || !!wizard} waiting={waiting} notice={notice}
+    {test && <SampleRoom key={testSessionKey} test={test} onOpen={startTest} onClose={() => setTest(null)}
+      onShare={shareTest} suspended={!!wizard} waiting={waiting} notice={notice}
       onUpgrade={atLimit && !error && !offline ? upgrade : null}/>}
-    {wizard && <RoomWizard initial={wizard.initial} initialFile={wizard.initialFile}
-      pro={pro} onSave={save} suspended={licensing} onClose={closeWizard} onUpgrade={upgrade}/>}
+    {wizard && <RoomWizard initial={wizard.initial} initialFile={wizard.initialFile} initialFiles={wizard.initialFiles}
+      pro={pro} onSave={save} onClose={closeWizard} onUpgrade={upgrade}/>}
     {archive && <Dialog title="Archive this room?" onClose={() => setArchive(null)}>
       <p>Archiving {archive.projectTitle} removes it from your dashboard and turns off the client link, including access to any released files.</p>
       <button className="cv-btn" onClick={async () => {
@@ -162,16 +165,29 @@ function Workspace({ user, plan, upgrade, licensing, signIn, guideRef, test, set
   </>
 }
 
-function Studio({ portalTarget }) {
+function Studio() {
   const guideRef = useRef(null)
   const [test, setTest] = useState(null)
-  const localUrl = test?.asset?.url
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState(() => (auth.currentUser?.isAnonymous ? null : auth.currentUser))
   const [authError, setAuthError] = useState('')
-  const [licensing, setLicensing] = useState(false)
   const [signingIn, setSigningIn] = useState(false)
   const plan = useEntitlement(user)
-  useEffect(() => () => { if (localUrl) URL.revokeObjectURL(localUrl) }, [localUrl])
+
+  const localUrls = useMemo(() => {
+    const urls = []
+    if (test?.asset?.url && String(test.asset.url).startsWith('blob:')) urls.push(test.asset.url)
+    if (Array.isArray(test?.assets)) {
+      for (const a of test.assets) {
+        if (a?.url && String(a.url).startsWith('blob:') && !urls.includes(a.url)) urls.push(a.url)
+      }
+    }
+    return urls
+  }, [test])
+
+  useEffect(() => () => {
+    localUrls.forEach((u) => URL.revokeObjectURL(u))
+  }, [localUrls])
+
   useEffect(() => onAuthStateChanged(auth, current => {
     setUser(current?.isAnonymous ? null : current)
     setTest(active => active?.owner && active.owner !== current?.uid ? null : active)
@@ -186,22 +202,89 @@ function Studio({ portalTarget }) {
       return (await popup).user
     } catch (e) {
       setAuthError(e.code === 'auth/operation-not-allowed' ? 'Google sign-in is disabled. Ask the site administrator to enable it in Firebase.' : messageFor(e))
+    } finally {
+      setSigningIn(false)
     }
-    finally { setSigningIn(false) }
   }
 
-  const upgrade = () => setLicensing(true)
-  return <>
-    <Helmet><title>V10 Client Proofing Vault | AI Tools Pro Smart</title></Helmet>
-    <div className="cv-surface" inert={licensing}>
-      <StudioHeader user={user} signIn={signIn} pro={plan.pro} upgrade={upgrade} watch={() => guideRef.current?.watch()}/>
-      {authError && !test && <p className="cv-wrap cv-error" role="alert">{authError}</p>}
-      <Workspace key={user?.uid || 'guest'} user={user} plan={plan} signIn={signIn} licensing={licensing} upgrade={upgrade}
-        guideRef={guideRef} test={test} setTest={setTest} signingIn={signingIn} authError={authError}/>
-      {!plan.pro && <footer className="cv-footer">Powered by AI Tools Pro Smart</footer>}
+  const headerActions = (
+    <div className="flex items-center gap-1.5 shrink-0">
+      <button
+        type="button"
+        data-testid="cv-watch-guide-btn"
+        aria-controls="cv-video-guide"
+        onClick={() => guideRef.current?.watch()}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-400 border border-emerald-400/45 text-emerald-200 hover:text-black text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+      >
+        <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+        <span className="hidden md:inline">Watch 30s Video Guide</span>
+        <span className="md:hidden">30s Guide</span>
+      </button>
+
+      {user ? (
+        <span
+          title={user.email || user.displayName}
+          className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[10.5px] font-bold text-zinc-300 max-w-[140px] truncate shrink-0"
+        >
+          <UserCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <span className="truncate">{user.displayName || user.email}</span>
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={signIn}
+          disabled={signingIn}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-zinc-200 hover:text-white text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <LogIn className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span>{signingIn ? 'Signing in…' : 'Sign in'}</span>
+        </button>
+      )}
     </div>
-    {licensing && <Licensing portalTarget={portalTarget} onClose={() => setLicensing(false)}/>}
-  </>
+  )
+
+  return (
+    <V10StudioShell
+      appName="V10 · Client Proofing Vault"
+      appSubtitle={`Private PIN rooms · ${V10_CLEAN_CAMPAIGN_COUNT.toLocaleString()}+ Clean Luxury Scenes · Custom Watermarks & Invoice-Gated .ZIP`}
+      appPath="/apps/client-vault"
+      metaTitle="V10 · Client Proofing Vault | Private PIN Rooms & Invoice-Gated ZIP Delivery"
+      metaDescription="Branded PIN-gated client proofing rooms with 1,366+ clean V10 luxury scenes, custom studio watermarks, draggable comment pins, 3x optical loupe, and invoice-gated unlocked .PNG/.ZIP delivery ($199 Pro / $690 White-Label)."
+      ogImage="/og/og-ui-ux-vault.jpg"
+      accentClass="from-amber-400 to-emerald-400"
+      products={SHELL_PRODUCTS}
+      entitlement={plan}
+      headerActions={headerActions}
+      unlockButtonLabel="Unlock Pro ($199) / White-Label ($690)"
+    >
+      {({ isProUnlocked, isAdmin, isSimulatingBuyer, openLicenseModal }) => {
+        const effectivePlan = isSimulatingBuyer
+          ? { ...plan, pro: false, isAdmin: false, source: 'trial', orderId: '' }
+          : { ...plan, pro: isProUnlocked, isAdmin }
+
+        return (
+          <div className="v10-client-vault-app cv-in-shell">
+            <div className="cv-surface">
+              {authError && !test && <p className="cv-wrap cv-error" role="alert">{authError}</p>}
+              <Workspace
+                key={user?.uid || 'guest'}
+                user={user}
+                plan={effectivePlan}
+                signIn={signIn}
+                upgrade={openLicenseModal}
+                guideRef={guideRef}
+                test={test}
+                setTest={setTest}
+                signingIn={signingIn}
+                authError={authError}
+              />
+              {!effectivePlan.pro && <footer className="cv-footer">Powered by AI Tools Pro Smart</footer>}
+            </div>
+          </div>
+        )
+      }}
+    </V10StudioShell>
+  )
 }
 
 function PinGate({ id, unlock }) {
@@ -275,9 +358,9 @@ function ClientPortal({ id }) {
 
 export default function ClientVault() {
   const [params] = useSearchParams()
-  const [root, setRoot] = useState(null)
   const id = params.get('room')
-  return <div className="v10-client-vault-app" ref={setRoot}>
-    {id !== null ? <ClientPortal key={id} id={id}/> : <Studio portalTarget={root}/>}
-  </div>
+  if (id !== null) {
+    return <div className="v10-client-vault-app"><ClientPortal key={id} id={id}/></div>
+  }
+  return <Studio />
 }

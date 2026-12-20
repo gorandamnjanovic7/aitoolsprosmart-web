@@ -28,7 +28,7 @@ const SUITE_PRODUCTS = {
     zipLink: '',
     features: [
       `Unlocks ALL ${LIVE_STUDIO_COUNT} zero-server B2B Production & Agency Ops studios`,
-      'Unlimited unwatermarked 4K sRGB, 18-Format Ad ZIPs, 16-Market Campaigns, SOW & Vector PDFs',
+      'Unlimited unwatermarked 4K sRGB, 20-Format Ad ZIPs, 16-Market Campaigns, SOW & Vector PDFs',
       'Zero recurring SaaS subscription fees — perpetual non-exclusive commercial studio license',
       'Worldwide B2B agency client production & white-glove delivery rights',
     ],
@@ -190,7 +190,7 @@ export default function V10AppsHub() {
       appSubtitle={`${LIVE_STUDIO_COUNT} ZERO-SERVER CLIENT-SIDE B2B PRODUCTION & AGENCY OPS STUDIOS`}
       appPath="/apps"
       metaTitle={`V10 Enterprise Browser Applications Suite | ${LIVE_STUDIO_COUNT} Zero-Server B2B Studios`}
-      metaDescription={`Launch ${LIVE_STUDIO_COUNT} zero-server client-side B2B production & agency operations studios: Packaging Die-Line & Gold-Foil Pre-Press Studio, Director's Storyboard & 60FPS Animatic Studio, Client Visual Proofing & Revision Sign-Off Room, Agency EXIF Scrubber & SHA-256 Provenance Vault, Ad Pre-Flight & Eye-Tracking Heatmap Lab, Custom AI Brand Book & 70-Prompt Engine, Neural PDF Translator (160+ languages), 3D Product Studio, 60FPS Scroll Builder & more.`}
+      metaDescription={`Launch ${LIVE_STUDIO_COUNT} zero-server client-side B2B production & agency operations studios: Packaging Die-Line & Gold-Foil Pre-Press Studio, Director's Storyboard & 60FPS Animatic Studio, Client Visual Proofing & Revision Sign-Off Room, Agency EXIF Scrubber & SHA-256 Provenance Vault, Ad Pre-Flight & Eye-Tracking Heatmap Lab, Custom AI Brand Book & 80-Prompt Engine, Neural PDF Translator (160+ languages), 3D Product Studio, 60FPS Scroll Builder & more.`}
       ogImage="/og/og-apps-suite.jpg"
       accentClass="from-emerald-400 to-amber-400"
       products={SUITE_PRODUCTS}
@@ -278,12 +278,12 @@ export default function V10AppsHub() {
                       Option B · Single Studio Pro
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[9px] font-black uppercase">
-                      $99–$790 Lifetime
+                      $199–$790 Lifetime
                     </span>
                   </div>
                   <h2 className="text-lg font-black text-white mt-2">Single Studio License</h2>
                   <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
-                    License only the exact studio you need with a one-time non-exclusive commercial lifetime license ($99–$790) or Non-Exclusive Agency White-Label &amp; Source License — zero monthly fees.
+                    License only the exact studio you need with a one-time non-exclusive commercial lifetime license ($199–$790 Pro) or Non-Exclusive Agency White-Label &amp; Source License ($690–$2,490) — zero monthly fees.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -375,7 +375,7 @@ export default function V10AppsHub() {
                       setActiveIntentId('');
                       setSearchQuery(e.target.value);
                     }}
-                    placeholder={`Quick Problem-Finder: search all ${LIVE_STUDIO_COUNT} studios (e.g. "PDF", "18 ads", "billboard", "300 DPI", "revisions", "CSV")...`}
+                    placeholder={`Quick Problem-Finder: search all ${LIVE_STUDIO_COUNT} studios (e.g. "PDF", "20 ads", "billboard", "300 DPI", "packaging", "revisions", "CSV")...`}
                     className="w-full pl-10 pr-10 py-3 rounded-xl bg-black/60 border border-white/15 focus:border-emerald-400/70 text-xs sm:text-sm text-white placeholder:text-zinc-500 outline-none"
                   />
                   {(searchQuery || activeIntentId) && (
@@ -532,6 +532,7 @@ export default function V10AppsHub() {
                     <article
                       key={app.id}
                       data-v10-studio-card={app.id}
+                      data-completed-audit={app.completedAudit ? 'true' : undefined}
                       data-vip-match={isVipMatch ? 'true' : undefined}
                       className={`group rounded-2xl border bg-[#0d1119]/95 hover:border-amber-400/60 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5 shadow-[0_18px_50px_rgba(0,0,0,0.5)] min-w-0 ${
                         isVipMatch
@@ -586,6 +587,9 @@ export default function V10AppsHub() {
                       <div className="p-5 flex-1 flex flex-col min-w-0">
                         <Link to={app.path} className="block">
                           <h2 className="text-lg font-black text-white group-hover:text-amber-300 transition-colors leading-snug">
+                            {app.completedAudit && (
+                              <span className="text-amber-400" title="Completed & audited studio">* </span>
+                            )}
                             {app.title}
                           </h2>
                         </Link>

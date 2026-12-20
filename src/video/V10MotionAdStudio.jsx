@@ -9,7 +9,7 @@
 //   4. KLING 4.0 & SEEDANCE 2.5 + ASPECT RATIOS + DURATION (5s, 10s, 15s, 30s)
 //   5. V10 ADMIN MEDIA GUARD (BLOCKS PUBLIC VIDEO DOWNLOADS + ADMIN-ONLY SAVE)
 // ============================================================================
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
@@ -37,7 +37,8 @@ import {
   formatVideoItemForB2B,
   formatVideoTimecode,
   canUseAnonymousCors,
-  captureCleanFrameFromVideo
+  captureCleanFrameFromVideo,
+  withBrightPreviewFragment
 } from './videoVaultSanitizer';
 import V10HeroFrameGrabberBar, { CapturedFrameBridgeActions } from './V10HeroFrameGrabber';
 
@@ -72,7 +73,7 @@ const FEATURED_MARINE_SHOWCASE = [
     title: 'Apex Great White Shark — Crystal Pelagic 4K Motion',
     aspect: '16:9',
     desc: 'Ultra-realistic underwater 4K cinematography of a Great White Shark gliding through sunlit sapphire ocean caustics. Reference production for bold luxury & scroll-stopping campaigns.',
-    fallbackPoster: 'https://images.unsplash.com/photo-1560275619-4662e36fa65c?auto=format&fit=crop&w=1200&q=85'
+    fallbackPoster: '/web/superyachts/preview.webp'
   },
   {
     key: 'whale',
@@ -81,7 +82,7 @@ const FEATURED_MARINE_SHOWCASE = [
     title: 'Colossal Humpback Whale — Sunlit Deep Ocean 4K',
     aspect: '16:9',
     desc: 'Monumental 4K underwater & surface breach cinematography of a Humpback Whale amidst cathedral shafts of cobalt ocean light. Engineered as a flagship commercial hook.',
-    fallbackPoster: 'https://images.unsplash.com/photo-1568430462989-44163eb1752f?auto=format&fit=crop&w=1200&q=85'
+    fallbackPoster: '/6.webp'
   }
 ];
 
@@ -187,7 +188,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Discover Timepieces',
     aspect: '16:9',
     previewVideoUrl: '',
-    fallbackPoster: '/v8-secure-blue.webp'
+    fallbackPoster: '/videos/v10-spot-watch-poster.webp'
   },
   {
     id: 'v10_motion_runway_couture',
@@ -204,7 +205,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Explore Collection',
     aspect: '9:16',
     previewVideoUrl: '',
-    fallbackPoster: '/v8-secure-blue.webp'
+    fallbackPoster: '/videos/v10-spot-pinkdiamond-poster.webp'
   },
   {
     id: 'v10_motion_symphony_light',
@@ -221,7 +222,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Start Free Trial',
     aspect: '16:9',
     previewVideoUrl: '',
-    fallbackPoster: '/v8-secure-blue.webp'
+    fallbackPoster: '/videos/v10-spot-jewelry-poster.webp'
   },
   {
     id: 'v10_motion_ugc_asmr_hooks',
@@ -238,7 +239,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Try Free Now',
     aspect: '9:16',
     previewVideoUrl: '',
-    fallbackPoster: '/v8-secure-blue.webp'
+    fallbackPoster: '/videos/v10-spot-villa-poster.webp'
   },
   {
     id: 'v10_motion_dark_cinema_gaming',
@@ -255,7 +256,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Play Now',
     aspect: '9:16',
     previewVideoUrl: '',
-    fallbackPoster: '/v8-secure-blue.webp'
+    fallbackPoster: '/v8_roman/roman_1.webp'
   },
   {
     id: 'v10_motion_expedition_nature',
@@ -272,7 +273,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Explore Series',
     aspect: '16:9',
     previewVideoUrl: '',
-    fallbackPoster: '/v8-secure-blue.webp'
+    fallbackPoster: '/web/superyachts/preview.webp'
   }
 ];
 
@@ -383,9 +384,23 @@ function UniformShowcaseMediaStage({
 }) {
   const isVertical = aspect === '9:16' || aspect === '4:5' || aspect === '3:4';
   const targetMediaUrl = videoUrl || posterUrl;
+  const previewVideoSrc = withBrightPreviewFragment(videoUrl, 1.5);
+  const safePosterFallback = posterUrl || '/og/og-storyboard-animatic-studio.jpg';
   const mainVideoRef = useRef(null);
   const bgVideoRef = useRef(null);
   const [isHoverPlaying, setIsHoverPlaying] = useState(false);
+
+  const seekBrightPreviewFrame = (videoEl) => {
+    if (!videoEl || isHoverPlaying) return;
+    const dur = videoEl.duration;
+    if (Number.isFinite(dur) && dur > 0.6 && videoEl.currentTime < 0.25) {
+      try {
+        videoEl.currentTime = Math.min(1.5, Math.max(0.5, dur * 0.22));
+      } catch {
+        // ignore seek restrictions on streaming sources
+      }
+    }
+  };
 
   const startHoverPlayback = () => {
     if (!videoUrl) return;
@@ -440,9 +455,10 @@ function UniformShowcaseMediaStage({
           {isVertical && (
             <video
               ref={bgVideoRef}
-              src={videoUrl}
+              src={previewVideoSrc}
               poster={posterUrl || undefined}
               preload="metadata"
+              onLoadedMetadata={(e) => seekBrightPreviewFrame(e.currentTarget)}
               muted
               loop
               playsInline
@@ -454,9 +470,10 @@ function UniformShowcaseMediaStage({
           )}
           <video
             ref={mainVideoRef}
-            src={videoUrl}
+            src={previewVideoSrc}
             poster={posterUrl || undefined}
             preload="metadata"
+            onLoadedMetadata={(e) => seekBrightPreviewFrame(e.currentTarget)}
             muted
             loop
             playsInline
@@ -470,9 +487,15 @@ function UniformShowcaseMediaStage({
         </>
       ) : (
         <img
-          src={posterUrl || '/v8-secure-blue.webp'}
+          src={safePosterFallback}
           alt={title}
           loading="lazy"
+          onError={(e) => {
+            if (e.currentTarget.getAttribute('data-fb') !== '1') {
+              e.currentTarget.setAttribute('data-fb', '1');
+              e.currentTarget.src = '/og/og-storyboard-animatic-studio.jpg';
+            }
+          }}
           draggable={isAdmin}
           onContextMenu={(e) => !isAdmin && e.preventDefault()}
           className="w-full h-full object-cover group-hover/stage:scale-105 transition-transform duration-700 select-none"
@@ -953,7 +976,7 @@ function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePa
   const [isPlaying, setIsPlaying] = useState(true);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
-  const [useCors, setUseCors] = useState(true);
+  const [corsBlockedUrl, setCorsBlockedUrl] = useState('');
   const [localOverrideUrl, setLocalOverrideUrl] = useState('');
   const [localOverrideName, setLocalOverrideName] = useState('');
   const [capturedFrame, setCapturedFrame] = useState(null);
@@ -969,21 +992,7 @@ function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePa
 
   const hasMultipleVideos = videoPlaylist.length > 1;
   const activeVideoUrl = localOverrideUrl || videoPlaylist[activeClipIdx] || '';
-
-  useEffect(() => {
-    setActiveClipIdx(0);
-    setCapturedFrame(null);
-    setCaptureError('');
-    setLocalOverrideUrl('');
-    setLocalOverrideName('');
-  }, [item?.id]);
-
-  useEffect(() => {
-    setUseCors(canUseAnonymousCors(activeVideoUrl));
-    setDuration(0);
-    setCurrentTime(0);
-    setCaptureError('');
-  }, [activeVideoUrl]);
+  const useCors = canUseAnonymousCors(activeVideoUrl) && corsBlockedUrl !== activeVideoUrl;
 
   useEffect(() => {
     return () => {
@@ -1000,16 +1009,22 @@ function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePa
     }
   }, [activeClipIdx, activeVideoUrl, useCors]);
 
+  const selectClipIndex = (nextIdx) => {
+    setLocalOverrideUrl('');
+    setActiveClipIdx(nextIdx);
+    setDuration(0);
+    setCurrentTime(0);
+    setCaptureError('');
+  };
+
   const goPrevClip = () => {
     if (!hasMultipleVideos) return;
-    setLocalOverrideUrl('');
-    setActiveClipIdx((prev) => (prev - 1 + videoPlaylist.length) % videoPlaylist.length);
+    selectClipIndex((activeClipIdx - 1 + videoPlaylist.length) % videoPlaylist.length);
   };
 
   const goNextClip = () => {
     if (!hasMultipleVideos) return;
-    setLocalOverrideUrl('');
-    setActiveClipIdx((prev) => (prev + 1) % videoPlaylist.length);
+    selectClipIndex((activeClipIdx + 1) % videoPlaylist.length);
   };
 
   const togglePlayPause = () => {
@@ -1151,7 +1166,7 @@ function LiveVideoAdSimulatorModal({ item, isAdmin = false, onClose, onLicensePa
                   onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
                   onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
                   onError={() => {
-                    if (useCors) setUseCors(false);
+                    if (useCors) setCorsBlockedUrl(activeVideoUrl);
                   }}
                   muted={muted}
                   playsInline
@@ -1526,7 +1541,11 @@ export default function V10MotionAdStudio() {
     document.title = 'Commercial 4K Motion Vaults & Bespoke Video Ads | AI TOOLS PRO SMART';
     const unsub = onAuthStateChanged(auth, (u) => {
       setCurrentUser(u || null);
-      if (u?.email && !briefEmail) setBriefEmail(u.email);
+      const uEmail = (u?.email || '').toLowerCase().trim();
+      const isInternalAdmin =
+        uEmail === 'damnjanovicgoran7@gmail.com' ||
+        uEmail === 'aitoolsprosmart@gmail.com';
+      if (u?.email && !briefEmail && !isInternalAdmin) setBriefEmail(u.email);
     });
     return () => unsub();
   }, [briefEmail]);
@@ -1981,7 +2000,7 @@ export default function V10MotionAdStudio() {
     return Array.from(map.entries()).map(([key, label]) => ({ key, label }));
   }, [showcaseOnlyAds, allBundleVaults, singleForSaleClips, wantCommercialLikeThisAds]);
 
-  const matchesVaultFilters = (item) => {
+  const matchesVaultFilters = useCallback((item) => {
     const b2b = formatVideoItemForB2B(item);
     if (!b2b) return false;
     if (activeAspectFilter !== 'all' && b2b.aspectCode !== activeAspectFilter) return false;
@@ -2005,26 +2024,26 @@ export default function V10MotionAdStudio() {
       if (!blob.includes(q)) return false;
     }
     return true;
-  };
+  }, [activeAspectFilter, activeIndustryFilter, searchQuery]);
 
   const filteredShowcaseAds = useMemo(
     () => (activeCategoryTab === 'all' || activeCategoryTab === 'showcase' ? showcaseOnlyAds.filter(matchesVaultFilters) : []),
-    [showcaseOnlyAds, activeCategoryTab, activeAspectFilter, activeIndustryFilter, searchQuery]
+    [showcaseOnlyAds, activeCategoryTab, matchesVaultFilters]
   );
 
   const filteredBundleVaults = useMemo(
     () => (activeCategoryTab === 'all' || activeCategoryTab === 'vaults' ? allBundleVaults.filter(matchesVaultFilters) : []),
-    [allBundleVaults, activeCategoryTab, activeAspectFilter, activeIndustryFilter, searchQuery]
+    [allBundleVaults, activeCategoryTab, matchesVaultFilters]
   );
 
   const filteredSingleClips = useMemo(
     () => (activeCategoryTab === 'all' || activeCategoryTab === 'single' ? singleForSaleClips.filter(matchesVaultFilters) : []),
-    [singleForSaleClips, activeCategoryTab, activeAspectFilter, activeIndustryFilter, searchQuery]
+    [singleForSaleClips, activeCategoryTab, matchesVaultFilters]
   );
 
   const filteredWantAds = useMemo(
     () => (activeCategoryTab === 'all' || activeCategoryTab === 'showcase' ? wantCommercialLikeThisAds.filter(matchesVaultFilters) : []),
-    [wantCommercialLikeThisAds, activeCategoryTab, activeAspectFilter, activeIndustryFilter, searchQuery]
+    [wantCommercialLikeThisAds, activeCategoryTab, matchesVaultFilters]
   );
 
   const totalCatalogCount =
@@ -2048,10 +2067,12 @@ export default function V10MotionAdStudio() {
 
   const handleCheckoutForSaleAsset = async (asset, chosenTier = 'standard') => {
     if (isLockedForVisitor || asset.forSale === false || asset.itemType === 'showcase_only' || asset.itemType === 'want_ad_showcase') return;
+    const b2bAsset = formatVideoItemForB2B(asset);
+    const cleanAssetTitle = b2bAsset?.cleanTitle || asset.title;
     const price = chosenTier === 'buyout' ? asset.priceBuyout : chosenTier === 'enterprise' ? asset.priceEnterprise : asset.priceStandard;
     const tierLabel = chosenTier === 'buyout' ? 'EXCLUSIVE BUYOUT • RETIRE FROM STORE' : chosenTier === 'enterprise' ? 'GLOBAL ENTERPRISE' : 'STANDARD COMMERCIAL';
     const prefix = asset.itemType === 'single_clip' ? 'SINGLE 4K CLIP' : 'MOTION VAULT PACK';
-    const fullTitle = `${prefix}: ${asset.title} [${tierLabel}]`;
+    const fullTitle = `${prefix}: ${cleanAssetTitle} [${tierLabel}]`;
 
     const proceed = async (userObj) => {
       try {
@@ -2119,7 +2140,7 @@ export default function V10MotionAdStudio() {
     if (isLockedForVisitor) return;
     printBuiltInProForma({
       brand: briefBrandName.trim() || 'Corporate Marketing Client',
-      email: (briefEmail || currentUser?.email || 'marketing@company.com').trim(),
+      email: (briefEmail || currentUser?.email || 'director@youragency.com').trim(),
       pkgTitle: activeCustomPkg.title,
       price: activeCustomPkg.price,
       formats: briefAspectRatios.join(' + '),
@@ -2606,8 +2627,8 @@ export default function V10MotionAdStudio() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {filteredShowcaseAds.map((ad) => {
-              const b2b = formatVideoItemForB2B(ad);
+            {filteredShowcaseAds.map((ad, adIdx) => {
+              const b2b = formatVideoItemForB2B(ad, adIdx);
               return (
               <div key={ad.id} className="rounded-3xl bg-gradient-to-b from-[#171026] to-[#0B0D18] border-2 border-fuchsia-400/45 hover:border-[#F3E5AB]/80 overflow-hidden shadow-2xl flex flex-col justify-between relative group h-full transition-colors">
                 {isAdmin && ad.isFeaturedMarine && (
@@ -2714,8 +2735,8 @@ export default function V10MotionAdStudio() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            {filteredBundleVaults.map((vault) => {
-              const b2b = formatVideoItemForB2B(vault);
+            {filteredBundleVaults.map((vault, vaultIdx) => {
+              const b2b = formatVideoItemForB2B(vault, vaultIdx);
               const chosenTier = tierSelectionMap[vault.id] || 'standard';
               const activeVaultPrice = chosenTier === 'buyout' ? vault.priceBuyout : chosenTier === 'enterprise' ? vault.priceEnterprise : vault.priceStandard;
               const isOwnedByBuyer = paidPackageIds.includes(vault.id);
@@ -2747,8 +2768,14 @@ export default function V10MotionAdStudio() {
                                 onContextMenu={(e) => !isAdmin && e.preventDefault()}
                               >
                                 <video
-                                  src={vUrl}
+                                  src={withBrightPreviewFragment(vUrl, 1.5)}
                                   preload="metadata"
+                                  onLoadedMetadata={(e) => {
+                                    const v = e.currentTarget;
+                                    if (Number.isFinite(v.duration) && v.duration > 0.6 && v.currentTime < 0.25) {
+                                      try { v.currentTime = Math.min(1.5, Math.max(0.5, v.duration * 0.22)); } catch { /* ignore */ }
+                                    }
+                                  }}
                                   muted
                                   loop
                                   playsInline
@@ -2873,8 +2900,8 @@ export default function V10MotionAdStudio() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {filteredSingleClips.map((clip) => {
-                const b2b = formatVideoItemForB2B(clip);
+              {filteredSingleClips.map((clip, clipIdx) => {
+                const b2b = formatVideoItemForB2B(clip, clipIdx);
                 const chosenTier = tierSelectionMap[clip.id] || 'standard';
                 const activeClipPrice = chosenTier === 'buyout' ? clip.priceBuyout : chosenTier === 'enterprise' ? clip.priceEnterprise : clip.priceStandard;
 
@@ -2989,8 +3016,8 @@ export default function V10MotionAdStudio() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {filteredWantAds.map((ad) => {
-                const b2b = formatVideoItemForB2B(ad);
+              {filteredWantAds.map((ad, wantIdx) => {
+                const b2b = formatVideoItemForB2B(ad, wantIdx);
                 return (
                 <div key={ad.id} className="rounded-3xl bg-gradient-to-b from-[#17122A] to-[#0B0E19] border-2 border-[#C5A059]/50 hover:border-[#F3E5AB] overflow-hidden shadow-2xl flex flex-col justify-between relative group h-full transition-all">
                   <div className="relative">
@@ -3173,7 +3200,7 @@ export default function V10MotionAdStudio() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <input type="text" value={briefBrandName} onChange={(e) => setBriefBrandName(e.target.value)} placeholder="Brand / Company Legal Name *" className="w-full bg-[#0D1424] border border-white/15 focus:border-[#F3E5AB] rounded-xl px-4 py-3 text-xs font-bold text-white outline-none" />
-              <input type="email" value={briefEmail} onChange={(e) => setBriefEmail(e.target.value)} placeholder="Producer / Billing Contact Email *" className="w-full bg-[#0D1424] border border-white/15 focus:border-[#F3E5AB] rounded-xl px-4 py-3 text-xs font-bold text-white outline-none" />
+              <input type="email" value={briefEmail} onChange={(e) => setBriefEmail(e.target.value)} placeholder="director@youragency.com" className="w-full bg-[#0D1424] border border-white/15 focus:border-[#F3E5AB] rounded-xl px-4 py-3 text-xs font-bold text-white outline-none" />
               <input type="text" value={briefWebsite} onChange={(e) => setBriefWebsite(e.target.value)} placeholder="Brand Website URL (https://...)" className="w-full bg-[#0D1424] border border-white/15 focus:border-[#F3E5AB] rounded-xl px-4 py-3 text-xs font-bold text-white outline-none" />
 
               <div className="flex items-center gap-2">
@@ -3226,6 +3253,7 @@ export default function V10MotionAdStudio() {
 
       {simulatorItem && (
         <LiveVideoAdSimulatorModal
+          key={simulatorItem.id || simulatorItem.title}
           item={simulatorItem}
           isAdmin={isAdmin}
           onClose={() => setSimulatorItem(null)}

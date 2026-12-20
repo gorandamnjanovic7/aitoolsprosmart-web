@@ -4,7 +4,9 @@ import {
   FolderOpen, Gauge, Layers, Loader2, Printer, Ruler, ShieldCheck, Sparkles, Upload
 } from 'lucide-react';
 import {
+  DEFAULT_PREPRESS_SAMPLE_SRC,
   PRINT_PRESETS,
+  PRINT_PRESET_GROUPS,
   analyzeAndRenderPrepressCanvas,
   computePreflightMetrics,
   generatePreflightCertificatePdf,
@@ -12,26 +14,36 @@ import {
   renderCropMarkedPrintMasterCanvas,
 } from './prepressEngine';
 import { triggerDownload } from '../shared/vectorPdf';
-import { V10AssetPicker } from '../shared/V10AssetLibrary';
+import { V10AssetPicker, isAdCampaignCleanScene } from '../shared/V10AssetLibrary';
+import { loadBridgeImageGracefully } from '../shared/v10StudioBridge';
 
+// Clean commercial print photography categories ONLY — zero blank billboards, wall frames, plaques, or device screens.
+// Explicit `id: 'all', keys: null` guarantees ALL pulls 100% of clean static + live Firestore images & thumbnails.
 const PREPRESS_CATALOG_GROUPS = [
-  { id: 'billboards', label: 'Billboards', keys: ['billboards', 'urbanDisplays'] },
-  { id: 'walls', label: 'Walls & Plaques', keys: ['walls', 'hospitalityWalls', 'glassPlaques'] },
+  { id: 'all', label: 'ALL', keys: null },
   { id: 'watches', label: 'Watches', keys: ['watches'] },
-  { id: 'automotive', label: 'Auto', keys: ['automotive'] },
+  { id: 'automotive', label: 'Automotive', keys: ['automotive'] },
   { id: 'yachtsAndJets', label: 'Yachts & Jets', keys: ['yachtsAndJets'] },
+  { id: 'culinary', label: 'Culinary', keys: ['culinary'] },
   { id: 'architecture', label: 'Architecture', keys: ['architecture'] },
-  { id: 'cinema', label: 'Cinema & Nature', keys: ['cinemaAndRelics', 'creativeAndSurreal', 'nature'] },
+  { id: 'creativeAndSurreal', label: 'Creative & Luxury', keys: ['creativeAndSurreal'] },
+  { id: 'cinemaAndRelics', label: 'Cinema & Relics', keys: ['cinemaAndRelics'] },
+  { id: 'nature', label: 'Nature & Macro', keys: ['nature'] },
+  { id: 'homeTech', label: 'Home Tech', keys: ['homeTech'] },
 ];
+
+const PRESET_SAMPLE_SET = new Set(PRINT_PRESETS.map((p) => p.sampleSrc));
 
 export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModal }) {
   const fileInputRef = useRef(null);
   const jsonInputRef = useRef(null);
   const previewCanvasRef = useRef(null);
 
+  const [presetGroup, setPresetGroup] = useState('all');
   const [presetId, setPresetId] = useState(PRINT_PRESETS[0].id);
-  const [jobName, setJobName] = useState('AURELIA_GENEVA_OOH_MASTER_V10');
-  const [imgSrc, setImgSrc] = useState(PRINT_PRESETS[0].sampleSrc);
+  const [jobName, setJobName] = useState('AURELIA_GENEVA_PRINT_MASTER_V10');
+  const [imgSrc, setImgSrc] = useState(DEFAULT_PREPRESS_SAMPLE_SRC);
+  const [isCustomArtwork, setIsCustomArtwork] = useState(false);
   const [imgObj, setImgObj] = useState(null);
   const [binaryAudit, setBinaryAudit] = useState(inspectBinaryExifIcc(null));
 
@@ -54,13 +66,23 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
     setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3600);
   }, []);
 
+  const activePreset = useMemo(() => PRINT_PRESETS.find((p) => p.id === presetId) || null, [presetId]);
+
+  const visiblePresets = useMemo(
+    () => (presetGroup === 'all' ? PRINT_PRESETS : PRINT_PRESETS.filter((p) => p.group === presetGroup)),
+    [presetGroup]
+  );
+
   useEffect(() => {
-    if (!imgSrc) return;
+    if (!imgSrc) return undefined;
     let active = true;
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => { if (active) setImgObj(img); };
-    img.src = imgSrc;
+    loadBridgeImageGracefully(imgSrc)
+      .then(({ img }) => {
+        if (active) setImgObj(img);
+      })
+      .catch(() => {
+        // Keep current imgObj if remote load fails
+      });
     return () => { active = false; };
   }, [imgSrc]);
 
@@ -90,9 +112,10 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
       wMm: metrics.wMm,
       hMm: metrics.hMm,
       tacLimit,
+      foldLines: activePreset?.foldLines || [],
     });
     setInkStats(stats);
-  }, [imgObj, viewMode, showGuides, bleedMm, safeMm, metrics.wMm, metrics.hMm, tacLimit]);
+  }, [imgObj, viewMode, showGuides, bleedMm, safeMm, metrics.wMm, metrics.hMm, tacLimit, activePreset]);
 
   const applyPreset = (p) => {
     setPresetId(p.id);
@@ -103,8 +126,10 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
     setBleedMm(p.bleedMm);
     setSafeMm(p.safeMm);
     setTacLimit(p.tacLimit);
-    setImgSrc(p.sampleSrc);
-    setBinaryAudit(inspectBinaryExifIcc(null));
+    if (!isCustomArtwork && PRESET_SAMPLE_SET.has(imgSrc)) {
+      setImgSrc(p.sampleSrc);
+      setBinaryAudit(inspectBinaryExifIcc(null));
+    }
     notify(`Loaded print spec: ${p.name}.`);
   };
 
@@ -113,6 +138,7 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
     const buf = new Uint8Array(await file.arrayBuffer());
     setBinaryAudit(inspectBinaryExifIcc(buf));
     setImgSrc(URL.createObjectURL(file));
+    setIsCustomArtwork(true);
     setJobName(file.name.replace(/\.[^.]+$/, '').toUpperCase().replace(/[^A-Z0-9_-]+/g, '_'));
     notify(`Audited binary headers & loaded "${file.name}".`);
   };
@@ -130,6 +156,7 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
         bleedMm,
         targetDpi,
         isProUnlocked,
+        foldLines: activePreset?.foldLines || [],
       });
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       triggerDownload(blob, `${jobName}_CROP_MARKED_MASTER.png`);
@@ -143,7 +170,7 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
     if (!previewCanvasRef.current) return;
     setBusyExport('pdf');
     try {
-      const presetName = PRINT_PRESETS.find((p) => p.id === presetId)?.name || `Custom ${widthVal}×${heightVal}${unit} @ ${targetDpi} DPI`;
+      const presetName = activePreset?.name || `Custom ${widthVal}×${heightVal}${unit} @ ${targetDpi} DPI`;
       const blob = await generatePreflightCertificatePdf({
         jobName,
         presetName,
@@ -177,14 +204,15 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
     if (!file) return;
     try {
       const d = JSON.parse(await file.text());
+      if (d.presetId) setPresetId(d.presetId);
       if (d.jobName) setJobName(d.jobName);
-      if (d.widthVal) setWidthVal(d.widthVal);
-      if (d.heightVal) setHeightVal(d.heightVal);
+      if (d.widthVal !== undefined) setWidthVal(Number(d.widthVal) || 1);
+      if (d.heightVal !== undefined) setHeightVal(Number(d.heightVal) || 1);
       if (d.unit) setUnit(d.unit);
-      if (d.targetDpi) setTargetDpi(d.targetDpi);
-      if (d.bleedMm) setBleedMm(d.bleedMm);
-      if (d.safeMm) setSafeMm(d.safeMm);
-      if (d.tacLimit) setTacLimit(d.tacLimit);
+      if (d.targetDpi !== undefined) setTargetDpi(Number(d.targetDpi) || 300);
+      if (d.bleedMm !== undefined) setBleedMm(Math.max(0, Number(d.bleedMm) || 0));
+      if (d.safeMm !== undefined) setSafeMm(Math.max(0, Number(d.safeMm) || 0));
+      if (d.tacLimit !== undefined) setTacLimit(Number(d.tacLimit) || 300);
       notify(`Loaded preflight spec "${file.name}".`);
     } catch {
       notify('Invalid preflight .json file.');
@@ -196,43 +224,73 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
   return (
     <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 overflow-x-hidden bg-[#07090e]">
       {/* Left Spec Sidebar */}
-      <aside className="w-full lg:w-[370px] xl:w-[400px] shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0b0e16] p-4 flex flex-col gap-4 overflow-y-auto min-w-0">
-        {/* Real Print Presets */}
+      <aside className="w-full lg:w-[370px] xl:w-[410px] shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0b0e16] p-4 flex flex-col gap-4 overflow-y-auto min-w-0">
+        {/* Real Print Presets — OOH, Magazines, Flyers, Posters & Small Print */}
         <div>
-          <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5 mb-2">
-            <Printer className="w-3.5 h-3.5" /> Large-Format & Pre-Press Presets
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
+              <Printer className="w-3.5 h-3.5" /> Print Format Presets
+            </div>
+            <span className="text-[9.5px] font-mono text-zinc-400">{PRINT_PRESETS.length} Formats</span>
           </div>
-          <div className="space-y-1.5">
-            {PRINT_PRESETS.map((p) => (
+
+          {/* Preset Group Filter Pills */}
+          <div className="flex flex-wrap gap-1 mb-2">
+            {PRINT_PRESET_GROUPS.map((g) => {
+              const count = g.id === 'all' ? PRINT_PRESETS.length : PRINT_PRESETS.filter((p) => p.group === g.id).length;
+              const active = presetGroup === g.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setPresetGroup(g.id)}
+                  className={`px-2 py-1 rounded-lg text-[9.5px] font-bold border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-amber-400 text-black border-amber-300'
+                      : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/10'
+                  }`}
+                >
+                  {g.id === 'all' ? `All (${count})` : `${g.label} (${count})`}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-1.5 max-h-[260px] overflow-y-auto pr-1">
+            {visiblePresets.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className={`w-full px-3 py-2 rounded-xl border text-left cursor-pointer ${
+                className={`w-full px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
                   presetId === p.id ? 'bg-amber-400/15 border-amber-400 text-white' : 'bg-white/[0.03] border-white/10 text-zinc-300 hover:bg-white/[0.06]'
                 }`}
               >
                 <div className="text-[11px] font-black truncate">{p.name}</div>
-                <div className="text-[9px] text-zinc-400">{p.category} · Bleed {p.bleedMm}mm · TAC ≤ {p.tacLimit}%</div>
+                <div className="text-[9px] text-zinc-400">
+                  {p.category} · {p.targetDpi} DPI · Bleed {p.bleedMm}mm · Safe {p.safeMm}mm · TAC ≤ {p.tacLimit}%
+                </div>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Full V10 /stock Archive Preflight Selector */}
+        {/* Full V10 Clean Print Master Archive (Local + Live Firestore, zero blank mockups or device frames) */}
         <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
           <V10AssetPicker
             title="V10 /stock Print Master Preview"
             groups={PREPRESS_CATALOG_GROUPS}
+            itemFilter={isAdCampaignCleanScene}
             selectedSrc={imgSrc}
-            pageSize={6}
+            pageSize={24}
             columns={3}
             compact
             onSelect={(item) => {
               setImgSrc(item.src);
+              setIsCustomArtwork(true);
               setJobName(item.label.toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 36));
               setBinaryAudit(inspectBinaryExifIcc(null));
-              notify(`Running 300 DPI & CMYK TAC preflight on "${item.label}".`);
+              notify(`Running ${targetDpi} DPI & CMYK TAC preflight on "${item.label}".`);
             }}
           />
         </div>
@@ -264,15 +322,42 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
           <div className="grid grid-cols-3 gap-2">
             <label className="text-[10px] text-zinc-400">
               Width
-              <input type="number" step="0.1" value={widthVal} onChange={(e) => setWidthVal(Number(e.target.value) || 1)} className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-white outline-none" />
+              <input
+                type="number"
+                step="0.1"
+                min={1}
+                value={widthVal}
+                onChange={(e) => {
+                  setPresetId('custom');
+                  setWidthVal(Math.max(0.1, Number(e.target.value) || 1));
+                }}
+                className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-white outline-none"
+              />
             </label>
             <label className="text-[10px] text-zinc-400">
               Height
-              <input type="number" step="0.1" value={heightVal} onChange={(e) => setHeightVal(Number(e.target.value) || 1)} className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-white outline-none" />
+              <input
+                type="number"
+                step="0.1"
+                min={1}
+                value={heightVal}
+                onChange={(e) => {
+                  setPresetId('custom');
+                  setHeightVal(Math.max(0.1, Number(e.target.value) || 1));
+                }}
+                className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-white outline-none"
+              />
             </label>
             <label className="text-[10px] text-zinc-400">
               Unit
-              <select value={unit} onChange={(e) => setUnit(e.target.value)} className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/70 border border-white/10 text-xs font-bold text-white outline-none">
+              <select
+                value={unit}
+                onChange={(e) => {
+                  setPresetId('custom');
+                  setUnit(e.target.value);
+                }}
+                className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/70 border border-white/10 text-xs font-bold text-white outline-none"
+              >
                 <option value="mm">mm</option>
                 <option value="cm">cm</option>
                 <option value="in">in</option>
@@ -280,23 +365,27 @@ export default function PrepressPreflightStudio({ isProUnlocked, openLicenseModa
               </select>
             </label>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <label className="text-[10px] text-zinc-400">
               Target DPI
-              <input type="number" min={15} max={600} value={targetDpi} onChange={(e) => setTargetDpi(Number(e.target.value) || 150)} className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-amber-300 outline-none" />
+              <input type="number" min={15} max={600} value={targetDpi} onChange={(e) => setTargetDpi(Math.max(15, Number(e.target.value) || 150))} className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-amber-300 outline-none" />
             </label>
             <label className="text-[10px] text-zinc-400">
               Bleed (mm)
-              <input type="number" min={3} max={25} value={bleedMm} onChange={(e) => setBleedMm(Number(e.target.value) || 3)} className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-white outline-none" />
+              <input type="number" min={0} max={50} step={0.5} value={bleedMm} onChange={(e) => setBleedMm(Math.max(0, Number(e.target.value) || 0))} className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-white outline-none" />
             </label>
             <label className="text-[10px] text-zinc-400">
-              TAC Limit %
+              Safe (mm)
+              <input type="number" min={0} max={200} step={0.5} value={safeMm} onChange={(e) => setSafeMm(Math.max(0, Number(e.target.value) || 0))} className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-emerald-300 outline-none" />
+            </label>
+            <label className="text-[10px] text-zinc-400">
+              TAC %
               <input type="number" min={240} max={340} value={tacLimit} onChange={(e) => setTacLimit(Number(e.target.value) || 300)} className="w-full mt-1 px-2 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs font-bold text-rose-300 outline-none" />
             </label>
           </div>
           <label className="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer pt-1">
             <input type="checkbox" checked={showGuides} onChange={(e) => setShowGuides(e.target.checked)} className="accent-emerald-400" />
-            <span>Overlay Trim / Bleed ({bleedMm}mm) / Safe-Zone Guides</span>
+            <span>Overlay Trim / Bleed ({bleedMm}mm) / Safe ({safeMm}mm) Guides</span>
           </label>
         </div>
 

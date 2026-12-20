@@ -15,7 +15,7 @@ const PRODUCTS = {
       '100% browser-local batch binary scanner & full-res scrubber for 1–50+ PNG/JPEG/WebP masters',
       'Losslessly strips PNG tEXt/iTXt/zTXt/eXIf AI prompt leaks & JPEG APP1/EXIF/GPS headers',
       'Optional clean Agency Copyright / IPTC License embedding + Web Crypto SHA-256 digests',
-      'fflate Scrubbed Masters .ZIP (with JSON/TXT manifests) + IP-Safe SHA-256 Certificate PDF',
+      'fflate Scrubbed Masters + Auto-Bundled Commercial License PDF .ZIP (with JSON/TXT manifests) + standalone SHA-256 Certificate PDF',
     ],
   },
   whitelabel: {
@@ -51,10 +51,11 @@ export default function IpProvenanceVaultApp() {
       products={PRODUCTS}
       entitlement={entitlement}
     >
-      {({ isProUnlocked, isAdmin, openLicenseModal }) => (
+      {({ isProUnlocked, isAdmin, isSimulatingBuyer, openLicenseModal }) => (
         <IpProvenanceVaultStudio
           isProUnlocked={isProUnlocked}
           isAdmin={isAdmin}
+          isSimulatingBuyer={isSimulatingBuyer}
           openLicenseModal={openLicenseModal}
         />
       )}

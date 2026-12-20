@@ -7,13 +7,12 @@ import { Helmet, HelmetProvider } from 'react-helmet-async';
 import { Globe, Award, ChevronDown, Layers, Image as ImageIcon, Zap, Settings, ShieldAlert, Lock, LogOut, User, Video, MonitorPlay, CheckCircle, ChevronUp, Bitcoin, CreditCard, DollarSign, X, Palette } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
-import ScanOverlay from './ScanOverlay'; 
+import { V10HumanTelemetry } from './utils/v10Analytics';
 
 import { db, auth } from './firebase';
 import { onAuthStateChanged } from "firebase/auth";
 import { collection, addDoc, query, orderBy, getDocs, limit, onSnapshot } from 'firebase/firestore';
 
-import * as data from './data';
 import './App.css'; 
 
 import HomePage from './HomePage';
@@ -122,6 +121,8 @@ import GoranExif, { HIDDEN_EXIF_VAULT_ROUTE } from "./hide/GoranExif";
 import V10RealismEngine, { HIDDEN_META_ROUTE } from "./hide/V10RealismEngine";
 import UniqueKeywords, { HIDDEN_UNIQUE_VAULT_ROUTE } from './hide/UniqueKeywords';
 import GoranMysticGenerator from "./hide/GoranMysticGenerator";
+import V10PromptLoader from "./hide/V10PromptLoader";
+import { HIDDEN_LOADER_VAULT_ROUTE } from "./hide/v10PromptLoaderData";
 
 
 import V10ClientPitchPage from './dodatno/V10ClientPitchPage';
@@ -164,10 +165,21 @@ const PackagingDielineApp = React.lazy(() => import('./apps/v10-packaging-dielin
 const StoryboardAnimaticApp = React.lazy(() => import('./apps/v10-storyboard-animatic/App'));
 const ClientProofingRoomApp = React.lazy(() => import('./apps/v10-client-proofing/App'));
 const IpProvenanceVaultApp = React.lazy(() => import('./apps/v10-ip-provenance-vault/App'));
+const ObsidianGoldVault = React.lazy(() => import('./hide/ObsidianGoldVault'));
 
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
-  const preserveHashes = ['#white-label-concierge', '#v10-enterprise-multi-agent-tier', '#corporate-quote'];
+  const preserveHashes = [
+    '#white-label-concierge',
+    '#v10-enterprise-multi-agent-tier',
+    '#corporate-quote',
+    '#v10-b2b-starter-deals',
+    '#v10-video-ads-spotlight',
+    '#v10-ai-agents-spotlight',
+    '#interactive-showcases',
+    '#v10-arsenal-showcase',
+    '#v10-full-arsenal'
+  ];
   if (window.location.hash && !preserveHashes.includes(window.location.hash)) {
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search || ''}`);
     window.scrollTo(0, 0);
@@ -488,56 +500,9 @@ const AdminLiveSalesTracker = () => {
 
 const V8PageWrapper = ({ children }) => {
   return (
-    <>
-      <ScanOverlay />
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ delay: 0.8, duration: 0.4 }} className="w-full h-full origin-center relative z-10">
-        {children}
-      </motion.div>
-    </>
-  );
-};
-
-const FullScreenBoot = ({ onComplete }) => {
-  const [progress, setProgress] = useState(0);
-  const [isIgniting, setIsIgniting] = useState(false);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setProgress(p => {
-        if (p >= 100) { clearInterval(interval); setIsIgniting(true); setTimeout(onComplete, 1200); return 100; }
-        return p + Math.floor(Math.random() * 4) + 1; 
-      });
-    }, 40); 
-    return () => clearInterval(interval);
-  }, [onComplete]);
-
-  return (
-    <motion.div className="fixed inset-0 z-[9999] bg-[#050505] flex flex-col items-center justify-center overflow-hidden" exit={{ opacity: 0, scale: 1.05, filter: "blur(15px)" }} transition={{ duration: 0.8, ease: "easeInOut" }}>
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <motion.div animate={{ scale: isIgniting ? 4 : [1, 1.2, 1], opacity: isIgniting ? 0 : [0.05, 0.15, 0.05] }} transition={{ duration: isIgniting ? 0.8 : 2, repeat: isIgniting ? 0 : Infinity }} className="w-96 h-96 bg-orange-600 rounded-full blur-[100px] transform-gpu" />
-      </div>
-      <div className="relative z-10 flex flex-col items-center">
-        <div className="relative w-48 h-48 flex items-center justify-center mb-12">
-          <motion.div animate={{ rotate: 360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }} className="absolute inset-0 border-[1px] border-orange-500/20 rounded-full border-t-orange-500 shadow-[0_0_15px_rgba(234,88,12,0.2)]" />
-          <motion.div animate={{ rotate: -360 }} transition={{ duration: 15, repeat: Infinity, ease: "linear" }} className="absolute inset-6 border-[1px] border-blue-500/20 rounded-full border-b-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.2)]" />
-          <motion.img src={data.logoUrl} alt="V8 Logo" animate={{ scale: isIgniting ? 1.5 : [0.95, 1.05, 0.95], filter: isIgniting ? "drop-shadow(0 0 40px rgba(234,88,12,1))" : "drop-shadow(0 0 10px rgba(234,88,12,0.5))" }} transition={{ duration: isIgniting ? 0.5 : 2, repeat: isIgniting ? 0 : Infinity }} className="w-20 h-20 object-contain relative z-10" />
-        </div>
-        <div className="w-64 md:w-80">
-          <div className="flex justify-between items-end mb-3 font-mono">
-            <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 0.8, repeat: Infinity }} className="text-orange-500 text-[10px] md:text-[11px] font-black uppercase tracking-[0.3em]">
-              {isIgniting ? "SYSTEM READY // V8 ONLINE" : "BOOTING V8 CORE..."}
-            </motion.span>
-            <span className="text-white text-[12px] md:text-[14px] font-black tracking-widest">{progress}%</span>
-          </div>
-          <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden relative shadow-inner">
-            <motion.div className="absolute top-0 left-0 h-full bg-gradient-to-r from-orange-600 via-orange-400 to-amber-300 shadow-[0_0_15px_rgba(234,88,12,0.8)]" style={{ width: `${progress}%` }} layout />
-          </div>
-        </div>
-      </div>
-      <AnimatePresence>
-        {isIgniting && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="absolute inset-0 bg-orange-500/20 z-50 pointer-events-none mix-blend-overlay" />}
-      </AnimatePresence>
-    </motion.div>
+    <div className="w-full h-full origin-center relative z-10">
+      {children}
+    </div>
   );
 };
 
@@ -563,7 +528,6 @@ const SmartScrollButton = () => {
 
 function AppContent({ appsData, refreshData }) {
   const IS_MAINTENANCE = false;
-  const [isBooting, setIsBooting] = useState(true);
   const location = useLocation();
   const prevLocation = useRef(location.pathname);
   const entryTime = useRef(0);
@@ -662,12 +626,13 @@ function AppContent({ appsData, refreshData }) {
        const timeSpent = Date.now() - entryTime.current;
        logAnalyticsEvent('time_spent', { path: prevLocation.current, durationMS: timeSpent });
        prevLocation.current = location.pathname; entryTime.current = Date.now();
+       if (!location.hash) window.scrollTo(0, 0);
        logAnalyticsEvent('page_view', { path: location.pathname });
        if (typeof window !== 'undefined' && window.gtag) {
             window.gtag('event', 'page_view', { page_path: location.pathname, page_location: window.location.href });
        }
     }
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => { 
       logAnalyticsEvent('page_view', { path: location.pathname }); 
@@ -716,20 +681,18 @@ function AppContent({ appsData, refreshData }) {
         <V8AlertModalContainer />
         <AdminLiveSalesTracker />
         <NotificationListener setNotification={setNotification} />
-        <AnimatePresence>
-          {isBooting && <FullScreenBoot key="boot" onComplete={() => { setIsBooting(false); window.scrollTo(0,0); }} />}
-        </AnimatePresence>
         {!isPublicMenuRoute && <V8Navbar handleHomeClick={handleHomeClick} />}
         {!isPublicMenuRoute && <V8AdminLiveNotifier />}
         {!isPublicMenuRoute && <V8UnlockModal />}
         <div className={`flex-1 text-left ${isPublicMenuRoute ? '' : 'pt-20'}`}>
           {!isPublicMenuRoute && <V10VipPitchBar variant="platform" />}
-          <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<V8PageWrapper><HomePage apps={appsData} openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
               <Route path="/goran" element={<V10PromptGenerator />} />
               <Route path={HIDDEN_EXIF_VAULT_ROUTE} element={<GoranExif />} />
               <Route path="/goran-mystic" element={<GoranMysticGenerator />} />
+              <Route path={HIDDEN_LOADER_VAULT_ROUTE} element={<V10PromptLoader />} />
+              <Route path="/goran-vault" element={<V10PromptLoader />} />
               <Route path={HIDDEN_META_ROUTE} element={<V10RealismEngine />} />
               <Route path={HIDDEN_UNIQUE_VAULT_ROUTE} element={<UniqueKeywords />} />
               <Route path="/unique-keywords" element={<UniqueKeywords />} />
@@ -762,6 +725,7 @@ function AppContent({ appsData, refreshData }) {
 
               {/* 🔥 5 JETS KITS 🔥 */}
               <Route path="/aviation-charter-kit" element={<V8PageWrapper><PrivateAviationKit /></V8PageWrapper>} />
+              <Route path="/aviation-starter-kit" element={<V8PageWrapper><PrivateAviationKit /></V8PageWrapper>} />
               <Route path="/aviation-atelier-kit" element={<Navigate to="/aviation-charter-kit" replace />} />
               <Route path="/aviation-cloudline-kit" element={<V8PageWrapper><CloudlinePrestige /></V8PageWrapper>} />
               <Route path="/aviation-midnight-kit" element={<MidnightAltitude />} />
@@ -867,7 +831,6 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/my-vault" element={<V8PageWrapper><V10MyVault /></V8PageWrapper>} />
               <Route path="/ui-ux/my-vault" element={<V8PageWrapper><V10MyVault /></V8PageWrapper>} />
             </Routes>
-          </AnimatePresence>
 
 
         </div>
@@ -1065,9 +1028,15 @@ export default function App() {
       <IpProvenanceVaultApp />
     </React.Suspense>
   );
+  const obsidianGoldVault = (
+    <React.Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-[#05070B] text-[#D4AF37] !cursor-default">Loading Obsidian &amp; 24K Gold Vault…</div>}>
+      <ObsidianGoldVault />
+    </React.Suspense>
+  );
   return (
     <HelmetProvider>
       <Router>
+        <V10HumanTelemetry />
         <Routes>
           <Route path="/apps" element={appsHub} />
           <Route path="/apps/client-vault" element={vault} />
@@ -1081,10 +1050,14 @@ export default function App() {
           <Route path="/scroll-engine-studio" element={scrollEngineStudio} />
           <Route path="/apps/asset-cleanroom" element={assetCleanroom} />
           <Route path="/asset-cleanroom" element={assetCleanroom} />
+          <Route path="/apps/cleanroom-batch" element={assetCleanroom} />
+          <Route path="/cleanroom-batch" element={assetCleanroom} />
           <Route path="/apps/culinary-studio" element={culinaryStudio} />
           <Route path="/culinary-studio" element={culinaryStudio} />
           <Route path="/apps/agency-pitch-deck" element={agencyPitchDeck} />
           <Route path="/agency-pitch-deck" element={agencyPitchDeck} />
+          <Route path="/apps/b2b-proposal-studio" element={agencyPitchDeck} />
+          <Route path="/b2b-proposal-studio" element={agencyPitchDeck} />
           <Route path="/apps/ad-campaign-engine" element={adCampaignEngine} />
           <Route path="/ad-campaign-engine" element={adCampaignEngine} />
           <Route path="/apps/brand-book-studio" element={brandBookStudio} />
@@ -1107,10 +1080,14 @@ export default function App() {
           <Route path="/campaign-localizer" element={campaignLocalizerStudio} />
           <Route path="/apps/sow-profit-architect" element={sowProfitArchitectStudio} />
           <Route path="/sow-profit-architect" element={sowProfitArchitectStudio} />
+          <Route path="/apps/profit-architect" element={sowProfitArchitectStudio} />
+          <Route path="/profit-architect" element={sowProfitArchitectStudio} />
           <Route path="/apps/ad-preflight-lab" element={adPreflightLabStudio} />
           <Route path="/ad-preflight-lab" element={adPreflightLabStudio} />
           <Route path="/apps/brand-book-engine" element={brandBookEngineStudio} />
           <Route path="/brand-book-engine" element={brandBookEngineStudio} />
+          <Route path="/apps/brand-prompt-architect" element={brandBookEngineStudio} />
+          <Route path="/brand-prompt-architect" element={brandBookEngineStudio} />
           <Route path="/apps/packaging-dieline-studio" element={packagingDielineStudio} />
           <Route path="/packaging-dieline-studio" element={packagingDielineStudio} />
           <Route path="/apps/storyboard-animatic-studio" element={storyboardAnimaticStudio} />
@@ -1119,9 +1096,13 @@ export default function App() {
           <Route path="/client-proofing-room" element={clientProofingRoomStudio} />
           <Route path="/apps/ip-provenance-vault" element={ipProvenanceVaultStudio} />
           <Route path="/ip-provenance-vault" element={ipProvenanceVaultStudio} />
+          <Route path="/apps/provenance-vault" element={ipProvenanceVaultStudio} />
+          <Route path="/provenance-vault" element={ipProvenanceVaultStudio} />
 
           {/* SKRIVENA RUTA ZA MYSTIC 2.5 FLEXIBLE GENERATOR */}
           <Route path="/goran-mystic" element={<GoranMysticGenerator />} />
+          {/* SKRIVENA RUTA ZA OBSIDIAN & 24K GOLD PROMPT VAULT */}
+          <Route path="/obsidian-gold" element={obsidianGoldVault} />
 
           <Route path="*" element={<Platform />} />
         </Routes>

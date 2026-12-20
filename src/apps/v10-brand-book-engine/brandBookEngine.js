@@ -43,7 +43,8 @@ export const ASPECT_RATIOS = [
   { id: '9:16', label: '9:16', description: 'Vertical Reels / TikTok / Stories' },
   { id: '4:5', label: '4:5', description: 'Editorial Feed / Portrait Lookbook' },
   { id: '1:1', label: '1:1', description: 'Square Catalog / Packaging Master' },
-  { id: '21:9', label: '21:9', description: 'Ultra-Wide OOH Billboard / Cinema' },
+  { id: '3:2', label: '3:2', description: 'Editorial 35mm / Medium-Format Print' },
+  { id: '21:9', label: '21:9', description: 'Ultrawide Cinema / Hero Banner' },
 ];
 
 export const CAMERA_BODIES = [
@@ -142,8 +143,8 @@ export const BRAND_DNA_PRESETS = [
     name: 'Architectural Concrete & Travertine',
     clientBrand: 'MONOLITH ESTATES INTERNATIONAL',
     tagline: 'Ultra-Prime Coastal Villas & Architectural Sanctuaries',
-    vertical: 'Ultra-Prime Real Estate & Architecture',
-    primaryCategoryId: 'prime-real-estate',
+    vertical: 'Architecture & Luxury Villas',
+    primaryCategoryId: 'architecture-villas',
     swatches: [
       { role: 'Primary Stage', hex: '#CBBFA8' },
       { role: 'Signature Accent', hex: '#B8894A' },
@@ -408,7 +409,7 @@ function stripTrailingNegatives(text) {
 }
 
 function stripCameraOpticalTail(text) {
-  // Removes native camera/lens mention when Brand DNA Optical Lock unifies all 70 shots
+  // Removes native camera/lens mention when Brand DNA Optical Lock unifies all 80 shots
   return String(text || '')
     .replace(/,\s*(Phase One IQ4 150MP|Hasselblad X2D 100C)[^,]*(,\s*[^,]*\bat\s*f\/\d+(\.\d+)?)?/gi, '')
     .replace(/\s{2,}/g, ' ')
@@ -429,11 +430,12 @@ export function resolveEffectiveAspect(shot, brandDna) {
 }
 
 /**
- * Deterministic Brand DNA Prompt Compiler across all 70 commercial shots
+ * Deterministic Brand DNA Prompt Compiler across all 80 commercial shots
  * Supports Midjourney v7, Mystic 2.5 Flexible, Flux Prose, SDXL, and GPT Image.
  */
 export function compileCommercialPrompt(shot, brandDna) {
   const aspect = resolveEffectiveAspect(shot, brandDna);
+  const framingPhrase = aspect === '21:9' ? '21:9 ultrawide framing' : `${aspect} framing`;
   const colorNarrative = buildBrandColorNarrative(brandDna.swatches);
   const modelTarget = brandDna.modelTarget || 'midjourney-v7';
   const lockOn = Boolean(brandDna.brandDnaLock);
@@ -464,12 +466,12 @@ export function compileCommercialPrompt(shot, brandDna) {
     }
     case 'mystic-2.5': {
       const extraClause = extraNeg ? `, avoiding ${extraNeg}` : '';
-      finalPrompt = `Ultra-photorealistic commercial studio photograph (${aspect} framing): ${coreScene}. Optical realism calibration: true lens falloff, authentic physical micro-textures, zero synthetic CGI sheen, ${guardrailClause}${extraClause}.`;
+      finalPrompt = `Ultra-photorealistic commercial studio photograph (${framingPhrase}): ${coreScene}. Optical realism calibration: true lens falloff, authentic physical micro-textures, zero synthetic CGI sheen, ${guardrailClause}${extraClause}.`;
       break;
     }
     case 'flux-prose': {
       const extraClause = extraNeg ? ` Avoid ${extraNeg}.` : '';
-      finalPrompt = `An unbranded commercial luxury campaign photograph composed in ${aspect} framing. ${coreScene}. Natural color science and authentic light physics across every material plane. Every visible surface remains ${guardrailClause}.${extraClause}`;
+      finalPrompt = `An unbranded commercial luxury campaign photograph composed in ${framingPhrase}. ${coreScene}. Natural color science and authentic light physics across every material plane. Every visible surface remains ${guardrailClause}.${extraClause}`;
       break;
     }
     case 'sdxl': {
@@ -479,12 +481,13 @@ export function compileCommercialPrompt(shot, brandDna) {
       ]
         .filter(Boolean)
         .join(', ');
-      finalPrompt = `Positive prompt: (masterpiece commercial photography:1.2), (${aspect} framing), ${coreScene}, 150MP medium-format micro-contrast, ${guardrailClause}\nNegative prompt: ${negBlock}`;
+      finalPrompt = `Positive prompt: (masterpiece commercial photography:1.2), (${framingPhrase}), ${coreScene}, 150MP medium-format micro-contrast, ${guardrailClause}\nNegative prompt: ${negBlock}`;
       break;
     }
     case 'gpt-image': {
       const extraClause = extraNeg ? ` Strictly avoid: ${extraNeg}.` : '';
-      finalPrompt = `Create a photorealistic luxury commercial photograph in ${aspect} aspect ratio for "${brandDna.clientBrand || 'Luxury Brand'}" visual guidelines (unbranded stage). Scene: ${coreScene}. Compliance: ${guardrailClause}.${extraClause}`;
+      const gptAspectText = aspect === '21:9' ? '21:9 ultrawide framing' : `${aspect} aspect ratio`;
+      finalPrompt = `Create a photorealistic luxury commercial photograph in ${gptAspectText} for "${brandDna.clientBrand || 'Luxury Brand'}" visual guidelines (unbranded stage). Scene: ${coreScene}. Compliance: ${guardrailClause}.${extraClause}`;
       break;
     }
     default: {
@@ -642,7 +645,7 @@ export function buildStandaloneClientHtml(brandDna, agencyBrand, { isProUnlocked
     : 'V10 · AI Brand Book & Prompt Engine';
   const agencySub = isWhiteLabel
     ? agencyBrand.tagline || 'Locked Client AI Brand Prompt Engine'
-    : 'DEMO EDITION (5 OF 70 PROMPTS) · UNLOCK PRO FOR FULL 70-PROMPT WHITE-LABEL DELIVERABLE';
+    : `DEMO EDITION (5 OF ${COMMERCIAL_PROMPTS_VAULT.length} PROMPTS) · UNLOCK PRO FOR FULL ${COMMERCIAL_PROMPTS_VAULT.length}-PROMPT WHITE-LABEL DELIVERABLE`;
   const agencyContact = isWhiteLabel
     ? agencyBrand.email || B2B_CONCIERGE_EMAIL
     : B2B_CONCIERGE_EMAIL;
@@ -810,7 +813,7 @@ export function buildStandaloneClientHtml(brandDna, agencyBrand, { isProUnlocked
       isProUnlocked
         ? ''
         : `<div class="demo-banner">
-            <span>DEMO PREVIEW MODE: Includes 5 sample prompts of 70. Acquire Pro or White-Label at aitoolsprosmart.com to compile the unwatermarked 70-Prompt White-Label Client Engine.</span>
+            <span>DEMO PREVIEW MODE: Includes 5 sample prompts of ${COMMERCIAL_PROMPTS_VAULT.length}. Acquire Pro or White-Label at aitoolsprosmart.com to compile the unwatermarked ${COMMERCIAL_PROMPTS_VAULT.length}-Prompt White-Label Client Engine.</span>
             <span>Contact: ${escapeHtmlAttr(B2B_CONCIERGE_EMAIL)}</span>
           </div>`
     }
@@ -851,7 +854,8 @@ export function buildStandaloneClientHtml(brandDna, agencyBrand, { isProUnlocked
         <option value="9:16">Aspect: 9:16</option>
         <option value="4:5">Aspect: 4:5</option>
         <option value="1:1">Aspect: 1:1</option>
-        <option value="21:9">Aspect: 21:9</option>
+        <option value="3:2">Aspect: 3:2</option>
+        <option value="21:9">Aspect: 21:9 Ultrawide</option>
       </select>
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;">
         <input type="checkbox" id="dnaLockToggle" />
@@ -912,6 +916,7 @@ export function buildStandaloneClientHtml(brandDna, agencyBrand, { isProUnlocked
       }
       function compilePrompt(shot) {
         const aspect = state.aspectRatio === 'native' ? (shot.defaultAspect || '16:9') : state.aspectRatio;
+        const framingPhrase = aspect === '21:9' ? '21:9 ultrawide framing' : aspect + ' framing';
         let core = shot.basePrompt;
         if (state.brandDnaLock) {
           core = stripOptics(stripTrailingNeg(shot.basePrompt)) +
@@ -928,14 +933,15 @@ export function buildStandaloneClientHtml(brandDna, agencyBrand, { isProUnlocked
           const noFlags = [DATA.mjNoFlags, extra].filter(Boolean).join(', ');
           out = core + ', ' + guard + ' --ar ' + aspect + ' --v 7 --style raw --q 2 --no ' + noFlags;
         } else if (state.modelTarget === 'mystic-2.5') {
-          out = 'Ultra-photorealistic commercial studio photograph (' + aspect + ' framing): ' + core + '. Optical realism calibration: true lens falloff, authentic physical micro-textures, zero synthetic CGI sheen, ' + guard + (extra ? ', avoiding ' + extra : '') + '.';
+          out = 'Ultra-photorealistic commercial studio photograph (' + framingPhrase + '): ' + core + '. Optical realism calibration: true lens falloff, authentic physical micro-textures, zero synthetic CGI sheen, ' + guard + (extra ? ', avoiding ' + extra : '') + '.';
         } else if (state.modelTarget === 'flux-prose') {
-          out = 'An unbranded commercial luxury campaign photograph composed in ' + aspect + ' framing. ' + core + '. Natural color science and authentic light physics across every material plane. Every visible surface remains ' + guard + '.' + (extra ? ' Avoid ' + extra + '.' : '');
+          out = 'An unbranded commercial luxury campaign photograph composed in ' + framingPhrase + '. ' + core + '. Natural color science and authentic light physics across every material plane. Every visible surface remains ' + guard + '.' + (extra ? ' Avoid ' + extra + '.' : '');
         } else if (state.modelTarget === 'sdxl') {
           const neg = ['text, letters, numbers, typography, logos, watermarks, brand markings, trademarks, signatures, labels, barcodes, human faces, CGI plastic sheen, oversaturated HDR, blurry focus', extra].filter(Boolean).join(', ');
-          out = 'Positive prompt: (masterpiece commercial photography:1.2), (' + aspect + ' framing), ' + core + ', 150MP medium-format micro-contrast, ' + guard + '\\nNegative prompt: ' + neg;
+          out = 'Positive prompt: (masterpiece commercial photography:1.2), (' + framingPhrase + '), ' + core + ', 150MP medium-format micro-contrast, ' + guard + '\\nNegative prompt: ' + neg;
         } else {
-          out = 'Create a photorealistic luxury commercial photograph in ' + aspect + ' aspect ratio for "' + DATA.clientBrand + '" visual guidelines (unbranded stage). Scene: ' + core + '. Compliance: ' + guard + '.' + (extra ? ' Strictly avoid: ' + extra + '.' : '');
+          const gptAspect = aspect === '21:9' ? '21:9 ultrawide framing' : aspect + ' aspect ratio';
+          out = 'Create a photorealistic luxury commercial photograph in ' + gptAspect + ' for "' + DATA.clientBrand + '" visual guidelines (unbranded stage). Scene: ' + core + '. Compliance: ' + guard + '.' + (extra ? ' Strictly avoid: ' + extra + '.' : '');
         }
         return out.replace(/#[0-9a-fA-F]{3,6}\\b/g, '').trim();
       }
@@ -1127,7 +1133,7 @@ export async function exportBrandBookPdf({
   });
   y += 12;
   pdf.paragraph(
-    'Raw #HEX values are never injected into AI image prompts. Each brand swatch below is translated deterministically into photographic surface and light-response descriptors to lock visual fidelity across all 70 commercial prompts.',
+    `Raw #HEX values are never injected into AI image prompts. Each brand swatch below is translated deterministically into photographic surface and light-response descriptors to lock visual fidelity across all ${COMMERCIAL_PROMPTS_VAULT.length} commercial prompts.`,
     40,
     y,
     { size: 8, leading: 11, maxChars: 102, font: 'F1', color: '#475569' }
@@ -1159,7 +1165,7 @@ export async function exportBrandBookPdf({
     ['OPTICAL LENS', brandDna.lensSpec],
     ['LIGHTING RIG', brandDna.lightingRig],
     ['SURFACE MATERIALS', brandDna.surfaceMaterials],
-    ['ASPECT GOVERNANCE', brandDna.aspectRatio === 'native' ? 'Shot-Native Ratio (16:9 / 4:5 / 9:16 / 21:9 / 1:1)' : `Locked ${brandDna.aspectRatio} Master Aspect`],
+    ['ASPECT GOVERNANCE', brandDna.aspectRatio === 'native' ? 'Shot-Native Ratio (16:9 / 9:16 / 4:5 / 1:1 / 3:2 / 21:9)' : `Locked ${brandDna.aspectRatio} Master Aspect`],
   ];
 
   specRows.forEach(([label, val]) => {
@@ -1190,7 +1196,7 @@ export async function exportBrandBookPdf({
     y += 88;
     pdf.rect(40, y, 515, 28, { fill: '#fef3c7', stroke: '#f59e0b', lineWidth: 0.8 });
     pdf.text(
-      `DEMO PREVIEW PDF: Showing ${promptsToInclude.length} of ${compiledPrompts.length} prompts. Unlock Pro / White-Label at aitoolsprosmart.com for full 70-Prompt Bible.`,
+      `DEMO PREVIEW PDF: Showing ${promptsToInclude.length} of ${compiledPrompts.length} prompts. Unlock Pro / White-Label at aitoolsprosmart.com for full ${COMMERCIAL_PROMPTS_VAULT.length}-Prompt Bible.`,
       50,
       y + 17,
       { size: 7.5, font: 'F2', color: '#92400e' }
@@ -1264,7 +1270,7 @@ export async function exportBrandBookPdf({
 }
 
 // ── B2B 48H BESPOKE BRIEF MAILTO HELPER ───────────────────────────────────────
-export function buildBespokeBriefMailto(brandDna, agencyBrand, tierLabel = '$590 Single Brand / $1,490 Agency Multi-Brand') {
+export function buildBespokeBriefMailto(brandDna, agencyBrand, tierLabel = '$499 Pro (Single Brand) / $1,690 Agency White-Label') {
   const swatches = (brandDna.swatches || []).map((s) => hexToColorInfo(s.hex, s.role));
   const modelMeta = AI_MODELS.find((m) => m.id === brandDna.modelTarget) || AI_MODELS[0];
   const subject = `48h Turnkey Bespoke AI Brand Engine Brief — ${brandDna.clientBrand || 'Client Brand'} (${tierLabel})`;

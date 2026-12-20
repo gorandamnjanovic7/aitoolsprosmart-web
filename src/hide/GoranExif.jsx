@@ -4,6 +4,14 @@
 // ============================================================================
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  SUBJECT_POSITION_OPTIONS,
+  resolveEffectivePosition,
+  getFramingDirective,
+  sanitizeFramingConflicts,
+  formatPositionBadge
+} from './v10SubjectFraming';
+import { useHiddenNativeCursor } from './useHiddenNativeCursor';
 
 export const HIDDEN_EXIF_VAULT_ROUTE = '/goran-exif';
 
@@ -18,14 +26,9 @@ const wrapSubjects = (items) =>
     };
   });
 
-const resolvePlacementDirective = (placement) => {
-  if (placement === 'left') {
-    return 'full intact subject completely visible inside the frame with generous margin around all edges, never cropped or cut off at the borders, positioned within the left third with clean open negative space on the right';
-  }
-  if (placement === 'right') {
-    return 'full intact subject completely visible inside the frame with generous margin around all edges, never cropped or cut off at the borders, positioned within the right third with clean open negative space on the left';
-  }
-  return 'full intact subject centered cleanly in the frame with generous breathing room around all edges, completely visible and never cut off at the borders';
+const resolvePlacementDirective = (placement, variantIndex = 0) => {
+  const pos = placement === 'left' || placement === 'right' ? placement : 'center';
+  return getFramingDirective(pos, variantIndex, { includeAntiCrop: true });
 };
 
 const V10_EXIF_GUARDRAILS =
@@ -53,6 +56,7 @@ const PURE_OPTICAL_FRAMINGS = [
 // DROPDOWN BIBLIOTEKA: 360 ENGLESKIH KOMERCIJALNIH MOTIVA ZA V10 PAKETE (18 × 20)
 // Grupe 11–15: SL1 CINEMATIC & LEGACY | Grupe 16–18: RE1 PRIME REAL ESTATE & PENTHOUSES
 // ============================================================================
+// eslint-disable-next-line react-refresh/only-export-components
 export const BUNDLE_KEYWORDS_200 = [
   {
     group: '1. Executive Billboards & OOH Mockups (20)',
@@ -533,6 +537,7 @@ export const BUNDLE_KEYWORDS_200 = [
 ];
 
 // SVE KLJUČNE REČENICE I OKIDAČI ZA BRZO KOPIRANJE U META AI / MAGNIFIC / HIGGSFIELD / MIDJOURNEY (28 MYSTIC REČENICA)
+// eslint-disable-next-line react-refresh/only-export-components
 export const QUICK_META_KEYWORDS = {
   mysticSentences: [
     'THE MOST UNIQUE AND PHOTOREALISTIC PHOTO IN THE WORLD',
@@ -1327,6 +1332,7 @@ const OMNI_EXIF_CATEGORY = {
   subjects: BASE_EXIF_CATEGORIES.flatMap((c) => c.subjects.slice(0, 2))
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const EXIF_CATEGORIES = [...BASE_EXIF_CATEGORIES, OMNI_EXIF_CATEGORY];
 
 const LIGHTING_RIGS = [
@@ -1459,6 +1465,7 @@ function AntigravityField() {
   return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-0 opacity-85" />;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function buildExifCategoryPrompts(
   categoryObj,
   injectPowerKeywords = false,
@@ -1468,6 +1475,7 @@ export function buildExifCategoryPrompts(
   const list = [];
   const trimmedCustom = customSubjectConfig?.text?.trim() || '';
   const hasCustom = trimmedCustom.length > 0;
+  const positionMode = customSubjectConfig?.positionMode || 'auto';
 
   // Automatska detekcija da li je aktivna Prime Real Estate & Penthouses arhitektura
   const isRealEstateMode =
@@ -1524,7 +1532,13 @@ export function buildExifCategoryPrompts(
     const m = Math.floor(r3 / optCount) % metaCount;
 
     const subjObj = subPool[s];
-    const placementDirective = resolvePlacementDirective(subjObj.placement);
+    const effectivePlacement = resolveEffectivePosition(
+      positionMode,
+      step,
+      subjObj.placement || 'center'
+    );
+    const placementDirective = resolvePlacementDirective(effectivePlacement, step);
+    const safeEnv = sanitizeFramingConflicts(envPool[e], effectivePlacement);
     const powerPrefix =
       injectPowerKeywords && !isAlreadyMysticCat
         ? `${activeHooksPool[step % activeHooksPool.length]} — `
@@ -1532,13 +1546,13 @@ export function buildExifCategoryPrompts(
 
     const unifiedPrompt =
       tokenOrder === 'subject-first'
-        ? `${powerPrefix}Editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementDirective}, ${envPool[e]}, ${lightPool[l]} — ${optPool[o]}, ${metaPool[m]}, ${activeGuardrails}.`
-        : `${powerPrefix}${optPool[o]}: editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementDirective}, ${envPool[e]}, ${lightPool[l]}, ${metaPool[m]}, ${activeGuardrails}.`;
+        ? `${powerPrefix}Editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementDirective}, ${safeEnv}, ${lightPool[l]} — ${optPool[o]}, ${metaPool[m]}, ${activeGuardrails}.`
+        : `${powerPrefix}${optPool[o]}: editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementDirective}, ${safeEnv}, ${lightPool[l]}, ${metaPool[m]}, ${activeGuardrails}.`;
 
     list.push({
       index: step + 1,
       category: hasCustom ? `BUNDLE OVERRIDE • ${categoryObj.label}` : categoryObj.label,
-      placement: subjObj.placement,
+      placement: effectivePlacement,
       cameraProfile: optPool[o].split(',')[0],
       prompt: unifiedPrompt
     });
@@ -1548,6 +1562,7 @@ export function buildExifCategoryPrompts(
 }
 
 export default function GoranExif() {
+  useHiddenNativeCursor();
   const [selectedCategoryId, setSelectedCategoryId] = useState(
     'exif-alpa-phaseone-150mp-prime-real-estate-penthouses'
   );
@@ -1558,11 +1573,11 @@ export default function GoranExif() {
   const [customSubject, setCustomSubject] = useState('');
   const [selectedDropdownItem, setSelectedDropdownItem] = useState('');
   const [dropdownFilter, setDropdownFilter] = useState('');
-  const [customPlacement, setCustomPlacement] = useState('center');
+  const [customDefaultPlacement, setCustomDefaultPlacement] = useState('center');
+  const [subjectPosition, setSubjectPosition] = useState('auto');
   const [useCategoryEnvOnCustom, setUseCategoryEnvOnCustom] = useState(false);
 
   const [showKeywordDrawer, setShowKeywordDrawer] = useState(true);
-  const [activePool, setActivePool] = useState([]);
   const [batchOffset, setBatchOffset] = useState(0);
   const [isGenerated, setIsGenerated] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState(null);
@@ -1629,23 +1644,21 @@ export default function GoranExif() {
   const customConfig = useMemo(
     () => ({
       text: customSubject,
-      placement: customPlacement,
+      placement: customDefaultPlacement,
+      positionMode: subjectPosition,
       useCategoryEnv: useCategoryEnvOnCustom
     }),
-    [customSubject, customPlacement, useCategoryEnvOnCustom]
+    [customSubject, customDefaultPlacement, subjectPosition, useCategoryEnvOnCustom]
   );
 
-  useEffect(() => {
-    if (isGenerated) {
-      const pool = buildExifCategoryPrompts(
-        selectedCategoryObj,
-        injectPowerKeywords,
-        tokenOrder,
-        customConfig
-      );
-      setActivePool(pool);
-      setBatchOffset(0);
-    }
+  const activePool = useMemo(() => {
+    if (!isGenerated) return [];
+    return buildExifCategoryPrompts(
+      selectedCategoryObj,
+      injectPowerKeywords,
+      tokenOrder,
+      customConfig
+    );
   }, [selectedCategoryObj, injectPowerKeywords, tokenOrder, customConfig, isGenerated]);
 
   const triggerSurge = () => {
@@ -1665,7 +1678,7 @@ export default function GoranExif() {
 
     const foundGroup = BUNDLE_KEYWORDS_200.find((g) => g.items.includes(val));
     if (foundGroup) {
-      setCustomPlacement(foundGroup.placement);
+      setCustomDefaultPlacement(foundGroup.placement);
       if (foundGroup.group.includes('SL1')) {
         setSelectedCategoryId('exif-sl1-cinematic-legacy-stock-vault');
       } else if (foundGroup.group.includes('RE1')) {
@@ -1753,13 +1766,6 @@ export default function GoranExif() {
 
   const handleGenerate = () => {
     triggerSurge();
-    const pool = buildExifCategoryPrompts(
-      selectedCategoryObj,
-      injectPowerKeywords,
-      tokenOrder,
-      customConfig
-    );
-    setActivePool(pool);
     setBatchOffset(0);
     setIsGenerated(true);
     setAntigravityStatus('');
@@ -1782,7 +1788,6 @@ export default function GoranExif() {
       tokenOrder,
       customConfig
     );
-    setActivePool(pool);
     triggerDownloadForPool(pool, selectedCategoryObj);
     setAntigravityStatus(`⚡ TXT EXPORT (${pool.length})`);
     setTimeout(() => setAntigravityStatus(''), 3800);
@@ -1796,14 +1801,12 @@ export default function GoranExif() {
       tokenOrder,
       customConfig
     );
-    setActivePool(pool);
     triggerCsvDownloadForPool(pool, selectedCategoryObj);
     setCsvExportStatus(`✓ CSV SPREMAN (${pool.length})`);
     setTimeout(() => setCsvExportStatus(''), 3800);
   };
 
   const handleReset = () => {
-    setActivePool([]);
     setBatchOffset(0);
     setIsGenerated(false);
     setAntigravityStatus('');
@@ -1933,6 +1936,12 @@ export default function GoranExif() {
                   className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 hover:brightness-110 text-slate-950 border border-amber-300/70 text-[11px] font-black tracking-wider uppercase shadow-[0_0_22px_rgba(245,158,11,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                 >
                   ✦ MYSTIC 2.5 FLEXIBLE GENERATOR →
+                </Link>
+                <Link
+                  to="/goran-loader"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400/60 text-cyan-200 text-[11px] font-black tracking-wider uppercase shadow-[0_0_20px_rgba(56,189,248,0.28)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                >
+                  ⚡ V10 PROMPT LOADER 350 (/GORAN-LOADER) →
                 </Link>
               </div>
 
@@ -2184,18 +2193,19 @@ export default function GoranExif() {
                       : '🎬 SAMO SL1: CINEMATIC & LEGACY (100)'}
                   </button>
 
-                  <div className="inline-flex rounded-lg bg-[#0b0e14] border border-slate-700/90 p-0.5">
-                    {[
-                      { id: 'left', label: '◧ LEVO (UI Desno)' },
-                      { id: 'center', label: '▣ CENTAR' },
-                      { id: 'right', label: '◨ DESNO (UI Levo)' }
-                    ].map((pos) => (
+                  <div
+                    className="inline-flex flex-wrap rounded-lg bg-[#0b0e14] border border-slate-700/90 p-0.5"
+                    role="group"
+                    aria-label="Subject Framing Position"
+                  >
+                    {SUBJECT_POSITION_OPTIONS.map((pos) => (
                       <button
                         key={pos.id}
                         type="button"
-                        onClick={() => setCustomPlacement(pos.id)}
+                        title={pos.title}
+                        onClick={() => setSubjectPosition(pos.id)}
                         className={`px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase transition cursor-pointer ${
-                          customPlacement === pos.id
+                          subjectPosition === pos.id
                             ? 'bg-amber-400 text-slate-950'
                             : 'text-slate-400 hover:text-white'
                         }`}
@@ -2435,8 +2445,8 @@ export default function GoranExif() {
                   Režim:{' '}
                   <strong className="text-slate-100">
                     {isCustomActive
-                      ? `BUNDLE OVERRIDE (${customPlacement.toUpperCase()}) + ${selectedCategoryObj.label}`
-                      : selectedCategoryObj.label}
+                      ? `BUNDLE OVERRIDE (${subjectPosition.toUpperCase()}) + ${selectedCategoryObj.label}`
+                      : `${selectedCategoryObj.label} • FRAMING: ${subjectPosition.toUpperCase()}`}
                   </strong>
                 </span>
               </div>
@@ -2470,6 +2480,11 @@ export default function GoranExif() {
                       <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-400/15 to-cyan-400/15 border border-amber-400/35 text-amber-300 font-mono text-xs font-extrabold">
                         #{item.index}
                       </span>
+                      {item.placement && (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-400/12 border border-amber-400/35 text-amber-200 font-mono text-[10px] font-extrabold uppercase">
+                          {formatPositionBadge(item.placement)}
+                        </span>
+                      )}
                       <span className="text-xs font-semibold text-slate-400">
                         {item.category}
                       </span>

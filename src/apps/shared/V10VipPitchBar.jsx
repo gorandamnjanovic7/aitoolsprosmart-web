@@ -75,7 +75,7 @@ export const VIP_INDUSTRIES = {
     label: 'Michelin Gastronomy & Hospitality',
     shortLabel: 'Culinary',
     valueCopy:
-      '150MP fine-dining plating archives, 6-language Michelin tasting menu & QR studio, and instant 4K culinary cinema reels.',
+      '150MP fine-dining plating archives, 5-language (EN/FR/IT/DE/ES) Michelin tasting menu & QR studio, and instant 4K culinary cinema reels.',
     stockTab: 'gastronomy',
     stockPillLabel: '150MP Michelin Food Vault',
     appsStudioIds: ['culinary-studio', 'ad-campaign-engine', 'mockup-composer', 'before-after-studio'],
@@ -83,7 +83,7 @@ export const VIP_INDUSTRIES = {
     appsPillLabel: 'Michelin Menu & Ad Studios',
     videoQuery: 'dining',
     videoPillLabel: '4K Culinary Cinema',
-    dmHook: '150MP fine-dining photography, our 6-language Michelin Menu & QR Vector PDF Studio, and 4K culinary motion reels',
+    dmHook: '150MP fine-dining photography, our 5-language (EN/FR/IT/DE/ES) Michelin Menu & QR Vector PDF Studio, and 4K culinary motion reels',
   },
   architecture: {
     id: 'architecture',

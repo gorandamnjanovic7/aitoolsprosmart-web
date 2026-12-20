@@ -1,10 +1,11 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Check, CheckCircle2, Code2, Crown, Download, FileJson, FileText, FolderOpen,
-  Grid, Loader2, Palette, ShieldCheck, Sparkles, Type, Upload, XCircle
+  Check, CheckCircle2, Code2, Crown, FileJson, FileText, FolderOpen,
+  Grid, Loader2, Palette, ShieldCheck, Sparkles, SunMedium, Target, Type, Upload, XCircle
 } from 'lucide-react';
 import {
   BRAND_APPLICATIONS,
+  ETCH_MODES,
   TYPOGRAPHY_PAIRINGS,
   buildCssDesignTokens,
   buildMonogramSvgDataUrl,
@@ -12,7 +13,10 @@ import {
   generateBrandBookVectorPdf,
   hexToRgb,
   nearestPantoneCode,
+  pickClientDarkHex,
+  pickClientGoldAccentHex,
   rgbToCmyk,
+  sampleSurfaceCenterLuminance,
   wcagBadge,
 } from './brandBookEngine';
 import { triggerDownload } from '../shared/vectorPdf';
@@ -21,9 +25,22 @@ import { V10AssetPicker, V10StockMasterBadge } from '../shared/V10AssetLibrary';
 const BRAND_SURFACE_GROUPS = [
   { id: 'glassPlaques', label: 'Glass Plaques', keys: ['glassPlaques'] },
   { id: 'walls', label: 'Corporate Walls', keys: ['walls'] },
-  { id: 'hospitalityWalls', label: 'Hospitality', keys: ['hospitalityWalls'] },
+  { id: 'hospitalityWalls', label: 'Hospitality & Lounges', keys: ['hospitalityWalls'] },
+  { id: 'urbanDisplays', label: 'Facades & Totems', keys: ['urbanDisplays'] },
   { id: 'billboards', label: 'Billboards', keys: ['billboards'] },
 ];
+
+const BRAND_SURFACE_BLOCKED_RE =
+  /\b(laptop|macbook|ipad|tablet|iphone|smartphone|phone|monitor|desktop|ultrawide|device|saas|device\s*screen|desktop\s*screen|tablet\s*screen|phone\s*screen|triple-screen|workspace\s*trio|collection\s*of\s*images|scenic\s*nature|surreal\s*worlds|mythic\s*landscapes|before[ -]?after|filled|populated|ui\/ux\s*design)\b/i;
+
+function isCleanBrandSurface(item) {
+  if (!item || !item.src) return false;
+  if (!item.label || !String(item.label).trim()) return false;
+  if (item.isCleanBlank !== true) return false;
+  const hay = `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''} ${item.src || ''}`;
+  if (BRAND_SURFACE_BLOCKED_RE.test(hay)) return false;
+  return true;
+}
 
 const DEFAULT_SWATCHES = [
   { id: 's1', name: 'Obsidian Ink', role: 'Primary Ground', hex: '#0B0D12' },
@@ -64,8 +81,24 @@ export default function BrandBookStudio({ isProUnlocked, openLicenseModal }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [applications, setApplications] = useState(BRAND_APPLICATIONS);
   const [activeAppIdx, setActiveAppIdx] = useState(0);
+  const [surfaceLumaMap, setSurfaceLumaMap] = useState({});
   const [exportingPdf, setExportingPdf] = useState(false);
   const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const uniqueSrcs = [...new Set(applications.map((a) => a.src).filter(Boolean))];
+    uniqueSrcs.forEach((src) => {
+      if (surfaceLumaMap[src]) return;
+      sampleSurfaceCenterLuminance(src).then((metrics) => {
+        if (!active) return;
+        setSurfaceLumaMap((prev) => (prev[src] ? prev : { ...prev, [src]: metrics }));
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [applications, surfaceLumaMap]);
 
   const notify = useCallback((msg) => {
     setToast(msg);
@@ -77,6 +110,9 @@ export default function BrandBookStudio({ isProUnlocked, openLicenseModal }) {
     [pairingId]
   );
 
+  const clientDarkHex = useMemo(() => pickClientDarkHex(swatches), [swatches]);
+  const clientGoldHex = useMemo(() => pickClientGoldAccentHex(swatches), [swatches]);
+
   const activeLogoUrl = useMemo(() => {
     if (logoMode === 'upload' && customLogoUrl) return customLogoUrl;
     return buildMonogramSvgDataUrl({
@@ -86,6 +122,41 @@ export default function BrandBookStudio({ isProUnlocked, openLicenseModal }) {
       bg: swatches[0]?.hex || '#0B0D12',
     });
   }, [logoMode, customLogoUrl, monogramText, crestShape, swatches]);
+
+  const etchLogoUrls = useMemo(() => {
+    if (logoMode === 'upload' && customLogoUrl) {
+      return { obsidian: customLogoUrl, frosted: customLogoUrl, gold: customLogoUrl };
+    }
+    return {
+      obsidian: buildMonogramSvgDataUrl({
+        monogram: monogramText,
+        shape: crestShape,
+        accent: clientGoldHex,
+        bg: clientDarkHex,
+        etchMode: 'obsidian',
+      }),
+      frosted: buildMonogramSvgDataUrl({
+        monogram: monogramText,
+        shape: crestShape,
+        accent: clientGoldHex,
+        bg: clientDarkHex,
+        etchMode: 'frosted',
+      }),
+      gold: buildMonogramSvgDataUrl({
+        monogram: monogramText,
+        shape: crestShape,
+        accent: clientGoldHex,
+        bg: clientDarkHex,
+        etchMode: 'gold',
+      }),
+    };
+  }, [logoMode, customLogoUrl, monogramText, crestShape, clientDarkHex, clientGoldHex]);
+
+  const setSlotEtchMode = useCallback((slotIdx, mode) => {
+    setApplications((prev) =>
+      prev.map((app, i) => (i === slotIdx ? { ...app, etchMode: mode } : app))
+    );
+  }, []);
 
   const updateSwatch = (id, patch) => {
     setSwatches((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
@@ -118,6 +189,7 @@ export default function BrandBookStudio({ isProUnlocked, openLicenseModal }) {
         minPrintMm,
         minDigitalPx,
         logoDataUrl: activeLogoUrl,
+        applications,
         isProUnlocked,
       });
       const slug = brandName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -378,8 +450,9 @@ export default function BrandBookStudio({ isProUnlocked, openLicenseModal }) {
           </div>
 
           {!isProUnlocked && (
-            <button type="button" onClick={openLicenseModal} className="w-full py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
-              <Crown className="w-3.5 h-3.5" /> Unlock Commercial White-Label
+            <button type="button" onClick={openLicenseModal} className="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[10.5px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+              <Crown className="w-3.5 h-3.5 shrink-0" />
+              <span>Unlock $499 Pro / $1,990 White-Label</span>
             </button>
           )}
         </div>
@@ -622,65 +695,290 @@ export default function BrandBookStudio({ isProUnlocked, openLicenseModal }) {
         {/* Live Brand Application Previews on V10 Glass Plaques & Architectural Walls */}
         {(activeTab === 'overview' || activeTab === 'applications') && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-black uppercase tracking-wider text-white">
-                Live Brand Applications — V10 Executive Glass Plaques & Architectural Walls
-              </div>
-              <V10StockMasterBadge src={applications[activeAppIdx]?.src} />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {applications.map((app, idx) => (
-                <div
-                  key={`${app.id}-${idx}`}
-                  onClick={() => setActiveAppIdx(idx)}
-                  className={`rounded-2xl border bg-[#0d1119] overflow-hidden cursor-pointer transition-colors ${
-                    activeAppIdx === idx ? 'border-amber-400/70' : 'border-white/10 hover:border-white/25'
-                  }`}
-                >
-                  <div className="relative aspect-[16/10] bg-black overflow-hidden">
-                    <img src={app.src} alt={app.label} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/25" />
-                    <div
-                      className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5 pointer-events-none"
-                      style={{ left: `${app.overlay.xPct}%`, top: `${app.overlay.yPct}%` }}
-                    >
-                      <img
-                        src={activeLogoUrl}
-                        alt={`${brandName} on ${app.label}`}
-                        className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_10px_25px_rgba(0,0,0,0.9)]"
-                      />
-                      <span
-                        className="px-3 py-1 rounded-md bg-black/60 backdrop-blur-sm border border-white/15 text-[11px] font-black tracking-[0.2em] uppercase text-white shadow-xl"
-                        style={{ fontFamily: pairing.displayFont, color: accentHex }}
-                      >
-                        {brandName}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-white truncate">{app.label}</span>
-                    <span className="text-[10px] text-emerald-400 font-mono shrink-0">SLOT #{idx + 1}</span>
-                  </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-black uppercase tracking-wider text-white">
+                  Live Brand Applications — V10 Executive Glass Plaques &amp; Architectural Walls
                 </div>
-              ))}
+                <div className="text-[11px] text-zinc-400 mt-0.5">
+                  Auto-detects center luminance per surface (Obsidian Etch on white glass · 18K Gold Foil on dark walls). Click any slot to target it.
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  role="group"
+                  aria-label="Active Target Slot Selector"
+                  data-v10-active-target-bar="true"
+                  className="inline-flex items-center gap-1 rounded-xl border border-amber-400/35 bg-amber-500/10 p-1"
+                >
+                  <span className="px-2 text-[9.5px] font-black uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                    <Target className="w-3 h-3 shrink-0" />
+                    <span>Active Target:</span>
+                  </span>
+                  {applications.map((_, idx) => {
+                    const isTarget = activeAppIdx === idx;
+                    return (
+                      <button
+                        key={`top-target-${idx}`}
+                        type="button"
+                        data-v10-slot-target-btn={idx + 1}
+                        onClick={() => setActiveAppIdx(idx)}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                          isTarget
+                            ? 'bg-amber-400 text-black shadow-[0_0_16px_rgba(251,191,36,0.45)]'
+                            : 'bg-black/40 text-zinc-300 hover:bg-white/10 hover:text-white border border-white/10'
+                        }`}
+                      >
+                        SLOT #{idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+                <V10StockMasterBadge src={applications[activeAppIdx]?.src} />
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#0d1119] p-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {applications.map((app, idx) => {
+                const isTarget = activeAppIdx === idx;
+                const luma = surfaceLumaMap[app.src];
+                const lumaPct = luma ? Math.round(luma.avgLum * 100) : null;
+                const selectedMode = app.etchMode || 'auto';
+                const resolvedEtch =
+                  selectedMode === 'auto'
+                    ? luma?.recommendedEtch || 'gold'
+                    : selectedMode;
+                const isLightSurface = resolvedEtch === 'obsidian';
+                const isFrosted = resolvedEtch === 'frosted';
+                const isUploadedLogo = logoMode === 'upload' && Boolean(customLogoUrl);
+                const slotLogoSrc = etchLogoUrls[resolvedEtch] || activeLogoUrl;
+
+                return (
+                  <div
+                    key={`${app.id}-${idx}`}
+                    data-v10-application-slot={idx + 1}
+                    data-v10-resolved-etch={resolvedEtch}
+                    onClick={() => setActiveAppIdx(idx)}
+                    className={`rounded-2xl border bg-[#0d1119] overflow-hidden cursor-pointer transition-all ${
+                      isTarget
+                        ? 'border-amber-400 ring-2 ring-amber-400/50 shadow-[0_0_28px_rgba(251,191,36,0.2)]'
+                        : 'border-white/10 hover:border-white/30'
+                    }`}
+                  >
+                    <div className="relative aspect-[16/10] bg-black overflow-hidden">
+                      <img
+                        src={app.src}
+                        alt={app.label}
+                        crossOrigin={/^https?:\/\//i.test(app.src) ? 'anonymous' : undefined}
+                        className="w-full h-full object-cover"
+                      />
+                      {/* Preserve crystal brightness on white/light plaques; subtle depth scrim only on dark surfaces */}
+                      <div
+                        className="absolute inset-0 pointer-events-none transition-colors"
+                        style={{
+                          background: isLightSurface
+                            ? 'radial-gradient(circle at 50% 48%, rgba(255,255,255,0.06) 0%, rgba(11,13,18,0.12) 100%)'
+                            : isFrosted
+                            ? 'rgba(11,13,18,0.1)'
+                            : 'rgba(0,0,0,0.22)',
+                        }}
+                      />
+
+                      {/* Top Card Overlay Row: Active Target Badge + Luminance Telemetry (zero overlap) */}
+                      <div className="absolute top-2 inset-x-2 z-10 flex items-center justify-between gap-1.5 pointer-events-none">
+                        <span
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[8.5px] font-black uppercase tracking-wider shadow-lg border shrink-0 ${
+                            isTarget
+                              ? 'bg-amber-400 text-black border-amber-200'
+                              : 'bg-black/75 text-zinc-200 border-white/15 backdrop-blur-sm'
+                          }`}
+                        >
+                          {isTarget && <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse shrink-0" />}
+                          <span>{isTarget ? `TARGET · SLOT #${idx + 1}` : `SLOT #${idx + 1}`}</span>
+                        </span>
+
+                        {lumaPct !== null && (
+                          <span
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[8px] font-mono font-bold uppercase tracking-wider backdrop-blur-sm border shrink-0 ${
+                              luma.tone === 'light'
+                                ? 'bg-white/85 text-zinc-900 border-zinc-900/20'
+                                : 'bg-black/75 text-amber-300 border-amber-400/30'
+                            }`}
+                          >
+                            <SunMedium className="w-2.5 h-2.5 shrink-0" />
+                            <span>
+                              {luma.tone === 'light' ? 'LIGHT' : luma.tone === 'mid' ? 'MID' : 'DARK'} · L{lumaPct}%
+                            </span>
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Contrast-Aware Mounted Brand Crest & Wordmark */}
+                      <div
+                        className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5 pointer-events-none max-w-[88%]"
+                        style={{ left: `${app.overlay.xPct}%`, top: `${Math.max(55, app.overlay.yPct)}%` }}
+                      >
+                        <img
+                          src={slotLogoSrc}
+                          alt={`${brandName} on ${app.label}`}
+                          className="w-14 h-14 sm:w-16 sm:h-16 object-contain transition-all"
+                          style={
+                            isLightSurface
+                              ? {
+                                  filter: isUploadedLogo
+                                    ? 'brightness(0.14) contrast(1.45) drop-shadow(0 1px 0 rgba(255,255,255,0.8)) drop-shadow(0 4px 10px rgba(11,13,18,0.28))'
+                                    : 'drop-shadow(0 1px 0 rgba(255,255,255,0.75)) drop-shadow(0 6px 14px rgba(11,13,18,0.26))',
+                                }
+                              : isFrosted
+                              ? {
+                                  filter: 'drop-shadow(0 4px 14px rgba(11,13,18,0.35))',
+                                }
+                              : {
+                                  filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.92))',
+                                }
+                          }
+                        />
+                        <span
+                          className="px-3 py-1 rounded-md text-[11px] font-black tracking-[0.2em] uppercase text-center truncate max-w-full transition-all"
+                          style={
+                            isLightSurface
+                              ? {
+                                  fontFamily: pairing.displayFont,
+                                  color: clientDarkHex,
+                                  backgroundColor: 'rgba(255,255,255,0.74)',
+                                  border: '1px solid rgba(11,13,18,0.2)',
+                                  backdropFilter: 'blur(6px)',
+                                  textShadow: '0 1px 0 rgba(255,255,255,0.85)',
+                                  boxShadow: '0 4px 14px rgba(11,13,18,0.16), inset 0 1px 0 rgba(255,255,255,0.9)',
+                                }
+                              : isFrosted
+                              ? {
+                                  fontFamily: pairing.displayFont,
+                                  color: clientDarkHex,
+                                  backgroundColor: 'rgba(248,250,252,0.84)',
+                                  border: `1px solid ${clientGoldHex}`,
+                                  backdropFilter: 'blur(8px)',
+                                  boxShadow: '0 6px 18px rgba(0,0,0,0.28)',
+                                }
+                              : {
+                                  fontFamily: pairing.displayFont,
+                                  color: clientGoldHex,
+                                  backgroundColor: 'rgba(9,11,16,0.68)',
+                                  border: '1px solid rgba(212,175,55,0.38)',
+                                  backdropFilter: 'blur(6px)',
+                                  textShadow: '0 2px 10px rgba(0,0,0,0.85)',
+                                  boxShadow: '0 8px 22px rgba(0,0,0,0.65)',
+                                }
+                          }
+                        >
+                          {brandName}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Card Footer: Title + Per-Slot Etch Mode Switcher */}
+                    <div className="px-3.5 py-2.5 space-y-2 border-t border-white/5 bg-[#0b0f17]">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-white truncate" title={app.label}>
+                          {app.label}
+                        </span>
+                        <span
+                          className={`text-[9.5px] font-black font-mono shrink-0 uppercase ${
+                            isTarget ? 'text-amber-300' : 'text-emerald-400'
+                          }`}
+                        >
+                          {resolvedEtch === 'obsidian'
+                            ? 'OBSIDIAN ETCH'
+                            : resolvedEtch === 'frosted'
+                            ? 'FROSTED ETCH'
+                            : '18K GOLD FOIL'}
+                        </span>
+                      </div>
+
+                      <div
+                        className="grid grid-cols-4 gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                        role="group"
+                        aria-label={`Slot ${idx + 1} Etch Mode`}
+                      >
+                        {ETCH_MODES.map((m) => {
+                          const activeMode = selectedMode === m.id;
+                          return (
+                            <button
+                              key={m.id}
+                              type="button"
+                              title={m.desc}
+                              data-v10-slot-etch-btn={`${idx + 1}-${m.id}`}
+                              onClick={() => {
+                                setActiveAppIdx(idx);
+                                setSlotEtchMode(idx, m.id);
+                              }}
+                              className={`py-1 px-1 rounded-md text-[9px] font-black uppercase tracking-wider border transition-colors cursor-pointer truncate ${
+                                activeMode
+                                  ? 'bg-amber-400 text-black border-amber-300'
+                                  : 'bg-white/[0.04] text-zinc-400 border-white/10 hover:text-white hover:bg-white/10'
+                              }`}
+                            >
+                              {m.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-[#0d1119] p-4 space-y-3">
+              {/* Synced Target Slot Bar right above gallery thumbnails */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase tracking-wider">
+                    <Target className="w-3.5 h-3.5 shrink-0" />
+                    <span>ACTIVE TARGET: SLOT #{activeAppIdx + 1}</span>
+                  </span>
+                  <span className="text-[11px] text-zinc-300 truncate max-w-[340px]">
+                    Click any surface below to mount into <strong className="text-white">Slot #{activeAppIdx + 1}</strong> ({applications[activeAppIdx]?.label})
+                  </span>
+                </div>
+                <div className="flex items-center gap-1">
+                  {applications.map((slot, idx) => (
+                    <button
+                      key={`picker-target-${idx}`}
+                      type="button"
+                      title={`Target Slot #${idx + 1}: ${slot.label}`}
+                      onClick={() => setActiveAppIdx(idx)}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border transition-colors cursor-pointer ${
+                        activeAppIdx === idx
+                          ? 'bg-amber-400 text-black border-amber-300'
+                          : 'bg-white/[0.04] text-zinc-300 border-white/10 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      Slot #{idx + 1}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <V10AssetPicker
-                title={`Swap Slot #${activeAppIdx + 1} Surface — Glass Plaques & Corporate Walls`}
+                title={`Swap Slot #${activeAppIdx + 1} Surface — Clean Plaques, Architectural Walls, Hospitality & Totems`}
                 groups={BRAND_SURFACE_GROUPS}
+                itemFilter={isCleanBrandSurface}
                 selectedSrc={applications[activeAppIdx]?.src}
-                pageSize={8}
+                pageSize={24}
                 columns={4}
                 compact
                 showUpsell={false}
                 onSelect={(item) => {
                   setApplications((prev) =>
                     prev.map((a, idx) =>
-                      idx === activeAppIdx ? { ...a, id: item.id, label: item.label, src: item.src } : a
+                      idx === activeAppIdx
+                        ? { ...a, id: item.id, label: item.label, src: item.src, etchMode: 'auto' }
+                        : a
                     )
                   );
-                  notify(`Mounted brand identity on "${item.label}" (Slot #${activeAppIdx + 1}).`);
+                  notify(`Mounted "${item.label}" into Slot #${activeAppIdx + 1} (Auto Contrast Active).`);
                 }}
               />
             </div>

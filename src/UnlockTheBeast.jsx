@@ -3,21 +3,25 @@
 // RUTA / NAMENA: Sekcija "The V10 Ecosystem — Absolute Dominance" na HomePage.jsx (#121822 tema, uklonjen Guest Pass baner)
 // ============================================================================
 import React, { useState } from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, ChevronRight, Image as ImageIcon, MonitorPlay, Layers } from 'lucide-react';
+import { Zap, ChevronRight, Image as ImageIcon, MonitorPlay, Layers, Grid3X3, Bot } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { APPS_REGISTRY } from './apps/appsRegistry';
+
+const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 
 export default function UnlockTheBeast() {
   const [activeCard, setActiveCard] = useState(1);
   const navigate = useNavigate();
 
-  // PODACI ZA 3 V10 B2B EKOSISTEMA
+  // PODACI ZA 5 V10 B2B EKOSISTEMA
   const showcaseData = [
     {
       id: 0,
       badge: 'VAULT 01 // 150MP MASTER',
       title: '150MP ULTRA STOCK',
-      subtitle: 'Cinematic IP-Safe Commercial Visuals',
+      subtitle: 'Stock Vault I & II • Cinematic IP-Safe Commercial Visuals',
       icon: <ImageIcon size={26} />,
       color: 'from-orange-500 to-amber-500 text-slate-950',
       borderActive: 'border-orange-500/75 shadow-[0_20px_60px_rgba(249,115,22,0.22)]',
@@ -27,27 +31,51 @@ export default function UnlockTheBeast() {
     },
     {
       id: 1,
-      badge: 'VAULT 02 // OOH & SPATIAL',
+      badge: `VAULT 02 // ${LIVE_STUDIO_COUNT} AUDITED (*) APPS`,
+      title: `${LIVE_STUDIO_COUNT} B2B BROWSER STUDIOS`,
+      subtitle: 'Packaging, Storyboard, Proofing, EXIF Vault, PDF & More',
+      icon: <Grid3X3 size={26} />,
+      color: 'from-emerald-400 to-amber-300 text-slate-950',
+      borderActive: 'border-emerald-400/75 shadow-[0_20px_60px_rgba(16,185,129,0.25)]',
+      bgImg: '/og/og-ad-preflight-lab.webp',
+      fallbackImg: '/og/og-brand-book-engine.webp',
+      link: '/apps'
+    },
+    {
+      id: 2,
+      badge: 'VAULT 03 // OOH & SPATIAL',
       title: 'EXECUTIVE MOCKUP VAULTS',
-      subtitle: 'Billboards, Architectural Walls & Plaques',
+      subtitle: '150MP Billboards, Architectural Walls & Glass Plaques',
       icon: <MonitorPlay size={26} />,
       color: 'from-emerald-400 to-teal-500 text-slate-950',
       borderActive: 'border-emerald-400/75 shadow-[0_20px_60px_rgba(16,185,129,0.22)]',
       bgImg: '/promo-mockup.webp',
       fallbackImg: '/bilboard.webp',
-      link: '/standard-mocup'
+      link: '/standard-mockup'
     },
     {
-      id: 2,
-      badge: 'VAULT 03 // ENTERPRISE UI',
-      title: 'MASTER UI/UX PROTOCOLS',
-      subtitle: 'Turnkey React & Luxury Brand Interfaces',
+      id: 3,
+      badge: 'VAULT 04 // 60FPS & UI/UX',
+      title: '60FPS LUXURY PORTALS',
+      subtitle: '10 Sunlit Restaurants, Aviation, Yachts, Watches & Villas',
       icon: <Layers size={26} />,
       color: 'from-sky-400 to-indigo-500 text-slate-950',
       borderActive: 'border-sky-400/75 shadow-[0_20px_60px_rgba(56,189,248,0.22)]',
       bgImg: '/promo-uiux.webp',
       fallbackImg: '/pague.webp',
-      link: '/saas-protocol'
+      link: '/ui-ux/showcases'
+    },
+    {
+      id: 4,
+      badge: 'VAULT 05 // AI WORKFORCE',
+      title: 'WHITE-LABEL AI AGENTS',
+      subtitle: '29+ Turnkey AI Agents, Hermes Multi-Agent & Obsidian Gold',
+      icon: <Bot size={26} />,
+      color: 'from-cyan-400 to-blue-500 text-slate-950',
+      borderActive: 'border-cyan-400/75 shadow-[0_20px_60px_rgba(34,211,238,0.22)]',
+      bgImg: '/videos/v10-ai-agents-poster.webp',
+      fallbackImg: '/pague.webp',
+      link: '/ai-agents'
     }
   ];
 

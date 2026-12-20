@@ -1,11 +1,86 @@
 .v10-client-vault-app .cv-wizard:is(dialog) {
   --cv-gutter: clamp(16px, 4vw, 28px);
-  width: min(576px, calc(100vw - 24px));
+  width: min(620px, calc(100vw - 24px));
   max-width: none;
   max-height: 94dvh;
   padding: 0;
   overflow: hidden;
   text-align: left;
+  transition: width .2s ease;
+}
+.v10-client-vault-app .cv-wizard:is(dialog)[data-vault-open="true"] {
+  width: min(1040px, calc(100vw - 24px));
+}
+.v10-client-vault-app .cv-wizard-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.v10-client-vault-app .cv-autofill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid #e3bd7b80;
+  background: linear-gradient(120deg, #2d210b, #1b160c);
+  color: #fce4b3;
+  font-size: 12px;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  white-space: nowrap;
+}
+.v10-client-vault-app .cv-autofill-btn:hover:not(:disabled) {
+  background: linear-gradient(120deg, #e3bd7b, #d4a656);
+  color: #0f1012;
+}
+.v10-client-vault-app .cv-wizard-status {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #0d2b24;
+  border: 1px solid #34d39955;
+  color: #8bf3d0 !important;
+  font-size: 12px !important;
+  margin: 0 !important;
+}
+.v10-client-vault-app .cv-wizard-wm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #0b1019;
+  border: 1px solid var(--edge);
+}
+.v10-client-vault-app .cv-wizard-density-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.v10-client-vault-app .cv-wizard-proof-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v10-client-vault-app .cv-wizard .cv-drop.cv-drop-emerald {
+  min-height: 112px;
+  border-color: #47daba88;
+  background: linear-gradient(115deg, #0d322e, #0a1b20);
+  color: #72f0cb;
+}
+.v10-client-vault-app .cv-wizard .cv-drop.cv-drop-emerald strong {
+  color: #e6fff6;
+  font-weight: 700;
+}
+.v10-client-vault-app .cv-wizard .cv-wizard-vault-btn {
+  width: 100%;
+  justify-content: center;
 }
 .v10-client-vault-app .cv-wizard > form {
   display: flex;
@@ -57,8 +132,8 @@
 .v10-client-vault-app .cv-wizard label { display: block; min-width: 0; color: var(--text); font-size: 13px; font-weight: 550; }
 .v10-client-vault-app .cv-wizard label > span { display: flex; align-items: center; gap: 6px; }
 .v10-client-vault-app .cv-wizard label > span svg { color: var(--accent); }
-.v10-client-vault-app .cv-wizard :is(input, select, textarea) { display: block; width: 100%; min-width: 0; margin: 6px 0 0; font-weight: 400; font-size: 14px; }
-.v10-client-vault-app .cv-wizard :is(input, select) { height: 43px; }
+.v10-client-vault-app .cv-wizard :is(input, select, textarea):not([data-v10-asset-picker] *) { display: block; width: 100%; min-width: 0; margin: 6px 0 0; font-weight: 400; font-size: 14px; }
+.v10-client-vault-app .cv-wizard :is(input, select):not([data-v10-asset-picker] *) { height: 43px; }
 .v10-client-vault-app .cv-wizard input[hidden] { display: none; }
 .v10-client-vault-app .cv-wizard input[type="color"] { padding: 4px; min-width: 72px; cursor: pointer !important; }
 .v10-client-vault-app .cv-wizard textarea { min-height: 85px; resize: vertical; }

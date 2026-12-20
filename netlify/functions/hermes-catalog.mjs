@@ -8,7 +8,14 @@
 //     * v8_stock2_paketi     (/stock-2         -> category: 'stock-2')
 //     * v10_motion_studio_items (/video-ads    -> category: 'video-ads')
 // - Zero manual edits & zero Netlify rebuilds required when uploading new ZIPs
+// - Auto-synced static catalog telemetry from src/data/v10AutoCatalogManifest.json
 // ============================================================================
+
+import autoCatalogManifest from '../../src/data/v10AutoCatalogManifest.json' with { type: 'json' };
+
+export function getAutoCatalogManifest() {
+  return autoCatalogManifest || {};
+}
 
 const FIRESTORE_PROJECT = 'ai-tools-pro-smart';
 const CATALOG_TTL_MS = 60 * 1000;
@@ -347,11 +354,27 @@ export default async (req) => {
     const forceRefresh = url.searchParams.get('refresh') === '1';
     const data = await loadLiveFirestoreCatalog({ forceRefresh });
 
+    const manifest = getAutoCatalogManifest();
+
     return new Response(
       JSON.stringify({
         ok: true,
         ttlSeconds: 60,
         fetchedAt: data.fetchedAt,
+        manifestSummary: {
+          lastSyncedAt: manifest?.lastSyncedAt || null,
+          nextScheduledSyncAt: manifest?.nextScheduledSyncAt || null,
+          healthStatus: manifest?.health?.status || 'UNKNOWN',
+          studiosTotal: manifest?.studios?.total ?? 25,
+          auditedStudios: manifest?.studios?.audited ?? 25,
+          proPriceRange: manifest?.studios?.proPriceRange?.formatted || '$199 – $790',
+          whiteLabelPriceRange: manifest?.studios?.whiteLabelPriceRange?.formatted || '$690 – $2,490',
+          obsidianGoldPrompts: manifest?.collections?.obsidianGoldPrompts ?? 7200,
+          restaurants60fps: manifest?.collections?.restaurants60fps?.portalsCount ?? 10,
+          showcase60fpsVerticals: manifest?.collections?.luxuryShowcases60fps?.verticalsCount ?? 6,
+          aiAgentsHeadline: manifest?.collections?.aiAgents?.displayHeadlineCount || '29+',
+          sitemapUrlsCount: manifest?.routes?.sitemapUrlsCount ?? 0
+        },
         counts: {
           total: data.items.length,
           totalLiveScenes: data.totalLiveScenes || 0,

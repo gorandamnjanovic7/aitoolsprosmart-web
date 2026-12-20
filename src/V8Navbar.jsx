@@ -5,8 +5,10 @@ import {
   Globe, ChevronDown, Layers, Image as ImageIcon, Zap, Settings,
   ShieldAlert, Lock, LogOut, User, MonitorPlay, Grid3X3, ShieldCheck,
   LayoutGrid, Cpu, Gift, Menu, X, Briefcase, Sparkles, Bot, Clapperboard,
-  Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2
+  Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2,
+  FileText, Gem, Wand2
 } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { auth, provider, db } from './firebase';
@@ -23,6 +25,16 @@ import { APPS_REGISTRY } from './apps/appsRegistry';
 // 10 RAZDVOJENIH HIGH-TICKET TURNKEY BRAND PAKETA (6 LIVE + 4 SOON VAULTS)
 // ============================================================================
 const TURNKEY_KITS_MENU = [
+  {
+    title: '10 Luxury 60FPS Restaurants + Hub',
+    subtitle: '10 Sunlit Portals • 6 Drone 60FPS + 4 Sliders • Michelin Menus',
+    price: '$490 Single / $1,490 10-in-1',
+    path: '/web/restaurants/index.html',
+    external: true,
+    badge: 'LIVE • 10-IN-1',
+    icon: Utensils,
+    status: 'LIVE'
+  },
   {
     title: 'Private Aviation 60FPS Fleet (4 Portals)',
     subtitle: '603 WebP 60FPS Frames • 63 Sunlit Visuals • 3 Jets + Hub',
@@ -225,7 +237,7 @@ const V8Navbar = ({ handleHomeClick }) => {
             unsubTrial = onSnapshot(doc(db, "v8_users", currentUser.uid), (userSnap) => {
               if (userSnap.exists()) setUserCredits(userSnap.data());
             });
-          } catch (e) { setIsVIPInDB(false); }
+          } catch { setIsVIPInDB(false); }
         }
       } else {
         setUser(null); setIsVIPInDB(false); setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
@@ -259,10 +271,13 @@ const V8Navbar = ({ handleHomeClick }) => {
     return () => { html.style.overflow = previousHtmlOverflow; body.style.overflow = previousBodyOverflow; };
   }, [isMobileMenuOpen]);
 
-  useEffect(() => {
+  const navKey = `${location.pathname}${location.hash}`;
+  const [prevNavKey, setPrevNavKey] = useState(navKey);
+  if (navKey !== prevNavKey) {
+    setPrevNavKey(navKey);
     setIsMobileMenuOpen(false);
     setIsMobileUiUxOpen(false);
-  }, [location.pathname, location.hash]);
+  }
 
   useEffect(() => {
     if (!isMobileMenuOpen) return undefined;
@@ -378,15 +393,33 @@ const V8Navbar = ({ handleHomeClick }) => {
                 <ChevronDown className="w-3 h-3 group-hover:rotate-180 transition-transform duration-300 shrink-0" />
               </Link>
               <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full left-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
-                <div className="bg-black/90 backdrop-blur-2xl border border-white/10 border-t-emerald-500 border-b-emerald-500/30 rounded-2xl p-2 w-52 shadow-[0_30px_60px_rgba(0,0,0,0.9)] flex flex-col gap-1 relative overflow-hidden">
+                <div className="bg-black/90 backdrop-blur-2xl border border-white/10 border-t-emerald-500 border-b-emerald-500/30 rounded-2xl p-2 w-64 shadow-[0_30px_60px_rgba(0,0,0,0.9)] flex flex-col gap-1 relative overflow-hidden">
                   <div className="absolute -top-12 -left-12 w-32 h-32 bg-emerald-600/20 rounded-full blur-[40px] pointer-events-none z-0"></div>
-                  <Link to="/portfolio" className="flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-white/5 text-zinc-300 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-emerald-500/30">
+                  <Link to="/pdf-translator" className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-white/5 text-zinc-300 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-sky-500/30">
+                    <div className="bg-sky-500/20 p-2 rounded-lg group-hover/item:bg-sky-500/40 transition-colors shrink-0">
+                      <FileText className="w-4 h-4 text-sky-400 transition-transform group-hover/item:scale-110" />
+                    </div>
+                    <div className="flex flex-col text-left overflow-hidden">
+                      <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:text-sky-400 transition-all truncate">PDF TRANSLATOR</span>
+                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">160+ Languages · 3p Free</span>
+                    </div>
+                  </Link>
+                  <Link to="/prompt-factory" className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-white/5 text-zinc-300 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-amber-500/30">
+                    <div className="bg-amber-500/20 p-2 rounded-lg group-hover/item:bg-amber-500/40 transition-colors shrink-0">
+                      <Wand2 className="w-4 h-4 text-amber-400 transition-transform group-hover/item:scale-110" />
+                    </div>
+                    <div className="flex flex-col text-left overflow-hidden">
+                      <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:text-amber-400 transition-all truncate">PROMPT ENGINES</span>
+                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">Neural Forge &amp; 10X Enhancer</span>
+                    </div>
+                  </Link>
+                  <Link to="/portfolio" className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-white/5 text-zinc-300 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-emerald-500/30">
                     <div className="bg-emerald-500/20 p-2 rounded-lg group-hover/item:bg-emerald-500/40 transition-colors shadow-[0_0_10px_rgba(16,185,129,0.3)] shrink-0">
-                      <Briefcase className="w-5 h-5 text-emerald-400 transition-transform group-hover/item:scale-110" />
+                      <Briefcase className="w-4 h-4 text-emerald-400 transition-transform group-hover/item:scale-110" />
                     </div>
                     <div className="flex flex-col text-left overflow-hidden">
                       <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:text-emerald-400 transition-all drop-shadow-md truncate">PORTFOLIO</span>
-                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">V8 Master Gallery</span>
+                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">V10 Master Gallery</span>
                     </div>
                   </Link>
                 </div>
@@ -558,8 +591,18 @@ const V8Navbar = ({ handleHomeClick }) => {
                       <Layers className="w-5 h-5 text-blue-400 transition-transform group-hover/item:scale-110" />
                     </div>
                     <div className="flex flex-col text-left overflow-hidden">
-                      <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:drop-shadow-[0_0_8px_rgba(59,130,246,0.5)] transition-all truncate">MASTER STOCK BUNDLES</span>
-                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">150MP High-End Visuals</span>
+                      <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:drop-shadow-[0_0_8px_rgba(59,130,246,0.5)] transition-all truncate">STOCK VAULT I</span>
+                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">150MP Luxury, Home Tech &amp; 4K</span>
+                    </div>
+                  </Link>
+
+                  <Link to="/stock-2" className="flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-emerald-500/10 text-zinc-400 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-emerald-500/40 mt-0.5">
+                    <div className="bg-emerald-500/15 p-2 rounded-lg group-hover/item:bg-emerald-500/30 transition-colors shrink-0">
+                      <Sparkles className="w-5 h-5 text-emerald-400 transition-transform group-hover/item:scale-110" />
+                    </div>
+                    <div className="flex flex-col text-left overflow-hidden">
+                      <span className="text-[11px] font-black uppercase tracking-widest text-emerald-200 group-hover/item:text-white transition-all truncate">STOCK VAULT II</span>
+                      <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">Cinema, 1:1 Macro &amp; Imperial Relics</span>
                     </div>
                   </Link>
 
@@ -596,7 +639,7 @@ const V8Navbar = ({ handleHomeClick }) => {
 
           {/* B2B SERVISI */}
           <div className="relative z-50 hidden xl:flex items-center gap-1 2xl:gap-1.5 ml-0.5 2xl:ml-1 border-l border-white/10 pl-1.5 2xl:pl-2 shrink-0">
-            <Link to="/standard-mocup" onClick={() => window.scrollTo(0,0)} className="shrink-0 flex items-center gap-1 px-1.5 2xl:px-2.5 py-1.5 2xl:py-2 rounded-full bg-orange-500 border-2 border-orange-400 text-white font-black hover:bg-orange-400 hover:scale-105 transition-all shadow-[0_0_20px_rgba(249,115,22,0.6)] whitespace-nowrap cursor-pointer">
+            <Link to="/standard-mockup" onClick={() => window.scrollTo(0,0)} className="shrink-0 flex items-center gap-1 px-1.5 2xl:px-2.5 py-1.5 2xl:py-2 rounded-full bg-orange-500 border-2 border-orange-400 text-white font-black hover:bg-orange-400 hover:scale-105 transition-all shadow-[0_0_20px_rgba(249,115,22,0.6)] whitespace-nowrap cursor-pointer">
               <MonitorPlay className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]" />
               <span className="text-[9px] 2xl:text-[10px] uppercase tracking-wider 2xl:tracking-widest">SaaS MOCKUPS</span>
             </Link>
@@ -653,7 +696,30 @@ const V8Navbar = ({ handleHomeClick }) => {
                         </span>
                       </div>
                       <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">
-                        Watches, Villas, Jewelry &amp; 5-Yacht Fleet
+                        10 Restaurants, Jets, Yachts, Watches &amp; Villas
+                      </span>
+                    </div>
+                  </Link>
+
+                  <Link
+                    to="/obsidian-gold"
+                    onClick={() => window.scrollTo(0, 0)}
+                    className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37]/15 via-amber-500/10 to-transparent hover:from-[#D4AF37]/25 hover:via-amber-500/20 text-zinc-200 hover:text-white transition-all group/item relative z-10 border border-[#D4AF37]/40 hover:border-[#F3E5AB]"
+                  >
+                    <div className="bg-gradient-to-br from-[#F3E5AB] to-[#D4AF37] p-2 rounded-lg text-black shadow-[0_0_12px_rgba(212,175,55,0.4)] shrink-0">
+                      <Gem className="w-5 h-5 transition-transform group-hover/item:scale-110" />
+                    </div>
+                    <div className="flex flex-col text-left overflow-hidden flex-1">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="text-[11px] font-black uppercase tracking-widest text-[#F3E5AB] group-hover/item:text-white transition-all truncate">
+                          OBSIDIAN GOLD VAULT
+                        </span>
+                        <span className="text-[7px] font-black px-1.5 py-0.5 rounded uppercase bg-[#D4AF37] text-black shrink-0">
+                          7,200
+                        </span>
+                      </div>
+                      <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">
+                        24K Gold Dark-Mode Prompt Vault
                       </span>
                     </div>
                   </Link>
@@ -1015,7 +1081,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                     </div>
                   </Link>
 
-                  <Link to="/standard-mocup" onClick={handleMobileLinkClick} className="flex items-center justify-between bg-black border border-white/5 p-3 sm:p-4 rounded-2xl active:scale-95 transition-transform w-full min-w-0">
+                  <Link to="/standard-mockup" onClick={handleMobileLinkClick} className="flex items-center justify-between bg-black border border-white/5 p-3 sm:p-4 rounded-2xl active:scale-95 transition-transform w-full min-w-0">
                     <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full">
                       <div className="bg-orange-500/10 p-2.5 sm:p-3 rounded-xl shrink-0"><MonitorPlay className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500" /></div>
                       <div className="flex flex-col min-w-0">
@@ -1086,11 +1152,48 @@ const V8Navbar = ({ handleHomeClick }) => {
                             LIVE
                           </span>
                         </Link>
+
+                        <Link
+                          to="/obsidian-gold"
+                          onClick={handleMobileLinkClick}
+                          className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#D4AF37]/15 to-amber-500/10 border border-[#D4AF37]/50 p-3 rounded-xl active:scale-95 transition-transform w-full min-w-0"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Gem className="w-4 h-4 text-[#F3E5AB] shrink-0" />
+                            <div className="flex flex-col min-w-0">
+                              <span className="text-[11px] sm:text-[12px] font-black uppercase tracking-wider text-[#F3E5AB] truncate">
+                                Obsidian &amp; 24K Gold Vault
+                              </span>
+                              <span className="text-[9px] text-zinc-400 font-bold uppercase truncate">
+                                7,200 Luxury Dark-Mode Prompts
+                              </span>
+                            </div>
+                          </div>
+                          <span className="text-[8px] font-black px-1.5 py-0.5 rounded uppercase bg-[#D4AF37] text-black shrink-0">
+                            7.2K
+                          </span>
+                        </Link>
                       </div>
                     )}
                   </div>
 
                   <AppsDirectNavLink mobile active={isOnApps} onNavigate={handleMobileLinkClick} />
+
+                  <Link to="/pdf-translator" onClick={handleMobileLinkClick} className="flex items-center gap-3 sm:gap-4 bg-black border border-sky-500/35 p-3 sm:p-4 rounded-2xl active:scale-95 transition-transform w-full min-w-0">
+                    <div className="bg-sky-500/15 p-2.5 sm:p-3 rounded-xl shrink-0"><FileText className="w-5 h-5 sm:w-6 sm:h-6 text-sky-400" /></div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-[12px] sm:text-[14px] font-black uppercase tracking-widest text-white truncate w-full">Neural PDF Translator</span>
+                      <span className="text-[9px] sm:text-[10px] text-sky-300 font-bold uppercase truncate w-full">160+ Languages · 3 Pages Free</span>
+                    </div>
+                  </Link>
+
+                  <Link to="/prompt-factory" onClick={handleMobileLinkClick} className="flex items-center gap-3 sm:gap-4 bg-black border border-amber-500/30 p-3 sm:p-4 rounded-2xl active:scale-95 transition-transform w-full min-w-0">
+                    <div className="bg-amber-500/15 p-2.5 sm:p-3 rounded-xl shrink-0"><Wand2 className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" /></div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-[12px] sm:text-[14px] font-black uppercase tracking-widest text-white truncate w-full">Prompt Engines &amp; 10X</span>
+                      <span className="text-[9px] sm:text-[10px] text-zinc-400 font-bold uppercase truncate w-full">Neural Forge, Enhancer &amp; Motion</span>
+                    </div>
+                  </Link>
                   
                 </div>
 
@@ -1101,8 +1204,18 @@ const V8Navbar = ({ handleHomeClick }) => {
                     <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full">
                       <div className="bg-white/20 p-2.5 sm:p-3 rounded-xl shrink-0"><Layers className="w-5 h-5 sm:w-6 sm:h-6 text-white" /></div>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[12px] sm:text-[14px] font-black uppercase tracking-widest text-white truncate w-full drop-shadow-md">Premium Stock</span>
-                        <span className="text-[9px] sm:text-[10px] text-blue-200 font-bold uppercase truncate w-full">Master Bundles</span>
+                        <span className="text-[12px] sm:text-[14px] font-black uppercase tracking-widest text-white truncate w-full drop-shadow-md">Stock Vault I</span>
+                        <span className="text-[9px] sm:text-[10px] text-blue-200 font-bold uppercase truncate w-full">150MP Master Bundles &amp; Home Tech</span>
+                      </div>
+                    </div>
+                  </Link>
+
+                  <Link to="/stock-2" onClick={handleMobileLinkClick} className="flex items-center justify-between bg-emerald-950/60 border-2 border-emerald-500/70 p-3 sm:p-4 rounded-2xl active:scale-95 transition-transform w-full min-w-0 shadow-[0_0_18px_rgba(16,185,129,0.28)]">
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full">
+                      <div className="bg-emerald-500/20 p-2.5 sm:p-3 rounded-xl shrink-0"><Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-300" /></div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[12px] sm:text-[14px] font-black uppercase tracking-widest text-white truncate w-full">Stock Vault II</span>
+                        <span className="text-[9px] sm:text-[10px] text-emerald-300 font-bold uppercase truncate w-full">Cinema, 1:1 Macro &amp; Imperial Relics</span>
                       </div>
                     </div>
                   </Link>

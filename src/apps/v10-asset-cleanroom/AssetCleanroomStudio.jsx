@@ -13,17 +13,40 @@ import {
   processVideoCleanroom,
 } from './cleanroomProcessor';
 import { triggerDownload } from '../shared/vectorPdf';
-import { V10AssetPicker } from '../shared/V10AssetLibrary';
+import { V10AssetPicker, isAdCampaignCleanScene } from '../shared/V10AssetLibrary';
 
+// Clean commercial photography + HTML5 video clips ONLY — zero blank billboards, wall frames, plaques, or device screens.
+// Explicit `id: 'all', keys: null` guarantees ALL pulls 100% of clean static + live Firestore images AND all HTML5 videos.
+const CLEANROOM_CATALOG_GROUPS = [
+  { id: 'all', label: 'ALL', keys: null },
+  { id: 'videos', label: 'VIDEOS', keys: ['videos'], isVideoTab: true },
+  { id: 'watches', label: 'Watches', keys: ['watches'] },
+  { id: 'automotive', label: 'Automotive', keys: ['automotive'] },
+  { id: 'yachtsAndJets', label: 'Yachts & Jets', keys: ['yachtsAndJets'] },
+  { id: 'culinary', label: 'Culinary', keys: ['culinary'] },
+  { id: 'architecture', label: 'Architecture', keys: ['architecture'] },
+  { id: 'creativeAndSurreal', label: 'Creative & Luxury', keys: ['creativeAndSurreal'] },
+  { id: 'cinemaAndRelics', label: 'Cinema & Relics', keys: ['cinemaAndRelics'] },
+  { id: 'nature', label: 'Nature & Macro', keys: ['nature'] },
+  { id: 'homeTech', label: 'Home Tech', keys: ['homeTech'] },
+];
+
+const isCleanroomMediaItem = (item) => {
+  if (!item || !item.src) return false;
+  if (item.mediaType === 'video' || item.category === 'videos') return true;
+  return isAdCampaignCleanScene(item);
+};
+
+// Lush high-res clean V10 photos + 2 clean V10 HTML5 video clips from download/video (zero blank mockup frames)
 const SAMPLE_BATCH = [
-  { name: 'billboard-ooh.webp', url: '/bilboard.webp', kind: 'image' },
-  { name: 'architectural-wall.webp', url: '/wall_1.webp', kind: 'image' },
-  { name: 'executive-plaque.webp', url: '/glass_1.webp', kind: 'image' },
+  { name: 'swiss-chronograph.webp', url: '/web/watches/preview.webp', kind: 'image' },
+  { name: 'hypercar-estate.webp', url: '/v8_LL/ll_1.webp', kind: 'image' },
+  { name: 'architectural-villa.webp', url: '/vile/1.webp', kind: 'image' },
   { name: 'michelin-plate.webp', url: '/v8_hrana/h_1.webp', kind: 'image' },
   { name: 'private-jet-hero.webp', url: '/jets/1.webp', kind: 'image' },
   { name: 'superyacht-deck.webp', url: '/yachts/1.webp', kind: 'image' },
-  { name: 'swiss-chronograph.webp', url: '/web/watches/preview.webp', kind: 'image' },
-  { name: 'glass-plaque-motion.webm', url: '/videos/v10-glass-plaque.webm', kind: 'video' },
+  { name: 'horology-macro-clip.mp4', url: '/videos/download-video/watch_1.mp4', kind: 'video' },
+  { name: 'noir-executive-hero.mp4', url: '/videos/download-video/noir_hero.mp4', kind: 'video' },
 ];
 
 export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }) {
@@ -52,7 +75,7 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
 
   const [prefix, setPrefix] = useState('V10_CLEAN_');
   const [startIndex, setStartIndex] = useState(1);
-  const [padDigits, setPadDigits] = useState(3);
+  const [padDigits] = useState(3);
   const [includeAspectTag, setIncludeAspectTag] = useState(true);
 
   const [processingBatch, setProcessingBatch] = useState(false);
@@ -85,7 +108,9 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
     }
     setItems(loaded);
     setSelectedId(loaded[0]?.id || '');
-    notify(`Loaded ${loaded.length} V10 studio sample assets (4 images + 1 WebM video).`);
+    const imgCount = loaded.filter((x) => x.kind === 'image').length;
+    const vidCount = loaded.filter((x) => x.kind === 'video').length;
+    notify(`Loaded ${loaded.length} clean V10 studio samples (${imgCount} photos + ${vidCount} HTML5 videos).`);
   }, [notify]);
 
   useEffect(() => {
@@ -156,6 +181,7 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
       showDemoStamp: false,
     };
 
+    let cleanupVideo = null;
     if (selectedItem.kind === 'image') {
       const img = new Image();
       img.crossOrigin = 'anonymous';
@@ -168,17 +194,36 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
       vid.crossOrigin = 'anonymous';
       vid.muted = true;
       vid.playsInline = true;
+      vid.preload = 'auto';
       vid.src = selectedItem.url;
       vid.onloadeddata = () => {
-        vid.currentTime = Math.min(0.4, (vid.duration || 1) * 0.2);
+        if (!cancelled) {
+          drawCleanroomFrame(ctx, vid, vid.videoWidth || pw, vid.videoHeight || ph, pw, ph, drawOpts);
+          const targetTime = Math.min(0.4, (vid.duration || 1) * 0.2);
+          if (targetTime > 0.05 && Math.abs(vid.currentTime - targetTime) > 0.05) {
+            try {
+              vid.currentTime = targetTime;
+            } catch {
+              // Ignore seek errors on unready streams
+            }
+          }
+        }
       };
       vid.onseeked = () => {
         if (!cancelled) drawCleanroomFrame(ctx, vid, vid.videoWidth || pw, vid.videoHeight || ph, pw, ph, drawOpts);
+      };
+      cleanupVideo = () => {
+        vid.onloadeddata = null;
+        vid.onseeked = null;
+        vid.pause();
+        vid.removeAttribute('src');
+        vid.load();
       };
     }
 
     return () => {
       cancelled = true;
+      if (cleanupVideo) cleanupVideo();
     };
   }, [selectedItem, aspect, mode, focalX, focalY, blurStrength, blurDarken, matteId, customMatteHex, matteObj, mattePaddingPct, agencyBadgeEnabled, agencyBadgeText]);
 
@@ -252,7 +297,7 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
   return (
     <div className="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 max-w-full overflow-x-hidden bg-[#080a0f]">
       {/* Left Rail — Batch Queue */}
-      <aside className="w-full lg:w-72 xl:w-80 shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-3 overflow-y-auto overflow-x-hidden">
+      <aside className="w-full lg:w-[340px] xl:w-[380px] shrink-0 min-w-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0c0f16] p-4 flex flex-col gap-3 overflow-y-auto overflow-x-hidden">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">
             Batch Cleanroom Queue ({items.length})
@@ -288,21 +333,29 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
           />
         </div>
 
-        {/* Full V10 /stock Image Archive Queue Picker */}
+        {/* Full V10 Clean Stock Images + HTML5 Videos Archive Picker (zero blank mockups) */}
         <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-2.5">
           <V10AssetPicker
-            title="Queue V10 /stock Scenes"
+            title="SAVED V10 STOCK SCENES"
+            groups={CLEANROOM_CATALOG_GROUPS}
+            itemFilter={isCleanroomMediaItem}
+            includeVideos
             selectedSrc={selectedItem?.url || ''}
-            pageSize={6}
+            pageSize={24}
             columns={3}
             compact
             onSelect={(asset) => {
               const id = `v10-${asset.id}-${Date.now()}`;
-              const cleanName = `${asset.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}.webp`;
+              const isVideo =
+                asset.mediaType === 'video' ||
+                asset.category === 'videos' ||
+                /\.(mp4|webm|mov|m4v)(?:[?#].*)?$/i.test(asset.src || '');
+              const ext = isVideo ? (asset.format ? asset.format.toLowerCase() : 'mp4') : 'webp';
+              const cleanName = `${asset.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 36)}.${ext}`;
               const entry = {
                 id,
                 name: cleanName,
-                kind: 'image',
+                kind: isVideo ? 'video' : 'image',
                 url: asset.src,
                 revoke: false,
                 status: 'queued',
@@ -314,7 +367,11 @@ export default function AssetCleanroomStudio({ isProUnlocked, openLicenseModal }
               };
               setItems((prev) => [entry, ...prev]);
               setSelectedId(id);
-              notify(`Queued "${asset.label}" for Cleanroom aspect & metadata strip.`);
+              notify(
+                isVideo
+                  ? `Queued video "${asset.label}" for ${aspect} Cleanroom .webm conversion.`
+                  : `Queued "${asset.label}" for Cleanroom aspect & metadata strip.`
+              );
             }}
           />
         </div>

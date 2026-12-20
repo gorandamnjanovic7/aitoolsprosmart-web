@@ -42,7 +42,7 @@ export default function SowProfitArchitectApp() {
   return (
     <V10StudioShell
       appName="V10 · Agency Profit Guard & SOW Contract Architect"
-      appSubtitle="40–75% Net Margin Guard · IP & Rush Multipliers · 50/30/20 Milestones · Multi-Page SOW PDF"
+      appSubtitle="40–75% Net Margin Guard · USD/EUR/CHF/GBP · B2B Presets · 100% Milestones · Zero-Leak SOW PDF"
       appPath="/apps/sow-profit-architect"
       metaTitle="V10 · Agency Profit Guard & SOW Contract Architect | AI Tools Pro Smart"
       metaDescription="Calculate true agency profit margins across roles and overhead, trigger live underpricing alerts, configure Rush/IP/Exclusivity multipliers and 50/30/20 milestones, toggle protective legal clauses, and export a Ready-to-Sign multi-page SOW Vector PDF."

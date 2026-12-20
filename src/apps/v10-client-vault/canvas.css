@@ -145,6 +145,8 @@
   box-shadow: 0 0 0 4px #090d1466, 0 4px 12px #0006;
 }
 .v10-client-vault-app .cv-proof .cv-point[data-resolved=true] { background: #71ddb8; border-color: #c5ffe9 }
+.v10-client-vault-app .cv-proof .cv-point[data-draggable=true] { cursor: grab !important; touch-action: none }
+.v10-client-vault-app .cv-proof .cv-point[data-dragging=true] { cursor: grabbing !important; transform: translate(-50%, -50%) scale(1.16); z-index: 4; outline: 2px solid #72f0cb; outline-offset: 2px }
 .v10-client-vault-app .cv-proof .cv-point:hover,
 .v10-client-vault-app .cv-proof .cv-point[aria-pressed=true] { outline: 2px solid white; outline-offset: 3px; z-index: 1 }
 .v10-client-vault-app .cv-proof .cv-pin-note {

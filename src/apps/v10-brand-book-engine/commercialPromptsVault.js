@@ -1,7 +1,7 @@
 /**
  * V10 · Custom AI Brand Book & Prompt Engine Architect
- * Complete 70-Prompt Commercial English Master Vault (IP-Safe · Strictly Unbranded)
- * 7 Verticals × 10 Master Commercial Prompts = 70 Verbatim Master Prompts
+ * Complete 80-Prompt Commercial English Master Vault (IP-Safe · Strictly Unbranded)
+ * 8 Verticals × 10 Master Commercial Prompts = 80 Verbatim Master Prompts
  */
 
 export const PROMPT_CATEGORIES = [
@@ -60,6 +60,14 @@ export const PROMPT_CATEGORIES = [
     range: '61–70',
     count: 10,
     description: 'Anodized acoustic monoliths, CNC audiophile turntables, frameless displays, brass smart dials & architectural lighting.',
+  },
+  {
+    id: 'architecture-villas',
+    shortLabel: 'Architecture & Villas',
+    label: 'Architecture & Luxury Villas',
+    range: '71–80',
+    count: 10,
+    description: 'Brutalist cliffside concrete villas, cantilevered infinity pools, penthouse sky-terrace interiors, travertine grand lobbies & basalt spa sanctuaries.',
   },
 ];
 
@@ -986,5 +994,137 @@ export const COMMERCIAL_PROMPTS_VAULT = [
     nativeLens: '50mm tilt-shift at f/11',
     basePrompt:
       'Minimalist architectural lighting photograph of a razor-thin suspended brushed-bronze linear LED pendant casting a warm high-CRI pool of light across a monolithic honed black granite dining table inside a calm limestone room, Phase One IQ4 150MP, 50mm tilt-shift at f/11, true verticals, zero people, zero text, zero logos',
+  },
+
+  // ── CATEGORY 8: ARCHITECTURE & LUXURY VILLAS (71–80) ──────────────────────
+  {
+    id: 71,
+    code: '71',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Brutalist Cliffside Concrete Villa Over Dark Sea',
+    shotType: 'Brutalist Cliffside Exterior',
+    defaultAspect: '21:9',
+    nativeCamera: 'Phase One IQ4 150MP',
+    nativeLens: '28mm Rodenstock tilt-shift lens at f/11',
+    basePrompt:
+      'Ultra-wide architectural dusk photograph of a monumental brutalist villa sculpted from raw board-formed concrete and bronze-framed ultra-clear glass cantilevered boldly over sheer dark coastal cliffs above a calm deep-slate sea, warm 2700K interior light washing across travertine terraces, Phase One IQ4 150MP, 28mm Rodenstock tilt-shift lens at f/11, true architectural verticals, zero people, zero text, zero logos',
+  },
+  {
+    id: 72,
+    code: '72',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Cantilevered Black-Basalt Infinity Pool at Twilight',
+    shotType: 'Infinity Pool Horizon',
+    defaultAspect: '16:9',
+    nativeCamera: 'Phase One IQ4 150MP',
+    nativeLens: '28mm tilt-shift at f/11',
+    basePrompt:
+      'Architectural twilight hero photograph of a razor-edged dark volcanic basalt infinity pool extending out toward a calm cobalt ocean horizon from a minimalist raw concrete villa deck, mirror-still water reflecting warm recessed soffit lighting and pale lavender dusk clouds, Phase One IQ4 150MP, 28mm tilt-shift at f/11, crisp micro-contrast, zero people, zero text, zero logos',
+  },
+  {
+    id: 73,
+    code: '73',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Skyline Penthouse Travertine Salon & Glass Terrace',
+    shotType: 'Penthouse Interior Salon',
+    defaultAspect: '16:9',
+    nativeCamera: 'Phase One IQ4 150MP',
+    nativeLens: '32mm tilt-shift at f/11',
+    basePrompt:
+      'Editorial architectural interior photograph of a double-height corner penthouse salon clad in honed Roman travertine slabs and smoked European oak ceiling slats, low sculptural ivory linen sofas facing floor-to-ceiling frameless glass opening onto a twilight skyline terrace, Phase One IQ4 150MP, 32mm tilt-shift at f/11, zero readable signage, zero people, zero text, zero logos',
+  },
+  {
+    id: 74,
+    code: '74',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Monolithic Vein-Cut Travertine Grand Hotel Lobby',
+    shotType: 'Hospitality Grand Atrium',
+    defaultAspect: '16:9',
+    nativeCamera: 'Phase One IQ4 150MP',
+    nativeLens: '28mm Rodenstock tilt-shift lens at f/11',
+    basePrompt:
+      'Museum-grade architectural photograph of a serene five-star boutique hotel grand lobby framed by soaring fluted vein-cut travertine columns, a monolithic hand-carved stone reception plinth, shallow black reflecting water court, and soft directional skylight beams, Phase One IQ4 150MP, 28mm Rodenstock tilt-shift lens at f/11, zero signage, zero branding plaques, zero people, zero text',
+  },
+  {
+    id: 75,
+    code: '75',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Subterranean Basalt Thermal Spa Sanctuary',
+    shotType: 'Monolithic Wellness Sanctuary',
+    defaultAspect: '16:9',
+    nativeCamera: 'Hasselblad X2D 100C',
+    nativeLens: '38mm lens at f/10',
+    basePrompt:
+      'Atmospheric architectural wellness photograph of a subterranean thermal spa sanctuary hewn from dark honed basalt and warm raw concrete, featuring a tranquil heated reflection bath with wispy steam illuminated by a single overhead oculus shaft and warm submerged stone grazers, Hasselblad X2D 100C, 38mm lens at f/10, zero people, zero signage, zero text, zero logos',
+  },
+  {
+    id: 76,
+    code: '76',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Minimalist Desert Monolith Villa & Water Basin',
+    shotType: 'Arid Architectural Retreat',
+    defaultAspect: '21:9',
+    nativeCamera: 'Phase One IQ4 150MP',
+    nativeLens: '28mm tilt-shift at f/11',
+    basePrompt:
+      'Wide cinematic architectural photograph of a low horizontal rammed-earth and warm sandstone monolith villa nestled beside sculpted desert dunes at golden hour, long shallow reflecting basin mirroring crisp geometric roof cantilevers and soft amber sky, Phase One IQ4 150MP, 28mm tilt-shift at f/11, true verticals, zero people, zero text, zero logos',
+  },
+  {
+    id: 77,
+    code: '77',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Double-Height Glass Pavilion in Pine Forest Mist',
+    shotType: 'Forest Glass Architecture',
+    defaultAspect: '16:9',
+    nativeCamera: 'Hasselblad X2D 100C',
+    nativeLens: '38mm at f/10',
+    basePrompt:
+      'Serene architectural twilight photograph of an ultra-minimalist blackened-steel and floor-to-ceiling glass woodland pavilion resting on a dark concrete plinth amidst tall misty pines, warm minimalist travertine and walnut interior glowing softly against cool blue forest twilight, Hasselblad X2D 100C, 38mm at f/10, zero people, zero text, zero logos',
+  },
+  {
+    id: 78,
+    code: '78',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Sculptural Travertine & Smoked-Bronze Bath Suite',
+    shotType: 'Private Architectural Bath',
+    defaultAspect: '4:5',
+    nativeCamera: 'Phase One IQ4 150MP',
+    nativeLens: '35mm tilt-shift at f/11',
+    basePrompt:
+      'Luxury architectural bathroom suite photograph featuring a freestanding monolithic soaking tub carved from a single block of raw porous Roman travertine, paired with unlacquered brushed bronze freestanding fixtures and raking morning sunlight across lime-plaster walls, Phase One IQ4 150MP, 35mm tilt-shift at f/11, zero product bottles, zero text, zero logos',
+  },
+  {
+    id: 79,
+    code: '79',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Brutalist Concrete & Water-Court Meditation Atrium',
+    shotType: 'Inner Courtyard Architecture',
+    defaultAspect: '16:9',
+    nativeCamera: 'Phase One IQ4 150MP',
+    nativeLens: '32mm tilt-shift at f/11',
+    basePrompt:
+      'Quiet minimalist architectural courtyard photograph featuring tall raw cast-in-place concrete colonnades framing an open-air sky oculus above a dark mirror-still water court with floating limestone stepping stones and a single sculptural bonsai olive tree, Phase One IQ4 150MP, 32mm tilt-shift at f/11, zero people, zero text, zero logos',
+  },
+  {
+    id: 80,
+    code: '80',
+    categoryId: 'architecture-villas',
+    categoryLabel: 'Architecture & Luxury Villas',
+    title: 'Alpine Concrete & Charred-Cedar Mountain Sanctuary',
+    shotType: 'High-Altitude Alpine Villa',
+    defaultAspect: '16:9',
+    nativeCamera: 'Phase One IQ4 150MP',
+    nativeLens: '28mm tilt-shift at f/11',
+    basePrompt:
+      'Dramatic twilight architectural photograph of an ultra-prime modern alpine residence crafted from architectural concrete, dark shou-sugi-ban charred cedar, and expansive triple-glazed glass overlooking snow-dusted granite peaks, warm fireplace glow radiating onto a quiet slate snow terrace, Phase One IQ4 150MP, 28mm tilt-shift at f/11, zero people, zero text, zero logos',
   },
 ];

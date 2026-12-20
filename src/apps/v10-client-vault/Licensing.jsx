@@ -12,20 +12,15 @@ const plans = [
     product: VAULT_PRODUCTS.studio,
     title: 'Pro Studio SaaS Access',
     icon: Layers,
-    features: ['Unlimited live client rooms', 'Up to 25 images per room', 'Agency branding without the platform footer'],
-    action: 'Buy Pro Studio',
+    features: VAULT_PRODUCTS.studio.features,
+    action: 'Buy Pro Studio · $199',
   },
   {
     product: VAULT_PRODUCTS.agency,
     title: 'Non-Exclusive Agency White-Label & Source License',
     icon: Code2,
-    features: [
-      'Everything in Pro Studio + Cloud Vault access',
-      'Rebrand & self-host full source code for agency/client campaigns',
-      'Non-exclusive license: creator retains full IP & continues selling on aitoolsprosmart.com',
-      'Resale or redistribution of raw source code on marketplaces is prohibited',
-    ],
-    action: 'Buy Agency White-Label',
+    features: VAULT_PRODUCTS.agency.features,
+    action: 'Buy Agency White-Label · $690',
   },
 ];
 

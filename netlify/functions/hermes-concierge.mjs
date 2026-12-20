@@ -7,15 +7,39 @@
 // - Routes custom B2B / sample requests strictly to info@aitoolsprosmart.com
 // ============================================================================
 
-import { loadLiveFirestoreCatalog } from './hermes-catalog.mjs';
+import { getAutoCatalogManifest, loadLiveFirestoreCatalog } from './hermes-catalog.mjs';
+
+const AUTO_MANIFEST = getAutoCatalogManifest();
 
 const OFFICIAL_B2B_EMAIL = 'info@aitoolsprosmart.com';
 const OFFICIAL_WHATSAPP = 'https://wa.me/381648201496';
-const VERIFIED_CATALOG_TOTAL_IMAGES = 1621;
-const VERIFIED_CLEAN_CAMPAIGN_SCENES = 1367;
-const VERIFIED_CLEAN_MOCKUP_SURFACES = 225;
-const VERIFIED_CLEAN_MOCKUP_BREAKDOWN = '57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 57 Device Screens';
-const VERIFIED_CATALOG_BUNDLES = 111;
+const VERIFIED_CATALOG_TOTAL_IMAGES = AUTO_MANIFEST?.collections?.assets?.totalImages ?? 1615;
+const VERIFIED_CLEAN_CAMPAIGN_SCENES = AUTO_MANIFEST?.collections?.assets?.cleanCampaignScenes ?? 1366;
+const VERIFIED_CLEAN_VIDEOS = AUTO_MANIFEST?.collections?.assets?.totalVideos ?? 140;
+const VERIFIED_CLEAN_MOCKUP_SURFACES = AUTO_MANIFEST?.collections?.assets?.cleanMockupSurfaces ?? 225;
+const VERIFIED_CLEAN_MOCKUP_BREAKDOWN =
+  AUTO_MANIFEST?.collections?.assets?.cleanMockupBreakdownText ||
+  '57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 57 Device Screens';
+const VERIFIED_CATALOG_BUNDLES = AUTO_MANIFEST?.collections?.assets?.totalBundles ?? 111;
+const MANIFEST_STUDIOS_TOTAL = AUTO_MANIFEST?.studios?.total ?? 25;
+const MANIFEST_STUDIOS_AUDITED = AUTO_MANIFEST?.studios?.audited ?? MANIFEST_STUDIOS_TOTAL;
+const MANIFEST_PER_APP_ANNUAL =
+  AUTO_MANIFEST?.studios?.perAppAnnualUsd ?? Math.round(1490 / MANIFEST_STUDIOS_TOTAL);
+const MANIFEST_PRO_PRICE_RANGE =
+  AUTO_MANIFEST?.studios?.proPriceRange?.formatted || '$199 – $790';
+const MANIFEST_WL_PRICE_RANGE =
+  AUTO_MANIFEST?.studios?.whiteLabelPriceRange?.formatted || '$690 – $2,490';
+const MANIFEST_OBSIDIAN_PROMPTS = AUTO_MANIFEST?.collections?.obsidianGoldPrompts ?? 7200;
+const MANIFEST_OBSIDIAN_PROMPTS_LABEL = MANIFEST_OBSIDIAN_PROMPTS.toLocaleString('en-US');
+const MANIFEST_RESTAURANTS_COUNT = AUTO_MANIFEST?.collections?.restaurants60fps?.portalsCount ?? 10;
+const MANIFEST_SHOWCASE_VERTICALS =
+  AUTO_MANIFEST?.collections?.luxuryShowcases60fps?.verticalsCount ?? 6;
+const MANIFEST_AI_AGENTS_HEADLINE =
+  AUTO_MANIFEST?.collections?.aiAgents?.displayHeadlineCount || '29+';
+const MANIFEST_ACTIVE_CORE_ROUTES = Array.isArray(AUTO_MANIFEST?.routes?.coreProductRoutes)
+  ? AUTO_MANIFEST.routes.coreProductRoutes
+  : [];
+const MANIFEST_SYNCED_AT = AUTO_MANIFEST?.lastSyncedAt || null;
 const HIDDEN_ADMIN_ROUTE_RE = /(?:https?:\/\/aitoolsprosmart\.com)?\/goran(?:-(?:exif|meta|unique|mystic))?\b/gi;
 
 function sanitizeHermesOutput(text) {
@@ -116,15 +140,48 @@ const BASELINE_SHOWCASES = [
     keywords: '60fps jewelry nakit dijamanti diamond emerald maison lumiere joaillerie /web/jewelry'
   },
   {
-    id: 'utility_apps_suite',
-    type: 'ENTERPRISE BROWSER SUITE • 25 LIVE STUDIOS',
+    id: 'utility_obsidian_gold_vault',
+    type: `${MANIFEST_OBSIDIAN_PROMPTS_LABEL} PROMPTS • DARK LUXURY PROMPT VAULT`,
     category: 'apps',
-    title: 'V10 Enterprise Browser Suite — 25 Zero-Server B2B Studios (/apps)',
-    specs: '25 Standalone Studios + Universal English "How It Works & ROI" Modals • $199/mo or $1,490/yr (~$60/app/yr) White-Label Pass',
+    title: 'Obsidian & 24K Gold Prompt Vault (/obsidian-gold)',
+    specs: `${MANIFEST_OBSIDIAN_PROMPTS_LABEL} Composition-Locked Dark-Luxury Prompts • Live Left / Center / Right UI Negative-Space Switcher • RAW Optical Tokens & .TXT Export`,
+    price: 'B2B Vault Access',
+    route: '/obsidian-gold',
+    image: '/og/og-brand-book-engine.jpg',
+    keywords: 'obsidian gold obsidian-gold 24k gold prompt vault 7200 prompts dark luxury composition left center right ui negative space /obsidian-gold'
+  },
+  {
+    id: 'utility_ai_agents_suite',
+    type: `${MANIFEST_AI_AGENTS_HEADLINE} WHITE-LABEL AI SYSTEMS • HERMES SUITE`,
+    category: 'agents',
+    title: `${MANIFEST_AI_AGENTS_HEADLINE} Turnkey White-Label AI Agents & Enterprise Multi-Agent Systems (/ai-agents)`,
+    specs: 'Full Source Code • Custom White-Label Hermes Concierge ($1,900) • 86-City Client Hunter • Zero Monthly SaaS Fees',
+    price: '$199 – $14,500',
+    route: '/ai-agents',
+    image: '/og/og-ai-agents.jpg',
+    keywords: 'ai agents hermes multi-agent white label concierge aurelia pulse lead hunter /ai-agents'
+  },
+  {
+    id: 'utility_prompt_engines',
+    type: 'PROMPT ENGINES & MASTER UPSCALERS',
+    category: 'apps',
+    title: 'Neural Forge Prompt Factory, 10X Enhancer & 60MP Upscalers (/prompt-factory)',
+    specs: 'Neural Forge • Raw Reality • Seedance 2.0 • Kling 3.0 • 16MP–60MP Print Upscalers • Portfolio (/portfolio)',
+    price: 'Interactive Suite',
+    route: '/prompt-factory',
+    image: '/og/og-portfolio.jpg',
+    keywords: 'prompt factory neural forge raw reality seedance kling enhancer portfolio /prompt-factory /portfolio'
+  },
+  {
+    id: 'utility_apps_suite',
+    type: `ENTERPRISE BROWSER SUITE • ${MANIFEST_STUDIOS_AUDITED}/${MANIFEST_STUDIOS_TOTAL} AUDITED STUDIOS`,
+    category: 'apps',
+    title: `V10 Enterprise Browser Suite — ${MANIFEST_STUDIOS_TOTAL} Zero-Server B2B Studios (/apps)`,
+    specs: `${MANIFEST_STUDIOS_TOTAL} Standalone Studios (${MANIFEST_PRO_PRICE_RANGE} Pro · ${MANIFEST_WL_PRICE_RANGE} WL) + Universal English "How It Works & ROI" Modals • $199/mo or $1,490/yr (~$${MANIFEST_PER_APP_ANNUAL}/app/yr) White-Label Pass`,
     price: '$199/mo · $1,490/yr',
     route: '/apps',
     image: '/og/og-apps-suite.jpg',
-    keywords: '25 studios apps suite browser studio zero-server agency pass how it works roi modal /apps'
+    keywords: `studios apps suite browser studio zero-server agency pass how it works roi modal /apps ${MANIFEST_STUDIOS_TOTAL}`
   },
   {
     id: 'utility_packaging_dieline',
@@ -183,14 +240,25 @@ const BASELINE_SHOWCASES = [
   },
   {
     id: 'utility_brand_book_engine',
-    type: 'NEW #21 • AI BRAND BOOK & 70-PROMPT ENGINE',
+    type: 'NEW #21 • AI BRAND BOOK & 80-PROMPT ENGINE',
     category: 'apps',
     title: 'V10 · Custom AI Brand Book & Prompt Engine Architect',
-    specs: '6 Luxury Brand DNA Presets • HEX-to-Material Translator • 70-Prompt Commercial English Vault • Client .HTML Engine • Brand Bible PDF • 48h Turnkey Bespoke ($590/$1,490)',
-    price: '$590 Single / $1,490 Agency',
+    specs: '6 Luxury Brand DNA Presets + V10 Style Refs • HEX-to-Material Translator • 80-Prompt Commercial English Vault (8 Verticals incl. Architecture & Villas) • 21:9 Ultrawide • Client .HTML Engine • Brand Bible PDF • 48h Turnkey Bespoke ($499/$1,690)',
+    price: '$499 Pro / $1,690 Agency',
     route: '/apps/brand-book-engine',
     image: '/og/og-brand-book-engine.webp',
-    keywords: 'custom ai brand book prompt engine architect 70 prompt vault hex material lock client html generator brand bible pdf 48h bespoke 590 1490 /apps/brand-book-engine'
+    keywords: 'custom ai brand book prompt engine architect brand-prompt-architect 80 prompt 70 prompt vault architecture villas hex material lock 21:9 ultrawide client html generator brand bible pdf 48h bespoke 499 1690 /apps/brand-book-engine /apps/brand-prompt-architect'
+  },
+  {
+    id: 'utility_brand_book_studio',
+    type: 'EXECUTIVE BRAND GUIDELINES STUDIO',
+    category: 'apps',
+    title: 'V10 · Executive Brand Book & Identity Guidelines Studio',
+    specs: 'Luxury Monogram Crest • 5-Swatch HEX/RGB/CMYK/Pantone & WCAG 2.1 Matrix • Auto-Contrast Glass Plaques, Walls & Totems • Vector PDF & CSS/JSON Tokens',
+    price: '$499 Pro / $1,990 White-Label',
+    route: '/apps/brand-book-studio',
+    image: '/og/og-brand-book-studio.webp',
+    keywords: 'executive brand book identity guidelines studio wcag 2.1 contrast matrix hex rgb cmyk pantone clear space glass plaque wall totem monogram crest vector pdf css json tokens 499 1990 /apps/brand-book-studio /brand-book-studio'
   },
   {
     id: 'utility_ad_campaign_engine',
@@ -215,17 +283,134 @@ const BASELINE_SHOWCASES = [
     keywords: 'mockup composer billboard perspective wall executive plaque glass plaque device screen blank surfaces day golden hour night neon led 20m 50m 100m drive-by 4k client pitch board /apps/mockup-composer'
   },
   {
+    id: 'utility_prepress_preflight',
+    type: 'UPGRADED • 16-FORMAT 300 DPI PRE-PRESS PREFLIGHT',
+    category: 'apps',
+    title: 'V10 · 300 DPI Large-Format & Pre-Press Preflight Studio',
+    specs: `16 Print Formats (OOH Billboards, City Lights, A4/US Letter/B4 Magazines & Lookbooks, A5/DL/A6 Flyers, Tri-Fold Brochures, B2/A3/21×21 Posters, 85×55mm VIP Business Cards, Packaging & 150MP Gallery) • ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Print Visuals (zero blank mockups) • Effective DPI, Trim/Bleed/Safe, CMYK TAC >300% Heatmap, Crop-Marked PNG & Signed Cert PDF`,
+    price: '$590 Pro / $1,990 White-Label',
+    route: '/apps/prepress-preflight',
+    image: '/og/og-prepress-preflight.webp',
+    keywords: 'prepress preflight 300 dpi cmyk tac ink coverage gamut billboard city light magazine a4 us letter b4 lookbook flyer flajer a5 dl a6 postcard brochure trifold poster b2 a3 square 21x21 business card vizit karta print crop marks bleed trim safe zone certificate pdf /apps/prepress-preflight'
+  },
+  {
+    id: 'utility_asset_cleanroom',
+    type: 'UPGRADED • IMAGE + VIDEO BATCH CLEANROOM',
+    category: 'apps',
+    title: 'V10 · Studio Cleanroom & Batch Aspect Converter',
+    specs: `16:9 / 21:9 / 9:16 / 4:5 / 1:1 Image + Video Batch Cleanroom • ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Photos + ${VERIFIED_CLEAN_VIDEOS} HTML5 Videos (zero blank mockup frames) • Smart Crop / Frosted Blur / Matte • 0 EXIF/XMP/AI Strip & sRGB/WebM ZIP`,
+    price: '$399 Pro / $1,490 White-Label',
+    route: '/apps/cleanroom-batch',
+    image: '/og/og-asset-cleanroom.jpg',
+    keywords: 'cleanroom cleanroom-batch asset-cleanroom aspect ratio converter batch image video mp4 webm crop blur matte exif strip metadata srgb zip 16:9 21:9 9:16 4:5 1:1 /apps/cleanroom-batch /apps/asset-cleanroom'
+  },
+  {
     id: 'utility_agency_pitch_deck',
     type: 'UPGRADED #13 • 3-TIER DEAL ROOM & CANVAS E-SIGN',
     category: 'apps',
     title: 'V10 · Executive B2B Proposal, ROI & License Studio',
-    specs: '3-Tier Essential/Pro/Enterprise • Add-Ons • USD/EUR/GBP/CHF • Milestones • Live ?proposal=V10-PROP-XXXX Deal Room • Canvas e-Signature & Executed Contract PDF',
-    price: '$390 Pro / $1,690 White-Label',
+    specs: `4 B2B Industry Presets + Start Custom • Fully Editable 3-Tier, Add-Ons, Milestones & License Clauses • USD/EUR/GBP/CHF Quotes, ROI & PDFs • Custom Moodboard Uploads + ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Luxury Vault • Live ?proposal= Deal Room & Canvas e-Sign`,
+    price: '$399 Pro / $1,490 White-Label',
     route: '/apps/agency-pitch-deck',
     image: '/og/og-agency-pitch-deck.jpg',
-    keywords: 'agency pitch deck proposal 3-tier essential pro enterprise add-ons usd eur gbp chf milestones live proposal deal room canvas e-signature firestore contract lock executed contract pdf /apps/agency-pitch-deck'
+    keywords: 'agency pitch deck b2b-proposal-studio proposal 3-tier essential pro enterprise add-ons usd eur gbp chf milestones live proposal deal room canvas e-signature firestore contract lock executed contract pdf moodboard upload luxury vault presets editable terms /apps/agency-pitch-deck /apps/b2b-proposal-studio 399 1490'
+  },
+  {
+    id: 'utility_culinary_studio',
+    type: 'UPGRADED • MICHELIN HOSPITALITY MENU STUDIO',
+    category: 'apps',
+    title: 'V10 · Michelin Culinary & Hospitality Menu Studio',
+    specs: 'Tasting Menus • Batch Dish & Logo Uploads • Full Inline Text Editing • 5 Languages (EN/FR/IT/DE/ES) • Custom Table Stand QR (.SVG) & Print-Ready Vector PDF',
+    price: '$349 Pro / $1,390 White-Label',
+    route: '/apps/culinary-studio',
+    image: '/og/og-culinary-studio.jpg',
+    keywords: 'culinary studio michelin tasting menu sommelier wine pairing allergen qr code 5 languages en fr it de es italiano vector pdf hospitality /apps/culinary-studio'
+  },
+  {
+    id: 'utility_ux_audit_studio',
+    type: 'UPGRADED • B2B UI/UX & CRO TEARDOWN STUDIO',
+    category: 'apps',
+    title: 'V10 · B2B UI/UX & Conversion Teardown Studio',
+    specs: `${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Luxury Hero & Portal Visuals (zero blank devices) • Multi-Screen & Ctrl+V Upload • Draggable #1/#2/#3 UX Pins • $,€,£,CHF ROI Simulator & White-Label Agency Logo PDF`,
+    price: '$499 Pro / $1,890 White-Label',
+    route: '/apps/ux-audit-studio',
+    image: '/og/og-ux-audit-studio.webp',
+    keywords: 'ux audit teardown conversion cro scorecard draggable friction pins ctrl+v upload blank audit agency logo usd eur gbp chf roi simulator redesign proposal pdf 499 1890 /apps/ux-audit-studio'
+  },
+  {
+    id: 'utility_before_after_studio',
+    type: 'UPGRADED • RETOUCH & REVISION PROOFING STUDIO',
+    category: 'apps',
+    title: 'V10 · Before / After Retouch & Revision Proofing Studio',
+    specs: `Top Drag & Drop Before/After Uploads + Swap + Auto-Simulate Raw • ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Luxury Scenes (zero blank mockups) • Live 2x/4x Dual Loupe • Pixel Diff Heatmap • Draggable Pins • Studio Logo White-Label HTML, 4K PNG & PDF`,
+    price: '$349 Pro / $1,290 White-Label',
+    route: '/apps/before-after-studio',
+    image: '/og/og-before-after-studio.webp',
+    keywords: 'before after retouch revision proofing split curtain slider live 2x 4x loupe pixel diff heatmap draggable callout pins my uploads swap blank proof studio logo sign off html embed 349 1290 /apps/before-after-studio'
+  },
+  {
+    id: 'utility_client_vault',
+    type: 'UPGRADED • PIN PROOFING VAULT & INVOICE-GATED ZIP',
+    category: 'apps',
+    title: 'V10 · Client Proofing Vault',
+    specs: `6 Curated 150MP Luxury Samples + ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Luxury V10 Scenes (zero devices/mockups) • Batch PC & Ctrl+V Upload • Custom Watermark Studio Name (Subtle/Standard/Heavy Protection) • Draggable Comment Pins • 1-Click Auto-Fill Demo Room & Unlocked Master .PNG / .ZIP`,
+    price: '$199 Pro / $690 White-Label',
+    route: '/apps/client-vault',
+    image: '/og/og-ui-ux-vault.jpg',
+    keywords: 'client proofing vault private pin room invoice gated zip download master png custom watermark studio name subtle standard heavy protection draggable pins auto fill sample client 2026 1366 clean luxury scenes 199 690 /apps/client-vault'
+  },
+  {
+    id: 'utility_scope_gatekeeper',
+    type: 'UPGRADED OPS • CHANGE-ORDER GATEKEEPER',
+    category: 'apps',
+    title: 'V10 · Scope Creep & Change-Order Gatekeeper',
+    specs: `4 B2B Presets + Start Blank • Full Ledger Controls (Remove/Duplicate/↑↓ + Client Request Notes) • Visual Revision Token Lock • TAX/VAT (%) & Mobilization Deposit (%) • Visual Scope Attachments (Screenshot/PDF + Ctrl+V + ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Scenes) • Canvas e-Signature Pad, Copy Email/Slack Summary, localStorage Auto-Save & White-Label Vector PDF`,
+    price: '$499 Pro / $1,690 White-Label',
+    route: '/apps/scope-gatekeeper',
+    image: '/og/og-scope-gatekeeper.webp',
+    keywords: 'scope creep change order gatekeeper revision token lock rush multiplier vat tax deposit mobilization canvas e-signature attachments screenshot pdf brief ctrl+v presets blank ledger auto-save email slack summary addendum pdf 499 1690 /apps/scope-gatekeeper'
+  },
+  {
+    id: 'utility_onboarding_validator',
+    type: 'UPGRADED OPS • CLIENT ASSET VALIDATOR',
+    category: 'apps',
+    title: 'V10 · Smart Client Onboarding & Asset Validator',
+    specs: `300 DPI (≥2400px) / 4K UHD (≥3840px) / Web HD (≥1200px) Live Gate • Batch & Ctrl+V Uploads + Start Blank Intake • ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Luxury Scenes (Zero Blank Mockups) • Per-File HEX/RGB/CMYK Palette & CSS Tokens • 4 B2B Kickoff Presets • Client Remediation Email/Slack Summary • localStorage Auto-Save & White-Label Intake .ZIP + Cert PDF`,
+    price: '$399 Pro / $1,490 White-Label',
+    route: '/apps/onboarding-validator',
+    image: '/og/og-onboarding-validator.webp',
+    keywords: 'client onboarding asset validator kickoff intake 300 dpi 4k uhd web hd alpha transparency exif brand palette hex rgb cmyk css tokens ctrl+v batch blank intake presets remediation email slack summary auto-save zip cert pdf 399 1490 1366 clean scenes /apps/onboarding-validator'
+  },
+  {
+    id: 'utility_retainer_roi_studio',
+    type: 'UPGRADED OPS • BOARDROOM RETAINER ROI',
+    category: 'apps',
+    title: 'V10 · Executive Retainer ROI & CSV Report Studio',
+    specs: `USD/EUR/GBP/CHF Multi-Currency • Meta/Google/LinkedIn/Shopify CSV Parser • 4 B2B Presets + Start Blank Report • Inline-Editable Top Creative Winners (Per-Card Upload, Drag & Drop, Ctrl+V + ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ Clean Luxury Scenes, Zero Blank Mockups) • Custom MoM Baseline • localStorage Auto-Save • Email/Slack Summary & White-Label Boardroom Vector PDF`,
+    price: '$449 Pro / $1,590 White-Label',
+    route: '/apps/retainer-roi-studio',
+    image: '/og/og-retainer-roi-studio.webp',
+    keywords: 'retainer roi csv report studio meta google linkedin shopify roas cpa ctr mom lift usd eur gbp chf currency presets blank report creative winners ctrl+v upload localstorage json email slack summary scaling simulator boardroom pdf 449 1590 1366 clean scenes /apps/retainer-roi-studio'
   }
 ];
+
+// Auto-enrich BASELINE_SHOWCASES with any studio from v10AutoCatalogManifest.json not yet listed above
+const EXISTING_BASELINE_ROUTES = new Set(BASELINE_SHOWCASES.map((b) => b.route));
+for (const studio of AUTO_MANIFEST?.studios?.list || []) {
+  if (!studio?.path || EXISTING_BASELINE_ROUTES.has(studio.path)) continue;
+  EXISTING_BASELINE_ROUTES.add(studio.path);
+  BASELINE_SHOWCASES.push({
+    id: `auto_studio_${studio.id}`,
+    type: `${studio.completedAudit ? 'AUDITED (*) • ' : ''}${String(studio.category || 'V10 STUDIO').toUpperCase()}`,
+    category: 'apps',
+    title: studio.title || studio.shortTitle || studio.id,
+    specs: studio.subtitle || 'Zero-Server V10 Browser Studio',
+    price: studio.price || `${MANIFEST_PRO_PRICE_RANGE} Pro`,
+    route: studio.path,
+    image: studio.image || '/og/og-apps-suite.jpg',
+    keywords: `${studio.id} ${studio.title || ''} ${studio.category || ''} ${studio.path} ${(studio.aliases || []).join(' ')}`.toLowerCase()
+  });
+}
 
 function getEnv(name) {
   try {
@@ -240,7 +425,7 @@ function getEnv(name) {
 function isPureGreeting(msg) {
   const q = String(msg || '').trim().toLowerCase();
   if (!q) return true;
-  const hasIntent = /stock|berza|home.?tech|mockup|mokap|wall|zid|billboard|bilbord|21:9|16:16|ad.?campaign|20.?format|18.?format|glass|plaque|plaket|print|bundle|paket|photo|fotograf|asset|visual|slik|video|motion|reel|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|villa|vile|penthouse|estate|jewel|diamond|yacht|jaht|aviat|jet|restoran|restaurant|dining|agent|hermes|pdf|prevod|translat|apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|dieline|die.?line|packaging|foil|storyboard|animatic|proofing|exif|scrubber|provenance|sha.?256|cena|price|pricing|cost|quote|predračun|predracun|faktur|invoice|buy|kup|new|newest|latest|novo|novi/i.test(q);
+  const hasIntent = /stock|berza|home.?tech|mockup|mokap|wall|zid|billboard|bilbord|21:9|16:16|ad.?campaign|20.?format|18.?format|prepress|preflight|300.?dpi|cmyk|tac|flyer|flajer|brochure|brošur|poster|magazine|magazin|lookbook|business.?card|vizit|glass|plaque|plaket|print|bundle|paket|photo|fotograf|asset|visual|slik|video|motion|reel|showcase|60fps|portal|sajt|website|web|landing|ui-ux|ux.?audit|teardown|scorecard|\bcro\b|vault|watch|sat|villa|vile|penthouse|estate|jewel|diamond|yacht|jaht|aviat|jet|restoran|restaurant|dining|agent|hermes|pdf|prevod|translat|apps|studio|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|scope.?creep|scope.?gate|change.?order|revision.?token|onboarding|intake|validator|retainer|roas|csv|dieline|die.?line|packaging|foil|storyboard|animatic|proofing|exif|scrubber|cleanroom|aspect|provenance|sha.?256|cena|price|pricing|cost|quote|predračun|predracun|faktur|invoice|buy|kup|new|newest|latest|novo|novi/i.test(q);
   if (hasIntent) return false;
   return q.split(/\s+/).length <= 10;
 }
@@ -291,6 +476,7 @@ function pickRelevantItems(userMessage, liveData) {
       if (/60fps|showcase|portal|website|sajt/i.test(q) && item.category === 'showcases') score += 16;
       if (/apps|studio|ad.?campaign|20.?format|18.?format|21:9|16:16|mega.?billboard|heatmap|eye.?track|saliency|brand.?book|prompt.?engine|pitch.?deck|proposal|e-?sign|deal.?room|pitch.?board|dieline|die.?line|packaging|foil|storyboard|animatic|proofing|exif|scrubber|provenance|sha.?256/i.test(q) && item.category === 'apps') score += 22;
       if (/ad.?campaign|20.?format|18.?format|21:9|16:16|mega.?billboard/i.test(q) && item.id === 'utility_ad_campaign_engine') score += 26;
+      if (/ux.?audit|teardown|scorecard|\bcro\b|conversion/i.test(q) && item.id === 'utility_ux_audit_studio') score += 26;
     }
 
     return { item, score };
@@ -469,18 +655,29 @@ LIVE CATALOG COUNTS (REAL-TIME FIRESTORE SYNC, 60s TTL):
 - Mockups (/standard-mockup): ${liveData.byCategory.mockups.length} live packages
 - Stock Vault I (/stock, collection v8_stock_paketi): ${liveData.byCategory['stock-1'].length} live packages (all covers + gallery thumbnails synced; note: LUXURY TECH & AI category is now named "HOME TECH", keeping internal luxury_tech filter key)
 - Stock Vault II (/stock-2, collection v8_stock2_paketi): ${liveData.byCategory['stock-2'].length} live packages (all covers + gallery thumbnails synced; includes HOME TECH, Cinema, Macro & Ancient Civilizations)
-- 25 Standalone V10 Browser Studios on /apps (~$60/app/yr on the $1,490/yr White-Label Agency Pass — every studio includes a 100% English "How It Works & ROI" guide modal on its card and inside the studio header):
+- ${MANIFEST_STUDIOS_AUDITED}/${MANIFEST_STUDIOS_TOTAL} Audited (*) Standalone V10 Browser Studios on /apps (${MANIFEST_PRO_PRICE_RANGE} Pro · ${MANIFEST_WL_PRICE_RANGE} White-Label · ~$${MANIFEST_PER_APP_ANNUAL}/app/yr on the $1,490/yr White-Label Agency Pass — every studio includes a 100% English "How It Works & ROI" guide modal on its card and inside the studio header; auto-manifest synced ${MANIFEST_SYNCED_AT || 'live'}):
   • UPGRADED /apps/ad-campaign-engine (V10 · 20-Format Ad Campaign Engine): Now supports 20 paid-media & OOH formats including NEW OOH Ultra-Wide 21:9 Billboard (3840×1646 px — Cinema / Highway LED Billboard) and NEW OOH Square 16:16 Mega Billboard (2560×2560 px — Monumental Square LED Billboard), powered by the full clean commercial scene catalog (${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ local & live Firestore scenes across v8_stock_paketi, v8_stock2_paketi & curated vaults, strictly free of generic laptop/iPad/phone/billboard mockup frames) with Focal-Point Smart Crop, Safe-Zone overlays, and 1-click 20-Format Batch ZIP export.
+  • UPGRADED /apps/cleanroom-batch (alias /apps/asset-cleanroom — V10 · Studio Cleanroom & Batch Aspect Converter, $399 Pro / $1,490 White-Label): Unified Image + HTML5 Video Batch Cleanroom supporting exact 16:9, 21:9, 9:16, 4:5 & 1:1 conversion (Smart Center Crop, Frosted Ambient Blur Fill, Studio Matte Frame) with 0 EXIF/XMP/AI metadata stripping and sRGB/WebM Batch .ZIP export — powered by ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean V10 commercial photos + ${VERIFIED_CLEAN_VIDEOS} verified HTML5 video clips (local & live Firestore, strictly zero blank mockup frames).
+  • UPGRADED /apps/prepress-preflight (V10 · 300 DPI Large-Format & Pre-Press Preflight Studio): 16 grouped print formats covering OOH Mega-Billboards (24×6m) & City Lights, Magazines & Lookbooks (A4 Spread 420×297mm, A4 Single 210×297mm, US Letter 216×279mm, B4 Portrait 250×353mm), Flyers/Brochures/Invites (A5 148×210mm, DL 99×210mm, A6 105×148mm, Tri-Fold A4 Open 297×210mm), Posters & Small Commercial Print (B2 500×707mm, A3 297×420mm, Square 21×21cm, VIP Business Card 85×55mm with 2mm bleed & 3.5mm safe zone), Packaging Die-Lines & 150MP Gallery Prints — powered by the full ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean print-master visual archive (strictly free of blank billboard/wall/plaque/device mockup frames), with proportional Trim/Bleed/Safe & fold guides, CMYK FOGRA39 soft-proof, TAC >300% heatmap, true-aspect Crop-Marked Print Master PNG & Signed Preflight Certificate PDF.
   • NEW #22 /apps/packaging-dieline-studio (Packaging Die-Line & Gold-Foil Pre-Press Studio): Parametric W×H×D (mm), 3mm/5mm bleed & board caliper across 5 luxury templates, color-coded 2D Cut/Fold/Bleed/Glue vector canvas, 24K Gold/Silver/Rose-Gold Foil & Spot-UV light sweep simulator, Vector PDF, separated Pre-Press .SVG & 4K Presentation Board PNG.
   • NEW #23 /apps/storyboard-animatic-studio (Director's Storyboard, Animatic & Motion-Prompt Studio): 6–12 shot commercial workbench, 60FPS HTML5 Canvas Live Animatic Player with SMPTE timecode & VO subtitles, 15s/30s/60s runtime check, auto-compiled Runway Gen-4 / Google Veo / Kling 4.0 / Luma motion prompts, Director Treatment PDF, 4K Contact Sheet PNG & fflate Production .ZIP.
   • NEW #24 /apps/client-proofing-room (Client Visual Proofing & Revision Sign-Off Room): Single Master, A/B Split Wipe & Side-by-Side modes, 4× Pixel Magnifier Loupe, spatial (x%, y%) numbered Revision Pins, shareable ?proof=V10-PRF-XXXX live room, HTML5 Canvas Handwritten Approval Sign-Off Pad (V10-APPR-XXXX), Certificate PDF & 4K Annotated Revision Board PNG.
   • NEW #25 /apps/ip-provenance-vault (Agency EXIF Scrubber, IPTC Copyright & Provenance Vault): 100% browser-local batch binary scanner & full-res scrubber for 1–50+ PNG/JPEG/WebP files, strips PNG tEXt/iTXt/zTXt/eXIf AI prompt leaks & JPEG EXIF/GPS data, embeds clean Agency Copyright/License headers, computes Web Crypto SHA-256 digests, exports Scrubbed Masters .ZIP & SHA-256 Clearance Certificate PDF.
   • UPGRADED #1 /apps/pdf (/pdf-translator): Enterprise Neural DTP PDF Translator (160+ languages, up to 1,000 pages, 3-page free preview, async progress-tracked queue, Noto/DejaVu bold/italic fonts, 90°/270° rotated text preservation, adaptive overflow fallback).
-  • #20 /apps/ad-preflight-lab (Ad Pre-Flight & Eye-Tracking Heatmap Lab) & #21 /apps/brand-book-engine (Custom AI Brand Book & 70-Prompt Engine Architect).
+  • #20 /apps/ad-preflight-lab (Ad Pre-Flight & Eye-Tracking Heatmap Lab), #21 /apps/brand-book-engine (Custom AI Brand Book & 80-Prompt Engine Architect · $499 Pro / $1,690 Agency White-Label) & /apps/brand-book-studio (V10 · Executive Brand Book & Identity Guidelines Studio · WCAG 2.1 Matrix, Auto-Contrast Glass Plaques & Vector PDF · $499 Pro / $1,990 White-Label).
   • UPGRADED #5 /apps/mockup-composer (Billboard & Perspective Mockup Studio): Powered by ${VERIFIED_CLEAN_MOCKUP_SURFACES} verified 100% blank 150MP/4K mockup surfaces synced live from /standard-mockup (${VERIFIED_CLEAN_MOCKUP_BREAKDOWN} — strictly excluding the IMAGES tab & pre-filled showcase ads) with 4-corner homography, curved arch warp, Day/Golden/Night LED lighting, 20m–100m OOH legibility, Website Hero <250KB WebP & 4K Client Pitch Board PNG.
-  • UPGRADED #13 /apps/agency-pitch-deck (3-Tier Live ?proposal= Deal Room & Canvas e-Sign).
+  • UPGRADED #13 /apps/agency-pitch-deck (alias /apps/b2b-proposal-studio · $399 Pro / $1,490 White-Label): 4 B2B Industry Presets + Start Custom Proposal, fully editable 3-Tier packages/bullets/add-ons/milestones/license clauses, consistent USD/EUR/GBP/CHF across quotes, ROI & PDFs, custom Moodboard photo uploads + ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean luxury V10 Vault scenes (zero blank mockups), Live ?proposal= Deal Room & Canvas e-Sign Contract PDF.
+  • UPGRADED /apps/culinary-studio (V10 · Michelin Culinary & Hospitality Menu Studio · $349 Pro / $1,390 White-Label): 5 languages (EN/FR/IT/DE/ES), batch dish photo & restaurant logo uploads, full inline menu text editing, Start Custom Blank Menu, clean culinary & dining gallery, custom Table Stand QR URL (.SVG), and Print-Ready Vector PDF.
+  • UPGRADED /apps/ux-audit-studio (V10 · B2B UI/UX & Conversion Teardown Studio · $499 Pro / $1,890 White-Label): Multi-screen Drag & Drop + Ctrl+V screenshot upload vault (MY UPLOADS), ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean luxury hero & portal visuals (zero blank phone/laptop/iPad/billboard mockups) + 6 verified luxury vertical presets, draggable numbered UX pins (#1 Critical Blocker, #2 High-Impact Leak, #3 Quick Conversion Win) linked to editable finding cards, Start Blank Audit mode, 6-pillar B2B CRO scorecard, multi-currency ($, €, £, CHF) ROI simulator, optional Agency Logo & 3-Page White-Label Proposal Vector PDF.
+  • UPGRADED /apps/before-after-studio (V10 · Before / After Retouch & Revision Proofing Studio · $349 Pro / $1,290 White-Label): Top-mounted Drag & Drop Before/After upload boxes + Stage Split Drop + Swap + Auto-Simulate Raw from 1 photo + Start Blank Proof + MY UPLOADS tab, ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean luxury photography scenes (strictly zero blank mockup frames), Horizontal/Vertical/Onion-Skin curtains, Pixel-Diff Heatmap with legend, always-live 2x/4x synchronized precision loupe, draggable numbered revision pins (Approved / Needs Revision / Pending), optional Studio Logo White-Label branding, 4K Proof PNG, Vector Sign-Off PDF & offline Standalone HTML Embed.
+  • UPGRADED /apps/client-vault (V10 · Client Proofing Vault · $199 Pro / $690 White-Label): Standard V10 Studio Shell header (APPS HUB, Studio Guide & ROI, Watch 30s Video Guide), 6 curated 150MP luxury sample proofs + ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean V10 Luxury Vault scenes (strictly zero phones/laptops/iPads/blank mockups), batch PC upload & Ctrl+V paste, Custom Watermark Studio Name with Subtle/Standard/Heavy Protection density, draggable comment pins, 1-click Auto-Fill Sample Client & PIN wizard, and invoice-gated unlocked Master .PNG & .ZIP downloads.
+  • UPGRADED /apps/scope-gatekeeper (V10 · Scope Creep & Change-Order Gatekeeper · $499 Pro / $1,690 White-Label): 4 B2B industry presets (Swiss Watch & 3D, Web & UI/UX, Architectural Villa, Custom Software & AI) + Start Blank Change-Order & Reset Demo, full ledger row controls (Remove/Duplicate/↑↓ + Client Request Notes), Visual Revision Token Tracker with OUT-OF-SCOPE LOCK, clean TAX/VAT (%) & editable Mobilization Deposit (%), Visual Scope Attachments (Drag & Drop JPG/PNG/WebP/PDF + Ctrl+V clipboard paste + ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean V10 Luxury Vault scenes with zero blank mockups), interactive Canvas e-Signature pad, Copy Client Approval Summary (Email/Slack text), localStorage Auto-Save + .JSON save/load, and multi-page White-Label Change-Order Vector PDF.
+  • UPGRADED /apps/retainer-roi-studio (V10 · Executive Retainer ROI & CSV Report Studio · $449 Pro / $1,590 White-Label): Full USD/EUR/GBP/CHF multi-currency switcher across all KPIs, Spend vs. Revenue chart, Next-Month Scaling Simulator & Boardroom Vector PDF, 4 B2B Retainer Presets (Sovereign Yachts & Private Aviation, Swiss Horology & E-Commerce D2C, Ultra-Prime Real Estate & Villas, Michelin Hospitality & Luxury Resort) + Start Blank Report & Reset Demo, tolerant Meta/Google/LinkedIn/Shopify CSV parser, channel Duplicate/Remove + Prior Month Baseline / % MoM Lift control, inline-editable Top Creative Winners (per-card Upload Ad Image, Drag & Drop, Ctrl+V paste into MY UPLOADS + ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean luxury V10 scenes with zero blank mockups), localStorage Auto-Save, Save/Load .JSON, Copy Executive Summary (Email/Slack) & White-Label Agency Logo PDF header.
 - Private Aviation Showcases: 5 linked React aviation portals (1/5 to 5/5) starting at /aviation-charter-kit (/aviation-atelier-kit redirects cleanly to /aviation-charter-kit), plus the 4-portal 60FPS Private Aviation Fleet (/web/aviation/index.html).
-- Flagship 60FPS Luxury Portals (/ui-ux/showcases): 10-in-1 Sunlit Luxury Restaurants (/web/restaurants/index.html, Portals 01–10: $490 single / $990 Turnkey / $1,490 Master 10-in-1 Bundle) + Aviation, Superyachts, Watches, Villas, High Jewelry.
+- Flagship 60FPS Luxury Portals (/ui-ux/showcases): ${MANIFEST_SHOWCASE_VERTICALS} verticals incl. ${MANIFEST_RESTAURANTS_COUNT}-in-1 Sunlit Luxury Restaurants (/web/restaurants/index.html, Portals 01–${MANIFEST_RESTAURANTS_COUNT}: $490 single / $990 Turnkey / $1,490 Master Bundle) + Aviation, Superyachts, Watches, Villas, High Jewelry.
+- Obsidian & 24K Gold Prompt Vault (/obsidian-gold): ${MANIFEST_OBSIDIAN_PROMPTS_LABEL} dark-luxury composition-locked prompts with live Left/Center/Right UI negative-space framing and uncopied .TXT export.
+- White-Label AI Agents (/ai-agents): ${MANIFEST_AI_AGENTS_HEADLINE} turnkey AI systems, Hermes White-Label agents & Enterprise Multi-Agent suites; Portfolio (/portfolio) & Prompt Engines (/prompt-factory).
+- Verified Core Public Routes (${MANIFEST_ACTIVE_CORE_ROUTES.length}): ${MANIFEST_ACTIVE_CORE_ROUTES.join(', ')}.
 
 STRICT SALES & CONVERSATIONAL RULES:
 1. Reply in the EXACT SAME LANGUAGE as the visitor.
@@ -535,7 +732,10 @@ ${catalogSummary}`;
             verifiedCatalogImages: VERIFIED_CATALOG_TOTAL_IMAGES,
             cleanCampaignScenes: VERIFIED_CLEAN_CAMPAIGN_SCENES,
             cleanMockupSurfaces: VERIFIED_CLEAN_MOCKUP_SURFACES,
-            studios: 25
+            studios: MANIFEST_STUDIOS_TOTAL,
+            auditedStudios: MANIFEST_STUDIOS_AUDITED,
+            obsidianGoldPrompts: MANIFEST_OBSIDIAN_PROMPTS,
+            manifestSyncedAt: MANIFEST_SYNCED_AT
           },
           reply: finalReply,
           recommendedAssets: finalCards,
@@ -557,7 +757,10 @@ ${catalogSummary}`;
           verifiedCatalogImages: VERIFIED_CATALOG_TOTAL_IMAGES,
           cleanCampaignScenes: VERIFIED_CLEAN_CAMPAIGN_SCENES,
           cleanMockupSurfaces: VERIFIED_CLEAN_MOCKUP_SURFACES,
-          studios: 25
+          studios: MANIFEST_STUDIOS_TOTAL,
+          auditedStudios: MANIFEST_STUDIOS_AUDITED,
+          obsidianGoldPrompts: MANIFEST_OBSIDIAN_PROMPTS,
+          manifestSyncedAt: MANIFEST_SYNCED_AT
         },
         reply: sanitizeHermesOutput(buildLiveFallbackReply(message, liveData, matchedItems)),
         recommendedAssets: matchedItems.filter((c) => !isHiddenAdminItem(c)).slice(0, 3),

@@ -8,26 +8,26 @@ const PRODUCTS = {
     paketId: 'v10-culinary-studio-pro',
     productName: 'V10 · Michelin Culinary & Hospitality Menu Studio — Venue Pro License',
     shortTitle: 'Hospitality Pro License',
-    price: 390,
+    price: 349,
     licenseTier: 'standard',
     zipLink: '',
     features: [
-      'Print-ready vector PDF tasting menus with embedded dish imagery',
-      '6-language switcher (EN / FR / IT / DE / ES / SR)',
-      '3 luxury palettes (Sunlit Ivory, Michelin Slate, Gold Orangerie)',
-      'Live QR mobile preview, vector SVG QR download & JSON save',
+      'Print-ready vector PDF tasting menus with embedded dish imagery, logo crest & QR code',
+      '5-language switcher (EN / FR / IT / DE / ES) with smart custom-text sync',
+      'Client batch dish photo upload, restaurant logo upload & full inline menu text editing',
+      '3 luxury palettes (Sunlit Ivory, Michelin Slate, Gold Orangerie) + live QR SVG & JSON save',
     ],
   },
   whitelabel: {
     paketId: 'v10-culinary-studio-whitelabel',
     productName: 'V10 · Michelin Culinary & Hospitality Menu Studio — Hospitality Group White-Label',
     shortTitle: 'Group White-Label + Source',
-    price: 1690,
+    price: 1390,
     licenseTier: 'enterprise',
     zipLink: '',
     features: [
       'Complete React/Vite source code for hotel groups & yacht fleets',
-      'Unlimited venues, custom fonts & seasonal menu archives',
+      'Unlimited venues, custom logos, dish photo libraries & seasonal menu archives',
       'Non-exclusive agency/group client campaign license with zero SaaS fees (no raw source resale)',
       'Direct onboarding via info@aitoolsprosmart.com',
     ],
@@ -42,10 +42,10 @@ export default function CulinaryStudioApp() {
   return (
     <V10StudioShell
       appName="V10 · Michelin Culinary & Hospitality Menu Studio"
-      appSubtitle="Tasting Menus · Sommelier Pairings · 6 Languages · QR & Vector PDF"
+      appSubtitle="Tasting Menus · Custom Uploads · 5 Languages (EN/FR/IT/DE/ES) · QR & Vector PDF"
       appPath="/apps/culinary-studio"
       metaTitle="V10 · Michelin Culinary & Hospitality Menu Studio | AI Tools Pro Smart"
-      metaDescription="Fine-dining tasting menu and sommelier pairing studio with multi-course editor, dish photo uploads, 3 luxury palettes, 6-language switcher, live QR mobile preview, and print-ready vector PDF export."
+      metaDescription="Fine-dining tasting menu and sommelier pairing studio with custom dish & logo uploads, full inline text editing, 3 luxury palettes, 5-language switcher (EN/FR/IT/DE/ES), custom Table Stand QR code, and print-ready vector PDF export."
       ogImage="/og/og-culinary-studio.jpg"
       accentClass="from-amber-300 to-yellow-500"
       products={PRODUCTS}

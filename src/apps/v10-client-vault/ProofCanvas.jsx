@@ -1,16 +1,34 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, ImageOff, Images, MapPin, Maximize, Minimize, ScanSearch, Send, X } from 'lucide-react'
+import { WATERMARK_DENSITIES } from './media'
 import './canvas.css'
 
-function Watermark({ agencyName }) {
+function Watermark({ agencyName, watermarkText, watermarkDensity = 'standard' }) {
   const id = 'cv-watermark-' + useId().replace(/[^a-z0-9]/gi, '')
-  const label = agencyName?.trim().slice(0, 32) || 'Private proof'
-  return <svg className="cv-watermark" width="100%" height="100%" aria-hidden="true">
+  const cfg = WATERMARK_DENSITIES[watermarkDensity] || WATERMARK_DENSITIES.standard
+  const raw = String(watermarkText || '').trim()
+  let line1 = agencyName?.trim().slice(0, 32) || 'MAISON STUDIO'
+  let line2 = 'UNPAID PROOF'
+  if (raw) {
+    const parts = raw.split(/\s*[·|•—]\s*/).filter(Boolean)
+    if (parts.length >= 2) {
+      line1 = parts[0].slice(0, 34)
+      line2 = parts.slice(1).join(' · ').slice(0, 34)
+    } else {
+      line1 = raw.slice(0, 36)
+      line2 = /unpaid|proof|preview|draft/i.test(raw) ? 'PROTECTED PREVIEW' : 'UNPAID PROOF'
+    }
+  }
+  const cx = cfg.tileW / 2
+  const y1 = Math.round(cfg.tileH * 0.43)
+  const y2 = Math.round(cfg.tileH * 0.62)
+  return <svg className="cv-watermark" width="100%" height="100%" aria-hidden="true"
+    data-density={watermarkDensity} style={{ opacity: cfg.opacity }}>
     <defs>
-      <pattern id={id} width="218" height="94" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
-        <g fill="white" stroke="#080a10" strokeWidth="1.6" paintOrder="stroke" textAnchor="middle" fontWeight="600">
-          <text x="109" y="39" fontSize={Math.min(13, 226 / label.length)}>{label}</text>
-          <text x="109" y="54" fontSize="9" letterSpacing="1.8">UNPAID PREVIEW</text>
+      <pattern id={id} width={cfg.tileW} height={cfg.tileH} patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+        <g fill="white" stroke="#080a10" strokeWidth={cfg.strokeWidth} paintOrder="stroke" textAnchor="middle" fontWeight="700">
+          <text x={cx} y={y1} fontSize={Math.min(13, (cfg.tileW * 0.96) / Math.max(8, line1.length))}>{line1}</text>
+          <text x={cx} y={y2} fontSize={Math.min(9.5, (cfg.tileW * 0.92) / Math.max(10, line2.length))} letterSpacing="1.6">{line2}</text>
         </g>
       </pattern>
     </defs>
@@ -47,7 +65,7 @@ function PinNote({ pin, close, onComment }) {
     {pin.id ? <>
       <p>{pin.text}</p>
       {pin.reply && <p><strong>Studio reply</strong><br/>{pin.reply}</p>}
-      <small>{pin.role} · {pin.resolved ? 'Resolved' : 'Open'}</small>
+      <small>{pin.role} · {pin.resolved ? 'Resolved' : 'Open'} · Drag pin to move</small>
     </> : <form onSubmit={submit}>
       <textarea autoFocus aria-label="Pin comment" rows={3} maxLength={1200} required
         placeholder="What needs changing here?" value={text} onChange={e => setText(e.target.value)}/>
@@ -60,16 +78,30 @@ function PinNote({ pin, close, onComment }) {
 }
 
 // Work in the actual image bounds so the same point survives resizing and letterboxing.
+function pointInRect(clientX, clientY, rect) {
+  const percent = fraction => Math.round(Math.min(0.99, Math.max(0.01, fraction)) * 10000) / 100
+  return {
+    x: percent((clientX - rect.left) / Math.max(1, rect.width)),
+    y: percent((clientY - rect.top) / Math.max(1, rect.height)),
+  }
+}
+
 function point(event) {
-  const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
-  const percent = fraction => Math.round(Math.min(1, Math.max(0, fraction)) * 10000) / 100
-  return { x: percent((event.clientX - left) / width), y: percent((event.clientY - top) / height) }
+  return pointInRect(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())
 }
 
 const position = pin => ({ left: pin.x + '%', top: pin.y + '%' })
 
-function ProofImage({ asset, pins, selected, select, paid, agencyName, loupe, editable }) {
+function ProofImage({
+  asset, pins, selected, select, paid, agencyName, watermarkText, watermarkDensity,
+  loupe, editable, onMovePin,
+}) {
   const [ratio, setRatio] = useState(null)
+  const [draggingPin, setDraggingPin] = useState(null)
+  const boxRef = useRef(null)
+  const dragRef = useRef(null)
+  const suppressClickRef = useRef(false)
+
   if (!asset.url || ratio === 0) return <p className="cv-missing"><ImageOff size={19}/>Image unavailable</p>
 
   function magnify(event) {
@@ -79,13 +111,68 @@ function ProofImage({ asset, pins, selected, select, paid, agencyName, loupe, ed
     event.currentTarget.style.setProperty('--lens-y', y + '%')
   }
 
-  return <div className="cv-image" style={{ '--ratio': ratio || 1.75 }}
+  function startPinDrag(event, pin, isNew = false) {
+    if (loupe || !editable) return
+    if (!isNew && !onMovePin) return
+    if (event.button !== 0) return
+    event.stopPropagation()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = {
+      id: isNew ? '__new__' : pin.id,
+      isNew,
+      pin,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: pin.x,
+      y: pin.y,
+      moved: false,
+    }
+  }
+
+  function movePinDrag(event) {
+    const active = dragRef.current
+    if (!active || !boxRef.current) return
+    const dist = Math.hypot(event.clientX - active.startX, event.clientY - active.startY)
+    if (!active.moved && dist < 4) return
+    active.moved = true
+    const coords = pointInRect(event.clientX, event.clientY, boxRef.current.getBoundingClientRect())
+    active.x = coords.x
+    active.y = coords.y
+    setDraggingPin({ id: active.id, x: coords.x, y: coords.y })
+  }
+
+  function endPinDrag(event) {
+    const active = dragRef.current
+    if (!active) return
+    dragRef.current = null
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+    setDraggingPin(null)
+    if (active.moved) {
+      suppressClickRef.current = true
+      setTimeout(() => { suppressClickRef.current = false }, 50)
+      if (active.isNew) {
+        select({ ...active.pin, x: active.x, y: active.y })
+      } else if (onMovePin) {
+        onMovePin(active.id, { x: active.x, y: active.y })
+        if (selected?.id === active.id) {
+          select({ ...active.pin, x: active.x, y: active.y })
+        }
+      }
+    }
+  }
+
+  const canDragExisting = editable && Boolean(onMovePin)
+
+  return <div ref={boxRef} className="cv-image" style={{ '--ratio': ratio || 1.75 }}
     data-tool={loupe ? 'loupe' : editable ? 'pin' : 'view'}
     onPointerMove={magnify} onPointerDown={magnify}>
     <img className="cv-original" alt={asset.name} src={asset.url} draggable={false} referrerPolicy="no-referrer"
       onLoad={e => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
       onError={() => setRatio(0)}
       onClick={e => {
+        if (suppressClickRef.current) return
         if (selected) select(null)
         else if (editable && ratio) select({ assetId: asset.id, ...point(e) })
       }}
@@ -98,16 +185,42 @@ function ProofImage({ asset, pins, selected, select, paid, agencyName, loupe, ed
         <img src={asset.url} alt="" referrerPolicy="no-referrer" draggable={false}/>
         <span className="cv-lens-ring"/>
       </div>}
-    {!paid && <Watermark agencyName={agencyName}/>}
-    {!loupe && pins.map(pin => (
-      <button type="button" className="cv-point" key={pin.id} style={position(pin)}
-        data-resolved={!!pin.resolved} aria-label={'Pin ' + pin.number}
-        aria-pressed={selected?.id === pin.id}
-        onClick={() => select(selected?.id === pin.id ? null : pin)}>
-        {pin.number}
-      </button>
-    ))}
-    {selected && !selected.id && <span className="cv-point" style={position(selected)}><MapPin size={15}/></span>}
+    {!paid && <Watermark agencyName={agencyName} watermarkText={watermarkText} watermarkDensity={watermarkDensity}/>}
+    {!loupe && pins.map(pin => {
+      const liveCoords = draggingPin?.id === pin.id ? draggingPin : pin
+      return (
+        <button type="button" className="cv-point" key={pin.id} style={position(liveCoords)}
+          data-resolved={!!pin.resolved}
+          data-draggable={canDragExisting ? 'true' : undefined}
+          data-dragging={draggingPin?.id === pin.id ? 'true' : undefined}
+          title={canDragExisting ? `Pin ${pin.number} — Click to inspect · Drag to reposition` : `Pin ${pin.number}`}
+          aria-label={'Pin ' + pin.number}
+          aria-pressed={selected?.id === pin.id}
+          onPointerDown={e => startPinDrag(e, pin, false)}
+          onPointerMove={movePinDrag}
+          onPointerUp={endPinDrag}
+          onPointerCancel={endPinDrag}
+          onClick={e => {
+            e.stopPropagation()
+            if (suppressClickRef.current) return
+            select(selected?.id === pin.id ? null : pin)
+          }}>
+          {pin.number}
+        </button>
+      )
+    })}
+    {selected && !selected.id && (
+      <span className="cv-point" style={position(draggingPin?.id === '__new__' ? draggingPin : selected)}
+        data-draggable="true"
+        data-dragging={draggingPin?.id === '__new__' ? 'true' : undefined}
+        title="Drag to adjust new pin placement"
+        onPointerDown={e => startPinDrag(e, selected, true)}
+        onPointerMove={movePinDrag}
+        onPointerUp={endPinDrag}
+        onPointerCancel={endPinDrag}>
+        <MapPin size={15}/>
+      </span>
+    )}
   </div>
 }
 
@@ -127,7 +240,10 @@ function Thumbnail({ item, index, active, choose }) {
   </button>
 }
 
-export default function ProofCanvas({ assets, comments, paid, agencyName, approved, focusPin, onComment, renderToolbar }) {
+export default function ProofCanvas({
+  assets, comments, paid, agencyName, watermarkText, watermarkDensity = 'standard',
+  approved, focusPin, onComment, onMovePin, renderToolbar,
+}) {
   const root = useRef(null)
   const [expanded, setExpanded] = useState(false)
   const [view, setView] = useState({ assetId: focusPin?.assetId, pin: focusPin, focusPin, loupe: false })
@@ -176,7 +292,7 @@ export default function ProofCanvas({ assets, comments, paid, agencyName, approv
       <div className="cv-tools" role="group" aria-label="Review tool">
         <button type="button" aria-pressed={!view.loupe}
           onClick={() => setLoupe(false)}>
-          <MapPin size={15}/>{approved ? 'Pins' : 'Drop pin'}
+          <MapPin size={15}/>{approved ? 'Pins' : 'Drop / Drag pin'}
         </button>
         <button type="button" aria-label="3x Optical Loupe" aria-pressed={view.loupe}
           onClick={() => setLoupe(true)}>
@@ -188,7 +304,8 @@ export default function ProofCanvas({ assets, comments, paid, agencyName, approv
     <div className="cv-proof-body">
       <div className="cv-proof-stage">
         <ProofImage key={asset.url || asset.id} asset={asset} pins={pins} selected={selected} select={select}
-          paid={paid} agencyName={agencyName} loupe={view.loupe} editable={editable}/>
+          paid={paid} agencyName={agencyName} watermarkText={watermarkText} watermarkDensity={watermarkDensity}
+          loupe={view.loupe} editable={editable} onMovePin={onMovePin}/>
       </div>
       {selected && <PinNote key={selected.id || 'new'} pin={selected} close={closePin} onComment={onComment}/>}
     </div>

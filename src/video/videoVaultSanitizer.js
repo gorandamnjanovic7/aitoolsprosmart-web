@@ -50,6 +50,7 @@ const GENERIC_RAW_WORDS = new Set([
   'video',
   'clip',
   'untitled',
+  'design',
   'final',
   'export',
   'movie',
@@ -68,7 +69,96 @@ const GENERIC_RAW_WORDS = new Set([
   'sequence',
   'shot',
   'draft',
+  'new',
+  'project',
 ]);
+
+const KNOWN_RAW_COMMERCIAL_TITLES = [
+  { match: /^untitled(\s+design|\s+video|\s+project|\s*\(\d+\))?$/i, title: 'Obsidian Emerald Haute Joaillerie — 4K Master' },
+  { match: /\b78c5\b/i, title: 'Sapphire Pink Diamond Ring — 9:16 Luxury Reel' },
+  { match: /\bff70\b/i, title: 'Manhattan GT Hypercar Night Spec — 4K' },
+  { match: /\b42ef\b/i, title: 'Architectural Penthouse Gallery — 4K Screen' },
+  { match: /\b094e\b/i, title: 'Obsidian Emerald Couture Drop — 9:16 Reel' },
+  { match: /\b6dcf\b/i, title: 'Midnight Riviera Superyacht Cruise — 4K Master' },
+  { match: /\b5875\b/i, title: 'Luminous Crystal Atelier — 4K Brand Hook' },
+  { match: /\b27e9\b/i, title: 'Noir Velvet Fragrance Spot — 4K Commercial' },
+  { match: /\bbde9f2fd\b/i, title: 'Sapphire Pink Diamond Ring — 9:16 Luxury Reel' },
+  { match: /^watch[\s_-]*1$/i, title: 'Swiss Skeleton Tourbillon — 4K Macro Commercial' },
+  { match: /^watch[\s_-]*2$/i, title: 'Chronograph Sapphire Calibre — 4K Luxury Spot' },
+  { match: /^watch[\s_-]*3$/i, title: 'Rose-Gold Perpetual Watch — 4K Studio Master' },
+  { match: /^jewelry[\s_-]*1$/i, title: 'Levitating Solitaire Diamond — 4K Studio Master' },
+  { match: /^jewelry[\s_-]*2$/i, title: 'Muzo Emerald Crown Joaillerie — 4K Commercial' },
+  { match: /^jewelry[\s_-]*3$/i, title: 'Platinum Diamond Halo — 4K Boutique Spot' },
+  { match: /^mango(\s*\(\d+\))?$/i, title: 'Tropical Citrus Splash — High-Speed 4K TVC' },
+  { match: /^aura[\s_-]*\d+$/i, title: 'Aura Twilight Architectural Luxury — 4K Master' },
+  { match: /^noir[\s_-]*hero$/i, title: 'Twilight Monolith Villa — 4K Architectural Spot' },
+];
+
+const CURATED_B2B_TITLES_BY_INDUSTRY = {
+  horology_luxury: [
+    'Obsidian Emerald Haute Joaillerie — 4K Master',
+    'Sapphire Pink Diamond Ring — 9:16 Luxury Reel',
+    'Swiss Skeleton Tourbillon — 4K Macro Commercial',
+    'Luminous Crystal Atelier — 4K Brand Hook',
+    'Noir Velvet Couture Showcase — 4K Commercial',
+    'Platinum Diamond Halo — 4K Boutique Spot',
+  ],
+  automotive_marine: [
+    'Manhattan GT Hypercar Night Spec — 4K',
+    'Midnight Riviera Superyacht Cruise — 4K Master',
+    'Carbon Aerodynamics Track Study — 4K TVC',
+    'Sunlit Private Jet Apron Departure — 4K Spot',
+  ],
+  hospitality_dining: [
+    'Architectural Penthouse Gallery — 4K Screen',
+    'Tropical Citrus Splash — High-Speed 4K TVC',
+    'Michelin Champagne Gala Pour — 4K Commercial',
+    'Twilight Infinity Estate Sanctuary — 4K Hero',
+  ],
+  tech_saas: [
+    'Holographic Spatial Glass UI — 4K Product Spot',
+    'Obsidian Precision Hardware Reveal — 4K Master',
+    'Executive Digital Billboard Showcase — 4K OOH',
+  ],
+  social_ugc: [
+    'Luxury Lifestyle Penthouse Hook — 9:16 Reel',
+    'High-Contrast Studio Scroll-Stopper — 9:16 Ad',
+    'Couture Runway Spotlight Cut — 9:16 Reels Master',
+  ],
+  cinema_gaming: [
+    'Obsidian Cinema Trailer Hook — 4K Anamorphic',
+    'Luminous Crystal Symphony Sequence — 4K Spot',
+    'Imperial Dark Cinema Spec — 4K UHD Master',
+  ],
+  commercial_motion: [
+    'Obsidian Emerald Haute Joaillerie — 4K Master',
+    'Manhattan GT Hypercar Night Spec — 4K',
+    'Architectural Penthouse Gallery — 4K Screen',
+    'Sapphire Pink Diamond Ring — 9:16 Luxury Reel',
+    'Tropical Citrus Splash — High-Speed 4K TVC',
+    'Swiss Skeleton Tourbillon — 4K Macro Commercial',
+    'Luminous Crystal Atelier — 4K Brand Hook',
+    'Noir Velvet Fragrance Spot — 4K Commercial',
+  ],
+};
+
+function stableTitleHash(seed = '') {
+  const str = String(seed || '');
+  let h = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
+export function withBrightPreviewFragment(videoUrl = '', previewSeconds = 1.5) {
+  const clean = String(videoUrl || '').trim();
+  if (!clean) return '';
+  if (clean.startsWith('blob:') || clean.startsWith('data:') || clean.includes('#t=')) {
+    return clean;
+  }
+  return `${clean}#t=${previewSeconds}`;
+}
 
 const INDUSTRY_RULES = [
   {
@@ -176,7 +266,7 @@ function smartTitleCase(str) {
     .join(' ');
 }
 
-export function sanitizeB2BTitle(rawTitle = '', item = {}, industryLabel = 'Commercial Motion') {
+export function formatCleanCommercialTitle(rawTitle = '', category = 'commercial_motion', index = 0, item = {}) {
   let s = String(rawTitle || '').trim();
 
   // Strip URL/path prefix if someone pasted a file path or CDN URL as title
@@ -188,36 +278,52 @@ export function sanitizeB2BTitle(rawTitle = '', item = {}, industryLabel = 'Comm
     }
   }
 
-  // Strip video/media file extensions
+  // Strip video/media file extensions & trailing copy counters like (1), (2)
   s = s.replace(/\.(mp4|webm|mov|mkv|avi|m4v|gif|wmv|flv|mpeg|mpg)(\b|$)/gi, '');
+  const normalizedForLookup = s.replace(/\(\s*\d+\s*\)/g, '').replace(/\s+/g, ' ').trim();
 
-  // Detect whether title looks like a raw machine filename or dirty upload string
+  // 1. Direct luxury B2B mapping for known raw upload / UUID names
+  for (const rule of KNOWN_RAW_COMMERCIAL_TITLES) {
+    if (rule.match.test(normalizedForLookup) || rule.match.test(s)) {
+      return rule.title;
+    }
+  }
+
+  // Detect 4-char hex UUID chunks (e.g. "78C5 4C5B B325 (1)", "FF70 4CEE 8FCB")
+  const hexChunks = normalizedForLookup.match(/\b(?=[a-f0-9]*\d)(?=[a-f0-9]*[a-f])[a-f0-9]{4,}\b/gi) || [];
+  const hasMultipleHexChunks =
+    hexChunks.length >= 2 ||
+    /^(?:[a-f0-9]{4}[\s_-]+){2,}[a-f0-9]{4}/i.test(normalizedForLookup);
+
+  // Detect whether title looks like a raw machine filename, UUID, or generic upload string
   const looksRaw =
+    hasMultipleHexChunks ||
+    /^untitled\b/i.test(normalizedForLookup) ||
+    /\(\s*\d+\s*\)\s*$/.test(s) ||
     /[_]/.test(s) ||
     /\b[a-f0-9]{8,}\b/i.test(s) ||
     /^[0-9]{1,4}[_\-.\s]/.test(s) ||
     /\b(hf|vid|img|mov|clip|raw|final|export|render|copy|kling|seedance)[_\-\d]/i.test(s) ||
     /\b20\d{6}\b/.test(s) ||
-    /\.(mp4|webm|mov)/i.test(String(rawTitle || ''));
+    /\.(mp4|webm|mov)/i.test(String(rawTitle || '')) ||
+    /^[a-z]+\s*\d{1,2}$/i.test(normalizedForLookup) ||
+    normalizedForLookup.split(/\s+/).filter(Boolean).length <= 1;
 
-  if (!looksRaw && s.length >= 6) {
-    // Already clean human title — just normalize stray whitespace/extensions
-    return s.replace(/\s{2,}/g, ' ').trim();
+  if (!looksRaw && normalizedForLookup.length >= 6) {
+    return normalizedForLookup.replace(/\s{2,}/g, ' ').trim();
   }
 
-  // Strip UUIDs first (matching even when bounded by underscores)
+  // Strip full UUIDs and spaced 4-char hex chunks
   s = s.replace(/(?:^|[^a-z0-9])[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?=$|[^a-z0-9])/gi, ' ');
-
-  // Normalize separators to spaces so word-boundary regexes catch every machine token cleanly
+  s = s.replace(/\(\s*\d+\s*\)/g, ' ');
   s = s.replace(/[_]+/g, ' ').replace(/(?<=[^\s])-(?=[^\s])/g, ' ').replace(/\./g, ' ');
-
-  // Strip machine timestamps, dates, UUID fragments, and hex/alphanumeric hashes
   s = s.replace(/\b20\d{2}(?:\s?\d{2}){2,5}\b/g, ' ');
-  s = s.replace(/\b(?:hf|vid|img|mov|clip|shot|seq|raw|draft|copy|export|render)\s*\d*\b/gi, ' ');
+  s = s.replace(/\b(?:hf|vid|img|mov|clip|shot|seq|raw|draft|copy|export|render|untitled|design)\s*\d*\b/gi, ' ');
+  s = s.replace(/\b(?=[a-f0-9]*\d)(?=[a-f0-9]*[a-f])[a-f0-9]{4,}\b/gi, ' ');
   s = s.replace(/\b[a-f0-9]{7,}\b/gi, ' ');
   s = s.replace(/\b[a-z0-9]{8,}\b/gi, (tok) => (/[a-z]/i.test(tok) && /\d/.test(tok) ? ' ' : tok));
 
-  // Strip leading numbered / version prefixes (01, 002, #3, v8, v10) and trailing version/ratio junk
+  // Strip leading numbered / version prefixes and trailing junk
   s = s.replace(/^(?:(?:#?\d{1,6}|v\d{1,2})\s*[-–—.)]?\s*)+/i, '');
   s = s.replace(/(?:\s+\b(?:final|v\d+|copy|master|export|render|raw|draft|edit|rev\d+)\b)+$/gi, '');
   s = s.replace(/\b(?:16\s*9|9\s*16|1\s*1|1080p|2160p|720p)\b/gi, '');
@@ -225,17 +331,26 @@ export function sanitizeB2BTitle(rawTitle = '', item = {}, industryLabel = 'Comm
 
   const meaningfulTokens = s
     .split(/\s+/)
-    .filter((w) => w.length > 1 && !/^\d+$/.test(w) && !GENERIC_RAW_WORDS.has(w.toLowerCase()));
+    .filter((w) => w.length > 2 && !/^\d+$/.test(w) && !GENERIC_RAW_WORDS.has(w.toLowerCase()));
 
-  if (meaningfulTokens.length === 0) {
-    const aspectMeta = normalizeAspectMeta(item);
-    const isSpec = item.forSale === false || item.itemType === 'showcase_only' || item.itemType === 'want_ad_showcase';
-    return isSpec
-      ? `${industryLabel} — 4K Directorial Spec Commercial (${aspectMeta.code})`
-      : `${industryLabel} — 4K Commercial Motion Master (${aspectMeta.code})`;
+  if (meaningfulTokens.length < 2) {
+    const industryKey =
+      typeof category === 'string' && CURATED_B2B_TITLES_BY_INDUSTRY[category]
+        ? category
+        : detectIndustryMeta(item).key;
+    const pool =
+      CURATED_B2B_TITLES_BY_INDUSTRY[industryKey] || CURATED_B2B_TITLES_BY_INDUSTRY.commercial_motion;
+    const seedVal = stableTitleHash(`${item.id || ''}_${rawTitle || ''}_${index}`);
+    return pool[(seedVal + Math.max(0, Number(index) || 0)) % pool.length];
   }
 
   return smartTitleCase(s);
+}
+
+export function sanitizeB2BTitle(rawTitle = '', item = {}, industryLabel = 'Commercial Motion', index = 0) {
+  const industry = detectIndustryMeta(item);
+  const cleaned = formatCleanCommercialTitle(rawTitle, industry.key || industryLabel, index, item);
+  return cleaned || `${industryLabel} — 4K Commercial Motion Master`;
 }
 
 export function sanitizeB2BDescription(rawDesc = '', item = {}, industryLabel = 'Commercial Motion', aspectPill = '16:9 Widescreen') {
@@ -255,7 +370,7 @@ export function sanitizeB2BDescription(rawDesc = '', item = {}, industryLabel = 
   return `${count}x IP-safe unbranded ${industryLabel} 4K UHD / 60FPS commercial motion master${count > 1 ? 's' : ''} (${aspectPill}) with zero watermarks, ready for paid social, CTV, and flagship web hero headers.`;
 }
 
-export function formatVideoItemForB2B(item) {
+export function formatVideoItemForB2B(item, index = 0) {
   if (!item) return null;
   const industry = detectIndustryMeta(item);
   const aspectMeta = normalizeAspectMeta(item);
@@ -265,7 +380,7 @@ export function formatVideoItemForB2B(item) {
     item.itemType === 'want_ad_showcase';
   const clipsCount = Number(item.clipsCount) || 1;
 
-  const cleanTitle = sanitizeB2BTitle(item.title, item, industry.label);
+  const cleanTitle = sanitizeB2BTitle(item.title, item, industry.label, index);
   const cleanDesc = sanitizeB2BDescription(item.desc, item, industry.label, aspectMeta.pill);
 
   const licenseSummary = isShowcaseOnly

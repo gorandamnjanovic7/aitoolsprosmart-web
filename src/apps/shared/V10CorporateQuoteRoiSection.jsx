@@ -62,7 +62,7 @@ function buildQuoteTierOptions() {
     const price = parseStudioProPrice(app.price);
     return {
       id: `studio-${app.id}`,
-      group: 'Single Studio Lifetime License ($99–$790)',
+      group: 'Single Studio Lifetime License ($199–$790)',
       label: `${app.shortTitle || app.title.replace(/^V10 · /, '')} — $${price} Lifetime License`,
       shortTitle: `${app.shortTitle || app.title} (Lifetime License)`,
       paketId: `v10-${app.id}-pro`,

@@ -1,5 +1,23 @@
 import { VectorPdfBuilder, imageUrlToPdfJpeg } from '../shared/vectorPdf';
 
+export const CURRENCY_OPTIONS = [
+  { code: 'USD', symbol: '$', label: '$ USD', pdfPrefix: '$' },
+  { code: 'EUR', symbol: '€', label: '€ EUR', pdfPrefix: 'EUR ' },
+  { code: 'GBP', symbol: '£', label: '£ GBP', pdfPrefix: 'GBP ' },
+  { code: 'CHF', symbol: 'CHF ', label: 'CHF', pdfPrefix: 'CHF ' },
+];
+
+export function getCurrencyMeta(code = 'USD') {
+  return CURRENCY_OPTIONS.find((c) => c.code === code) || CURRENCY_OPTIONS[0];
+}
+
+export function formatMoney(amount, currencyCode = 'USD', { forPdf = false } = {}) {
+  const meta = getCurrencyMeta(currencyCode);
+  const num = Math.round(Number(amount) || 0).toLocaleString('en-US');
+  const prefix = forPdf ? meta.pdfPrefix : meta.symbol;
+  return `${prefix}${num}`;
+}
+
 export const UX_SAMPLE_SCREENS = [
   {
     id: 'aviation-portal',
@@ -19,24 +37,25 @@ export const UX_SAMPLE_SCREENS = [
     label: 'Swiss Horology Flagship Storefront',
     client: 'Maison Meridian Geneva',
     url: 'https://meridian-horology.example',
-    src: '/web/watches/preview.webp',
+    src: '/web/watches/gallery/4.webp',
     scores: [82, 92, 66, 74, 64, 88],
     pins: [
-      { id: 'u1', x: 50, y: 45, severity: 'High Impact', title: 'Interactive Calibre Spec Trigger Too Subtle', finding: 'Collectors miss the macro dial zoom & allocation waitlist trigger over dark obsidian imagery.', fix: 'Introduce a luminous titanium hairline border and explicit "Inspect Calibre · 360°" pill.', liftPct: 15 },
-      { id: 'u2', x: 80, y: 18, severity: 'Critical Friction', title: 'Private Boutique Appointment Buried in Nav', finding: 'High-ticket watch buyers convert 3.2x faster via direct concierge appointment booking.', fix: 'Promote "Book Private Viewing" to a dedicated persistent amber button in the top right header.', liftPct: 21 },
+      { id: 'u1', x: 50, y: 46, severity: 'High Impact', title: 'Interactive Calibre Spec Trigger Too Subtle', finding: 'Collectors miss the macro dial zoom & allocation waitlist trigger over dark titanium imagery.', fix: 'Introduce a luminous titanium hairline border and explicit "Inspect Calibre · 360°" pill.', liftPct: 15 },
+      { id: 'u2', x: 80, y: 18, severity: 'Critical Friction', title: 'Private Boutique Appointment Buried in Nav', finding: 'High-ticket watch buyers convert 3.2x faster via direct concierge appointment booking.', fix: 'Promote "Book Private Viewing" to a dedicated persistent champagne-gold button in the top right header.', liftPct: 21 },
       { id: 'u3', x: 24, y: 80, severity: 'Quick Win', title: 'Add Allocation Scarcity Counter', finding: 'Edition limit ("18 Pieces Worldwide") lacks visual emphasis near pricing inquiry.', fix: 'Display serial allocation badge in monospace gold typography above the inquiry CTA.', liftPct: 9 },
     ],
   },
   {
     id: 'superyacht-booking',
     label: 'Superyacht Charter Booking Engine',
-    client: 'Tideglass Yachts Monaco',
-    url: 'https://tideglass-yachts.example',
-    src: '/web/superyachts/preview.webp',
+    client: 'Monaco Yachting Reserve',
+    url: 'https://monaco-yachting.example',
+    src: '/yachts/2.webp',
     scores: [74, 88, 59, 69, 61, 82],
     pins: [
       { id: 'u1', x: 35, y: 58, severity: 'Critical Friction', title: 'Multi-Step Charter Inquiry Drops 42% on Step 2', finding: 'Requiring full passport & itinerary dates upfront creates premature form abandonment.', fix: 'Replace with a 2-field executive concierge capture (Region + Week) with instant WhatsApp fallback.', liftPct: 24 },
-      { id: 'u2', x: 68, y: 36, severity: 'High Impact', title: 'APA & Weekly Rate Transparency Missing', finding: 'Brokers hesitate when weekly charter base rate range is hidden until email follow-up.', fix: 'Show clear "From €185,000 / wk + APA" indicator with instant currency switcher (EUR/USD).', liftPct: 16 },
+      { id: 'u2', x: 68, y: 36, severity: 'High Impact', title: 'APA & Weekly Rate Transparency Missing', finding: 'Brokers hesitate when weekly charter base rate range is hidden until email follow-up.', fix: 'Show clear "From €185,000 / wk + APA" indicator with instant currency switcher (EUR/USD/CHF).', liftPct: 16 },
+      { id: 'u3', x: 22, y: 78, severity: 'Quick Win', title: 'Highlight Crew-to-Guest Ratio & Tenders', finding: 'Principal charterers scan cabin count, stabilization, and toy garage before clicking Inquire.', fix: 'Pin a concise deck telemetry bar (58m · 12 Guests · 14 Crew · Zero-Speed Stabilizers) in the hero footer.', liftPct: 9 },
     ],
   },
   {
@@ -47,8 +66,35 @@ export const UX_SAMPLE_SCREENS = [
     src: '/web/villas/preview.webp',
     scores: [79, 89, 64, 72, 66, 80],
     pins: [
-      { id: 'u1', x: 42, y: 36, severity: 'High Impact', title: 'Floorplan & Private Dossier Gating Friction', finding: 'Family-office buyers want immediate sqm/acreage specs before requesting an off-market PDF.', fix: 'Place key architectural telemetry strip (1,450 m² · 6 Suites · Private Helipad) directly in hero.', liftPct: 14 },
+      { id: 'u1', x: 42, y: 36, severity: 'High Impact', title: 'Floorplan & Private Dossier Gating Friction', finding: 'Family-office buyers want immediate sqm/acreage specs before requesting an off-market PDF.', fix: 'Place key architectural telemetry strip (1,450 m² · 6 Suites · Infinity Pool) directly in hero.', liftPct: 14 },
       { id: 'u2', x: 76, y: 74, severity: 'Quick Win', title: 'Mobile Thumb-Zone CTA Placement', finding: 'Floating inquiry button sits in top-right dead zone on mobile screens.', fix: 'Pin a sleek sticky bottom action bar ("Request Private Mandate PDF") on mobile viewports.', liftPct: 11 },
+      { id: 'u3', x: 20, y: 24, severity: 'Critical Friction', title: 'No Off-Market Viewing Qualification Path', finding: 'Generic contact form mixes unqualified browsers with serious family-office buyers.', fix: 'Add a 2-tap Private Viewing / Family-Office Desk selector with direct broker calendar sync.', liftPct: 19 },
+    ],
+  },
+  {
+    id: 'supercar-configurator',
+    label: 'Supercar Bespoke Configurator',
+    client: 'Scuderia Carbon Atelier',
+    url: 'https://scuderia-carbon.example',
+    src: '/6.webp',
+    scores: [76, 91, 61, 70, 63, 85],
+    pins: [
+      { id: 'u1', x: 54, y: 62, severity: 'Critical Friction', title: 'Build-Slot Deposit CTA Lost Against Dark Carbon', finding: 'Low-contrast outline button over exposed carbon-fiber bodywork fails WCAG 4.5:1 visibility.', fix: 'Upgrade "Reserve Production Allocation" to a solid high-luminance amber pill with subtle backdrop blur.', liftPct: 22 },
+      { id: 'u2', x: 26, y: 34, severity: 'High Impact', title: 'Bespoke Paint & Trim Swatches Hidden in Drawer', finding: 'Buyers bounce before discovering 14 forged-carbon and satin-metallic atelier finishes.', fix: 'Expose 5 quick-preview livery swatches directly along the left edge with instant spec total.', liftPct: 15 },
+      { id: 'u3', x: 78, y: 24, severity: 'Quick Win', title: 'Surface Delivery Window & Homologation Badge', finding: 'International collectors look immediately for EU/US/GCC delivery eligibility and build quarter.', fix: 'Display "Q4 Build Allocation · Global Homologation" pill inside the top spec header.', liftPct: 8 },
+    ],
+  },
+  {
+    id: 'michelin-dining-portal',
+    label: '3-Star Michelin Private Dining Portal',
+    client: 'Atelier Lumière Paris',
+    url: 'https://atelier-lumiere.example',
+    src: '/v8_hrana/h_1.webp',
+    scores: [81, 93, 65, 76, 67, 83],
+    pins: [
+      { id: 'u1', x: 50, y: 54, severity: 'Critical Friction', title: 'Chef’s Table & Private Salon Booking Takes 5 Clicks', finding: 'Corporate hospitality concierges abandon multi-page table widgets that hide private dining availability.', fix: 'Embed an instant 1-step "Reserve Tasting / Private Salon" bar directly above the fold with date & party size.', liftPct: 23 },
+      { id: 'u2', x: 76, y: 26, severity: 'High Impact', title: 'Tasting Menu & Sommelier Pairing Pricing Omitted', finding: 'International guests hesitate to submit card guarantees without seeing menu tier pricing upfront.', fix: 'Preview 9-Course Menu (€320) & Grand Cru Pairing (€240) transparently beside the reservation trigger.', liftPct: 14 },
+      { id: 'u3', x: 24, y: 76, severity: 'Quick Win', title: 'Add Instant Language Switcher (EN/FR/IT/JP)', finding: 'Over 65% of luxury hospitality diners book from mobile while traveling internationally.', fix: 'Place a crisp top-header language switcher and downloadable PDF Tasting Menu preview.', liftPct: 9 },
     ],
   },
 ];
@@ -80,11 +126,11 @@ export function computeWeightedScore(scores) {
 }
 
 export function computeRoiSimulation({ visitors, currentCrPct, dealValue, liftRelPct, redesignFee }) {
-  const v = Math.max(100, Number(visitors) || 0);
-  const cr = Math.max(0.05, Number(currentCrPct) || 0) / 100;
-  const aov = Math.max(50, Number(dealValue) || 0);
-  const lift = Math.max(1, Number(liftRelPct) || 0) / 100;
-  const fee = Math.max(500, Number(redesignFee) || 0);
+  const v = Math.max(0, Number(visitors) || 0);
+  const cr = Math.max(0, Number(currentCrPct) || 0) / 100;
+  const aov = Math.max(0, Number(dealValue) || 0);
+  const lift = Math.max(0, Number(liftRelPct) || 0) / 100;
+  const fee = Math.max(0, Number(redesignFee) || 0);
 
   const currentLeads = v * cr;
   const projectedCr = cr * (1 + lift);
@@ -93,7 +139,7 @@ export function computeRoiSimulation({ visitors, currentCrPct, dealValue, liftRe
   const projectedMonthlyRev = projectedLeads * aov;
   const monthlyUplift = projectedMonthlyRev - currentMonthlyRev;
   const annualUplift = monthlyUplift * 12;
-  const paybackDays = monthlyUplift > 0 ? Math.max(1, Math.round((fee / monthlyUplift) * 30)) : 999;
+  const paybackDays = monthlyUplift > 0 && fee > 0 ? Math.max(1, Math.round((fee / monthlyUplift) * 30)) : 0;
   const roiMultiple = fee > 0 ? (annualUplift / fee).toFixed(1) : '0.0';
 
   return {
@@ -113,6 +159,8 @@ export async function generateUxAuditProposalPdf({
   clientName,
   targetUrl,
   agencyName,
+  agencyLogoSrc,
+  currency = 'USD',
   scores,
   weighted,
   pins,
@@ -121,13 +169,28 @@ export async function generateUxAuditProposalPdf({
   screenSrc,
   isProUnlocked,
 }) {
+  const safeClient = (clientName || 'Client Property Audit').trim();
+  const safeUrl = (targetUrl || 'https://client-property.com').trim();
+  const safeAgency = (agencyName || 'V10 UX Advisory').trim();
+  const currencyMeta = getCurrencyMeta(currency);
+
   const pdf = new VectorPdfBuilder({ width: 595.28, height: 841.89, bgHex: '#0B0D12' });
 
   // PAGE 1: EXECUTIVE CONVERSION SCORECARD
   pdf.rect(0, 0, 595.28, 10, { fill: '#D4AF37' });
-  pdf.text('EXECUTIVE B2B UI/UX AUDIT & CONVERSION TEARDOWN', 42, 46, { size: 9.5, font: 'F2', color: '#D4AF37' });
-  pdf.text(clientName.toUpperCase(), 42, 74, { size: 22, font: 'F4', color: '#FFFFFF' });
-  pdf.text(`Audited Property: ${targetUrl}   |   Prepared by: ${agencyName}`, 42, 96, { size: 9, font: 'F1', color: '#94A3B8' });
+  pdf.text('EXECUTIVE B2B UI/UX AUDIT & CONVERSION TEARDOWN', 42, 44, { size: 9.5, font: 'F2', color: '#D4AF37' });
+  pdf.text(safeClient.toUpperCase().slice(0, 34), 42, 72, { size: 20, font: 'F4', color: '#FFFFFF' });
+  pdf.text(`Audited Property: ${safeUrl.slice(0, 42)}   |   Prepared by: ${safeAgency.slice(0, 32)}`, 42, 95, { size: 8.5, font: 'F1', color: '#94A3B8' });
+
+  if (agencyLogoSrc) {
+    const logoJpeg = await imageUrlToPdfJpeg(agencyLogoSrc, 240, 100, 0.9, '#0B0D12');
+    if (logoJpeg) {
+      const ratio = logoJpeg.width / Math.max(1, logoJpeg.height);
+      const drawH = 38;
+      const drawW = Math.min(110, Math.round(drawH * ratio));
+      pdf.addJpegImage(logoJpeg, 553 - drawW, 30, drawW, drawH);
+    }
+  }
 
   // Composite Score Box
   pdf.rect(42, 120, 511, 96, { fill: '#121622', stroke: '#D4AF37', lineWidth: 1 });
@@ -135,9 +198,9 @@ export async function generateUxAuditProposalPdf({
   pdf.text(`${weighted.score} / 100  (GRADE ${weighted.grade})`, 62, 184, { size: 26, font: 'F4', color: '#FFFFFF' });
   pdf.text(`${pins.length} Prioritized UX Friction Findings Identified`, 62, 204, { size: 9.5, font: 'F1', color: '#CBD5E1' });
 
-  pdf.text('EST. MONTHLY LIFT', 385, 148, { size: 9, font: 'F2', color: '#10B981' });
-  pdf.text(`+$${roi.monthlyUplift.toLocaleString()}/mo`, 385, 182, { size: 20, font: 'F4', color: '#34D399' });
-  pdf.text(`${roi.roiMultiple}x 12-Month Projected ROI`, 385, 204, { size: 9, font: 'F1', color: '#CBD5E1' });
+  pdf.text('EST. MONTHLY LIFT', 370, 148, { size: 9, font: 'F2', color: '#10B981' });
+  pdf.text(`+${formatMoney(roi.monthlyUplift, currency, { forPdf: true })}/mo`, 370, 182, { size: 19, font: 'F4', color: '#34D399' });
+  pdf.text(`${roi.roiMultiple}x 12-Month Projected ROI`, 370, 204, { size: 9, font: 'F1', color: '#CBD5E1' });
 
   // 6-Pillar Scorecard Bars
   pdf.text('6-PILLAR WEIGHTED B2B CONVERSION SCORECARD', 42, 250, { size: 10.5, font: 'F2', color: '#FFFFFF' });
@@ -153,7 +216,7 @@ export async function generateUxAuditProposalPdf({
     py += 66;
   });
 
-  pdf.text(isProUnlocked ? `${agencyName} · Confidential Executive Audit` : 'V10 UX Audit & Teardown Preview PDF', 42, 796, { size: 8.5, font: 'F1', color: '#94A3B8' });
+  pdf.text(isProUnlocked ? `${safeAgency} · Confidential Executive Audit` : 'V10 UX Audit & Teardown Preview PDF', 42, 796, { size: 8.5, font: 'F1', color: '#94A3B8' });
   pdf.text('PAGE 01 / 03', 553, 796, { size: 8.5, font: 'F2', color: '#D4AF37', align: 'right' });
 
   // PAGE 2: ANNOTATED SCREENSHOT & UX TEARDOWN PINS
@@ -161,21 +224,39 @@ export async function generateUxAuditProposalPdf({
   pdf.rect(0, 0, 595.28, 10, { fill: '#D4AF37' });
   pdf.text('02 · ANNOTATED UX FRICTION TEARDOWN & REMEDIATION PLAN', 42, 44, { size: 11, font: 'F2', color: '#D4AF37' });
 
-  const screenJpeg = await imageUrlToPdfJpeg(screenSrc, 840, 520, 0.85);
+  const imgX = 42;
+  const imgY = 68;
+  const imgW = 511;
+  const imgH = 286;
+  const screenJpeg = await imageUrlToPdfJpeg(screenSrc, 960, 540, 0.86, '#0B0D12');
   if (screenJpeg) {
-    pdf.addJpegImage(screenJpeg, 42, 68, 511, 286);
+    pdf.addJpegImage(screenJpeg, imgX, imgY, imgW, imgH);
+    // Draw numbered UX pins directly onto Page 2 screenshot
+    pins.slice(0, 12).forEach((pin, idx) => {
+      const px = imgX + (Math.max(4, Math.min(96, Number(pin.x) || 50)) / 100) * imgW;
+      const pyPin = imgY + (Math.max(4, Math.min(96, Number(pin.y) || 50)) / 100) * imgH;
+      const sevCol = pin.severity === 'Critical Friction' ? '#EF4444' : pin.severity === 'High Impact' ? '#F59E0B' : '#10B981';
+      const txtCol = pin.severity === 'Critical Friction' ? '#FFFFFF' : '#090B10';
+      pdf.rect(px - 10, pyPin - 10, 20, 20, { fill: sevCol, stroke: '#FFFFFF', lineWidth: 1.2 });
+      pdf.text(String(idx + 1), px, pyPin + 3.5, { size: 9.5, font: 'F2', color: txtCol, align: 'center' });
+    });
   }
 
   let fy = 376;
-  pins.slice(0, 6).forEach((pin, idx) => {
-    const sevCol = pin.severity === 'Critical Friction' ? '#EF4444' : pin.severity === 'High Impact' ? '#F59E0B' : '#10B981';
-    pdf.rect(42, fy, 511, 62, { fill: '#121622', stroke: '#232B3D', lineWidth: 0.6 });
-    pdf.text(`#${idx + 1}  ${pin.title}`, 54, fy + 18, { size: 9.5, font: 'F2', color: '#FFFFFF' });
-    pdf.text(`${pin.severity.toUpperCase()}  |  +${pin.liftPct}% EST LIFT`, 540, fy + 18, { size: 8, font: 'F2', color: sevCol, align: 'right' });
-    pdf.text(`Finding: ${pin.finding.slice(0, 96)}`, 54, fy + 36, { size: 8.2, font: 'F1', color: '#CBD5E1' });
-    pdf.text(`Fix: ${pin.fix.slice(0, 98)}`, 54, fy + 51, { size: 8.2, font: 'F1', color: '#34D399' });
-    fy += 68;
-  });
+  if (pins.length === 0) {
+    pdf.rect(42, fy, 511, 52, { fill: '#121622', stroke: '#232B3D', lineWidth: 0.6 });
+    pdf.text('No numbered UX findings recorded yet. Place pins on the teardown canvas to populate this roadmap.', 56, fy + 30, { size: 9, font: 'F1', color: '#94A3B8' });
+  } else {
+    pins.slice(0, 6).forEach((pin, idx) => {
+      const sevCol = pin.severity === 'Critical Friction' ? '#EF4444' : pin.severity === 'High Impact' ? '#F59E0B' : '#10B981';
+      pdf.rect(42, fy, 511, 62, { fill: '#121622', stroke: '#232B3D', lineWidth: 0.6 });
+      pdf.text(`#${idx + 1}  ${(pin.title || 'UX Finding').slice(0, 56)}`, 54, fy + 18, { size: 9.5, font: 'F2', color: '#FFFFFF' });
+      pdf.text(`${(pin.severity || 'High Impact').toUpperCase()}  |  +${pin.liftPct || 0}% EST LIFT`, 540, fy + 18, { size: 8, font: 'F2', color: sevCol, align: 'right' });
+      pdf.text(`Finding: ${(pin.finding || '').slice(0, 96)}`, 54, fy + 36, { size: 8.2, font: 'F1', color: '#CBD5E1' });
+      pdf.text(`Fix: ${(pin.fix || '').slice(0, 98)}`, 54, fy + 51, { size: 8.2, font: 'F1', color: '#34D399' });
+      fy += 68;
+    });
+  }
   pdf.text('PAGE 02 / 03', 553, 810, { size: 8.5, font: 'F2', color: '#D4AF37', align: 'right' });
 
   // PAGE 3: CONVERSION ROI FORECAST & REDESIGN PROPOSAL
@@ -184,13 +265,13 @@ export async function generateUxAuditProposalPdf({
   pdf.text('03 · B2B CONVERSION LIFT ROI FORECAST & REDESIGN PROPOSAL', 42, 44, { size: 11.5, font: 'F2', color: '#D4AF37' });
 
   const metricsRows = [
-    ['Monthly Qualified Traffic', `${Number(roiInputs.visitors).toLocaleString()} visitors / mo`],
-    ['Current Conversion Rate & Revenue', `${roiInputs.currentCrPct}%  (${roi.currentLeads} deals)  =  $${roi.currentMonthlyRev.toLocaleString()} / mo`],
-    ['Projected Post-Redesign CR (+Lift)', `${roi.projectedCrPct}% (+${roiInputs.liftRelPct}% rel.)  =  $${roi.projectedMonthlyRev.toLocaleString()} / mo`],
-    ['Projected Net Monthly Revenue Gain', `+$${roi.monthlyUplift.toLocaleString()} / month`],
-    ['Projected Annualized Revenue Impact', `+$${roi.annualUplift.toLocaleString()} / year`],
-    ['Proposed Executive Redesign Fee', `$${Number(roiInputs.redesignFee).toLocaleString()} USD one-time`],
-    ['Estimated Payback Period & 12M ROI', `${roi.paybackDays} days payback   |   ${roi.roiMultiple}x 12-Month Return`],
+    ['Monthly Qualified Traffic', `${Number(roiInputs.visitors || 0).toLocaleString('en-US')} visitors / mo`],
+    ['Current Conversion Rate & Revenue', `${roiInputs.currentCrPct || 0}%  (${roi.currentLeads} deals)  =  ${formatMoney(roi.currentMonthlyRev, currency, { forPdf: true })} / mo`],
+    ['Projected Post-Redesign CR (+Lift)', `${roi.projectedCrPct}% (+${roiInputs.liftRelPct || 0}% rel.)  =  ${formatMoney(roi.projectedMonthlyRev, currency, { forPdf: true })} / mo`],
+    ['Projected Net Monthly Revenue Gain', `+${formatMoney(roi.monthlyUplift, currency, { forPdf: true })} / month`],
+    ['Projected Annualized Revenue Impact', `+${formatMoney(roi.annualUplift, currency, { forPdf: true })} / year`],
+    ['Proposed Executive Redesign Fee', `${formatMoney(roiInputs.redesignFee, currency, { forPdf: true })} ${currencyMeta.code} one-time`],
+    ['Estimated Payback Period & 12M ROI', `${roi.paybackDays > 0 ? `${roi.paybackDays} days payback` : 'Instant / Custom'}   |   ${roi.roiMultiple}x 12-Month Return`],
   ];
 
   let ry = 104;
@@ -210,7 +291,7 @@ export async function generateUxAuditProposalPdf({
     { size: 9.5, leading: 15, maxChars: 72, font: 'F1', color: '#E2E8F0' }
   );
 
-  pdf.text(`Prepared by ${agencyName} · info@aitoolsprosmart.com`, 42, 796, { size: 8.5, font: 'F1', color: '#64748B' });
+  pdf.text(`Prepared by ${safeAgency} · info@aitoolsprosmart.com`, 42, 796, { size: 8.5, font: 'F1', color: '#64748B' });
   pdf.text('PAGE 03 / 03', 553, 796, { size: 8.5, font: 'F2', color: '#0F172A', align: 'right' });
 
   return pdf.buildBlob();

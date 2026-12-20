@@ -1,8 +1,9 @@
 // START OF FILE: Portfolio.jsx
 import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
-import { ArrowLeft, ShieldCheck, Briefcase, Linkedin, Palette } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Briefcase, Linkedin, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export default function Portfolio() {
@@ -16,13 +17,13 @@ export default function Portfolio() {
   return (
     <div className="min-h-screen font-sans text-white relative pt-28 pb-24 px-6 overflow-hidden bg-black">
       <Helmet>
-        <title>Corporate Portfolio & Documents | V8 Smart</title>
-        <meta name="description" content="Explore the V8 Smart corporate portfolio, browse selected projects on Behance and review company documents for your next creative partnership." />
+        <title>Corporate Portfolio &amp; Documents | Visionary Factory V10</title>
+        <meta name="description" content="Explore the Visionary Factory V10 corporate portfolio, enterprise architecture credentials, and commercial B2B documentation for creative agencies." />
         <link rel="canonical" href="https://aitoolsprosmart.com/portfolio" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content="Corporate Portfolio & Documents | V8 Smart" />
-        <meta property="og:description" content="Explore the V8 Smart corporate portfolio, browse selected projects on Behance and review company documents for your next creative partnership." />
+        <meta property="og:title" content="Corporate Portfolio &amp; Documents | Visionary Factory V10" />
+        <meta property="og:description" content="Explore the Visionary Factory V10 corporate portfolio, enterprise architecture credentials, and commercial B2B documentation for creative agencies." />
         <meta property="og:url" content="https://aitoolsprosmart.com/portfolio" />
         <meta property="og:image" content="https://aitoolsprosmart.com/og/og-portfolio.jpg" />
         <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-portfolio.jpg" />
@@ -31,8 +32,8 @@ export default function Portfolio() {
         <meta property="og:image:height" content="675" />
         <meta property="og:image:alt" content="Jewelry photography from the corporate portfolio" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Corporate Portfolio & Documents | V8 Smart" />
-        <meta name="twitter:description" content="Explore the V8 Smart corporate portfolio, browse selected projects on Behance and review company documents for your next creative partnership." />
+        <meta name="twitter:title" content="Corporate Portfolio &amp; Documents | Visionary Factory V10" />
+        <meta name="twitter:description" content="Explore the Visionary Factory V10 corporate portfolio, enterprise architecture credentials, and commercial B2B documentation for creative agencies." />
         <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-portfolio.jpg" />
       </Helmet>
 
@@ -201,15 +202,13 @@ export default function Portfolio() {
                         </a>
 
                         <a 
-                          href="https://www.behance.net/gorandamnjanovic" 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
-                          className="flex items-center gap-3 text-zinc-300 hover:text-[#1769ff] transition-colors w-max group"
+                          href="mailto:info@aitoolsprosmart.com?subject=B2B%20Partnership%20%26%20Free%20Commercial%20Samples%20Request" 
+                          className="flex items-center gap-3 text-zinc-300 hover:text-amber-400 transition-colors w-max group"
                         >
-                          <div className="p-2 rounded-lg bg-white/5 border border-white/10 group-hover:border-[#1769ff]/50 group-hover:bg-[#1769ff]/10 transition-colors">
-                            <Palette size={20} />
+                          <div className="p-2 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400/50 group-hover:bg-amber-400/10 transition-colors">
+                            <Mail size={20} />
                           </div>
-                          <span className="font-bold text-xs tracking-[0.2em] uppercase">Behance Portfolio</span>
+                          <span className="font-bold text-xs tracking-[0.2em] uppercase">B2B Desk &amp; Free Samples (info@aitoolsprosmart.com)</span>
                         </a>
                       </div>
 

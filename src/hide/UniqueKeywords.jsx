@@ -14,12 +14,14 @@ import {
   Zap,
   Flame
 } from 'lucide-react';
+import { useHiddenNativeCursor } from './useHiddenNativeCursor';
 
 export const HIDDEN_UNIQUE_VAULT_ROUTE = '/goran-unique';
 
 // ============================================================================
 // BAZA BOKSOVA (SLIKE IZ public/unique + TEKST IZNAD SLIKE ZA 1-KLIK KOPIRANJE)
 // ============================================================================
+// eslint-disable-next-line react-refresh/only-export-components
 export const UNIQUE_KEYWORD_ITEMS = [
   {
     id: 1,
@@ -164,6 +166,7 @@ function AntigravityCanvas() {
 }
 
 export default function UniqueKeywords() {
+  useHiddenNativeCursor();
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const [lightboxItem, setLightboxItem] = useState(null);
@@ -269,6 +272,13 @@ export default function UniqueKeywords() {
                   >
                     <Flame className="w-3 h-3" />
                     /GORAN-META
+                  </a>
+                  <a
+                    href="/goran-loader"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400/55 text-cyan-200 text-[11px] font-bold uppercase tracking-wider transition"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    /GORAN-LOADER (350)
                   </a>
                 </div>
 

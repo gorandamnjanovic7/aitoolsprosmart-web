@@ -4,7 +4,10 @@
 // ============================================================================
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Youtube, Clock, Linkedin } from 'lucide-react';
+import { Youtube, Clock, Linkedin, Mail } from 'lucide-react';
+import { APPS_REGISTRY } from './apps/appsRegistry';
+
+const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 
 const V8Footer = () => {
   const [trenutnoVreme, setTrenutnoVreme] = useState(new Date());
@@ -68,15 +71,14 @@ const V8Footer = () => {
             />
           </a>
 
-          {/* Behance B2B Portfolio */}
+          {/* Official B2B Desk Email */}
           <a
-            href="https://www.behance.net/gorandamnjan"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Behance Portfolio"
-            className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 border border-white/15 text-[11px] font-black tracking-wider text-white transition"
+            href="mailto:info@aitoolsprosmart.com?subject=V10%20B2B%20Enterprise%20Inquiry%20%26%20Free%20Commercial%20Samples"
+            aria-label="B2B Enterprise Email Desk"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/40 text-[10px] font-black uppercase tracking-wider text-amber-300 transition"
           >
-            Bē
+            <Mail size={13} />
+            <span>info@aitoolsprosmart.com</span>
           </a>
 
           {/* X / Twitter */}
@@ -148,8 +150,65 @@ const V8Footer = () => {
             </div>
           </div>
 
-          <div className="text-orange-400/90 font-extrabold uppercase tracking-[0.22em] text-[11px] mt-4 border-t border-white/10 pt-6 w-full max-w-4xl">
-            150MP Ultra-Print Visuals • Executive OOH &amp; Wall Mockups • Turnkey B2B UI/UX Systems
+          <div className="text-orange-400/90 font-extrabold uppercase tracking-[0.22em] text-[11px] mt-4 border-t border-white/10 pt-6 w-full max-w-5xl">
+            {LIVE_STUDIO_COUNT} Audited B2B Browser Studios • 60FPS Luxury Portals &amp; 10 Restaurants • 150MP Stock &amp; OOH Mockups • White-Label AI Agents
+          </div>
+
+          {/* Kompletna V10 Navigacija Vertikala u Futeru */}
+          <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 max-w-5xl text-[10px] font-black uppercase tracking-[0.16em] text-zinc-300">
+            <Link to="/apps" className="text-emerald-300 hover:text-white transition-colors">
+              {LIVE_STUDIO_COUNT} B2B Studios
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/ui-ux/showcases" className="text-amber-300 hover:text-white transition-colors">
+              60FPS Portals &amp; 10 Restaurants
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/obsidian-gold" className="text-[#F3E5AB] hover:text-white transition-colors">
+              Obsidian Gold Vault (7,200)
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/stock" className="hover:text-orange-400 transition-colors">
+              Stock Vault I
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/stock-2" className="hover:text-orange-400 transition-colors">
+              Stock Vault II
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/standard-mockup" className="hover:text-orange-400 transition-colors">
+              150MP Mockups
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/ui-ux/vault" className="hover:text-orange-400 transition-colors">
+              UI/UX Vault
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/ai-agents" className="hover:text-cyan-400 transition-colors">
+              AI Agents
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/pdf-translator" className="hover:text-sky-400 transition-colors">
+              Neural PDF Translator
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/video-ads" className="hover:text-fuchsia-400 transition-colors">
+              4K Video Ads
+            </Link>
+            <span className="text-white/20">•</span>
+            <Link to="/prompt-factory" className="hover:text-amber-400 transition-colors">
+              Prompt Engines
+            </Link>
+          </div>
+
+          <div className="text-[10.5px] font-bold text-amber-200/90 tracking-wider">
+            Agencies &amp; Enterprise Procurement:{' '}
+            <a
+              href="mailto:info@aitoolsprosmart.com?subject=Free%20Commercial%20Samples%20%26%20B2B%20Quote"
+              className="underline underline-offset-4 hover:text-white transition-colors"
+            >
+              Free Commercial Samples Upon Request — info@aitoolsprosmart.com
+            </a>
           </div>
 
           {/* Čitljiv B2B & PayPal-Safe Compliance Notice */}

@@ -1571,11 +1571,11 @@ const V8StockBerzaBase = () => {
                       <button
                         type="button"
                         data-testid="v10-stock-bridge-ad-engine"
-                        onClick={() => handleBridgeToStudio(paket, matchedTab, '/apps/ad-campaign-engine', '18-Format Ad Engine')}
+                        onClick={() => handleBridgeToStudio(paket, matchedTab, '/apps/ad-campaign-engine', '20-Format Ad Engine')}
                         className="px-3.5 py-2.5 rounded-xl bg-[#0B1420] hover:bg-emerald-500/20 border border-emerald-400/40 hover:border-emerald-300 text-emerald-200 hover:text-white text-[10.5px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                       >
                         <Layers size={13} className="text-emerald-400 shrink-0" />
-                        <span>Test in 18 Ad Formats →</span>
+                        <span>Test in 20 Ad Formats →</span>
                       </button>
                       <button
                         type="button"

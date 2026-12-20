@@ -25,6 +25,7 @@ export function V10StudioShell({
   products,
   entitlement,
   headerActions,
+  unlockButtonLabel,
   children,
 }) {
   const navigate = useNavigate();
@@ -99,8 +100,8 @@ export function V10StudioShell({
       </Helmet>
 
       {/* Top Studio Bar */}
-      <header className="sticky top-0 z-[100] min-h-14 border-b border-white/10 bg-[#090b10] px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 basis-[260px]">
+      <header className="sticky top-0 z-[100] w-full min-h-14 border-b border-white/10 bg-[#090b10] px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 max-w-full flex-[1_1_240px] sm:flex-[1_1_380px] xl:flex-[1_1_420px]">
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -129,13 +130,26 @@ export function V10StudioShell({
             <button
               type="button"
               data-v10-switcher-btn="true"
+              data-completed-audit={activeStudio?.completedAudit ? 'true' : undefined}
               aria-expanded={switcherOpen}
+              title={
+                activeStudio?.completedAudit
+                  ? `* ${appSubtitle ? `${appName} — ${appSubtitle}` : appName}`
+                  : appSubtitle
+                    ? `${appName} — ${appSubtitle}`
+                    : appName
+              }
               onClick={() => setSwitcherOpen((v) => !v)}
               className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white/5 border border-transparent hover:border-white/10 transition-colors min-w-0 max-w-full overflow-hidden cursor-pointer"
             >
               <span className={`w-2 h-2 rounded-full bg-gradient-to-r ${accentClass} shrink-0`} />
               <div className="flex flex-col text-left min-w-0 flex-1 overflow-hidden">
-                <span className="block text-xs sm:text-sm font-black tracking-tight text-white truncate">{appName}</span>
+                <span className="block text-xs sm:text-sm font-black tracking-tight text-white truncate">
+                  {activeStudio?.completedAudit && !String(appName || '').trim().startsWith('*') && (
+                    <span className="text-amber-400" title="Completed & audited studio">* </span>
+                  )}
+                  {appName}
+                </span>
                 {appSubtitle && (
                   <span className="text-[10px] text-zinc-400 truncate hidden md:block leading-tight mt-0.5">{appSubtitle}</span>
                 )}
@@ -227,7 +241,12 @@ export function V10StudioShell({
                                     <Icon className="w-4 h-4" />
                                   </span>
                                   <div className="min-w-0 flex-1">
-                                    <div className="text-xs font-bold truncate">{item.shortTitle || item.title.replace(/^V10 · /, '')}</div>
+                                    <div className="text-xs font-bold truncate">
+                                      {item.completedAudit && (
+                                        <span className="text-amber-400" title="Completed & audited studio">* </span>
+                                      )}
+                                      {item.shortTitle || item.title.replace(/^V10 · /, '')}
+                                    </div>
                                     <div className="text-[10px] text-zinc-400 truncate">{item.subtitle}</div>
                                   </div>
                                   {item.badge && (
@@ -249,7 +268,7 @@ export function V10StudioShell({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0 max-w-full ml-auto">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0 max-w-full flex-[0_1_auto] ml-auto">
           {activeStudio && (
             <>
               <button
@@ -300,7 +319,7 @@ export function V10StudioShell({
               role="group"
               aria-label="Admin Mode vs Buyer Paywall Preview"
               data-testid="v10-admin-paywall-toggle"
-              className="inline-flex items-center rounded-lg p-0.5 bg-white/[0.04] border border-white/15 shrink-0"
+              className="inline-flex items-center rounded-lg p-0.5 bg-white/[0.04] border border-white/15 shrink-0 max-w-full"
             >
               <button
                 type="button"
@@ -309,7 +328,7 @@ export function V10StudioShell({
                   else setLicenseModalOpen(true);
                 }}
                 title={isSimulatingBuyer ? 'Restore full Admin Master privileges' : 'Admin Master active (click to inspect license modal)'}
-                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[9.5px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[9.5px] font-black uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer ${
                   !isSimulatingBuyer
                     ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
                     : 'text-zinc-400 hover:text-white border border-transparent'
@@ -323,7 +342,7 @@ export function V10StudioShell({
                 data-testid="v10-toggle-buyer-paywall-btn"
                 onClick={() => setPreviewBuyerPaywall((v) => !v)}
                 title="Temporarily simulate a non-paying visitor to test the buyer paywall & checkout flow without logging out"
-                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[9.5px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[9.5px] font-black uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer ${
                   isSimulatingBuyer
                     ? 'bg-amber-400 text-black border border-amber-300 shadow'
                     : 'text-amber-300/90 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent'
@@ -352,7 +371,7 @@ export function V10StudioShell({
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r ${accentClass} text-black text-[10px] sm:text-xs font-black uppercase tracking-wider hover:brightness-110 transition-all shadow-lg cursor-pointer shrink-0 whitespace-nowrap`}
             >
               <Crown className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Unlock Pro / White-Label</span>
+              <span className="hidden sm:inline">{unlockButtonLabel || 'Unlock Pro / White-Label'}</span>
               <span className="sm:hidden">Pro</span>
             </button>
           ) : null}
@@ -467,7 +486,7 @@ export function V10StudioShell({
 
       {/* License & B2B White-Label Modal */}
       {licenseModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
           <div className="relative w-full max-w-2xl rounded-3xl border border-white/15 bg-[#0f131b] shadow-2xl overflow-hidden">
             <div className="p-6 border-b border-white/10 flex items-start justify-between gap-4">
               <div>
@@ -496,7 +515,7 @@ export function V10StudioShell({
                   <div className="text-[10px] font-black uppercase tracking-widest text-amber-400 mb-1">Single Studio License</div>
                   <div className="text-lg font-black text-white">{products?.pro?.shortTitle || 'Studio Pro License'}</div>
                   <div className="mt-2 flex items-baseline gap-1">
-                    <span className="text-3xl font-black text-white">${products?.pro?.price || 490}</span>
+                    <span className="text-3xl font-black text-white">${(products?.pro?.price || 490).toLocaleString('en-US')}</span>
                     <span className="text-xs text-zinc-400">USD one-time</span>
                   </div>
                   <ul className="mt-4 space-y-2 text-xs text-zinc-300">
@@ -518,7 +537,7 @@ export function V10StudioShell({
                   onClick={() => openCheckoutForTier('pro')}
                   className="mt-5 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
                 >
-                  Acquire Pro License · ${products?.pro?.price || 490}
+                  Acquire Pro License · ${(products?.pro?.price || 490).toLocaleString('en-US')}
                 </button>
               </div>
 
@@ -532,7 +551,7 @@ export function V10StudioShell({
                     {products?.whitelabel?.shortTitle || 'Non-Exclusive Agency White-Label & Source License'}
                   </div>
                   <div className="mt-2 flex items-baseline gap-1">
-                    <span className="text-3xl font-black text-white">${products?.whitelabel?.price || 1990}</span>
+                    <span className="text-3xl font-black text-white">${(products?.whitelabel?.price || 1990).toLocaleString('en-US')}</span>
                     <span className="text-xs text-zinc-400">USD one-time</span>
                   </div>
                   <ul className="mt-4 space-y-2 text-xs text-zinc-200">
@@ -557,7 +576,7 @@ export function V10StudioShell({
                   onClick={() => openCheckoutForTier('whitelabel')}
                   className="mt-5 w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
                 >
-                  Acquire White-Label · ${products?.whitelabel?.price || 1990}
+                  Acquire White-Label · ${(products?.whitelabel?.price || 1990).toLocaleString('en-US')}
                 </button>
               </div>
             </div>

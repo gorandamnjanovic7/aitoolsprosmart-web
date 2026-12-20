@@ -69,6 +69,8 @@ const MOCKUP_SURFACE_CATEGORIES = new Set([
 
 const IMAGE_EXT_RE = /\.(webp|jpg|jpeg|png)$/i;
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|avi|mkv)$/i;
+const HTML5_VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v)$/i;
+const EMBED_VIDEO_HOST_RE = /(?:youtube\.com|youtu\.be|vimeo\.com|player\.vimeo\.com|dailymotion\.com|loom\.com)/i;
 
 function isVideoUrl(url) {
   if (!url || typeof url !== 'string') return true;
@@ -77,6 +79,65 @@ function isVideoUrl(url) {
   if (VIDEO_EXT_RE.test(trimmed.replace(/\?.*$/, ''))) return true;
   if (trimmed.includes('/video/upload/')) return true;
   return false;
+}
+
+function isDirectHtml5VideoUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed || EMBED_VIDEO_HOST_RE.test(trimmed)) return false;
+  if (!/^https?:\/\//i.test(trimmed) && !trimmed.startsWith('/')) return false;
+  const clean = trimmed.replace(/[?#].*$/, '');
+  return HTML5_VIDEO_EXT_RE.test(clean) || trimmed.includes('/video/upload/');
+}
+
+function canonicalVideoKey(url) {
+  if (!url) return '';
+  const s = String(url).trim();
+  if (s.includes('res.cloudinary.com') && s.includes('/video/upload/')) {
+    return s
+      .replace(/\/video\/upload\/(?:[^/]+,)?(?:so_|f_|q_|w_|vc_|c_)[^/]*\//, '/video/upload/')
+      .replace(/[?#].*$/, '')
+      .toLowerCase();
+  }
+  return s.replace(/[?#].*$/, '').toLowerCase();
+}
+
+function toCloudinaryVideoPoster(url, width = 480) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed.includes('res.cloudinary.com') || !trimmed.includes('/video/upload/')) return '';
+  const clean = trimmed
+    .replace(/\/video\/upload\/(?:[^/]+,)?(?:so_|f_|q_|w_|vc_|c_)[^/]*\//, '/video/upload/')
+    .replace(/\.(mp4|webm|mov|m4v)(?:[?#].*)?$/i, '.jpg');
+  return clean.replace('/video/upload/', `/video/upload/so_1,f_webp,q_auto:good,w_${width}/`);
+}
+
+function inferVideoFormat(url) {
+  const m = String(url || '').replace(/[?#].*$/, '').match(/\.([a-z0-9]+)$/i);
+  return m ? m[1].toUpperCase() : 'MP4';
+}
+
+function inferVideoAspect(text = '') {
+  const s = String(text || '').toLowerCase();
+  if (/(?:9[:x_]16|916|vertical|vertikal|reels?|tiktok|shorts?)/i.test(s)) return '9:16';
+  if (/21[:x_]9/i.test(s)) return '21:9';
+  if (/4[:x_]5/i.test(s)) return '4:5';
+  if (/1[:x_]1/i.test(s)) return '1:1';
+  return '16:9';
+}
+
+function collectDirectVideoUrlsFromFields(obj, out = []) {
+  if (!obj) return out;
+  if (typeof obj === 'string') {
+    if (isDirectHtml5VideoUrl(obj)) out.push(obj.trim());
+    return out;
+  }
+  if (Array.isArray(obj)) {
+    for (const v of obj) collectDirectVideoUrlsFromFields(v, out);
+  } else if (typeof obj === 'object') {
+    for (const v of Object.values(obj)) collectDirectVideoUrlsFromFields(v, out);
+  }
+  return out;
 }
 
 function toFastWebp(url, width = 1200) {
@@ -198,7 +259,10 @@ function isCleanCampaignSceneItem(item) {
   if (!item || !item.src) return false;
   if (item.isCleanBlank) return false;
   if (AD_ENGINE_BLOCKED_CATEGORIES.has(item.category)) return false;
-  const hay = `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''}`;
+  const hay =
+    item.collection === 'v10_projects'
+      ? `${item.label || ''} ${item.category || ''}`
+      : `${item.label || ''} ${item.bundle || ''} ${item.bundleCategory || ''} ${item.category || ''}`;
   if (AD_ENGINE_BLOCKED_RE.test(hay)) return false;
   if (AD_ENGINE_BLOCKED_PATH_RE.test(String(item.src || ''))) return false;
   return true;
@@ -968,6 +1032,190 @@ async function fetchFirestoreItems() {
   return { fetchedAny, byCategory, cleanStandard, blockedStats, bundlesMeta };
 }
 
+const DOWNLOAD_VIDEO_LABELS = {
+  'aura_1.mp4': 'Aura Luxury Motion #01',
+  'aura_2.mp4': 'Aura Luxury Motion #02',
+  'aura_3.mp4': 'Aura Luxury Motion #03',
+  'aura_4.mp4': 'Aura Luxury Motion #04',
+  'hf_20261210_075140_bde9f2fd-0946-499b-8563-692718caf0c0.mp4': 'HF Editorial Cinema Reel',
+  'jewelry_1.mp4': 'Haute Joaillerie Motion #01',
+  'jewelry_2.mp4': 'Haute Joaillerie Motion #02',
+  'jewelry_3.mp4': 'Haute Joaillerie Motion #03',
+  'Mango.mp4': 'Tropical Mango Macro Cinema',
+  'noir_hero.mp4': 'Noir Executive Hero Motion',
+  'v8_orange_brutal.mp4': 'Citrus Splash Brutalist Ad',
+  'watch_1.mp4': 'Haute Horology Macro #01',
+  'watch_2.mp4': 'Haute Horology Macro #02',
+  'watch_3.mp4': 'Haute Horology Macro #03',
+};
+
+function harvestLocalPublicVideos() {
+  const allFiles = listFilesRecursive(PUBLIC_DIR);
+  const videoFiles = allFiles.filter((absPath) => {
+    const fileName = path.basename(absPath);
+    if (!HTML5_VIDEO_EXT_RE.test(fileName)) return false;
+    if (/\(\d+\)\.[^.]+$/.test(fileName)) return false;
+    return true;
+  });
+
+  // Prioritize `videos/download-video/` and `download/video/` FIRST so MD5 dedup keeps user's download/video master path
+  videoFiles.sort((a, b) => {
+    const relA = path.relative(PUBLIC_DIR, a).replace(/\\/g, '/');
+    const relB = path.relative(PUBLIC_DIR, b).replace(/\\/g, '/');
+    const prio = (r) => {
+      if (r.startsWith('videos/download-video/') || r.startsWith('download/video/')) return 0;
+      if (r.startsWith('videos/')) return 1;
+      if (r.startsWith('v8_video_16_9/')) return 2;
+      if (r.startsWith('web/restaurants/videos/')) return 3;
+      if (r.includes('/')) return 4;
+      return 5;
+    };
+    const pA = prio(relA);
+    const pB = prio(relB);
+    if (pA !== pB) return pA - pB;
+    return relA.localeCompare(relB, undefined, { numeric: true, sensitivity: 'base' });
+  });
+
+  const seenHashes = new Set();
+  const items = [];
+  let binaryDupsSkipped = 0;
+
+  for (const absPath of videoFiles) {
+    const stat = fs.statSync(absPath);
+    if (!stat.isFile() || stat.size <= 0) continue;
+
+    const hash = crypto.createHash('md5').update(fs.readFileSync(absPath)).digest('hex');
+    if (seenHashes.has(hash)) {
+      binaryDupsSkipped += 1;
+      continue;
+    }
+    seenHashes.add(hash);
+
+    const rel = path.relative(PUBLIC_DIR, absPath).replace(/\\/g, '/');
+    const fileName = path.basename(rel);
+    const webPath = encodeLocalWebPath(rel);
+    const ext = inferVideoFormat(fileName);
+    const sizeMb = `${(stat.size / (1024 * 1024)).toFixed(1)} MB`;
+    const aspect = inferVideoAspect(rel);
+
+    let bundle = 'V10 Local Motion Archive';
+    let collection = 'local_videos';
+    let stockRoute = '/video-ads';
+    let label = DOWNLOAD_VIDEO_LABELS[fileName] || humanizeFilename(fileName);
+
+    if (rel.startsWith('videos/download-video/') || rel.startsWith('download/video/')) {
+      bundle = 'Downloads / Video Vault';
+      collection = 'download_video';
+    } else if (rel.startsWith('videos/')) {
+      bundle = 'V10 Studio Videos';
+    } else if (rel.startsWith('v8_video_16_9/')) {
+      bundle = 'V10 16:9 Cinema Reels';
+    } else if (rel.startsWith('web/restaurants/videos/')) {
+      bundle = '60FPS Luxury Restaurant Drones';
+      stockRoute = '/luxury-showcases';
+    } else if (rel.startsWith('v8_tg/')) {
+      bundle = 'V10 Home Tech Motion';
+      stockRoute = '/showroom';
+    } else if (rel.startsWith('v8_roman/')) {
+      bundle = 'V10 Imperial Cinema Motion';
+      stockRoute = '/showroom';
+    } else if (rel.startsWith('ice-fruit/')) {
+      bundle = 'V10 Beverage & Citrus Motion';
+      stockRoute = '/showroom';
+    }
+
+    items.push({
+      id: slugId('vid-loc', rel, items.length + 1),
+      label,
+      bundle,
+      bundleCategory: `${ext} · ${aspect} · ${sizeMb}`,
+      category: 'videos',
+      mediaType: 'video',
+      format: ext,
+      aspect,
+      sizeBytes: stat.size,
+      sizeLabel: sizeMb,
+      src: webPath,
+      thumb: '',
+      source: 'local',
+      collection,
+      stockRoute,
+      isStockVault: false,
+    });
+  }
+
+  return { items, binaryDupsSkipped };
+}
+
+async function fetchFirestoreVideos() {
+  const VIDEO_COLLECTIONS = [
+    { name: 'v10_motion_studio_items', bundle: 'V10 /video-ads 4K Commercial Vault', stockRoute: '/video-ads' },
+    { name: 'v8_products', bundle: 'V10 Flagship Product Motion', stockRoute: '/products' },
+    { name: 'v10_projects', bundle: 'V10 UI/UX Project Motion', stockRoute: '/ui-ux' },
+    { name: 'v8_video_baza', bundle: 'V10 Video Baza Archive', stockRoute: '/video-ads' },
+    { name: 'v8_showroom_baza', bundle: 'V10 Showroom Motion Archive', stockRoute: '/showroom' },
+    { name: 'v8_stock_paketi', bundle: 'Stock Vault I Motion', stockRoute: '/stock' },
+    { name: 'v8_stock2_paketi', bundle: 'Stock Vault II Motion', stockRoute: '/stock-2' },
+  ];
+
+  const items = [];
+  const seen = new Set();
+  let fetchedAny = false;
+
+  for (const col of VIDEO_COLLECTIONS) {
+    let docs = [];
+    try {
+      docs = await fetchAllFirestoreDocs(col.name);
+      fetchedAny = true;
+    } catch {
+      continue;
+    }
+
+    for (const doc of docs) {
+      const f = doc.fields || {};
+      if (f.published?.booleanValue === false) continue;
+      const docId = doc.name.split('/').pop() || 'vid';
+      const rawTitle = (
+        f.title?.stringValue ||
+        f.nazivEn?.stringValue ||
+        f.name?.stringValue ||
+        col.bundle
+      ).trim();
+      const aspectHint = f.aspect?.stringValue || f.format?.stringValue || rawTitle;
+      const urls = collectDirectVideoUrlsFromFields(f);
+
+      let idx = 0;
+      for (const rawUrl of urls) {
+        const key = canonicalVideoKey(rawUrl);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        idx += 1;
+        const ext = inferVideoFormat(rawUrl);
+        const aspect = inferVideoAspect(`${aspectHint} ${rawUrl}`);
+        const cleanTitle = rawTitle.replace(/^150MP\s+/i, '').trim() || 'V10 Cloud Motion Clip';
+        items.push({
+          id: slugId(`vid-${col.name.slice(0, 6)}`, `${docId}-${idx}`, items.length + 1),
+          label: urls.length > 1 ? `${cleanTitle} #${String(idx).padStart(2, '0')}` : cleanTitle,
+          bundle: col.bundle,
+          bundleCategory: `${ext} · ${aspect} · Cloud 4K`,
+          category: 'videos',
+          mediaType: 'video',
+          format: ext,
+          aspect,
+          src: rawUrl,
+          thumb: toCloudinaryVideoPoster(rawUrl, 480),
+          source: 'firestore',
+          collection: col.name,
+          stockRoute: col.stockRoute,
+          isStockVault: true,
+        });
+      }
+    }
+  }
+
+  return { fetchedAny, items };
+}
+
 function listFilesRecursive(dir) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
@@ -981,6 +1229,61 @@ function listFilesRecursive(dir) {
     }
   }
   return out;
+}
+
+function exactCaseFileExists(baseDir, relWebPath) {
+  const clean = String(relWebPath || '')
+    .replace(/\\/g, '/')
+    .replace(/^\/+/, '');
+  if (!clean || clean.includes('..')) return false;
+  const segments = clean.split('/').map((seg) => {
+    try {
+      return decodeURIComponent(seg);
+    } catch {
+      return seg;
+    }
+  });
+  let cur = baseDir;
+  for (const seg of segments) {
+    if (!fs.existsSync(cur)) return false;
+    const entries = fs.readdirSync(cur);
+    if (!entries.includes(seg)) return false;
+    cur = path.join(cur, seg);
+  }
+  try {
+    return fs.statSync(cur).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function hasValidImageMagicBytes(absPath) {
+  try {
+    const stat = fs.statSync(absPath);
+    if (!stat.isFile() || stat.size < 12) return false;
+    const fd = fs.openSync(absPath, 'r');
+    const buf = Buffer.alloc(12);
+    const bytesRead = fs.readSync(fd, buf, 0, 12, 0);
+    fs.closeSync(fd);
+    if (bytesRead < 12) return false;
+    const isWebp = buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
+    const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+    const isJpg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    const isGif = buf.subarray(0, 3).toString('ascii') === 'GIF';
+    return isWebp || isPng || isJpg || isGif;
+  } catch {
+    return false;
+  }
+}
+
+function encodeLocalWebPath(rel) {
+  const clean = String(rel || '')
+    .replace(/\\/g, '/')
+    .replace(/^\/+/, '');
+  return `/${clean
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/')}`;
 }
 
 /**
@@ -1135,9 +1438,9 @@ function harvestLocalPublicAssets() {
       continue;
     }
 
-    // Verify file exists and is non-empty on disk (keep small thumbnails too; zero KB floor)
+    // Verify file exists, is non-empty, and has valid image magic bytes on disk
     const stat = fs.statSync(absPath);
-    if (!stat.isFile() || stat.size <= 0) {
+    if (!stat.isFile() || stat.size <= 0 || !hasValidImageMagicBytes(absPath)) {
       localSkipped += 1;
       continue;
     }
@@ -1307,7 +1610,7 @@ function harvestLocalPublicAssets() {
     }
     seenContentHashes.add(contentHash);
 
-    const webPath = `/${rel}`;
+    const webPath = encodeLocalWebPath(rel);
     const persp = cleanBlankBucket
       ? { surfaceType: cleanBlankBucket.surfaceType, corners: cleanBlankBucket.corners }
       : getPerspectivePresetForCategory(targetCat, webPath);
@@ -1364,15 +1667,20 @@ function loadPreviousCatalog() {
 async function main() {
   console.log('⚡ V10 Auto-Sync Image Asset Engine v10.3.0 starting (CLEAN IMAGES & BLANK MOCKUPS ONLY — zero video, zero pre-composited ads)...');
 
-  // 1. Harvest verified local public/** images (MD5 deduplicated)
+  // 1. Harvest verified local public/** images (MD5 deduplicated) + local videos (incl. download/video)
   const local = harvestLocalPublicAssets();
   console.log(
     `   ✓ Local public/ verified: ${local.localVerified} unique images (${local.localBinaryDupsSkipped} byte-identical mirror duplicates removed, ${local.localSkipped} non-catalog/frames/pre-composited skipped)`
+  );
+  const localVideos = harvestLocalPublicVideos();
+  console.log(
+    `   ✓ Local public/ videos verified: ${localVideos.items.length} unique HTML5 clips (${localVideos.binaryDupsSkipped} byte-identical duplicates removed)`
   );
 
   // 2. Harvest live Firestore collections (or preserve cached if offline)
   let remoteByCategory = Object.fromEntries(CATEGORIES.map((c) => [c, []]));
   let remoteCleanStandard = { billboards: [], walls: [], glassPlaques: [], deviceMockups: [] };
+  let remoteVideos = [];
   let blockedStats = {
     imagesTabPackages: 0,
     imagesTabItems: 0,
@@ -1390,6 +1698,8 @@ async function main() {
     remoteCleanStandard = remote.cleanStandard;
     blockedStats = remote.blockedStats || blockedStats;
     bundlesMeta = remote.bundlesMeta;
+    const remoteVidRes = await fetchFirestoreVideos();
+    remoteVideos = remoteVidRes.items || [];
     const remoteTotal = Object.values(remoteByCategory).reduce((s, arr) => s + arr.length, 0);
     const cleanStdTotal =
       remoteCleanStandard.billboards.length +
@@ -1397,6 +1707,7 @@ async function main() {
       remoteCleanStandard.glassPlaques.length +
       remoteCleanStandard.deviceMockups.length;
     console.log(`   ✓ Live Firestore total harvested: ${remoteTotal} clean images across ${bundlesMeta.length} bundles/projects`);
+    console.log(`   ✓ Live Firestore direct HTML5 videos harvested: ${remoteVideos.length} clips`);
     console.log(
       `   ✓ Live Firestore clean blank mockups: ${cleanStdTotal} (Billboards: ${remoteCleanStandard.billboards.length}, Walls: ${remoteCleanStandard.walls.length}, Executive Plaques: ${remoteCleanStandard.glassPlaques.length}, Device Screens: ${remoteCleanStandard.deviceMockups.length})`
     );
@@ -1409,6 +1720,9 @@ async function main() {
       remoteStatus = 'preserved-offline';
       for (const cat of CATEGORIES) {
         remoteByCategory[cat] = (prev.categories[cat] || []).filter((item) => item.source === 'firestore');
+      }
+      if (Array.isArray(prev.videos)) {
+        remoteVideos = prev.videos.filter((v) => v.source === 'firestore');
       }
       if (prev.cleanStandardMockups) {
         remoteCleanStandard = {
@@ -1423,7 +1737,7 @@ async function main() {
       }
       bundlesMeta = prev.bundles || [];
       const preservedTotal = Object.values(remoteByCategory).reduce((s, arr) => s + arr.length, 0);
-      console.log(`   ⚠ Network unavailable (${err.message}); preserved ${preservedTotal} previously synced Firestore strip images.`);
+      console.log(`   ⚠ Network unavailable (${err.message}); preserved ${preservedTotal} previously synced Firestore strip images & ${remoteVideos.length} videos.`);
     } else {
       remoteStatus = 'offline-empty';
       console.warn(`   ⚠ Network unavailable and no existing catalog to preserve: ${err.message}`);
@@ -1445,10 +1759,9 @@ async function main() {
     for (const item of merged) {
       if (!item || !item.src || isVideoUrl(item.src)) continue;
 
-      // Double-verify every local path exists on disk (0 missing/404s)
+      // Double-verify every local path exists case-sensitively on disk (0 missing/404s on Linux/Netlify)
       if (item.source === 'local' || item.src.startsWith('/')) {
-        const diskPath = path.join(PUBLIC_DIR, item.src.replace(/^\/+/, ''));
-        if (!fs.existsSync(diskPath)) {
+        if (!exactCaseFileExists(PUBLIC_DIR, item.src)) {
           missingLocal += 1;
           continue;
         }
@@ -1478,8 +1791,7 @@ async function main() {
     for (const item of list || []) {
       if (!item || !item.src || isVideoUrl(item.src)) continue;
       if (item.source === 'local' || item.src.startsWith('/')) {
-        const diskPath = path.join(PUBLIC_DIR, item.src.replace(/^\/+/, ''));
-        if (!fs.existsSync(diskPath)) continue;
+        if (!exactCaseFileExists(PUBLIC_DIR, item.src)) continue;
       }
       const key = canonicalKey(item.src);
       if (!key || cleanSeen.has(key)) continue;
@@ -1501,12 +1813,27 @@ async function main() {
     }
   }
 
+  // Merge & deduplicate verified HTML5 videos (kept strictly separate from static image categories)
+  const videoSeen = new Set();
+  const videos = [];
+  for (const vid of [...localVideos.items, ...remoteVideos]) {
+    if (!vid || !vid.src || !isDirectHtml5VideoUrl(vid.src)) continue;
+    if (vid.source === 'local' || vid.src.startsWith('/')) {
+      if (!exactCaseFileExists(PUBLIC_DIR, vid.src)) continue;
+    }
+    const vKey = canonicalVideoKey(vid.src);
+    if (!vKey || videoSeen.has(vKey)) continue;
+    videoSeen.add(vKey);
+    videos.push(vid);
+  }
+
   const catalog = {
-    version: '10.5.0',
+    version: '10.6.0',
     generatedAt: new Date().toISOString(),
     remoteSyncStatus: remoteStatus,
     totalImages,
     cleanCampaignSceneCount,
+    totalVideos: videos.length,
     totalBundles: bundlesMeta.length,
     counts,
     bundles: bundlesMeta,
@@ -1528,6 +1855,7 @@ async function main() {
       deviceMockups: cleanDeviceMockups,
     },
     categories,
+    videos,
   };
 
   fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
@@ -1536,6 +1864,7 @@ async function main() {
   console.log(`\n✅ Wrote ${path.relative(ROOT_DIR, OUTPUT_PATH)}`);
   console.log(`   Total unique verified clean images : ${totalImages} (0 missing local files, 0 duplicates)`);
   console.log(`   Clean campaign scenes (Ad Engine)  : ${cleanCampaignSceneCount} (zero device/billboard/plaque mockups)`);
+  console.log(`   Total verified HTML5 videos        : ${videos.length} (${localVideos.items.length} local incl. download/video + ${videos.length - localVideos.items.length} live Firestore)`);
   console.log(
     `   Total clean blank mockup surfaces  : ${cleanTotal} (Billboards: ${cleanBillboards.length}, Walls: ${cleanWalls.length}, Executive Plaques: ${cleanGlassPlaques.length}, Device Screens: ${cleanDeviceMockups.length})`
   );

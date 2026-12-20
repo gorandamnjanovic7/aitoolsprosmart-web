@@ -2,13 +2,15 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { zipSync, strToU8 } from 'fflate';
 import {
   CheckCircle2, FileArchive, FileJson, FileText, Fingerprint, FolderOpen,
-  Lock, ShieldAlert, ShieldCheck, Sparkles, Trash2, Upload, Wand2
+  Info, Lock, RotateCcw, ShieldAlert, ShieldCheck, Sparkles, Trash2, Upload, Wand2, X
 } from 'lucide-react';
 import { VectorPdfBuilder, imageUrlToPdfJpeg, triggerDownload } from '../shared/vectorPdf';
 import {
   ALL_V10_ASSETS,
   V10AssetPicker,
   V10StockMasterBadge,
+  buildV10ImageFallbackCandidates,
+  canonicalV10AssetKey,
   getCategoryAssets,
 } from '../shared/V10AssetLibrary';
 import {
@@ -53,10 +55,97 @@ function inspectBinaryMetadata(bytes) {
   };
 }
 
+function formatArchiveFilename(label, src) {
+  const extMatch = String(src || '')
+    .split(/[?#]/)[0]
+    .match(/\.(webp|png|jpe?g)$/i);
+  const ext = extMatch ? extMatch[1].toLowerCase().replace('jpeg', 'jpg') : 'webp';
+  const cleanStem = String(label || 'V10_Archive_Asset')
+    .replace(/#/g, '')
+    .replace(/[^a-zA-Z0-9._-]+/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return `${cleanStem || 'V10_Archive_Asset'}.${ext}`;
+}
+
+function normalizeFilenameKey(name) {
+  return String(name || '').trim().toLowerCase();
+}
+
+function findDuplicateRecord(recordsList, { sourceSrc = '', name = '', bytesSize = 0, sha256 = '' }) {
+  const targetSrcKey = sourceSrc && !sourceSrc.startsWith('data:') ? canonicalV10AssetKey(sourceSrc) : '';
+  const targetNameKey = normalizeFilenameKey(name);
+  const targetSize = Number(bytesSize) || 0;
+  const targetHash = String(sha256 || '').trim().toLowerCase();
+
+  for (const rec of recordsList || []) {
+    if (!rec) continue;
+    if (targetSrcKey) {
+      const recSourceKey = rec.sourceSrc && !rec.sourceSrc.startsWith('data:') ? canonicalV10AssetKey(rec.sourceSrc) : '';
+      const recSrcKey = rec.src && !rec.src.startsWith('data:') ? canonicalV10AssetKey(rec.src) : '';
+      if ((recSourceKey && recSourceKey === targetSrcKey) || (recSrcKey && recSrcKey === targetSrcKey)) {
+        return rec;
+      }
+    }
+    if (targetHash) {
+      const recHash = String(rec.sha256 || '').trim().toLowerCase();
+      const recOrigHash = String(rec.originalSha256 || '').trim().toLowerCase();
+      if ((recHash && recHash === targetHash) || (recOrigHash && recOrigHash === targetHash)) {
+        return rec;
+      }
+    }
+    if (targetNameKey && targetSize > 0) {
+      if (
+        normalizeFilenameKey(rec.name) === targetNameKey &&
+        (rec.bytesSize === targetSize || rec.originalSize === targetSize)
+      ) {
+        return rec;
+      }
+    }
+  }
+  return null;
+}
+
+function probeImageDimensions(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (/^https?:\/\//i.test(src)) img.crossOrigin = 'anonymous';
+    img.onload = () =>
+      resolve({
+        width: img.naturalWidth || 1920,
+        height: img.naturalHeight || 1080,
+      });
+    img.onerror = () => resolve({ width: 1920, height: 1080 });
+    img.src = src;
+  });
+}
+
+async function fetchFirstWorkingAssetBuffer(item) {
+  const ordered = [];
+  if (item?.resolvedSrc) ordered.push(item.resolvedSrc);
+  for (const cand of buildV10ImageFallbackCandidates(item)) {
+    if (!ordered.includes(cand)) ordered.push(cand);
+  }
+  for (const url of ordered) {
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) continue;
+      const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html')) continue;
+      const buf = await resp.arrayBuffer();
+      if (buf.byteLength < 12) continue;
+      return { url, buf };
+    } catch {
+      // Try next fallback extension
+    }
+  }
+  throw new Error('Asset could not be fetched from any fallback source');
+}
+
 async function sanitizeImageToCleanSrgb(src) {
   const img = await new Promise((resolve, reject) => {
     const el = new Image();
-    el.crossOrigin = 'anonymous';
+    if (/^https?:\/\//i.test(src)) el.crossOrigin = 'anonymous';
     el.onload = () => resolve(el);
     el.onerror = reject;
     el.src = src;
@@ -100,79 +189,187 @@ function buildInitialBatch() {
 
   return samples.map((item, idx) => ({
     id: `ip-init-${idx + 1}`,
-    name: `${item.label.replace(/\s+/g, '_')}.webp`,
+    name: formatArchiveFilename(item.label, item.src),
     src: item.src,
+    sourceSrc: item.src,
     width: 1920,
     height: 1080,
     bytesSize: 420000 + idx * 85000,
+    originalSize: 0,
     findings: idx === 1 ? ['EXIF', 'PNG tEXt', 'AI Prompt/Workflow Chunk'] : [],
     colorSpace: 'sRGB IEC61966-2.1',
     srgbCompliant: true,
     sha256: '',
+    originalSha256: '',
     sanitized: idx !== 1,
     sanitizedBytes: null,
   }));
 }
 
+const MANIFEST_STORAGE_KEY = 'v10_ip_clearance_manifest_v1';
+const BRAND_STORAGE_KEY = 'v10_ip_clearance_brand_v1';
+
+const DEFAULT_MANIFEST = {
+  dossierRef: 'IP-CLEAR-2026-8904',
+  clientEntity: 'Geneva Sovereign Luxury Holdings SA',
+  campaignTitle: 'Global Q4 Flagship OOH, Print & Digital Campaign',
+  territory: 'Worldwide (Perpetual Global Commercial Territory)',
+  exclusivity: 'Full Commercial Buyout — Exclusive to Client Entity',
+  term: 'Perpetual / Irrevocable upon 100% Final Invoice Settlement',
+  channels: 'Broadcast, OOH/DOOH, Paid Social, Print Catalogs, E-Commerce & Packaging',
+  authorizedOfficer: 'Julian Vance, Chief Legal & Creative Officer',
+  warrantyClause:
+    'Agency certifies that all sanitized master deliverables listed below contain zero residual EXIF, XMP, PNG tEXt/iTXt, or generative prompt/workflow metadata, conform to clean sRGB IEC61966-2.1 geometry, and match their cryptographic SHA-256 fingerprints.',
+};
+
+function readStoredObject(key, fallback) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return { ...fallback };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...fallback };
+    return { ...fallback, ...parsed };
+  } catch {
+    return { ...fallback };
+  }
+}
+
 export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openLicenseModal }) {
-  const [brand, setBrand] = useState({ ...DEFAULT_AGENCY_BRAND });
-  const [manifest, setManifest] = useState({
-    dossierRef: 'IP-CLEAR-2026-8904',
-    clientEntity: 'Geneva Sovereign Luxury Holdings SA',
-    campaignTitle: 'Global Q4 Flagship OOH, Print & Digital Campaign',
-    territory: 'Worldwide (Perpetual Global Commercial Territory)',
-    exclusivity: 'Full Commercial Buyout — Exclusive to Client Entity',
-    term: 'Perpetual / Irrevocable upon 100% Final Invoice Settlement',
-    channels: 'Broadcast, OOH/DOOH, Paid Social, Print Catalogs, E-Commerce & Packaging',
-    authorizedOfficer: 'Julian Vance, Chief Legal & Creative Officer',
-    warrantyClause:
-      'Agency certifies that all sanitized master deliverables listed below contain zero residual EXIF, XMP, PNG tEXt/iTXt, or generative prompt/workflow metadata, conform to clean sRGB IEC61966-2.1 geometry, and match their cryptographic SHA-256 fingerprints.',
-  });
+  const [brand, setBrand] = useState(() => readStoredObject(BRAND_STORAGE_KEY, DEFAULT_AGENCY_BRAND));
+  const [manifest, setManifest] = useState(() => readStoredObject(MANIFEST_STORAGE_KEY, DEFAULT_MANIFEST));
   const [records, setRecords] = useState(() => buildInitialBatch());
   const [selectedSrc, setSelectedSrc] = useState(() => buildInitialBatch()[0]?.src || '');
+  const [highlightedId, setHighlightedId] = useState('');
+  const [confirmClear, setConfirmClear] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(null);
 
   const fileInputRef = useRef(null);
   const jsonInputRef = useRef(null);
+  const recordsRef = useRef(records);
+  const inFlightKeysRef = useRef(new Set());
+  const rowRefs = useRef({});
+  const highlightTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
-  const notify = useCallback((msg) => {
-    setToast(msg);
-    setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3600);
+  useEffect(() => {
+    recordsRef.current = records;
+    if (records.length === 0) setConfirmClear(false);
+  }, [records]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(MANIFEST_STORAGE_KEY, JSON.stringify(manifest));
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  }, [manifest]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(BRAND_STORAGE_KEY, JSON.stringify(brand));
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  }, [brand]);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
-  // Compute genuine Web Crypto SHA-256 digests for initial demo items on mount
+  const notify = useCallback((text, tone = 'success') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ text, tone });
+    toastTimerRef.current = setTimeout(() => {
+      setToast((cur) => (cur?.text === text ? null : cur));
+    }, 3400);
+  }, []);
+
+  const highlightExistingRow = useCallback((recordId) => {
+    if (!recordId) return;
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    setHighlightedId(recordId);
+    const el = rowRefs.current[recordId];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightedId((cur) => (cur === recordId ? '' : cur));
+    }, 1800);
+  }, []);
+
+  // Compute genuine Web Crypto SHA-256 digests & dimensions for initial demo items on mount
   useEffect(() => {
     let active = true;
+    const initialSnapshot = recordsRef.current;
     (async () => {
-      const updated = await Promise.all(
-        records.map(async (rec) => {
-          if (rec.sha256) return rec;
+      const updates = new Map();
+      await Promise.all(
+        initialSnapshot.map(async (rec) => {
+          if (rec.sha256) return;
           try {
             const resp = await fetch(rec.src);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const buf = await resp.arrayBuffer();
-            const hash = await sha256Hex(buf);
-            return { ...rec, sha256: hash, bytesSize: buf.byteLength };
+            const [hash, dims] = await Promise.all([
+              sha256Hex(buf),
+              probeImageDimensions(rec.src),
+            ]);
+            updates.set(rec.id, {
+              sha256: hash,
+              originalSha256: hash,
+              bytesSize: buf.byteLength,
+              originalSize: buf.byteLength,
+              width: dims.width,
+              height: dims.height,
+            });
           } catch {
             const fallback = await sha256Hex(new TextEncoder().encode(`${rec.name}|${rec.src}`).buffer);
-            return { ...rec, sha256: fallback };
+            updates.set(rec.id, { sha256: fallback, originalSha256: fallback });
           }
         })
       );
-      if (active) setRecords(updated);
+      if (active && updates.size > 0) {
+        setRecords((prev) =>
+          prev.map((rec) => (updates.has(rec.id) ? { ...rec, ...updates.get(rec.id) } : rec))
+        );
+      }
     })();
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const addedSrcs = useMemo(() => {
+    const set = new Set();
+    for (const rec of records) {
+      if (rec?.sourceSrc && !rec.sourceSrc.startsWith('data:')) {
+        set.add(rec.sourceSrc);
+      }
+      if (rec?.src && !rec.src.startsWith('data:')) {
+        set.add(rec.src);
+      }
+    }
+    return set;
+  }, [records]);
 
   const stats = useMemo(() => {
     const clean = records.filter((r) => r.findings.length === 0 && r.srgbCompliant).length;
     const flagged = records.length - clean;
-    return { total: records.length, clean, flagged };
+    const totalFlags = records.reduce(
+      (sum, r) => sum + r.findings.length + (r.srgbCompliant ? 0 : 1),
+      0
+    );
+    return { total: records.length, clean, flagged, totalFlags };
   }, [records]);
+
+  const hasFiles = stats.total > 0;
+  const hasFlagged = stats.flagged > 0;
+  const isAllCleared = hasFiles && !hasFlagged;
 
   const auditUploadedFile = useCallback(async (file) => {
     const buf = await file.arrayBuffer();
@@ -194,13 +391,16 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
       id: `ip-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: file.name,
       src: dataUrl,
+      sourceSrc: '',
       width: img.naturalWidth || 0,
       height: img.naturalHeight || 0,
       bytesSize: buf.byteLength,
+      originalSize: buf.byteLength,
       findings: meta.findings,
       colorSpace: meta.colorSpace,
       srgbCompliant: meta.srgbCompliant,
       sha256: hash,
+      originalSha256: hash,
       sanitized: meta.findings.length === 0 && meta.srgbCompliant,
       sanitizedBytes: null,
     };
@@ -212,14 +412,62 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
     setBusy(true);
     try {
       const next = [];
+      let skippedDuplicates = 0;
+      let firstDuplicateId = '';
+
       for (const f of arr) {
-        next.push(await auditUploadedFile(f));
+        // Fast pre-check by filename + size against existing ledger & current upload batch
+        const preExisting = findDuplicateRecord([...next, ...recordsRef.current], {
+          name: f.name,
+          bytesSize: f.size,
+        });
+        if (preExisting) {
+          skippedDuplicates += 1;
+          if (!firstDuplicateId) firstDuplicateId = preExisting.id;
+          continue;
+        }
+
+        const audited = await auditUploadedFile(f);
+
+        // Authoritative post-hash check by SHA-256 + filename/size
+        const hashExisting = findDuplicateRecord([...next, ...recordsRef.current], {
+          name: audited.name,
+          bytesSize: audited.bytesSize,
+          sha256: audited.sha256,
+        });
+        if (hashExisting) {
+          skippedDuplicates += 1;
+          if (!firstDuplicateId) firstDuplicateId = hashExisting.id;
+          continue;
+        }
+
+        next.push(audited);
       }
-      setRecords((prev) => [...next, ...prev]);
-      if (next[0]) setSelectedSrc(next[0].src);
-      notify(`Audited ${next.length} file(s) with Web Crypto SHA-256`);
+
+      if (next.length > 0) {
+        setRecords((prev) => {
+          const fresh = next.filter(
+            (item) =>
+              !findDuplicateRecord(prev, {
+                name: item.name,
+                bytesSize: item.bytesSize,
+                sha256: item.sha256,
+              })
+          );
+          return fresh.length ? [...fresh, ...prev] : prev;
+        });
+        setSelectedSrc(next[0].src);
+        notify(
+          skippedDuplicates > 0
+            ? `Audited ${next.length} file(s) · ${skippedDuplicates} duplicate(s) skipped`
+            : `Audited ${next.length} file(s) with Web Crypto SHA-256`
+        );
+      } else if (skippedDuplicates > 0) {
+        highlightExistingRow(firstDuplicateId);
+        notify('Already in audit batch', 'info');
+      }
     } catch {
-      notify('Could not decode one or more image files');
+      notify('Could not decode one or more image files', 'error');
     } finally {
       setBusy(false);
     }
@@ -233,67 +481,199 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
         ...getCategoryAssets('billboards').slice(0, 2),
         ...getCategoryAssets('yachtsAndJets').slice(0, 2),
       ].filter(Boolean);
-      const batch = [];
+      const toAdd = [];
+      let skippedExisting = 0;
+
       for (const item of pool) {
-        const resp = await fetch(item.src);
-        const buf = await resp.arrayBuffer();
-        const bytes = new Uint8Array(buf);
-        const meta = inspectBinaryMetadata(bytes);
-        const hash = await sha256Hex(buf);
-        batch.push({
-          id: `ip-v10-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-          name: `${item.label.replace(/\s+/g, '_')}.webp`,
-          src: item.src,
-          width: 1920,
-          height: 1080,
-          bytesSize: buf.byteLength,
-          findings: meta.findings,
-          colorSpace: meta.colorSpace,
-          srgbCompliant: meta.srgbCompliant,
-          sha256: hash,
-          sanitized: meta.findings.length === 0,
-          sanitizedBytes: null,
-        });
+        // Skip any archive asset already present in the ledger WITHOUT altering its forensic status
+        if (findDuplicateRecord([...toAdd, ...recordsRef.current], { sourceSrc: item.src })) {
+          skippedExisting += 1;
+          continue;
+        }
+        try {
+          const { url: workingSrc, buf } = await fetchFirstWorkingAssetBuffer(item);
+          const bytes = new Uint8Array(buf);
+          const meta = inspectBinaryMetadata(bytes);
+          const [hash, dims] = await Promise.all([
+            sha256Hex(buf),
+            probeImageDimensions(workingSrc),
+          ]);
+          const filename = formatArchiveFilename(item.label, workingSrc);
+          if (
+            findDuplicateRecord([...toAdd, ...recordsRef.current], {
+              sourceSrc: item.src,
+              name: filename,
+              bytesSize: buf.byteLength,
+              sha256: hash,
+            })
+          ) {
+            skippedExisting += 1;
+            continue;
+          }
+          toAdd.push({
+            id: `ip-v10-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            name: filename,
+            src: workingSrc,
+            sourceSrc: item.src,
+            width: dims.width,
+            height: dims.height,
+            bytesSize: buf.byteLength,
+            originalSize: buf.byteLength,
+            findings: meta.findings,
+            colorSpace: meta.colorSpace,
+            srgbCompliant: meta.srgbCompliant,
+            sha256: hash,
+            originalSha256: hash,
+            sanitized: meta.findings.length === 0 && meta.srgbCompliant,
+            sanitizedBytes: null,
+          });
+        } catch {
+          // Skip any unreachable sample without aborting the batch
+        }
       }
-      setRecords(batch);
-      if (batch[0]) setSelectedSrc(batch[0].src);
-      notify(`Batch-loaded & SHA-256 hashed ${batch.length} V10 archive assets`);
+
+      if (toAdd.length > 0) {
+        let actuallyAdded = 0;
+        setRecords((prev) => {
+          const fresh = toAdd.filter(
+            (candidate) =>
+              !findDuplicateRecord(prev, {
+                sourceSrc: candidate.sourceSrc,
+                name: candidate.name,
+                bytesSize: candidate.bytesSize,
+                sha256: candidate.sha256,
+              })
+          );
+          actuallyAdded = fresh.length;
+          return fresh.length > 0 ? [...fresh, ...prev] : prev;
+        });
+        setSelectedSrc(toAdd[0].sourceSrc || toAdd[0].src);
+        setConfirmClear(false);
+        const addedCount = actuallyAdded || toAdd.length;
+        notify(
+          skippedExisting > 0
+            ? `Added ${addedCount} new V10 archive sample(s) · ${skippedExisting} already in ledger (preserved)`
+            : `Added & SHA-256 hashed ${addedCount} new V10 archive sample(s)`
+        );
+      } else if (skippedExisting > 0) {
+        notify(
+          `All ${skippedExisting} V10 archive samples are already in the audit ledger (existing statuses preserved)`,
+          'info'
+        );
+      } else {
+        notify('Sample batch load failed', 'error');
+      }
     } catch {
-      notify('Sample batch load failed');
+      notify('Sample batch load failed', 'error');
     } finally {
       setBusy(false);
     }
   };
 
   const handleAddSingleV10 = async (item) => {
+    if (!item?.src) return;
+    const itemKey = canonicalV10AssetKey(item.src) || item.src;
+
+    // Instant pre-fetch duplicate check by canonical archive source
+    const preDup = findDuplicateRecord(recordsRef.current, { sourceSrc: item.src });
+    if (preDup) {
+      setSelectedSrc(preDup.sourceSrc || preDup.src);
+      highlightExistingRow(preDup.id);
+      notify('Already in audit batch', 'info');
+      return;
+    }
+
+    // Prevent concurrent double-click race conditions
+    if (inFlightKeysRef.current.has(itemKey)) {
+      notify('Already in audit batch', 'info');
+      return;
+    }
+    inFlightKeysRef.current.add(itemKey);
+
     try {
-      const resp = await fetch(item.src);
-      const buf = await resp.arrayBuffer();
+      const { url: workingSrc, buf } = await fetchFirstWorkingAssetBuffer(item);
       const meta = inspectBinaryMetadata(new Uint8Array(buf));
-      const hash = await sha256Hex(buf);
-      setRecords((prev) => [
-        {
-          id: `ip-one-${Date.now()}`,
-          name: `${item.label.replace(/\s+/g, '_')}.webp`,
-          src: item.src,
-          width: 1920,
-          height: 1080,
-          bytesSize: buf.byteLength,
-          findings: meta.findings,
-          colorSpace: meta.colorSpace,
-          srgbCompliant: meta.srgbCompliant,
-          sha256: hash,
-          sanitized: meta.findings.length === 0,
-          sanitizedBytes: null,
-        },
-        ...prev,
+      const [hash, dims] = await Promise.all([
+        sha256Hex(buf),
+        probeImageDimensions(workingSrc),
       ]);
+      const filename = formatArchiveFilename(item.label, workingSrc);
+
+      // Post-hash duplicate check (filename + size + SHA-256 hash)
+      const postDup = findDuplicateRecord(recordsRef.current, {
+        sourceSrc: item.src,
+        name: filename,
+        bytesSize: buf.byteLength,
+        sha256: hash,
+      });
+      if (postDup) {
+        setSelectedSrc(postDup.sourceSrc || postDup.src);
+        highlightExistingRow(postDup.id);
+        notify('Already in audit batch', 'info');
+        return;
+      }
+
+      const newRecord = {
+        id: `ip-one-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: filename,
+        src: workingSrc,
+        sourceSrc: item.src,
+        width: dims.width,
+        height: dims.height,
+        bytesSize: buf.byteLength,
+        originalSize: buf.byteLength,
+        findings: meta.findings,
+        colorSpace: meta.colorSpace,
+        srgbCompliant: meta.srgbCompliant,
+        sha256: hash,
+        originalSha256: hash,
+        sanitized: meta.findings.length === 0 && meta.srgbCompliant,
+        sanitizedBytes: null,
+      };
+
+      let duplicateInUpdater = null;
+      setRecords((prev) => {
+        const existing = findDuplicateRecord(prev, {
+          sourceSrc: item.src,
+          name: filename,
+          bytesSize: buf.byteLength,
+          sha256: hash,
+        });
+        if (existing) {
+          duplicateInUpdater = existing;
+          return prev;
+        }
+        return [newRecord, ...prev];
+      });
+
+      if (duplicateInUpdater) {
+        highlightExistingRow(duplicateInUpdater.id);
+        notify('Already in audit batch', 'info');
+        return;
+      }
+
       setSelectedSrc(item.src);
       notify(`Audited & hashed ${item.label}`);
     } catch {
-      notify('Failed to inspect V10 sample');
+      notify('Failed to inspect V10 sample', 'error');
+    } finally {
+      inFlightKeysRef.current.delete(itemKey);
     }
   };
+
+  const handleRemoveRecord = useCallback((id) => {
+    setRecords((prev) => {
+      const next = prev.filter((x) => x.id !== id);
+      return next;
+    });
+  }, []);
+
+  const handleClearBatch = useCallback(() => {
+    setRecords([]);
+    setSelectedSrc('');
+    setConfirmClear(false);
+    notify('Cleared audit batch', 'info');
+  }, [notify]);
 
   const handleSanitizeAll = async () => {
     setBusy(true);
@@ -304,13 +684,16 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
         cleaned.push({
           ...rec,
           src: res.dataUrl,
+          sourceSrc: rec.sourceSrc || (!rec.src.startsWith('data:') ? rec.src : ''),
           width: res.width,
           height: res.height,
           bytesSize: res.size,
+          originalSize: rec.originalSize || rec.bytesSize,
           findings: [],
           colorSpace: 'sRGB IEC61966-2.1 (Sanitized)',
           srgbCompliant: true,
           sha256: res.sha256,
+          originalSha256: rec.originalSha256 || rec.sha256,
           sanitized: true,
           sanitizedBytes: res.bytes,
         });
@@ -319,7 +702,7 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
       notify(`Sanitized ${cleaned.length} assets to 0-EXIF sRGB + recomputed SHA-256 hashes`);
     } catch (err) {
       console.error(err);
-      notify('Sanitization failed');
+      notify('Sanitization failed', 'error');
     } finally {
       setBusy(false);
     }
@@ -328,11 +711,27 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
   const buildDossierPdfBlob = async (activeRecords) => {
     const pdf = new VectorPdfBuilder({ width: 595.28, height: 841.89, bgHex: '#ffffff' });
     const logoJpeg = brand.enabled && brand.logoDataUrl ? await imageUrlToPdfJpeg(brand.logoDataUrl, 160, 160) : null;
-    const accent = brand.enabled && brand.accentColor ? brand.accentColor : '#10B981';
+    const allCleared =
+      activeRecords.length > 0 &&
+      activeRecords.every((r) => r.findings.length === 0 && r.srgbCompliant);
+    const flaggedFileCount = activeRecords.filter((r) => r.findings.length > 0 || !r.srgbCompliant).length;
+    const totalFlagChunks = activeRecords.reduce(
+      (sum, r) => sum + r.findings.length + (r.srgbCompliant ? 0 : 1),
+      0
+    );
+    const accent = allCleared
+      ? brand.enabled && brand.accentColor
+        ? brand.accentColor
+        : '#10B981'
+      : '#DC2626';
 
     drawAgencyPdfHeader(pdf, brand, {
-      title: 'SIGNED COMMERCIAL IP & TECHNICAL CLEARANCE DOSSIER',
-      subtitle: 'SHA-256 CRYPTOGRAPHIC MANIFEST',
+      title: allCleared
+        ? 'CERTIFIED COMMERCIAL IP & TECHNICAL CLEARANCE DOSSIER'
+        : 'PRE-SANITIZATION AUDIT REPORT (FAIL / FLAGGED)',
+      subtitle: allCleared
+        ? 'VERIFIED 0-EXIF · sRGB · SHA-256 CRYPTOGRAPHIC MANIFEST'
+        : 'NON-CERTIFIED DIAGNOSTIC AUDIT — CLEARANCE & WARRANTY WITHHELD',
       docRef: manifest.dossierRef,
       logoJpeg,
       isProUnlocked,
@@ -348,11 +747,27 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
     pdf.text(`Authorized Media: ${manifest.channels}`, 52, y + 87, { size: 7.5, font: 'F1', color: '#475569' });
     y += 110;
 
-    // Forensic Warranty Box
-    pdf.rect(40, y, 515, 52, { fill: '#090b10', stroke: accent, lineWidth: 1 });
-    pdf.text('METADATA SANITIZATION & BRAND-SAFETY WARRANTY', 52, y + 16, { size: 8, font: 'F2', color: accent });
-    pdf.paragraph(manifest.warrantyClause, 52, y + 29, { size: 7.8, leading: 10.5, maxChars: 92, color: '#e2e8f0' });
-    y += 66;
+    // Forensic Warranty Box (ONLY certified when all files have 0 residual chunks & sRGB)
+    if (allCleared) {
+      pdf.rect(40, y, 515, 52, { fill: '#090b10', stroke: accent, lineWidth: 1 });
+      pdf.text('METADATA SANITIZATION & BRAND-SAFETY WARRANTY (CERTIFIED)', 52, y + 16, { size: 8, font: 'F2', color: accent });
+      pdf.paragraph(manifest.warrantyClause, 52, y + 29, { size: 7.8, leading: 10.5, maxChars: 92, color: '#e2e8f0' });
+    } else {
+      pdf.rect(40, y, 515, 56, { fill: '#fef2f2', stroke: '#dc2626', lineWidth: 1.1 });
+      pdf.text(
+        `AUDIT STATUS: FAILED — ${flaggedFileCount} FLAGGED FILE(S) / ${totalFlagChunks} RESIDUAL CHUNK(S) DETECTED`,
+        52,
+        y + 16,
+        { size: 8, font: 'F2', color: '#b91c1c' }
+      );
+      pdf.paragraph(
+        'CLEARANCE WITHHELD: The signed Commercial IP Brand-Safety Warranty Clause (0 residual EXIF, XMP, PNG tEXt/iTXt, or AI prompt metadata) is strictly omitted from this Pre-Sanitization Audit Report. Sanitize all flagged assets via 1-Click Clean Strip Metadata and re-export to issue a Certified Clearance Dossier.',
+        52,
+        y + 29,
+        { size: 7.6, leading: 10, maxChars: 94, color: '#7f1d1d' }
+      );
+    }
+    y += allCleared ? 66 : 70;
 
     // Asset Hash Ledger
     pdf.text(`CRYPTOGRAPHIC SHA-256 ASSET FINGERPRINT LEDGER (${activeRecords.length} MASTERS)`, 40, y, { size: 9, font: 'F2', color: '#0f172a' });
@@ -367,7 +782,7 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
       if (y > 685) {
         pdf.addPage('#ffffff');
         drawAgencyPdfHeader(pdf, brand, {
-          title: 'IP CLEARANCE SHA-256 LEDGER (CONTINUED)',
+          title: allCleared ? 'IP CLEARANCE SHA-256 LEDGER (CONTINUED)' : 'PRE-SANITIZATION AUDIT LEDGER (CONTINUED)',
           subtitle: manifest.clientEntity,
           docRef: manifest.dossierRef,
           logoJpeg,
@@ -377,15 +792,16 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
       }
       const rowH = 38;
       const isClean = rec.findings.length === 0 && rec.srgbCompliant;
+      const issueTags = [...rec.findings, ...(!rec.srgbCompliant ? ['Non-sRGB ICC'] : [])];
       pdf.rect(40, y, 515, rowH, { fill: idx % 2 === 0 ? '#ffffff' : '#f8fafc', stroke: '#e2e8f0', lineWidth: 0.4 });
       pdf.text(`${rec.name.slice(0, 34)}  (${rec.width}x${rec.height}px)`, 48, y + 13, { size: 8, font: 'F2', color: '#0f172a' });
       pdf.text(
-        isClean ? `0 EXIF / 0 AI Chunks | ${rec.colorSpace}` : `FLAGGED: ${rec.findings.join(', ')}`,
+        isClean ? `0 EXIF / 0 AI Chunks | ${rec.colorSpace}` : `FLAGGED: ${issueTags.join(', ')}`,
         250,
         y + 13,
         { size: 7.5, font: 'F1', color: isClean ? '#059669' : '#dc2626' }
       );
-      pdf.text(isClean ? 'CLEARED' : 'NEEDS SANITIZE', 545, y + 13, {
+      pdf.text(isClean ? 'CLEARED' : 'FAIL / FLAGGED', 545, y + 13, {
         size: 7.8,
         font: 'F2',
         color: isClean ? '#059669' : '#dc2626',
@@ -399,7 +815,7 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
     if (y > 700) {
       pdf.addPage('#ffffff');
       drawAgencyPdfHeader(pdf, brand, {
-        title: 'IP CLEARANCE EXECUTION & SIGNATURE',
+        title: allCleared ? 'IP CLEARANCE EXECUTION & SIGNATURE' : 'PRE-SANITIZATION AUDIT SUMMARY (UNSIGNED)',
         subtitle: manifest.clientEntity,
         docRef: manifest.dossierRef,
         logoJpeg,
@@ -408,32 +824,56 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
       y = 116;
     }
 
-    pdf.rect(40, y, 515, 76, { fill: '#f8fafc', stroke: '#cbd5e1', lineWidth: 0.8 });
-    pdf.text('EXECUTION & COUNTERSIGNATURE', 52, y + 18, { size: 8.5, font: 'F2', color: '#0f172a' });
-    pdf.text(`Authorized Officer: ${manifest.authorizedOfficer}`, 52, y + 36, { size: 8.2, font: 'F1', color: '#334155' });
-    pdf.text(`Date Issued: ${new Date().toISOString().slice(0, 10)}   |   Dossier ID: ${manifest.dossierRef}`, 52, y + 52, { size: 8, font: 'F1', color: '#475569' });
-    pdf.line(350, y + 54, 535, y + 54, { stroke: '#0f172a', lineWidth: 0.8 });
-    pdf.text(brand.agencyName, 442, y + 48, { size: 9.5, font: 'F4', color: '#0f172a', align: 'center' });
-    pdf.text('Authorized Agency Signature', 442, y + 66, { size: 7, font: 'F1', color: '#64748b', align: 'center' });
+    if (allCleared) {
+      pdf.rect(40, y, 515, 76, { fill: '#f8fafc', stroke: '#cbd5e1', lineWidth: 0.8 });
+      pdf.text('EXECUTION & COUNTERSIGNATURE', 52, y + 18, { size: 8.5, font: 'F2', color: '#0f172a' });
+      pdf.text(`Authorized Officer: ${manifest.authorizedOfficer}`, 52, y + 36, { size: 8.2, font: 'F1', color: '#334155' });
+      pdf.text(`Date Issued: ${new Date().toISOString().slice(0, 10)}   |   Dossier ID: ${manifest.dossierRef}`, 52, y + 52, { size: 8, font: 'F1', color: '#475569' });
+      pdf.line(350, y + 54, 535, y + 54, { stroke: '#0f172a', lineWidth: 0.8 });
+      pdf.text(brand.agencyName, 442, y + 48, { size: 9.5, font: 'F4', color: '#0f172a', align: 'center' });
+      pdf.text('Authorized Agency Signature', 442, y + 66, { size: 7, font: 'F1', color: '#64748b', align: 'center' });
+    } else {
+      pdf.rect(40, y, 515, 68, { fill: '#fef2f2', stroke: '#fca5a5', lineWidth: 0.9 });
+      pdf.text('CLEARANCE WITHHELD — UNSIGNED DIAGNOSTIC REPORT', 52, y + 18, { size: 8.5, font: 'F2', color: '#b91c1c' });
+      pdf.text(`Audit Timestamp: ${new Date().toISOString().slice(0, 10)}   |   Dossier ID: ${manifest.dossierRef}`, 52, y + 36, { size: 8, font: 'F1', color: '#7f1d1d' });
+      pdf.text('Signature omitted: Strip residual metadata from all flagged files before legal sign-off or client delivery.', 52, y + 52, { size: 7.6, font: 'F1', color: '#991b1b' });
+    }
 
     return pdf.buildBlob();
   };
 
   const handleExportPdf = async () => {
+    if (records.length === 0) return;
     setBusy(true);
     try {
+      const allCleared = records.every((r) => r.findings.length === 0 && r.srgbCompliant);
       const blob = await buildDossierPdfBlob(records);
-      triggerDownload(blob, `${manifest.dossierRef}-IP-Clearance-Dossier.pdf`);
-      notify('Exported Signed Commercial IP Clearance Dossier Vector PDF');
+      triggerDownload(
+        blob,
+        allCleared
+          ? `${manifest.dossierRef}-Certified-IP-Clearance-Dossier.pdf`
+          : `${manifest.dossierRef}-PRE-SANITIZATION-AUDIT-FAIL.pdf`
+      );
+      notify(
+        allCleared
+          ? 'Exported Certified Commercial IP Clearance Dossier Vector PDF'
+          : 'Exported Pre-Sanitization Audit Report PDF (FAIL — Warranty Withheld)',
+        allCleared ? 'success' : 'info'
+      );
     } catch (err) {
       console.error(err);
-      notify('PDF export error');
+      notify('PDF export error', 'error');
     } finally {
       setBusy(false);
     }
   };
 
   const handleExportSanitizedZip = async () => {
+    if (records.length === 0) return;
+    if (records.some((r) => r.findings.length > 0 || !r.srgbCompliant)) {
+      notify('Clean all flagged files with 1-Click Clean Strip Metadata before exporting the Certified .ZIP + PDF', 'error');
+      return;
+    }
     setBusy(true);
     try {
       const sanitizedList = [];
@@ -444,13 +884,16 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
         const cleanRec = {
           ...rec,
           src: res.dataUrl,
+          sourceSrc: rec.sourceSrc || (!rec.src.startsWith('data:') ? rec.src : ''),
           width: res.width,
           height: res.height,
           bytesSize: res.size,
+          originalSize: rec.originalSize || rec.bytesSize,
           findings: [],
           colorSpace: 'sRGB IEC61966-2.1 (Sanitized)',
           srgbCompliant: true,
           sha256: res.sha256,
+          originalSha256: rec.originalSha256 || rec.sha256,
           sanitized: true,
           sanitizedBytes: res.bytes,
         };
@@ -461,7 +904,7 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
       setRecords(sanitizedList);
 
       const pdfBlob = await buildDossierPdfBlob(sanitizedList);
-      files['00-Signed-IP-Clearance-Dossier.pdf'] = new Uint8Array(await pdfBlob.arrayBuffer());
+      files['00-Certified-IP-Clearance-Dossier.pdf'] = new Uint8Array(await pdfBlob.arrayBuffer());
       files['01-SHA256-CHECKSUMS.txt'] = strToU8(
         sanitizedList.map((r) => `${r.sha256}  ${r.name}  (${r.width}x${r.height}px | 0 EXIF | sRGB)`).join('\n')
       );
@@ -471,7 +914,12 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
             dossierRef: manifest.dossierRef,
             agency: brand.agencyName,
             manifest,
-            assets: sanitizedList.map(({ sanitizedBytes: _b, src: _s, ...rest }) => rest),
+            assets: sanitizedList.map((rec) => {
+              const copy = { ...rec };
+              delete copy.sanitizedBytes;
+              delete copy.src;
+              return copy;
+            }),
           },
           null,
           2
@@ -479,24 +927,38 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
       );
 
       const zipped = zipSync(files, { level: 6 });
-      triggerDownload(new Blob([zipped], { type: 'application/zip' }), `${manifest.dossierRef}-Sanitized-Master-Pack.zip`);
-      notify('Exported Signed IP Dossier PDF + Sanitized Master .ZIP');
+      triggerDownload(new Blob([zipped], { type: 'application/zip' }), `${manifest.dossierRef}-Certified-Clean-Master-Pack.zip`);
+      notify('Exported Certified IP Dossier PDF + Sanitized Clean Master .ZIP');
     } catch (err) {
       console.error(err);
-      notify('ZIP export failed');
+      notify('ZIP export failed', 'error');
     } finally {
       setBusy(false);
     }
   };
 
+  const handleResetManifestDefaults = useCallback(() => {
+    setManifest({ ...DEFAULT_MANIFEST });
+    try {
+      window.localStorage.removeItem(MANIFEST_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    notify('Commercial IP Transfer Manifest reset to B2B defaults', 'info');
+  }, [notify]);
+
   const handleSaveJson = () => {
-    const cleanRecords = records.map(({ sanitizedBytes: _b, ...rest }) => rest);
+    const cleanRecords = records.map((rec) => {
+      const copy = { ...rec };
+      delete copy.sanitizedBytes;
+      return copy;
+    });
     const blob = new Blob(
       [JSON.stringify({ schema: 'v10-ip-clearance-v1', brand, manifest, records: cleanRecords }, null, 2)],
       { type: 'application/json' }
     );
     triggerDownload(blob, `${manifest.dossierRef}.v10.json`);
-    notify('Saved IP Clearance Dossier (.JSON)');
+    notify('Saved IP Clearance Manifest & Session (.JSON)');
   };
 
   const handleLoadJson = (e) => {
@@ -506,12 +968,39 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || '{}'));
-        if (parsed.brand) setBrand(parsed.brand);
-        if (parsed.manifest) setManifest(parsed.manifest);
-        if (Array.isArray(parsed.records)) setRecords(parsed.records);
-        notify('Loaded IP Clearance Dossier (.JSON)');
+        if (parsed.brand && typeof parsed.brand === 'object') {
+          setBrand({ ...DEFAULT_AGENCY_BRAND, ...parsed.brand });
+        }
+        if (parsed.manifest && typeof parsed.manifest === 'object') {
+          setManifest({ ...DEFAULT_MANIFEST, ...parsed.manifest });
+        } else if (parsed.dossierRef || parsed.clientEntity || parsed.warrantyClause) {
+          // Support standalone manifest-only .JSON payloads as well
+          setManifest((prev) => ({ ...prev, ...parsed }));
+        }
+        if (Array.isArray(parsed.records)) {
+          const deduped = [];
+          for (const rec of parsed.records) {
+            if (!rec || !rec.src) continue;
+            if (
+              findDuplicateRecord(deduped, {
+                sourceSrc: rec.sourceSrc || rec.src,
+                name: rec.name,
+                bytesSize: rec.bytesSize,
+                sha256: rec.sha256,
+              })
+            ) {
+              continue;
+            }
+            deduped.push({
+              ...rec,
+              sourceSrc: rec.sourceSrc || (!String(rec.src).startsWith('data:') ? rec.src : ''),
+            });
+          }
+          setRecords(deduped);
+        }
+        notify('Loaded IP Clearance Manifest & Session (.JSON)');
       } catch {
-        notify('Invalid JSON file');
+        notify('Invalid JSON file', 'error');
       }
     };
     reader.readAsText(file);
@@ -522,9 +1011,25 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
     <div className="flex-1 bg-[radial-gradient(ellipse_at_top,#101d1d_0%,#07090e_62%)] min-w-0 overflow-x-hidden">
       <div className="max-w-[1520px] mx-auto px-4 sm:px-6 py-5 space-y-5 min-w-0">
         {toast && (
-          <div className="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-black font-black text-xs shadow-2xl flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>{toast}</span>
+          <div
+            role="status"
+            aria-live="polite"
+            className={`fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl font-black text-xs shadow-2xl flex items-center gap-2 border transition-all ${
+              toast.tone === 'info'
+                ? 'bg-[#121722]/95 border-amber-400/45 text-amber-200 backdrop-blur-md'
+                : toast.tone === 'error'
+                ? 'bg-rose-500 border-rose-400 text-white'
+                : 'bg-emerald-500 border-emerald-400 text-black'
+            }`}
+          >
+            {toast.tone === 'info' ? (
+              <Info className="w-4 h-4 text-amber-400 shrink-0" />
+            ) : toast.tone === 'error' ? (
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            )}
+            <span>{toast.text}</span>
           </div>
         )}
 
@@ -549,10 +1054,36 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
               <div className="text-3xl font-black text-emerald-300 mt-1">{stats.clean}</div>
               <div className="text-[10px] text-zinc-400">0 EXIF · sRGB</div>
             </div>
-            <div className="rounded-2xl border border-rose-500/35 bg-rose-950/20 p-4">
-              <div className="text-[10px] font-black uppercase tracking-widest text-rose-400">Flagged Tags</div>
-              <div className="text-3xl font-black text-rose-300 mt-1">{stats.flagged}</div>
-              <div className="text-[10px] text-zinc-400">Residual Metadata</div>
+            <div
+              className={`rounded-2xl border p-4 ${
+                hasFlagged
+                  ? 'border-rose-500/40 bg-rose-950/20'
+                  : isAllCleared
+                  ? 'border-emerald-500/35 bg-emerald-950/15'
+                  : 'border-white/10 bg-[#0d1119]'
+              }`}
+            >
+              <div
+                className={`text-[10px] font-black uppercase tracking-widest ${
+                  hasFlagged ? 'text-rose-400' : isAllCleared ? 'text-emerald-400' : 'text-zinc-400'
+                }`}
+              >
+                Flagged Files
+              </div>
+              <div
+                className={`text-3xl font-black mt-1 ${
+                  hasFlagged ? 'text-rose-300' : isAllCleared ? 'text-emerald-300' : 'text-zinc-300'
+                }`}
+              >
+                {stats.flagged}
+              </div>
+              <div className="text-[10px] text-zinc-400">
+                {stats.totalFlags > 0
+                  ? `${stats.totalFlags} AI / EXIF ${stats.totalFlags === 1 ? 'Chunk' : 'Chunks'} Detected`
+                  : isAllCleared
+                  ? '0 Residual Chunks — All Clear'
+                  : '0 Residual Chunks'}
+              </div>
             </div>
           </div>
 
@@ -566,38 +1097,113 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
               </div>
               <V10StockMasterBadge src={selectedSrc} compact />
             </div>
+
+            {hasFlagged ? (
+              <div
+                role="alert"
+                className="px-3 py-2 rounded-xl border border-rose-500/40 bg-rose-950/25 text-[11px] text-rose-200 flex items-center gap-2"
+              >
+                <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                <span>
+                  <strong className="text-rose-100">Certified Export Locked:</strong> {stats.flagged} flagged{' '}
+                  {stats.flagged === 1 ? 'file' : 'files'} ({stats.totalFlags} residual{' '}
+                  {stats.totalFlags === 1 ? 'chunk' : 'chunks'}). Run{' '}
+                  <strong className="text-amber-300">1-Click Clean Strip Metadata</strong> first to unlock Certified Clean .ZIP + PDF.
+                </span>
+              </div>
+            ) : isAllCleared ? (
+              <div className="px-3 py-2 rounded-xl border border-emerald-500/35 bg-emerald-950/20 text-[11px] text-emerald-200 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>
+                  <strong className="text-emerald-100">Clearance Verified:</strong> All {stats.total}{' '}
+                  {stats.total === 1 ? 'file' : 'files'} passed 0-EXIF sRGB audit — Certified Clean .ZIP + PDF &amp; Dossier PDF unlocked.
+                </span>
+              </div>
+            ) : (
+              <div className="px-3 py-2 rounded-xl border border-white/10 bg-black/30 text-[11px] text-zinc-400 flex items-center gap-2">
+                <Info className="w-4 h-4 text-zinc-500 shrink-0" />
+                <span>Upload campaign masters or add V10 archive assets below to run forensic metadata inspection.</span>
+              </div>
+            )}
+
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                disabled={busy || records.length === 0}
+                disabled={busy || !hasFiles}
                 onClick={handleSanitizeAll}
-                className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                className={`px-3.5 py-2 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+                  hasFlagged
+                    ? 'bg-amber-400 hover:bg-amber-300 text-black ring-2 ring-amber-300/50 shadow-[0_0_20px_rgba(251,191,36,0.28)] cursor-pointer'
+                    : hasFiles
+                    ? 'bg-amber-400/90 hover:bg-amber-300 text-black cursor-pointer'
+                    : 'bg-white/5 border border-white/10 text-zinc-500'
+                }`}
               >
-                <Wand2 className="w-4 h-4" />
-                <span>1-Click Clean sRGB Sanitizer</span>
+                <Wand2 className="w-4 h-4 shrink-0" />
+                <span>
+                  {hasFlagged
+                    ? `1-Click Clean Strip Metadata (${stats.flagged} Flagged)`
+                    : '1-Click Clean Strip Metadata'}
+                </span>
               </button>
               <button
                 type="button"
-                disabled={busy || records.length === 0}
+                disabled={busy || !isAllCleared}
                 onClick={handleExportSanitizedZip}
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                title={
+                  hasFlagged
+                    ? `Clean ${stats.flagged} flagged file(s) with 1-Click Clean Strip Metadata before exporting Certified Clean .ZIP + PDF`
+                    : !hasFiles
+                    ? 'Add at least 1 asset to enable export'
+                    : 'Export Certified Clean sRGB Masters .ZIP + Signed Clearance Dossier PDF'
+                }
+                className={`px-3.5 py-2 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all ${
+                  isAllCleared
+                    ? 'bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-black shadow-[0_0_22px_rgba(52,211,153,0.25)] cursor-pointer disabled:opacity-50'
+                    : hasFlagged
+                    ? 'bg-rose-950/35 border border-rose-500/45 text-rose-200/85 cursor-not-allowed opacity-85'
+                    : 'bg-white/5 border border-white/10 text-zinc-500 cursor-not-allowed opacity-45'
+                }`}
               >
-                <FileArchive className="w-4 h-4" />
-                <span>{busy ? 'Processing...' : 'Sanitized Master .ZIP + PDF'}</span>
+                {hasFlagged ? <Lock className="w-4 h-4 text-rose-400 shrink-0" /> : <FileArchive className="w-4 h-4 shrink-0" />}
+                <span>
+                  {busy
+                    ? 'Processing...'
+                    : hasFlagged
+                    ? 'Clean Flagged Files First (.ZIP + PDF)'
+                    : 'Export Certified Clean .ZIP + PDF'}
+                </span>
               </button>
               <button
                 type="button"
-                disabled={busy || records.length === 0}
+                disabled={busy || !hasFiles}
                 onClick={handleExportPdf}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                title={
+                  hasFlagged
+                    ? 'Exports an unsigned Pre-Sanitization Audit Report (FAIL / FLAGGED) with Brand-Safety Warranty withheld'
+                    : !hasFiles
+                    ? 'Add at least 1 asset to enable PDF export'
+                    : 'Export Signed Certified Commercial IP Clearance Dossier Vector PDF'
+                }
+                className={`px-3.5 py-2 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+                  isAllCleared
+                    ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 cursor-pointer'
+                    : hasFlagged
+                    ? 'bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/45 text-rose-200 cursor-pointer'
+                    : 'bg-white/5 border border-white/10 text-zinc-500'
+                }`}
               >
-                <FileText className="w-4 h-4 text-amber-300" />
-                <span>Dossier PDF</span>
+                {hasFlagged ? (
+                  <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                ) : (
+                  <FileText className="w-4 h-4 text-emerald-300 shrink-0" />
+                )}
+                <span>{hasFlagged ? 'Pre-Sanitization Audit PDF (FAIL)' : 'Certified Dossier PDF'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleSaveJson}
-                title="Save JSON"
+                title="Save Manifest & Session (.JSON)"
                 className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 cursor-pointer"
               >
                 <FileJson className="w-4 h-4" />
@@ -606,7 +1212,7 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
               <button
                 type="button"
                 onClick={() => jsonInputRef.current?.click()}
-                title="Load JSON"
+                title="Load Manifest & Session (.JSON)"
                 className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 cursor-pointer"
               >
                 <FolderOpen className="w-4 h-4" />
@@ -674,84 +1280,191 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
 
             {/* Cryptographic Asset Ledger */}
             <div className="rounded-2xl border border-white/10 bg-[#0d1119] p-5 space-y-3 min-w-0">
-              <h2 className="text-xs font-black uppercase tracking-widest text-white">
-                Cryptographic SHA-256 &amp; Metadata Audit Ledger ({records.length})
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xs font-black uppercase tracking-widest text-white">
+                  Cryptographic SHA-256 &amp; Metadata Audit Ledger ({records.length})
+                </h2>
 
-              <div className="space-y-3">
-                {records.map((rec) => {
-                  const isClean = rec.findings.length === 0 && rec.srgbCompliant;
-                  return (
-                    <div
-                      key={rec.id}
-                      className={`rounded-xl border p-3.5 flex flex-col sm:flex-row gap-3 min-w-0 ${
-                        isClean
-                          ? 'border-emerald-500/30 bg-emerald-950/10'
-                          : 'border-rose-500/45 bg-rose-950/15'
-                      }`}
-                    >
-                      <div className="w-full sm:w-24 h-20 rounded-lg overflow-hidden bg-black border border-white/10 shrink-0">
-                        <img src={rec.src} alt={rec.name} className="w-full h-full object-cover" />
-                      </div>
-                      <div className="flex-1 min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="text-xs font-black text-white truncate">{rec.name}</div>
-                            <div className="text-[10px] font-mono text-zinc-400">
-                              {rec.width}×{rec.height}px · {(rec.bytesSize / 1024).toFixed(1)} KB · {rec.colorSpace}
+                {records.length > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    {confirmClear ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleClearBatch}
+                          className="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-[10px] font-black uppercase tracking-wider cursor-pointer transition-colors"
+                        >
+                          Confirm Clear ({records.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmClear(false)}
+                          className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 text-[10px] font-bold cursor-pointer transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClear(true)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-zinc-300 hover:text-rose-200 text-[10px] font-black uppercase tracking-wider cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Clear batch</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {records.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/10 bg-black/30 py-8 px-4 text-center space-y-1">
+                  <div className="text-xs font-bold text-zinc-300">No assets in the clearance batch yet</div>
+                  <div className="text-[11px] text-zinc-500">
+                    Drop files above, click &ldquo;1-Click Load 6 V10 Archive Samples&rdquo;, or select any asset from the archive panel.
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {records.map((rec) => {
+                    const isClean = rec.findings.length === 0 && rec.srgbCompliant;
+                    const rowFlags = [...rec.findings, ...(!rec.srgbCompliant ? ['Non-sRGB ICC'] : [])];
+                    const isHighlighted = highlightedId === rec.id;
+                    return (
+                      <div
+                        key={rec.id}
+                        ref={(el) => {
+                          if (el) rowRefs.current[rec.id] = el;
+                          else delete rowRefs.current[rec.id];
+                        }}
+                        onClick={() => setSelectedSrc(rec.sourceSrc || rec.src)}
+                        className={`rounded-xl border p-3.5 flex flex-col sm:flex-row gap-3 min-w-0 transition-all duration-300 ${
+                          isHighlighted
+                            ? 'border-amber-400 bg-amber-500/10 ring-2 ring-amber-400/75 shadow-[0_0_24px_rgba(251,191,36,0.22)]'
+                            : isClean
+                            ? 'border-emerald-500/30 bg-emerald-950/10'
+                            : 'border-rose-500/45 bg-rose-950/15'
+                        }`}
+                      >
+                        <div className="w-full sm:w-24 h-20 rounded-lg overflow-hidden bg-black border border-white/10 shrink-0">
+                          <img
+                            src={rec.src}
+                            alt={rec.name}
+                            loading="lazy"
+                            decoding="async"
+                            onError={(e) => {
+                              if (rec.sourceSrc && e.currentTarget.src !== rec.sourceSrc) {
+                                e.currentTarget.src = rec.sourceSrc;
+                              }
+                            }}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="text-xs font-black text-white truncate">{rec.name}</div>
+                              <div className="text-[10px] font-mono text-zinc-400">
+                                {rec.width}×{rec.height}px · {(rec.bytesSize / 1024).toFixed(1)} KB · {rec.colorSpace}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span
+                                className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider flex items-center gap-1 ${
+                                  isClean ? 'bg-emerald-400 text-black' : 'bg-rose-500 text-white'
+                                }`}
+                              >
+                                {isClean ? <ShieldCheck className="w-3 h-3" /> : <ShieldAlert className="w-3 h-3" />}
+                                {isClean
+                                  ? 'CLEAN · 0 TAGS'
+                                  : `${rowFlags.length} ${rowFlags.length === 1 ? 'EMBEDDED FLAG' : 'EMBEDDED FLAGS'}`}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleRemoveRecord(rec.id);
+                                }}
+                                title="Remove from batch"
+                                aria-label={`Remove ${rec.name} from audit batch`}
+                                className="w-6 h-6 rounded-lg bg-white/5 hover:bg-rose-500/25 border border-white/10 hover:border-rose-400/40 text-zinc-400 hover:text-rose-200 flex items-center justify-center cursor-pointer transition-colors"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span
-                              className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider flex items-center gap-1 ${
-                                isClean ? 'bg-emerald-400 text-black' : 'bg-rose-500 text-white'
-                              }`}
-                            >
-                              {isClean ? <ShieldCheck className="w-3 h-3" /> : <ShieldAlert className="w-3 h-3" />}
-                              {isClean ? 'CLEARED · 0 EXIF' : `${rec.findings.length} METADATA FLAGS`}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setRecords((prev) => prev.filter((x) => x.id !== rec.id))}
-                              className="p-1 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
 
-                        {rec.findings.length > 0 && (
-                          <div className="flex flex-wrap gap-1">
-                            {rec.findings.map((f) => (
-                              <span
-                                key={f}
-                                className="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-[9px] font-black text-rose-200"
-                              >
-                                Detected: {f}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                          {rowFlags.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {rowFlags.map((f) => (
+                                <span
+                                  key={f}
+                                  className="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-[9px] font-black text-rose-200"
+                                >
+                                  Detected: {f}
+                                </span>
+                              ))}
+                            </div>
+                          )}
 
-                        <div className="px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/5 font-mono text-[10px] text-emerald-300/90 break-all">
-                          <span className="text-zinc-500 select-none">SHA-256: </span>
-                          {rec.sha256 || 'Computing digest...'}
+                          <div className="px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/5 font-mono text-[10px] text-emerald-300/90 break-all">
+                            <span className="text-zinc-500 select-none">SHA-256: </span>
+                            {rec.sha256 || 'Computing digest...'}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
           {/* Right 5 Cols: Commercial IP Transfer Manifest + V10 Asset Library */}
           <div className="xl:col-span-5 space-y-5 min-w-0">
             <div className="rounded-2xl border border-white/10 bg-[#0d1119] p-5 space-y-3 min-w-0">
-              <h2 className="text-xs font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
-                <Lock className="w-4 h-4" />
-                Commercial IP Transfer Manifest
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xs font-black uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
+                  <Lock className="w-4 h-4 shrink-0" />
+                  <span>Commercial IP Transfer Manifest</span>
+                </h2>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    title="Manifest edits automatically persist in localStorage"
+                    className="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-400/25 text-[9px] font-bold uppercase tracking-wider text-emerald-300"
+                  >
+                    Auto-Saved
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleSaveJson}
+                    title="Export Manifest & Session (.JSON)"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[9.5px] font-bold text-zinc-200 hover:text-white cursor-pointer transition-colors"
+                  >
+                    <FileJson className="w-3 h-3 text-amber-300" />
+                    <span>Save .JSON</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => jsonInputRef.current?.click()}
+                    title="Import Manifest & Session (.JSON)"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[9.5px] font-bold text-zinc-200 hover:text-white cursor-pointer transition-colors"
+                  >
+                    <FolderOpen className="w-3 h-3 text-emerald-300" />
+                    <span>Load .JSON</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetManifestDefaults}
+                    title="Reset manifest fields to B2B defaults"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-rose-500/15 border border-white/10 hover:border-rose-400/35 text-[9.5px] font-bold text-zinc-400 hover:text-rose-200 cursor-pointer transition-colors"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Reset</span>
+                  </button>
+                </div>
+              </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block">
@@ -838,10 +1551,12 @@ export default function IpClearanceDossierStudio({ isProUnlocked, isAdmin, openL
 
             <div className="rounded-2xl border border-white/10 bg-[#0d1119] p-5 min-w-0">
               <V10AssetPicker
-                title="Add V10 Archive Asset to Clearance Batch"
+                title="Add V10 Archive Assets to Clearance Batch"
                 groups={CATALOG_GROUPS}
                 selectedSrc={selectedSrc}
+                addedSrcs={addedSrcs}
                 onSelect={handleAddSingleV10}
+                searchPlaceholder="Search by filename or series (e.g. Jet, Yacht, Watch, 60.webp)..."
                 pageSize={6}
                 columns={3}
                 compact

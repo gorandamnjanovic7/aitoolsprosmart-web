@@ -49,14 +49,18 @@ const masterTools = [
 ];
 
 const b2bEcosystemSystems = [
-  { path: '/apps', name: `${LIVE_APPS_COUNT} V10 BROWSER STUDIOS`, desc: 'Heatmap Lab, Brand Book Engine & 19 More', icon: Cpu, color: 'text-emerald-400', bg: 'bg-emerald-500/20', hover: 'group-hover:bg-emerald-500/40', border: 'border-emerald-500/40' },
+  { path: '/apps', name: `${LIVE_APPS_COUNT} V10 BROWSER STUDIOS`, desc: `Packaging, Storyboard, Proofing & ${LIVE_APPS_COUNT - 3} More`, icon: Cpu, color: 'text-emerald-400', bg: 'bg-emerald-500/20', hover: 'group-hover:bg-emerald-500/40', border: 'border-emerald-500/40' },
+  { path: '/ui-ux/showcases', name: '60FPS LUXURY PORTALS', desc: '10 Restaurants, Jets, Yachts, Watches & Villas', icon: Sparkles, color: 'text-amber-300', bg: 'bg-amber-500/20', hover: 'group-hover:bg-amber-500/40', border: 'border-amber-400/40' },
+  { path: '/obsidian-gold', name: 'OBSIDIAN GOLD VAULT', desc: '7,200 Dark-Luxury Commercial Prompts', icon: Award, color: 'text-yellow-300', bg: 'bg-yellow-500/20', hover: 'group-hover:bg-yellow-500/40', border: 'border-yellow-400/40' },
+  { path: '/video-ads', name: '4K VIDEO ADS STUDIO', desc: 'Kling 4.0 & Seedance 2.5 Commercial Spots', icon: Clapperboard, color: 'text-fuchsia-400', bg: 'bg-fuchsia-500/20', hover: 'group-hover:bg-fuchsia-500/40', border: 'border-fuchsia-500/40' },
   { path: '/aviation-charter-kit', name: 'PRIVATE AVIATION KIT', desc: '5 Linked React Portals ($349 / $1,490)', icon: Plane, color: 'text-amber-400', bg: 'bg-amber-500/20', hover: 'group-hover:bg-amber-500/40', border: 'border-amber-500/40' },
   { path: '/superyacht-charter-kit', name: 'SUPERYACHT CHARTER KIT', desc: '5 Turnkey React Kits ($349 / $1,490)', icon: Anchor, color: 'text-cyan-400', bg: 'bg-cyan-500/20', hover: 'group-hover:bg-cyan-500/40', border: 'border-cyan-500/40' },
   { path: '/watch-page-1', name: 'LUXURY WATCHES KIT', desc: 'Haute Horlogerie Kits ($349 / $1,490)', icon: Watch, color: 'text-yellow-400', bg: 'bg-yellow-500/20', hover: 'group-hover:bg-yellow-500/40', border: 'border-yellow-500/40' },
   { path: '/standard-mockup', name: '150MP SaaS MOCKUPS', desc: 'Glass Plaque, Wall & Billboard', icon: MonitorPlay, color: 'text-orange-400', bg: 'bg-orange-500/20', hover: 'group-hover:bg-orange-500/40', border: 'border-orange-500/40' },
   { path: '/ui-ux/vault', name: 'UI/UX DESIGN VAULT', desc: 'Enterprise Web Systems', icon: LayoutGrid, color: 'text-emerald-400', bg: 'bg-emerald-500/20', hover: 'group-hover:bg-emerald-500/40', border: 'border-emerald-500/40' },
-  { path: '/pdf-translator', name: 'V10 PDF TRANSLATOR', desc: '100% Layout DTP Neural Engine', icon: FileText, color: 'text-teal-400', bg: 'bg-teal-500/20', hover: 'group-hover:bg-teal-500/40', border: 'border-teal-500/40' },
-  { path: '/stock', name: '150MP COMMERCIAL STOCK', desc: 'Ultra-Print, Home Tech & 4K Visuals', icon: ImageIcon, color: 'text-sky-400', bg: 'bg-sky-500/20', hover: 'group-hover:bg-sky-500/40', border: 'border-sky-500/40' },
+  { path: '/pdf-translator', name: 'V10 PDF TRANSLATOR', desc: '160+ Languages · 100% Layout DTP Neural AI', icon: FileText, color: 'text-teal-400', bg: 'bg-teal-500/20', hover: 'group-hover:bg-teal-500/40', border: 'border-teal-500/40' },
+  { path: '/stock', name: '150MP STOCK VAULT I', desc: 'Ultra-Print, Home Tech & 4K Visuals', icon: ImageIcon, color: 'text-sky-400', bg: 'bg-sky-500/20', hover: 'group-hover:bg-sky-500/40', border: 'border-sky-500/40' },
+  { path: '/stock-2', name: '150MP STOCK VAULT II', desc: 'Cinema, 1:1 Macro & Imperial Relics', icon: Layers, color: 'text-emerald-300', bg: 'bg-emerald-500/20', hover: 'group-hover:bg-emerald-500/40', border: 'border-emerald-400/40' },
   { path: '/premium-menu', name: 'QR MENU BUILDER', desc: 'Premium Hospitality System', icon: ScanLine, color: 'text-purple-400', bg: 'bg-purple-500/20', hover: 'group-hover:bg-purple-500/40', border: 'border-purple-500/40' }
 ];
 

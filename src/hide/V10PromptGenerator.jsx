@@ -17,6 +17,15 @@ import {
   ArrowUpRight,
   Shuffle
 } from 'lucide-react';
+import {
+  SUBJECT_POSITION_OPTIONS,
+  resolveEffectivePosition,
+  getFramingDirective,
+  filterAnglesForPosition,
+  sanitizeFramingConflicts,
+  formatPositionBadge
+} from './v10SubjectFraming';
+import { useHiddenNativeCursor } from './useHiddenNativeCursor';
 
 export const HIDDEN_VAULT_ROUTE = '/goran';
 
@@ -76,7 +85,16 @@ const compose50 = (forms, editions, placements = ['center'], extra = {}) => {
   });
 };
 
-const resolveCompositionClause = (placement, categoryId) => {
+const capitalizeFirst = (str) => (str ? str.charAt(0).toUpperCase() + str.slice(1) : '');
+
+const resolveCompositionClause = (placement, categoryId, variantIndex = 0, isExplicitOverride = false) => {
+  if (isExplicitOverride && (placement === 'left' || placement === 'center' || placement === 'right')) {
+    const directive = capitalizeFirst(getFramingDirective(placement, variantIndex));
+    if (categoryId === 'vila-na-moru' || categoryId === 'oceanfront-villas') {
+      return `${directive}, capturing the entire structure from foundation terraces to roofline with razor-straight tilt-shift verticals and commanding luxury presence`;
+    }
+    return directive;
+  }
   if (categoryId === 'vila-na-moru' || categoryId === 'oceanfront-villas') {
     const alignment =
       placement === 'center'
@@ -85,15 +103,12 @@ const resolveCompositionClause = (placement, categoryId) => {
     return `${alignment}, capturing the entire structure from foundation terraces to roofline with razor-straight tilt-shift verticals and commanding luxury presence`;
   }
   if (categoryId === 'luxury-car-parts-brakes-seats-lights') {
-    return 'Framed tightly on the left half of the widescreen composition showcasing only this installed supercar section in dramatic sculptural detail, while the entire right half dissolves into pure, unobstructed #05070B pitch-black negative space for luxury UI headlines';
+    return 'Framed tightly on the left half of the widescreen composition showcasing only this installed supercar section in dramatic sculptural detail, while the entire right half dissolves into pure, unobstructed #05070B pitch-black negative space';
   }
-  if (placement === 'left') {
-    return 'Positioned cleanly within the left third of the widescreen frame with generous luxury breathing room and expansive, unobstructed negative space across the right side for editorial or web hero copy';
+  if (placement === 'left' || placement === 'right') {
+    return capitalizeFirst(getFramingDirective(placement, variantIndex));
   }
-  if (placement === 'right') {
-    return 'Positioned cleanly within the right third of the widescreen frame with generous luxury breathing room and expansive, unobstructed negative space across the left side for flagship hero headlines and CTA buttons';
-  }
-  return 'Masterpiece hero framing centered with golden-ratio balance and generous breathing room around all edges so the entire subject commands the frame without any awkward cropping';
+  return capitalizeFirst(getFramingDirective('center', variantIndex));
 };
 
 const CAMERA_VANTAGE_BY_GROUP = {
@@ -2347,7 +2362,7 @@ function makeProfile(category) {
 const PROFILES = new Map(CATEGORIES.map((category) => [category.id, makeProfile(category)]));
 
 // Garantovana rotacija kroz svih 50 objekata bez ijednog duplikata u ciklusu 1..50!
-function selectShot(category, index, shuffleSeed = 1, cachedPerms = null) {
+function selectShot(category, index, shuffleSeed = 1, cachedPerms = null, subjectPosition = 'auto') {
   const profile = PROFILES.get(category.id);
   const subjCount = category.subjects.length;
 
@@ -2379,7 +2394,11 @@ function selectShot(category, index, shuffleSeed = 1, cachedPerms = null) {
   const subject = category.subjects[subjectIndex];
   const lightsPool = subject.lightingGroup ? LIGHTING_BY_GROUP[subject.lightingGroup] : profile.lights;
 
-  const vantageIndex = (index * 3 + cycle + mixHash(shuffleSeed, index, 11)) % profile.vantages.length;
+  const explicitPos = resolveEffectivePosition(subjectPosition, index);
+  const effectivePos = explicitPos || subject.placement || 'center';
+  const compatibleVantages = filterAnglesForPosition(profile.vantages, effectivePos);
+
+  const vantageIndex = (index * 3 + cycle + mixHash(shuffleSeed, index, 11)) % compatibleVantages.length;
   const environmentIndex = (index * 2 + cycle * 3 + mixHash(shuffleSeed, index, 23)) % profile.environments.length;
   const lightIndex = (index * 5 + cycle * 2 + mixHash(shuffleSeed, index, 37)) % lightsPool.length;
   const opticsIndex = (index + cycle + mixHash(shuffleSeed, index, 53)) % profile.optics.length;
@@ -2394,14 +2413,16 @@ function selectShot(category, index, shuffleSeed = 1, cachedPerms = null) {
   return {
     profile,
     subject,
-    vantage: profile.vantages[vantageIndex],
+    explicitPos,
+    effectivePos,
+    vantage: sanitizeFramingConflicts(compatibleVantages[vantageIndex], effectivePos),
     polish: profile.polishes[polishIndex],
     template,
     preferredPrefix: template(String(digits)),
     optics,
     cameraLens: optics.split(', ').slice(0, 2).join(', '),
     exif: profile.exif[exifIndex],
-    environment: profile.environments[environmentIndex],
+    environment: sanitizeFramingConflicts(profile.environments[environmentIndex], effectivePos),
     light: lightsPool[lightIndex],
     meta: profile.meta[metaIndex],
     post: POST_PIPELINE_TAGS[(index + lightIndex) % POST_PIPELINE_TAGS.length]
@@ -2450,7 +2471,7 @@ function detailsForTitle(title) {
 const TITLE_META =
   '[Meta Tokens: 150MP medium-format master, faithful real-world scale, rich specular & shadow depth, zero CGI plastic, zero text or logos]';
 
-function formatShot(shot, rawPrefix, title, freeTitle) {
+function formatShot(shot, rawPrefix, title, freeTitle, index = 0) {
   const { category } = shot.profile;
   if (freeTitle) {
     const exposure = shot.exif.split(', ').slice(0, 3).join(', ');
@@ -2458,30 +2479,34 @@ function formatShot(shot, rawPrefix, title, freeTitle) {
     const exif = kelvin ? `${exposure}, WB: ${kelvin[1]}` : exposure;
     const detail = detailsForTitle(title) + TITLE_OPTICS[category.opticsGroup];
     const end = /[.!?…]$/u.test(title) ? '' : '.';
-    return `${rawPrefix} ${shot.cameraLens} (${exif}). Masterpiece 150MP editorial commercial photograph depicting: ${title}${end} ${shot.vantage}. ${detail} ${shot.polish}, ${shot.post}. Keep exact specified subjects, setting, and mood. ${MASTER_NEGATIVE_GUARD}. ${TITLE_META}`;
+    const framingSentence = shot.explicitPos
+      ? ` ${capitalizeFirst(getFramingDirective(shot.explicitPos, index))}.`
+      : '';
+    return `${rawPrefix} ${shot.cameraLens} (${exif}). Masterpiece 150MP editorial commercial photograph depicting: ${title}${end} ${shot.vantage}.${framingSentence} ${detail} ${shot.polish}, ${shot.post}. Keep exact specified subjects, setting, and mood. ${MASTER_NEGATIVE_GUARD}. ${TITLE_META}`;
   }
 
   const { subject } = shot;
   const setting = subject.setting ? `, ${subject.setting}` : '';
   const optics = subject.opticalFinish ? `${shot.cameraLens}, ${subject.opticalFinish}` : shot.optics;
-  const composition = resolveCompositionClause(subject.placement, category.id);
+  const resolvedPlacement = shot.explicitPos || subject.placement || 'center';
+  const composition = resolveCompositionClause(resolvedPlacement, category.id, index, Boolean(shot.explicitPos));
 
   return `${rawPrefix} ${optics} (${shot.exif}). Masterpiece ultra-realistic 150MP commercial photograph of ${subject.text}${setting}, ${shot.vantage}, ${shot.environment}, ${shot.light}, ${shot.polish}, ${shot.post}. ${composition}. ${MASTER_NEGATIVE_GUARD}. ${shot.meta}`;
 }
 
-function buildCategoryPrompts(selectedCategory, titles = [], shuffleSeed = 1) {
+function buildCategoryPrompts(selectedCategory, titles = [], shuffleSeed = 1, subjectPosition = 'auto') {
   const profile = PROFILES.get(selectedCategory.id);
   const count = titles.length || Math.min(TARGET_UNIQUE_PROMPTS, profile.total);
   const cachedPerms = new Map();
 
   const shots = Array.from({ length: count }, (_, index) => {
     const title = titles[index];
-    if (!title) return selectShot(selectedCategory, index, shuffleSeed, cachedPerms);
+    if (!title) return selectShot(selectedCategory, index, shuffleSeed, cachedPerms, subjectPosition);
     const key = titleKey(title);
     const namedCategory = TITLE_CATEGORIES.get(key);
     const category = namedCategory || categoryForTitle(key, selectedCategory);
     return {
-      ...selectShot(category, index, shuffleSeed, cachedPerms),
+      ...selectShot(category, index, shuffleSeed, cachedPerms, subjectPosition),
       title,
       freeTitle: !namedCategory
     };
@@ -2498,14 +2523,17 @@ function buildCategoryPrompts(selectedCategory, titles = [], shuffleSeed = 1) {
       categoryId: shot.profile.category.id,
       cameraLens: shot.cameraLens,
       rawTag: prefix.slice(0, -1),
-      prompt: formatShot(shot, prefix, shot.title, shot.freeTitle)
+      framingBadge: formatPositionBadge(shot.explicitPos || (shot.freeTitle ? null : shot.effectivePos)),
+      prompt: formatShot(shot, prefix, shot.title, shot.freeTitle, index)
     };
   });
 }
 
 export default function V10PromptGenerator() {
+  useHiddenNativeCursor();
   const [selectedCategoryId, setSelectedCategoryId] = useState('superyachts-maritime');
   const [titleInput, setTitleInput] = useState('');
+  const [subjectPosition, setSubjectPosition] = useState('auto');
   const [singleIndex, setSingleIndex] = useState(0);
   const [jumpValue, setJumpValue] = useState('1');
   const [viewMode, setViewMode] = useState('single');
@@ -2526,8 +2554,8 @@ export default function V10PromptGenerator() {
     [titleInput]
   );
   const activePool = useMemo(
-    () => buildCategoryPrompts(selectedCategoryObj, titles, shuffleSeed),
-    [selectedCategoryObj, titles, shuffleSeed]
+    () => buildCategoryPrompts(selectedCategoryObj, titles, shuffleSeed, subjectPosition),
+    [selectedCategoryObj, titles, shuffleSeed, subjectPosition]
   );
 
   const batchOffset = Math.floor(singleIndex / BATCH_LIMIT) * BATCH_LIMIT;
@@ -2751,6 +2779,12 @@ export default function V10PromptGenerator() {
               >
                 <span>UNIQUE 3×1 →</span>
               </a>
+              <a
+                href="/goran-loader"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-500/20 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400/60 text-cyan-200 font-black tracking-wider uppercase transition"
+              >
+                <span>⚡ V10 LOADER 350 →</span>
+              </a>
             </div>
           </header>
 
@@ -2807,6 +2841,44 @@ export default function V10PromptGenerator() {
               <p id="v10-title-help" className="px-1 text-xs text-slate-400">
                 Jedan naslov po redu, jedan prompt po naslovu. Prazno polje vrti svih 50 različitih baza iz izabrane kategorije.
               </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-medium text-slate-400">
+                  Subject Framing / Position (Pozicija subjekta u kadru)
+                </span>
+                <span className="text-[11px] font-mono text-amber-300/85 uppercase">
+                  {subjectPosition === 'mix' ? 'L / C / R ROTACIJA' : subjectPosition.toUpperCase()}
+                </span>
+              </div>
+              <div
+                className="flex flex-wrap gap-2 p-1.5 rounded-xl bg-[#0b1018]/95 border border-slate-800/90"
+                role="group"
+                aria-label="Subject Framing Position"
+              >
+                {SUBJECT_POSITION_OPTIONS.map((pos) => {
+                  const active = subjectPosition === pos.id;
+                  return (
+                    <button
+                      key={pos.id}
+                      type="button"
+                      title={pos.title}
+                      onClick={() => {
+                        triggerSurge();
+                        setSubjectPosition(pos.id);
+                      }}
+                      className={`flex-1 min-w-[92px] px-3 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider border transition cursor-pointer ${
+                        active
+                          ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.28)]'
+                          : 'bg-[#0e1522] text-slate-300 border-slate-800 hover:border-cyan-400/50 hover:text-white'
+                      }`}
+                    >
+                      {pos.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -2942,6 +3014,11 @@ export default function V10PromptGenerator() {
                     <span className="px-2 py-0.5 rounded-md bg-amber-400/10 border border-amber-400/35 text-amber-300 font-mono text-[11px] font-semibold shrink-0">
                       {activeSinglePrompt.rawTag}
                     </span>
+                    {activeSinglePrompt.framingBadge && (
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-mono text-[10px] font-bold shrink-0">
+                        {activeSinglePrompt.framingBadge}
+                      </span>
+                    )}
                     <span className="text-xs text-slate-400 truncate">
                       {activeSinglePrompt.category}
                     </span>
@@ -2998,6 +3075,11 @@ export default function V10PromptGenerator() {
                         <span className="px-2 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 font-mono text-[11px] shrink-0">
                           {item.rawTag}
                         </span>
+                        {item.framingBadge && (
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-mono text-[10px] font-bold shrink-0">
+                            {item.framingBadge}
+                          </span>
+                        )}
                         <span className="text-xs text-slate-400 truncate">
                           {item.category}
                         </span>

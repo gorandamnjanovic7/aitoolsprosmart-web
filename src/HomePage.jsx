@@ -10,12 +10,19 @@ import { Film, ArrowUpRight, Layers, Sparkles } from 'lucide-react';
 // AKTIVNI POSTOJEĆI V10 B2B BLOKOVI IZ ISTOG src/ FOLDERA
 import HeroBanner from './HeroBanner';
 import TechSlant from './TechSlant';
+import HomeB2BStarterPacks from './HomeB2BStarterPacks';
+import HomeVideoAdsSpotlight from './HomeVideoAdsSpotlight';
 import HomeShowcaseSpotlight from './web/HomeShowcaseSpotlight';
+import HomeAIAgentsSpotlight from './HomeAIAgentsSpotlight';
+import HomeV10ArsenalShowcase from './HomeV10ArsenalShowcase';
 import VerticalCardsBox from './VerticalCardsBox';
 import V10PipelineMatrix from './V10PipelineMatrix';
 import B2BProtocols from './B2BProtocols';
 import SaasPromo from './SaasPromo';
 import UnlockTheBeast from './UnlockTheBeast';
+import { APPS_REGISTRY } from './apps/appsRegistry';
+
+const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 
 // REDOSLED S LEVA NA DESNO: sl7 -> sl6 -> sl1 -> sl2 -> sl3 -> sl4 -> sl5
 const CINEMA_REEL_FRAMES = [
@@ -25,7 +32,7 @@ const CINEMA_REEL_FRAMES = [
     niche: '150MP AUTOMOTIVE MACRO',
     title: 'Studio Tail-Light Precision',
     subtitle: 'High-Gloss Metallic Bodywork & Optical LED Reflections',
-    images: ['/7.webp', '/7.jpg', '/sl7.webp', '/sl7.jpg', '/7_webp.webp'],
+    images: ['/7.webp', '/og-cover-v10.jpg'],
     route: '/stock'
   },
   {
@@ -34,7 +41,7 @@ const CINEMA_REEL_FRAMES = [
     niche: 'AERIAL & HYPERCAR STOCK',
     title: 'Coastal Hypercar Pursuit',
     subtitle: 'Matte Carbon Aerodynamics & Cinema Drone Framing',
-    images: ['/6.webp', '/6.jpg', '/sl6.webp', '/sl6.jpg', '/6_webp.webp'],
+    images: ['/6.webp', '/og-cover-v10.jpg'],
     route: '/stock'
   },
   {
@@ -43,8 +50,8 @@ const CINEMA_REEL_FRAMES = [
     niche: 'OOH BILLBOARD MOCKUP',
     title: 'Zenith Stormfront Promenade',
     subtitle: 'Nocturnal Coastal OOH Display with Wet-Stone Reflections',
-    images: ['/1.webp', '/1.jpg', '/sl1.webp', '/sl1.jpg', '/1_webp.webp'],
-    route: '/standard-mocup'
+    images: ['/1.webp', '/og-cover-v10.jpg'],
+    route: '/standard-mockup'
   },
   {
     code: '70MM // FRM 04',
@@ -52,8 +59,8 @@ const CINEMA_REEL_FRAMES = [
     niche: 'PANORAMIC ARCHITECTURAL DISPLAY',
     title: 'Skyline Sanctuary Monolith',
     subtitle: 'Ultra-Wide Curved Glass Showcase in Dark Concrete Suite',
-    images: ['/2.webp', '/2.jpg', '/2webp', '/2webp.webp', '/sl2.webp', '/sl2.jpg', '/2_webp.webp'],
-    route: '/standard-mocup'
+    images: ['/2.webp', '/og-cover-v10.jpg'],
+    route: '/standard-mockup'
   },
   {
     code: '70MM // FRM 05',
@@ -61,8 +68,8 @@ const CINEMA_REEL_FRAMES = [
     niche: 'ILLUMINATED STREET TOTEM',
     title: 'City Brews Waterfront Sign',
     subtitle: 'Edge-Lit Frosted Acrylic Frame in Sunlit Marina Plaza',
-    images: ['/3.webp', '/3.jpg', '/sl3.webp', '/sl3.jpg', '/3_webp.webp'],
-    route: '/standard-mocup'
+    images: ['/3.webp', '/og-cover-v10.jpg'],
+    route: '/standard-mockup'
   },
   {
     code: '70MM // FRM 06',
@@ -70,8 +77,8 @@ const CINEMA_REEL_FRAMES = [
     niche: 'EXECUTIVE GLASS PLAQUE',
     title: 'Vitality Optical Glass Stand',
     subtitle: 'Freestanding Beveled Crystal Display on Travertine Plinth',
-    images: ['/4.webp', '/4.jpg', '/sl4.webp', '/sl4.jpg', '/4_webp.webp'],
-    route: '/standard-mocup'
+    images: ['/4.webp', '/og-cover-v10.jpg'],
+    route: '/standard-mockup'
   },
   {
     code: '70MM // FRM 07',
@@ -79,8 +86,8 @@ const CINEMA_REEL_FRAMES = [
     niche: 'ARCHITECTURAL WALL MOCKUP',
     title: 'Aura Pure Corporate Lobby',
     subtitle: 'Recessed Brass-Framed Feature Wall in Luxury Reception',
-    images: ['/5.webp', '/5.jpg', '/sl5.webp', '/sl5.jpg', '/5_webp.webp'],
-    route: '/standard-mocup'
+    images: ['/5.webp', '/og-cover-v10.jpg'],
+    route: '/standard-mockup'
   }
 ];
 
@@ -151,7 +158,7 @@ function UiUxCinemaReel() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => navigate('/standard-mocup')}
+            onClick={() => navigate('/standard-mockup')}
             className="min-h-[44px] px-4 sm:px-6 py-3 rounded-xl bg-[#121822] hover:bg-orange-500 text-white hover:text-slate-950 border border-orange-500/45 font-bold uppercase tracking-wide text-xs transition-colors duration-300 ease-out flex items-center justify-center gap-2 cursor-pointer shadow-sm"
           >
             <Layers size={14} /> OOH &amp; Plaque Mockups
@@ -228,7 +235,7 @@ function UiUxCinemaReel() {
 }
 
 // GLAVNA KOMPONENTA NASLOVNE STRANICE
-export default function HomePage({ apps = [] }) {
+export default function HomePage({ openCheckout }) {
   const location = useLocation();
 
   useEffect(() => {
@@ -242,40 +249,68 @@ export default function HomePage({ apps = [] }) {
   return (
     <div className="min-h-screen bg-[#050505] text-white">
       <Helmet>
-        <title>Visionary Factory V10 | 150MP Commercial Visuals, OOH Mockups &amp; Enterprise UI Systems</title>
-        <meta name="description" content="100% IP-safe 150MP Ultra-Print commercial visual archives, executive billboard and architectural wall mockups, and bespoke React UI/UX design systems for agencies and studios." />
+        <title>{`Visionary Factory V10 | ${LIVE_STUDIO_COUNT} B2B Browser Studios, 60FPS Portals, 150MP Stock & White-Label AI`}</title>
+        <meta
+          name="description"
+          content={`Launch ${LIVE_STUDIO_COUNT} zero-server B2B browser studios, 60FPS luxury web portals (incl. 10-in-1 Sunlit Restaurants), Obsidian & 24K Gold 7,200-Prompt Vault, 29+ White-Label AI Agents, Neural PDF Translator (160+ languages), 150MP commercial stock & OOH mockups.`}
+        />
         <meta name="thumbnail" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
         <link rel="canonical" href="https://aitoolsprosmart.com/" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content="Visionary Factory V10 | 150MP Commercial Stock, OOH Mockups &amp; UI/UX Systems" />
-        <meta property="og:description" content="Unmarked, 100% IP-safe 150MP Master Print &amp; 4K commercial visual vaults, architectural &amp; billboard mockups, and turnkey B2B digital interfaces." />
+        <meta
+          property="og:title"
+          content={`Visionary Factory V10 | ${LIVE_STUDIO_COUNT} B2B Studios, 60FPS Portals, 150MP Stock & AI Systems`}
+        />
+        <meta
+          property="og:description"
+          content={`100% IP-safe 150MP Master Print & 4K stock vaults, ${LIVE_STUDIO_COUNT} audited zero-server B2B studios, 60FPS luxury web portals, Obsidian Gold Vault, Neural PDF Translator & White-Label AI Agents.`}
+        />
         <meta property="og:url" content="https://aitoolsprosmart.com/" />
         <meta property="og:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
         <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Visionary Factory V10 commercial visuals and UI design systems" />
+        <meta property="og:image:alt" content={`Visionary Factory V10 commercial visuals, ${LIVE_STUDIO_COUNT} B2B studios, and luxury UI systems`} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Visionary Factory V10 | 150MP Commercial Stock, OOH Mockups &amp; UI/UX Systems" />
-        <meta name="twitter:description" content="Unmarked, 100% IP-safe 150MP Master Print &amp; 4K commercial visual vaults, architectural &amp; billboard mockups, and turnkey B2B digital interfaces." />
+        <meta
+          name="twitter:title"
+          content={`Visionary Factory V10 | ${LIVE_STUDIO_COUNT} B2B Studios, 60FPS Portals, 150MP Stock & AI Systems`}
+        />
+        <meta
+          name="twitter:description"
+          content={`100% IP-safe 150MP Master Print & 4K stock vaults, ${LIVE_STUDIO_COUNT} audited zero-server B2B studios, 60FPS luxury web portals, Obsidian Gold Vault & White-Label AI Agents.`}
+        />
         <meta name="twitter:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
       </Helmet>
 
-      {/* 1. GLAVNI 150MP B2B HERO */}
+      {/* 1. GLAVNI 150MP B2B HERO (2.mp4 24K GOLD TOURBILLON VAULT) */}
       <HeroBanner />
 
       {/* 2. TEHNIČKA TRAKA */}
       <TechSlant />
 
-      {/* 2.5 NOVO NA VRHU: ANIMIRANI 60FPS PORTALI (SATOVI, VILE, NAKIT) */}
+      {/* 2.1 INSTANT B2B ENTRY PACKS & BESTSELLERS ($49–$199 ONE-TIME) */}
+      <HomeB2BStarterPacks openCheckout={openCheckout} />
+
+      {/* 2.2 4K COMMERCIAL VIDEO ADS & LIVE BRAND SIMULATOR (HOME MAGNET) */}
+      <HomeVideoAdsSpotlight openCheckout={openCheckout} />
+
+      {/* 2.5 ANIMIRANI 60FPS PORTALI (SATOVI, VILE, NAKIT, JAHTE, AVIJACIJA, 10 RESTORANA) */}
       <HomeShowcaseSpotlight />
+
+      {/* 2.8 WHITE-LABEL AI AGENTS & HERMES MULTI-AGENT SYSTEMS */}
+      <HomeAIAgentsSpotlight openCheckout={openCheckout} />
 
       {/* 3. CENTRALNI B2B PANELI (#121822) */}
       <div className="max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 text-left relative space-y-14 sm:space-y-20 lg:space-y-24">
         <div className="absolute top-32 left-1/4 w-[500px] h-[500px] bg-[#ff5500]/10 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute bottom-1/3 right-1/4 w-[400px] h-[400px] bg-[#ff5500]/10 rounded-full blur-[100px] pointer-events-none" />
+
+        <div className="relative z-10">
+          <HomeV10ArsenalShowcase openCheckout={openCheckout} />
+        </div>
 
         <div className="relative z-10">
           <VerticalCardsBox />

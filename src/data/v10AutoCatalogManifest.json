@@ -1,0 +1,1253 @@
+{
+  "schemaVersion": "10.72h.1",
+  "siteOrigin": "https://aitoolsprosmart.com",
+  "syncIntervalHours": 72,
+  "lastSyncedAt": "2026-12-20T20:10:37.510Z",
+  "nextScheduledSyncAt": "2026-12-23T20:10:37.510Z",
+  "health": {
+    "status": "PASS",
+    "brokenRoutesCount": 0,
+    "checkedOgImagesCount": 48,
+    "missingOgImagesCount": 0,
+    "checkedLocalMediaCount": 70,
+    "missingLocalMediaCount": 0,
+    "forbiddenLinksCount": 0,
+    "staleStudioCountsCount": 0,
+    "hiddenRouteLeaksCount": 0,
+    "studiosMissingFromApp": [],
+    "studiosMissingFromSeo": [],
+    "brokenInternalLinks": [],
+    "missingOgImages": [],
+    "missingLocalMedia": [],
+    "forbiddenLinksFound": [],
+    "staleStudioCountMatches": [],
+    "hiddenRouteLeaks": []
+  },
+  "studios": {
+    "total": 25,
+    "audited": 25,
+    "unaudited": 0,
+    "perAppAnnualUsd": 60,
+    "suitePricing": {
+      "monthlyRetainerUsd": 199,
+      "annualAgencyPassUsd": 1490,
+      "proLifetimeUsd": 2490,
+      "whiteLabelSourceUsd": 7900,
+      "perAppAnnualUsd": 60,
+      "annualSavingsVsMonthlyUsd": 898
+    },
+    "proPriceRange": {
+      "minUsd": 199,
+      "maxUsd": 790,
+      "formatted": "$199 – $790"
+    },
+    "whiteLabelPriceRange": {
+      "minUsd": 690,
+      "maxUsd": 2490,
+      "formatted": "$690 – $2,490"
+    },
+    "categories": [
+      {
+        "id": "Flagship AI & 3D",
+        "shortLabel": "AI & 3D",
+        "count": 4
+      },
+      {
+        "id": "Ad Campaigns, Mockups & Print",
+        "shortLabel": "Ads, Mockups & Print",
+        "count": 6
+      },
+      {
+        "id": "Brand, Hospitality & UI/UX",
+        "shortLabel": "Brand & UI/UX",
+        "count": 4
+      },
+      {
+        "id": "Client Proofing & Deal Closing",
+        "shortLabel": "Proofing & Closing",
+        "count": 4
+      },
+      {
+        "id": "Agency Operations & Profit Protection",
+        "shortLabel": "Agency Ops & Profit",
+        "count": 7
+      }
+    ],
+    "list": [
+      {
+        "id": "pdf-translator",
+        "completedAudit": true,
+        "title": "V10 · Neural PDF Translator",
+        "shortTitle": "Neural PDF Translator",
+        "subtitle": "160+ Languages · Any-to-Any Neural AI",
+        "category": "Flagship AI & 3D",
+        "path": "/apps/pdf",
+        "aliases": [
+          "/pdf-translator"
+        ],
+        "image": "/og/og-pdf-translator.webp?v=v10prism",
+        "badge": "160+ AI",
+        "price": "$399 (3 Pages Free)",
+        "proPriceUsd": 399,
+        "whiteLabelPriceUsd": null
+      },
+      {
+        "id": "product-3d-studio",
+        "completedAudit": true,
+        "title": "V10 · 3D Product Studio",
+        "shortTitle": "3D Product Studio",
+        "subtitle": "30 models, 18 patterns, 2D→3D & 4K PBR",
+        "category": "Flagship AI & 3D",
+        "path": "/apps/product-3d-studio",
+        "aliases": [
+          "/product-3d-studio"
+        ],
+        "image": "/og/og-product-3d-studio.jpg",
+        "badge": "FLAGSHIP",
+        "price": "$790 Pro / $2,490 White-Label",
+        "proPriceUsd": 790,
+        "whiteLabelPriceUsd": 2490
+      },
+      {
+        "id": "scroll-engine-studio",
+        "completedAudit": true,
+        "title": "V10 · 60FPS Scroll-Website Builder",
+        "shortTitle": "60FPS Scroll-Website Builder",
+        "subtitle": "Video-to-WebP extractor, Lerp preview & HTML/ZIP",
+        "category": "Flagship AI & 3D",
+        "path": "/apps/scroll-engine-studio",
+        "aliases": [
+          "/scroll-engine-studio"
+        ],
+        "image": "/og/og-scroll-engine-studio.jpg",
+        "badge": "LIVE",
+        "price": "$590 Pro / $2,290 White-Label",
+        "proPriceUsd": 590,
+        "whiteLabelPriceUsd": 2290
+      },
+      {
+        "id": "ad-preflight-lab",
+        "completedAudit": true,
+        "title": "V10 · Ad Pre-Flight & Eye-Tracking Heatmap Lab",
+        "shortTitle": "Ad Pre-Flight & Heatmap Lab",
+        "subtitle": "3s Eye-Tracking Heatmap, #1→#4 Path, 6-Channel Safe-Zones & 4K Board/PDF/ZIP",
+        "category": "Ad Campaigns, Mockups & Print",
+        "path": "/apps/ad-preflight-lab",
+        "aliases": [
+          "/ad-preflight-lab"
+        ],
+        "image": "/og/og-ad-preflight-lab.webp",
+        "badge": "NEW LAB",
+        "price": "$490 Pro / $1,890 White-Label",
+        "proPriceUsd": 490,
+        "whiteLabelPriceUsd": 1890
+      },
+      {
+        "id": "ad-campaign-engine",
+        "completedAudit": true,
+        "title": "V10 · 20-Format Ad Campaign Engine",
+        "shortTitle": "20-Format Ad Campaign Engine",
+        "subtitle": "Meta, LinkedIn, Google, YouTube 4K, OOH 21:9 & 16:16 Mega Billboards & 1-click ZIP",
+        "category": "Ad Campaigns, Mockups & Print",
+        "path": "/apps/ad-campaign-engine",
+        "aliases": [
+          "/ad-campaign-engine"
+        ],
+        "image": "/og/og-ad-campaign-engine.webp",
+        "badge": "20 FORMATS",
+        "price": "$490 Pro / $1,890 White-Label",
+        "proPriceUsd": 490,
+        "whiteLabelPriceUsd": 1890
+      },
+      {
+        "id": "mockup-composer",
+        "completedAudit": true,
+        "title": "V10 · Billboard & Perspective Mockup Studio",
+        "shortTitle": "Billboard & Perspective Mockup",
+        "subtitle": "225 Blank 150MP/4K Surfaces, 4-Corner Homography, Day/Golden/Night LED & 4K Pitch Board",
+        "category": "Ad Campaigns, Mockups & Print",
+        "path": "/apps/mockup-composer",
+        "aliases": [
+          "/mockup-composer"
+        ],
+        "image": "/og/og-mockup-composer.jpg",
+        "badge": "225 BLANK",
+        "price": "$390 Pro / $1,690 White-Label",
+        "proPriceUsd": 390,
+        "whiteLabelPriceUsd": 1690
+      },
+      {
+        "id": "prepress-preflight",
+        "completedAudit": true,
+        "title": "V10 · 300 DPI Large-Format & Pre-Press Preflight Studio",
+        "shortTitle": "300 DPI Pre-Press Preflight",
+        "subtitle": "16 OOH, Magazine, Flyer, Poster & Card formats · CMYK TAC >300% & Cert PDF",
+        "category": "Ad Campaigns, Mockups & Print",
+        "path": "/apps/prepress-preflight",
+        "aliases": [
+          "/prepress-preflight"
+        ],
+        "image": "/og/og-prepress-preflight.webp",
+        "badge": "LIVE",
+        "price": "$590 Pro / $1,990 White-Label",
+        "proPriceUsd": 590,
+        "whiteLabelPriceUsd": 1990
+      },
+      {
+        "id": "asset-cleanroom",
+        "completedAudit": true,
+        "title": "V10 · Studio Cleanroom & Batch Aspect Converter",
+        "shortTitle": "Cleanroom & Aspect Converter",
+        "subtitle": "16:9 / 21:9 / 9:16 / 4:5 / 1:1 · 1,372+ Clean Photos & 142 Videos · EXIF/AI Strip",
+        "category": "Ad Campaigns, Mockups & Print",
+        "path": "/apps/asset-cleanroom",
+        "aliases": [
+          "/asset-cleanroom",
+          "/apps/cleanroom-batch",
+          "/cleanroom-batch"
+        ],
+        "image": "/og/og-asset-cleanroom.jpg",
+        "badge": "LIVE",
+        "price": "$399 Pro / $1,490 White-Label",
+        "proPriceUsd": 399,
+        "whiteLabelPriceUsd": 1490
+      },
+      {
+        "id": "brand-book-engine",
+        "completedAudit": true,
+        "title": "V10 · Custom AI Brand Book & Prompt Engine Architect",
+        "shortTitle": "AI Brand Book & Prompt Engine",
+        "subtitle": "80-Prompt English Vault, HEX-to-Material DNA Lock, V10 Style Refs, Client .HTML & Brand Bible PDF",
+        "category": "Brand, Hospitality & UI/UX",
+        "path": "/apps/brand-book-engine",
+        "aliases": [
+          "/brand-book-engine",
+          "/apps/brand-prompt-architect",
+          "/brand-prompt-architect"
+        ],
+        "image": "/og/og-brand-book-engine.webp",
+        "badge": "80 VAULT",
+        "price": "$499 Pro / $1,690 Agency",
+        "proPriceUsd": 499,
+        "whiteLabelPriceUsd": 1690
+      },
+      {
+        "id": "brand-book-studio",
+        "completedAudit": true,
+        "title": "V10 · Executive Brand Book & Identity Guidelines Studio",
+        "shortTitle": "Executive Brand Book Studio",
+        "subtitle": "WCAG 2.1 matrix, HEX/CMYK/PMS, plaques & Vector PDF",
+        "category": "Brand, Hospitality & UI/UX",
+        "path": "/apps/brand-book-studio",
+        "aliases": [
+          "/brand-book-studio"
+        ],
+        "image": "/og/og-brand-book-studio.webp",
+        "badge": "LIVE",
+        "price": "$499 Pro / $1,990 White-Label",
+        "proPriceUsd": 499,
+        "whiteLabelPriceUsd": 1990
+      },
+      {
+        "id": "culinary-studio",
+        "completedAudit": true,
+        "title": "V10 · Michelin Culinary & Hospitality Menu Studio",
+        "shortTitle": "Michelin Culinary & Menu Studio",
+        "subtitle": "Tasting menus, 5 languages (EN/FR/IT/DE/ES), QR mobile & vector PDF",
+        "category": "Brand, Hospitality & UI/UX",
+        "path": "/apps/culinary-studio",
+        "aliases": [
+          "/culinary-studio"
+        ],
+        "image": "/og/og-culinary-studio.jpg",
+        "badge": "LIVE",
+        "price": "$349 Pro / $1,390 White-Label",
+        "proPriceUsd": 349,
+        "whiteLabelPriceUsd": 1390
+      },
+      {
+        "id": "ux-audit-studio",
+        "completedAudit": true,
+        "title": "V10 · B2B UI/UX & Conversion Teardown Studio",
+        "shortTitle": "B2B UI/UX & CRO Teardown",
+        "subtitle": "Draggable UX pins, 1,372+ clean luxury visuals, $,€,£,CHF ROI & White-Label PDF",
+        "category": "Brand, Hospitality & UI/UX",
+        "path": "/apps/ux-audit-studio",
+        "aliases": [
+          "/ux-audit-studio"
+        ],
+        "image": "/og/og-ux-audit-studio.webp",
+        "badge": "LIVE",
+        "price": "$499 Pro / $1,890 White-Label",
+        "proPriceUsd": 499,
+        "whiteLabelPriceUsd": 1890
+      },
+      {
+        "id": "before-after-studio",
+        "completedAudit": true,
+        "title": "V10 · Before / After Retouch & Revision Proofing Studio",
+        "shortTitle": "Before / After Proofing Studio",
+        "subtitle": "Drag & drop uploads, 1,372+ clean luxury scenes, 2x/4x loupe, draggable pins & HTML/PDF",
+        "category": "Client Proofing & Deal Closing",
+        "path": "/apps/before-after-studio",
+        "aliases": [
+          "/before-after-studio"
+        ],
+        "image": "/og/og-before-after-studio.webp",
+        "badge": "LIVE",
+        "price": "$349 Pro / $1,290 White-Label",
+        "proPriceUsd": 349,
+        "whiteLabelPriceUsd": 1290
+      },
+      {
+        "id": "client-vault",
+        "completedAudit": true,
+        "title": "V10 · Client Proofing Vault",
+        "shortTitle": "Client Proofing Vault",
+        "subtitle": "Private PIN rooms, 1,372+ clean luxury scenes, custom watermarks & invoice-gated .ZIP delivery",
+        "category": "Client Proofing & Deal Closing",
+        "path": "/apps/client-vault",
+        "aliases": [
+          "/client-vault"
+        ],
+        "image": "/og/og-ui-ux-vault.jpg",
+        "badge": "LIVE",
+        "price": "$199 Pro / $690 White-Label",
+        "proPriceUsd": 199,
+        "whiteLabelPriceUsd": 690
+      },
+      {
+        "id": "agency-pitch-deck",
+        "completedAudit": true,
+        "title": "V10 · Executive B2B Proposal, ROI & License Studio",
+        "shortTitle": "Executive Proposal & ROI Studio",
+        "subtitle": "3-tier quotes, 4 B2B presets, live ?proposal= deal room & e-Sign PDF",
+        "category": "Client Proofing & Deal Closing",
+        "path": "/apps/agency-pitch-deck",
+        "aliases": [
+          "/agency-pitch-deck",
+          "/apps/b2b-proposal-studio",
+          "/b2b-proposal-studio"
+        ],
+        "image": "/og/og-agency-pitch-deck.jpg",
+        "badge": "LIVE",
+        "price": "$399 Pro / $1,490 White-Label",
+        "proPriceUsd": 399,
+        "whiteLabelPriceUsd": 1490
+      },
+      {
+        "id": "scope-gatekeeper",
+        "completedAudit": true,
+        "title": "V10 · Scope Creep & Change-Order Gatekeeper",
+        "shortTitle": "Scope Creep Gatekeeper",
+        "subtitle": "Revision token lock, rush multipliers & Change-Order PDF",
+        "category": "Agency Operations & Profit Protection",
+        "path": "/apps/scope-gatekeeper",
+        "aliases": [
+          "/scope-gatekeeper"
+        ],
+        "image": "/og/og-scope-gatekeeper.webp",
+        "badge": "UPGRADED OPS",
+        "price": "$499 Pro / $1,690 White-Label",
+        "proPriceUsd": 499,
+        "whiteLabelPriceUsd": 1690
+      },
+      {
+        "id": "onboarding-validator",
+        "completedAudit": true,
+        "title": "V10 · Smart Client Onboarding & Asset Validator",
+        "shortTitle": "Client Onboarding Validator",
+        "subtitle": "300 DPI / 4K / Web HD gate, 1,372+ clean scenes, brand HEX/CMYK & Intake ZIP/PDF",
+        "category": "Agency Operations & Profit Protection",
+        "path": "/apps/onboarding-validator",
+        "aliases": [
+          "/onboarding-validator"
+        ],
+        "image": "/og/og-onboarding-validator.webp",
+        "badge": "UPGRADED OPS",
+        "price": "$399 Pro / $1,490 White-Label",
+        "proPriceUsd": 399,
+        "whiteLabelPriceUsd": 1490
+      },
+      {
+        "id": "retainer-roi-studio",
+        "completedAudit": true,
+        "title": "V10 · Executive Retainer ROI & CSV Report Studio",
+        "shortTitle": "Retainer ROI & CSV Studio",
+        "subtitle": "USD/EUR/GBP/CHF, 4 B2B presets, CSV parser, 1,372+ clean scenes & Boardroom PDF",
+        "category": "Agency Operations & Profit Protection",
+        "path": "/apps/retainer-roi-studio",
+        "aliases": [
+          "/retainer-roi-studio"
+        ],
+        "image": "/og/og-retainer-roi-studio.webp",
+        "badge": "UPGRADED OPS",
+        "price": "$449 Pro / $1,590 White-Label",
+        "proPriceUsd": 449,
+        "whiteLabelPriceUsd": 1590
+      },
+      {
+        "id": "ip-clearance-dossier",
+        "completedAudit": true,
+        "title": "V10 · IP, AI-Metadata & Brand-Safety Clearance Dossier",
+        "shortTitle": "IP & AI-Metadata Clearance",
+        "subtitle": "EXIF/tEXt/iTXt scan, Web Crypto SHA-256 & Sanitized ZIP",
+        "category": "Agency Operations & Profit Protection",
+        "path": "/apps/ip-clearance-dossier",
+        "aliases": [
+          "/ip-clearance-dossier"
+        ],
+        "image": "/og/og-ip-clearance-dossier.webp",
+        "badge": "NEW OPS",
+        "price": "$590 Pro / $1,990 White-Label",
+        "proPriceUsd": 590,
+        "whiteLabelPriceUsd": 1990
+      },
+      {
+        "id": "campaign-localizer",
+        "completedAudit": true,
+        "title": "V10 · Multi-Market Campaign Localizer & Layout Stress-Tester",
+        "shortTitle": "16-Market Campaign Localizer",
+        "subtitle": "16-region preview, Arabic RTL, RSD/FX converter, overflow stress & 16-Banner PNG ZIP",
+        "category": "Agency Operations & Profit Protection",
+        "path": "/apps/campaign-localizer",
+        "aliases": [
+          "/campaign-localizer"
+        ],
+        "image": "/og/og-campaign-localizer.webp",
+        "badge": "NEW OPS",
+        "price": "$590 Pro / $1,990 White-Label",
+        "proPriceUsd": 590,
+        "whiteLabelPriceUsd": 1990
+      },
+      {
+        "id": "sow-profit-architect",
+        "completedAudit": true,
+        "title": "V10 · Agency Profit Guard & SOW Contract Architect",
+        "shortTitle": "Profit Guard & SOW Architect",
+        "subtitle": "40–75% net margin guard, USD/EUR/CHF/GBP, B2B presets, 100% milestones & zero-leak SOW PDF",
+        "category": "Agency Operations & Profit Protection",
+        "path": "/apps/sow-profit-architect",
+        "aliases": [
+          "/sow-profit-architect",
+          "/apps/profit-architect",
+          "/profit-architect"
+        ],
+        "image": "/og/og-sow-profit-architect.webp",
+        "badge": "NEW OPS",
+        "price": "$590 Pro / $1,990 White-Label",
+        "proPriceUsd": 590,
+        "whiteLabelPriceUsd": 1990
+      },
+      {
+        "id": "packaging-dieline-studio",
+        "completedAudit": true,
+        "title": "V10 · Packaging Die-Line & Gold-Foil Pre-Press Studio",
+        "shortTitle": "Packaging Die-Line & Foil Studio",
+        "subtitle": "Parametric W×H×D (mm), 5 templates, 24K Foil/Spot-UV sweep & SVG/PDF/4K",
+        "category": "Ad Campaigns, Mockups & Print",
+        "path": "/apps/packaging-dieline-studio",
+        "aliases": [
+          "/packaging-dieline-studio"
+        ],
+        "image": "/og/og-packaging-dieline-studio.webp",
+        "badge": "NEW #22",
+        "price": "$590 Pro / $1,990 White-Label",
+        "proPriceUsd": 590,
+        "whiteLabelPriceUsd": 1990
+      },
+      {
+        "id": "storyboard-animatic-studio",
+        "completedAudit": true,
+        "title": "V10 · Director's Storyboard, Animatic & Motion-Prompt Studio",
+        "shortTitle": "Storyboard & Animatic Studio",
+        "subtitle": "6–12 shots, 60FPS live animatic, Runway/Veo/Kling/Luma prompts & ZIP",
+        "category": "Flagship AI & 3D",
+        "path": "/apps/storyboard-animatic-studio",
+        "aliases": [
+          "/storyboard-animatic-studio"
+        ],
+        "image": "/og/og-storyboard-animatic-studio.webp",
+        "badge": "NEW #23",
+        "price": "$590 Pro / $1,990 White-Label",
+        "proPriceUsd": 590,
+        "whiteLabelPriceUsd": 1990
+      },
+      {
+        "id": "client-proofing-room",
+        "completedAudit": true,
+        "title": "V10 · Client Visual Proofing & Revision Sign-Off Room",
+        "shortTitle": "Client Proofing & Sign-Off Room",
+        "subtitle": "A/B Split Wipe, 4× Loupe, spatial pins, ?proof= room & Canvas e-Sign PDF",
+        "category": "Client Proofing & Deal Closing",
+        "path": "/apps/client-proofing-room",
+        "aliases": [
+          "/client-proofing-room"
+        ],
+        "image": "/og/og-client-proofing-room.webp",
+        "badge": "NEW #24",
+        "price": "$490 Pro / $1,890 White-Label",
+        "proPriceUsd": 490,
+        "whiteLabelPriceUsd": 1890
+      },
+      {
+        "id": "ip-provenance-vault",
+        "completedAudit": true,
+        "title": "V10 · Agency EXIF Scrubber, IPTC Copyright & Provenance Vault",
+        "shortTitle": "EXIF Scrubber & Provenance Vault",
+        "subtitle": "Batch PNG/JPEG/WebP AI-prompt scrubber, copyright embed & SHA-256 ZIP/PDF",
+        "category": "Agency Operations & Profit Protection",
+        "path": "/apps/ip-provenance-vault",
+        "aliases": [
+          "/ip-provenance-vault",
+          "/apps/provenance-vault",
+          "/provenance-vault"
+        ],
+        "image": "/og/og-ip-provenance-vault.webp",
+        "badge": "NEW #25",
+        "price": "$590 Pro / $1,990 White-Label",
+        "proPriceUsd": 590,
+        "whiteLabelPriceUsd": 1990
+      }
+    ]
+  },
+  "collections": {
+    "assets": {
+      "catalogVersion": "10.6.0",
+      "catalogGeneratedAt": "2026-12-20T20:10:36.601Z",
+      "remoteSyncStatus": "live",
+      "totalImages": 1621,
+      "cleanCampaignScenes": 1372,
+      "totalVideos": 142,
+      "totalBundles": 111,
+      "cleanMockupSurfaces": 225,
+      "cleanMockupBreakdown": {
+        "billboards": 57,
+        "walls": 72,
+        "glassPlaques": 39,
+        "deviceMockups": 57
+      },
+      "cleanMockupBreakdownText": "57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 57 Device Screens",
+      "categoryCounts": {
+        "billboards": 57,
+        "walls": 42,
+        "hospitalityWalls": 20,
+        "glassPlaques": 29,
+        "urbanDisplays": 20,
+        "watches": 155,
+        "automotive": 86,
+        "yachtsAndJets": 168,
+        "culinary": 223,
+        "architecture": 178,
+        "cinemaAndRelics": 140,
+        "creativeAndSurreal": 376,
+        "nature": 46,
+        "saasMockups": 81
+      },
+      "storefrontBundles": {
+        "stock1": 18,
+        "stock2": 5,
+        "standardMockups": 30,
+        "uiUxProjects": 54,
+        "other": 4
+      }
+    },
+    "obsidianGoldPrompts": 7200,
+    "restaurants60fps": {
+      "portalsCount": 10,
+      "masterBundlePriceUsd": 1490,
+      "singlePortalPriceUsd": 490,
+      "portalNames": [
+        "Villa Verde",
+        "Maison L’Orangerie",
+        "Kuroshio Kaiseki",
+        "Aurelia Littoral",
+        "Vespera Water Pavilion",
+        "Chalet Solstice",
+        "Imperial Jade Courtyard",
+        "Palazzo Mattone",
+        "L’Hôtel Particulier",
+        "Vault 127 • Silk & Ember"
+      ]
+    },
+    "luxuryShowcases60fps": {
+      "verticalsCount": 6,
+      "totalLivePortals": 22,
+      "verticals": [
+        {
+          "id": "watches",
+          "title": "Swiss Chronograph 60fps Exploded Portal",
+          "status": "LIVE",
+          "url": "/web/watches/index.html",
+          "portalCount": 1
+        },
+        {
+          "id": "villas",
+          "title": "Signature Estates & Architectural Villa Sanctuaries",
+          "status": "LIVE",
+          "url": "/web/villas/index.html",
+          "portalCount": 1
+        },
+        {
+          "id": "jewelry",
+          "title": "Maison Lumière — Levitating High Jewelry Portal",
+          "status": "LIVE",
+          "url": "/web/jewelry/index.html",
+          "portalCount": 1
+        },
+        {
+          "id": "yachts",
+          "title": "Superyachts 60FPS Fleet (5 Portals)",
+          "status": "LIVE",
+          "url": "/web/superyachts/index.html",
+          "portalCount": 5
+        },
+        {
+          "id": "aviation",
+          "title": "Private Aviation 60FPS Fleet (4 Portals)",
+          "status": "LIVE",
+          "url": "/web/aviation/index.html",
+          "portalCount": 4
+        },
+        {
+          "id": "restaurants",
+          "title": "10-in-1 Master Agency Restaurant Collection",
+          "status": "LIVE",
+          "url": "/web/restaurants/index.html",
+          "portalCount": 10
+        }
+      ]
+    },
+    "aiAgents": {
+      "priorityFlagships": 6,
+      "turnkeyAgents": 29,
+      "hermesWhiteLabelAgents": 15,
+      "enterpriseMultiAgentSystems": 5,
+      "totalCatalogSystems": 49,
+      "displayHeadlineCount": "29+"
+    }
+  },
+  "routes": {
+    "totalAppRoutes": 175,
+    "sitemapUrlsCount": 87,
+    "canonicalPublicRoutes": [
+      "/",
+      "/ai-agents",
+      "/apps",
+      "/obsidian-gold",
+      "/pdf-translator",
+      "/standard-mockup",
+      "/stock",
+      "/stock-2",
+      "/ui-ux/showcases",
+      "/ui-ux/vault",
+      "/video-ads",
+      "/apps/ad-campaign-engine",
+      "/apps/ad-preflight-lab",
+      "/apps/agency-pitch-deck",
+      "/apps/asset-cleanroom",
+      "/apps/before-after-studio",
+      "/apps/brand-book-engine",
+      "/apps/brand-book-studio",
+      "/apps/campaign-localizer",
+      "/apps/client-proofing-room",
+      "/apps/client-vault",
+      "/apps/culinary-studio",
+      "/apps/ip-clearance-dossier",
+      "/apps/ip-provenance-vault",
+      "/apps/mockup-composer",
+      "/apps/onboarding-validator",
+      "/apps/packaging-dieline-studio",
+      "/apps/pdf",
+      "/apps/prepress-preflight",
+      "/apps/product-3d-studio",
+      "/apps/retainer-roi-studio",
+      "/apps/scope-gatekeeper",
+      "/apps/scroll-engine-studio",
+      "/apps/sow-profit-architect",
+      "/apps/storyboard-animatic-studio",
+      "/apps/ux-audit-studio",
+      "/abyss-chronograph",
+      "/aegean-yacht-kit",
+      "/atelier-horology",
+      "/aurelia-lumina-maison",
+      "/aviation-charter-kit",
+      "/aviation-cloudline-kit",
+      "/aviation-midnight-kit",
+      "/aviation-runway-kit",
+      "/aviation-skyglass-kit",
+      "/celeste-orbital-vault",
+      "/coastal-cliff-estates",
+      "/enxance",
+      "/extractor",
+      "/grid-system",
+      "/ignis-gold-restaurant",
+      "/kling",
+      "/kurokawa-kaiseki",
+      "/lumen-watch-collective",
+      "/maison-lumiere",
+      "/master-33mp",
+      "/master-45mp",
+      "/master-60mp",
+      "/meridian-watch-house",
+      "/monarch-timepieces",
+      "/monolith-desert-villas",
+      "/nautilus-yacht-kit",
+      "/nordic-alpine-sanctuaries",
+      "/obsidian-crown-sovereign",
+      "/portfolio",
+      "/premium-menu",
+      "/prompt-factory",
+      "/raw-reality",
+      "/saas-protocol",
+      "/sapphire-yacht-kit",
+      "/seedance",
+      "/showroom",
+      "/sol-y-obsidiana",
+      "/solenne-high-jewelry",
+      "/solis-sky-penthouses",
+      "/sovereign-island-mandates",
+      "/superyacht-charter-kit",
+      "/tideglass-yacht-kit",
+      "/ui-ux",
+      "/ui-ux/commercial",
+      "/v8-debranding-extractor",
+      "/v8-standard-16mp",
+      "/verdant-orangerie-jewels",
+      "/villa-solis",
+      "/privacy",
+      "/refund",
+      "/terms"
+    ],
+    "coreProductRoutes": [
+      "/apps",
+      "/stock",
+      "/stock-2",
+      "/standard-mockup",
+      "/video-ads",
+      "/ai-agents",
+      "/pdf-translator",
+      "/ui-ux",
+      "/ui-ux/vault",
+      "/ui-ux/showcases",
+      "/obsidian-gold",
+      "/portfolio",
+      "/prompt-factory"
+    ],
+    "studioRoutes": [
+      "/apps/pdf",
+      "/apps/product-3d-studio",
+      "/apps/scroll-engine-studio",
+      "/apps/ad-preflight-lab",
+      "/apps/ad-campaign-engine",
+      "/apps/mockup-composer",
+      "/apps/prepress-preflight",
+      "/apps/asset-cleanroom",
+      "/apps/brand-book-engine",
+      "/apps/brand-book-studio",
+      "/apps/culinary-studio",
+      "/apps/ux-audit-studio",
+      "/apps/before-after-studio",
+      "/apps/client-vault",
+      "/apps/agency-pitch-deck",
+      "/apps/scope-gatekeeper",
+      "/apps/onboarding-validator",
+      "/apps/retainer-roi-studio",
+      "/apps/ip-clearance-dossier",
+      "/apps/campaign-localizer",
+      "/apps/sow-profit-architect",
+      "/apps/packaging-dieline-studio",
+      "/apps/storyboard-animatic-studio",
+      "/apps/client-proofing-room",
+      "/apps/ip-provenance-vault"
+    ],
+    "seoStaticPreviewRoutes": [
+      "/ai-agents",
+      "/apps",
+      "/apps/ad-campaign-engine",
+      "/apps/ad-preflight-lab",
+      "/apps/agency-pitch-deck",
+      "/apps/asset-cleanroom",
+      "/apps/before-after-studio",
+      "/apps/brand-book-engine",
+      "/apps/brand-book-studio",
+      "/apps/campaign-localizer",
+      "/apps/client-proofing-room",
+      "/apps/client-vault",
+      "/apps/culinary-studio",
+      "/apps/ip-clearance-dossier",
+      "/apps/ip-provenance-vault",
+      "/apps/mockup-composer",
+      "/apps/onboarding-validator",
+      "/apps/packaging-dieline-studio",
+      "/apps/prepress-preflight",
+      "/apps/product-3d-studio",
+      "/apps/retainer-roi-studio",
+      "/apps/scope-gatekeeper",
+      "/apps/scroll-engine-studio",
+      "/apps/sow-profit-architect",
+      "/apps/storyboard-animatic-studio",
+      "/apps/ux-audit-studio",
+      "/obsidian-gold",
+      "/pdf-translator",
+      "/portfolio",
+      "/standard-mockup",
+      "/stock",
+      "/stock-2",
+      "/ui-ux",
+      "/ui-ux/showcases",
+      "/ui-ux/vault",
+      "/video-ads"
+    ],
+    "turnkeyJsxKits": {
+      "verticalsCount": 6,
+      "totalCanonicalKits": 30,
+      "byVertical": {
+        "aviation": [
+          "/aviation-charter-kit",
+          "/aviation-cloudline-kit",
+          "/aviation-midnight-kit",
+          "/aviation-runway-kit",
+          "/aviation-skyglass-kit"
+        ],
+        "superyachts": [
+          "/superyacht-charter-kit",
+          "/aegean-yacht-kit",
+          "/nautilus-yacht-kit",
+          "/sapphire-yacht-kit",
+          "/tideglass-yacht-kit"
+        ],
+        "watches": [
+          "/abyss-chronograph",
+          "/atelier-horology",
+          "/meridian-watch-house",
+          "/lumen-watch-collective",
+          "/monarch-timepieces"
+        ],
+        "diamonds": [
+          "/verdant-orangerie-jewels",
+          "/solenne-high-jewelry",
+          "/celeste-orbital-vault",
+          "/aurelia-lumina-maison",
+          "/obsidian-crown-sovereign"
+        ],
+        "restaurants": [
+          "/ignis-gold-restaurant",
+          "/villa-solis",
+          "/kurokawa-kaiseki",
+          "/maison-lumiere",
+          "/sol-y-obsidiana"
+        ],
+        "realEstate": [
+          "/solis-sky-penthouses",
+          "/coastal-cliff-estates",
+          "/monolith-desert-villas",
+          "/nordic-alpine-sanctuaries",
+          "/sovereign-island-mandates"
+        ]
+      }
+    },
+    "hiddenRoutesCount": 16,
+    "redirectRoutesCount": 4,
+    "aliasRoutesCount": 63,
+    "newUnlistedSuggestions": [
+      {
+        "route": "/extractor",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/v8-debranding-extractor",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/grid-system",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/raw-reality",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/saas-protocol",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/premium-menu",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/ui-ux/commercial",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      }
+    ]
+  },
+  "coverageMatrix": {
+    "coreProductRoutes": [
+      {
+        "route": "/apps",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/stock",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/stock-2",
+        "navbar": true,
+        "footer": true,
+        "home": false,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/standard-mockup",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/video-ads",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/ai-agents",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/pdf-translator",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/ui-ux",
+        "navbar": true,
+        "footer": false,
+        "home": false,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/ui-ux/vault",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/ui-ux/showcases",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/obsidian-gold",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/portfolio",
+        "navbar": true,
+        "footer": false,
+        "home": false,
+        "seo": true,
+        "hermesClient": true,
+        "hermesServer": true
+      },
+      {
+        "route": "/prompt-factory",
+        "navbar": true,
+        "footer": true,
+        "home": true,
+        "seo": false,
+        "hermesClient": true,
+        "hermesServer": true
+      }
+    ],
+    "studios": [
+      {
+        "id": "pdf-translator",
+        "route": "/apps/pdf",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "product-3d-studio",
+        "route": "/apps/product-3d-studio",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": false
+      },
+      {
+        "id": "scroll-engine-studio",
+        "route": "/apps/scroll-engine-studio",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": false
+      },
+      {
+        "id": "ad-preflight-lab",
+        "route": "/apps/ad-preflight-lab",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "ad-campaign-engine",
+        "route": "/apps/ad-campaign-engine",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "mockup-composer",
+        "route": "/apps/mockup-composer",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "prepress-preflight",
+        "route": "/apps/prepress-preflight",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "asset-cleanroom",
+        "route": "/apps/asset-cleanroom",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "brand-book-engine",
+        "route": "/apps/brand-book-engine",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "brand-book-studio",
+        "route": "/apps/brand-book-studio",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "culinary-studio",
+        "route": "/apps/culinary-studio",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "ux-audit-studio",
+        "route": "/apps/ux-audit-studio",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "before-after-studio",
+        "route": "/apps/before-after-studio",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "client-vault",
+        "route": "/apps/client-vault",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "agency-pitch-deck",
+        "route": "/apps/agency-pitch-deck",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "scope-gatekeeper",
+        "route": "/apps/scope-gatekeeper",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "onboarding-validator",
+        "route": "/apps/onboarding-validator",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "retainer-roi-studio",
+        "route": "/apps/retainer-roi-studio",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "ip-clearance-dossier",
+        "route": "/apps/ip-clearance-dossier",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": false
+      },
+      {
+        "id": "campaign-localizer",
+        "route": "/apps/campaign-localizer",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": false
+      },
+      {
+        "id": "sow-profit-architect",
+        "route": "/apps/sow-profit-architect",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": false
+      },
+      {
+        "id": "packaging-dieline-studio",
+        "route": "/apps/packaging-dieline-studio",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "storyboard-animatic-studio",
+        "route": "/apps/storyboard-animatic-studio",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "client-proofing-room",
+        "route": "/apps/client-proofing-room",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      },
+      {
+        "id": "ip-provenance-vault",
+        "route": "/apps/ip-provenance-vault",
+        "inAppJsx": true,
+        "inHomeDynamic": true,
+        "inSeo": true,
+        "inHermesClient": true,
+        "inHermesServer": true
+      }
+    ]
+  }
+}

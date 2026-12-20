@@ -5,6 +5,7 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layers, ArrowRight, ChevronRight, Rocket, Crown, Building2 } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 import V8Reveal from './V8Reveal';
 
@@ -62,7 +63,7 @@ const SaasPromo = () => {
       badgeStyle: 'border-amber-400/40 text-amber-300 bg-amber-500/10',
       buttonStyle:
         'bg-[#1a2332] hover:bg-amber-400 text-white hover:text-slate-950 border border-amber-400/45',
-      imgSources: ['/wall.webp', '/wall.jpg', '/Wall.webp', '/Wall.jpg', '/mocup_1.webp'],
+      imgSources: ['/5.webp', '/promo-mockup.webp', '/og-cover-v10.jpg'],
       link: '/saas-protocol'
     },
     {
@@ -79,14 +80,7 @@ const SaasPromo = () => {
       badgeStyle: 'border-orange-400/50 text-orange-300 bg-orange-500/15',
       buttonStyle:
         'bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 shadow-[0_10px_30px_rgba(249,115,22,0.35)]',
-      imgSources: [
-        '/bilboard.webp',
-        '/billboard.webp',
-        '/bilboard.jpg',
-        '/billboard.jpg',
-        '/Bilboard.webp',
-        '/mocup_2.webp'
-      ],
+      imgSources: ['/1.webp', '/promo-mockup.webp', '/og-cover-v10.jpg'],
       link: '/saas-protocol',
       isPremium: true
     },
@@ -103,15 +97,7 @@ const SaasPromo = () => {
       badgeStyle: 'border-emerald-400/40 text-emerald-300 bg-emerald-500/10',
       buttonStyle:
         'bg-[#1a2332] hover:bg-emerald-400 text-white hover:text-slate-950 border border-emerald-400/45',
-      imgSources: [
-        '/pague.webp',
-        '/plaque.webp',
-        '/pgue.webp',
-        '/pague.jpg',
-        '/plaque.jpg',
-        '/Pague.webp',
-        '/mocup_3.webp'
-      ],
+      imgSources: ['/pague.webp', '/4.webp', '/og-cover-v10.jpg'],
       link: '/saas-protocol'
     }
   ];

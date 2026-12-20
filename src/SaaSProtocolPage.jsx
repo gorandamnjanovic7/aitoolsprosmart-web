@@ -571,7 +571,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
 
           <div className="mt-8 mb-6 flex flex-wrap items-center justify-center gap-3">
             <Link
-              to="/standard-mocup"
+              to="/standard-mockup"
               onClick={() => localStorage.setItem('v8_active_mocup_tab', 'ultra2')}
               className="inline-flex items-center justify-center bg-amber-500 text-black font-black uppercase tracking-widest text-xs px-8 py-3.5 rounded-xl hover:bg-amber-400 hover:scale-105 transition-all shadow-[0_0_20px_rgba(245,158,11,0.3)]"
             >
@@ -658,7 +658,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
               </button>
 
               <button
-                onClick={() => navigate('/standard-mocup')}
+                onClick={() => navigate('/standard-mockup')}
                 className="bg-zinc-900 border border-white/10 hover:border-amber-500/50 hover:text-white text-zinc-400 font-bold text-xs uppercase tracking-widest px-4 py-2.5 rounded-lg transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Eye className="w-4 h-4" /> Premium Cinematic Video
@@ -868,7 +868,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
           {/* STANDARD DEVICE DUGME ISPOD GRIDA */}
           <div className="text-center flex justify-center mb-8">
             <Link
-              to="/standard-mocup"
+              to="/standard-mockup"
               onClick={() => localStorage.setItem('v8_active_mocup_tab', 'ultra1')}
               className="inline-flex items-center justify-center bg-transparent border border-zinc-800 hover:border-amber-500 hover:text-white text-zinc-500 font-bold uppercase tracking-widest text-[10px] md:text-xs px-8 py-3.5 rounded-full transition-all"
             >
@@ -996,7 +996,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
               <button
                 onClick={() => {
                   localStorage.setItem('v8_active_mocup_tab', 'ultra3');
-                  navigate('/standard-mocup');
+                  navigate('/standard-mockup');
                 }}
                 className="bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm uppercase tracking-widest py-4 px-8 rounded-2xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
               >
@@ -1005,7 +1005,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
               <button
                 onClick={() => {
                   localStorage.setItem('v8_active_mocup_tab', 'ultra4');
-                  navigate('/standard-mocup');
+                  navigate('/standard-mockup');
                 }}
                 className="bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm uppercase tracking-widest py-4 px-8 rounded-2xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
               >
@@ -1014,7 +1014,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
               <button
                 onClick={() => {
                   localStorage.setItem('v8_active_mocup_tab', 'ultra5');
-                  navigate('/standard-mocup');
+                  navigate('/standard-mockup');
                 }}
                 className="bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm uppercase tracking-widest py-4 px-8 rounded-2xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
               >

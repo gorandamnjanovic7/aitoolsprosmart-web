@@ -8,14 +8,14 @@
 const CHAR_MAP = {
   'č': 'c', 'ć': 'c', 'ž': 'z', 'š': 's', 'đ': 'dj',
   'Č': 'C', 'Ć': 'C', 'Ž': 'Z', 'Š': 'S', 'Đ': 'Dj',
-  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'É': 'E', 'È': 'E',
-  'à': 'a', 'â': 'a', 'ä': 'a', 'á': 'a', 'À': 'A', 'Ä': 'A',
-  'î': 'i', 'ï': 'i', 'í': 'i', 'ì': 'i',
-  'ô': 'o', 'ö': 'o', 'ó': 'o', 'ò': 'o', 'Ö': 'O',
-  'û': 'u', 'ü': 'u', 'ú': 'u', 'ù': 'u', 'Ü': 'U',
-  'ñ': 'n', 'Ñ': 'N', 'ç': 'c', 'Ç': 'C', 'ß': 'ss',
+  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'É': 'E', 'È': 'E', 'Ê': 'E', 'Ë': 'E',
+  'à': 'a', 'â': 'a', 'ä': 'a', 'á': 'a', 'À': 'A', 'Á': 'A', 'Â': 'A', 'Ä': 'A',
+  'î': 'i', 'ï': 'i', 'í': 'i', 'ì': 'i', 'Î': 'I', 'Ï': 'I', 'Í': 'I', 'Ì': 'I',
+  'ô': 'o', 'ö': 'o', 'ó': 'o', 'ò': 'o', 'Ô': 'O', 'Ö': 'O', 'Ó': 'O', 'Ò': 'O',
+  'û': 'u', 'ü': 'u', 'ú': 'u', 'ù': 'u', 'Û': 'U', 'Ü': 'U', 'Ú': 'U', 'Ù': 'U',
+  'ñ': 'n', 'Ñ': 'N', 'ç': 'c', 'Ç': 'C', 'ß': 'ss', 'œ': 'oe', 'Œ': 'OE',
   '—': '-', '–': '-', '•': '*', '·': '-', '’': "'", '‘': "'", '“': '"', '”': '"',
-  '€': 'EUR ', '£': 'GBP ', '°': ' deg', '×': 'x', '©': '(c)', '™': '(TM)',
+  '★': '*', '☆': '*', '€': 'EUR ', '£': 'GBP ', '°': ' deg', '×': 'x', '©': '(c)', '™': '(TM)',
 };
 
 export function sanitizePdfText(str = '') {
@@ -54,24 +54,28 @@ export function wrapText(text, maxChars) {
  * Converts any image URL or dataURI into a clean JPEG byte array + dimensions
  * ready for embedding as a PDF /DCTDecode image XObject.
  */
-export async function imageUrlToPdfJpeg(src, maxW = 720, maxH = 540, quality = 0.84) {
+export async function imageUrlToPdfJpeg(src, maxW = 720, maxH = 540, quality = 0.84, bgHex = '#ffffff') {
   if (!src) return null;
   try {
     const img = await new Promise((resolve, reject) => {
       const el = new Image();
-      el.crossOrigin = 'anonymous';
+      if (/^https?:\/\//i.test(src)) {
+        el.crossOrigin = 'anonymous';
+      }
       el.onload = () => resolve(el);
       el.onerror = reject;
       el.src = src;
     });
-    const ratio = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1);
-    const w = Math.max(16, Math.round(img.naturalWidth * ratio));
-    const h = Math.max(16, Math.round(img.naturalHeight * ratio));
+    const natW = img.naturalWidth || img.width || maxW;
+    const natH = img.naturalHeight || img.height || maxH;
+    const ratio = Math.min(maxW / natW, maxH / natH, 1);
+    const w = Math.max(16, Math.round(natW * ratio));
+    const h = Math.max(16, Math.round(natH * ratio));
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = bgHex || '#ffffff';
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
     const dataUrl = canvas.toDataURL('image/jpeg', quality);

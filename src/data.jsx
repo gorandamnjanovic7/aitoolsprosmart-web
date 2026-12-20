@@ -1,18 +1,11 @@
+/* eslint-disable react-refresh/only-export-components */
 // POČETAK FAJLA: data.jsx
 import React from 'react';
 export const CLOUDINARY_CLOUD_NAME = "drllxycnh";
 export const CLOUDINARY_UPLOAD_PRESET = "uploads";
 
 // --- TVOJI ORIGINALNI IMAGE IMPORTS ---
-import v10UltraImg from './banner-v10-spartan.webp';
-import sl1Img from './sl1.webp';
-import sl2Img from './sl2.webp';
-import sl4Img from './sl4.webp';
-import superCarImg from './super_car.webp'; 
-import uiuxImg from './uiuxImg.jpeg'; // 🔥 AŽURIRANA PUTANJA I EKSTENZIJA (.jpeg umesto .jpg)
-import sl6Img from './sl6.webp';
 import mojLogo from './logo.png';
-import macroHelmet from './praetorian-macro.jpg';
 import godTierFistImg from './banner-v8-godtier-fist.jpg';
 
 // ============================================================================
@@ -27,18 +20,23 @@ export const logoUrl = mojLogo;
 // ============================================================================
 export const BANNER_DATA = [
   { 
-    video: "/videos/v10-ai-agents.webm", 
-    badge: "24/7 AUTONOMOUS AGENCY", 
-    title: "AI WORKFORCE ECOSYSTEM", 
-    subtitle: "Deploy an elite executive core that never sleeps. Automate visual asset routing, B2B deal scoping, and technical infrastructure 24/7.",
-    duration: 30000, 
+    video: "/videos/2.mp4",
+    poster: "/videos/v10-hero-vault-poster.webp",
+    fallbackPoster: "/videos/2.png",
+    loopVideo: true,
+    objectFit: "cover",
+    isHeroVault: true,
+    badge: "150MP ULTRA-PRINT · 60FPS PORTALS", 
+    title: "ZERO-SUBSCRIPTION B2B CREATIVE INFRASTRUCTURE", 
+    subtitle: "Launch audited zero-server agency studios, 60FPS luxury web portals, and 100% IP-safe 150MP commercial visuals.",
+    duration: 11500, 
   },
   { 
-    video: "/videos/ai_agenti_2.webm", 
-    badge: "25 SPECIALIZED AI AGENTS", 
+    image: "/videos/v10-ai-agents-poster.webp", 
+    badge: "WHITE-LABEL AI AGENTS", 
     title: "OMNICHANNEL AI AUTOMATION", 
-    subtitle: "Synchronize e-commerce sales, WhatsApp & social DMs, legal contracts, brand inspection, and CRM billing in milliseconds. Ready for turnkey embedding or cloud deployment.",
-    duration: 30000, 
+    subtitle: "Deploy turnkey white-label AI concierges, B2B deal-scoping agents, WhatsApp lead routing, and CRM workflows.",
+    duration: 9000, 
   },
   { 
     video: "/videos/v10-glass-plaque.webm", 

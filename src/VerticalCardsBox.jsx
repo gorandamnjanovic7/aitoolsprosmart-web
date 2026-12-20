@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Sparkles, Layers, Landmark } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 
 // Pametni učitavač slika (automatski rešava _webp.webp / .webp ekstenzije i razmake u nazivu fajla u public/ folderu)
@@ -108,13 +109,13 @@ export default function VerticalCardsBox() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mb-8">
               <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-700/80 bg-[#121822] group-hover/card:border-orange-500/50 transition-colors duration-300">
                 <SmartStockImage
-                  sources={['/vertikal_1.webp', '/vertical_1.webp']}
+                  sources={['/vertikal_1.webp', '/og/og-stock-vault-1.jpg']}
                   alt="Premium Stock Example 1 - Horology Macro"
                 />
               </div>
               <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-700/80 bg-[#121822] group-hover/card:border-orange-500/50 transition-colors duration-300">
                 <SmartStockImage
-                  sources={['/vertical_2.webp', '/vertikal_2.webp']}
+                  sources={['/vertical_2.webp', '/og/og-stock-vault-1.jpg']}
                   alt="Premium Stock Example 2 - High Jewelry"
                 />
               </div>
@@ -175,10 +176,8 @@ export default function VerticalCardsBox() {
                 <SmartStockImage
                   sources={[
                     '/37_webp.webp',
-                    '/37.webp',
-                    '/stock-2/37_webp.webp',
-                    '/stock-2/37.webp',
-                    '/vertical_3.webp'
+                    '/vertical_3.webp',
+                    '/og/og-stock-vault-2.jpg'
                   ]}
                   alt="Stock Exchange II - Master Plate 37"
                 />
@@ -188,11 +187,8 @@ export default function VerticalCardsBox() {
                 <SmartStockImage
                   sources={[
                     '/Sunlit%20Colonnade%20and%20Stone%20Statues%20Above%20a%20Rainwashed%20Plaza_webp.webp',
-                    '/Sunlit Colonnade and Stone Statues Above a Rainwashed Plaza_webp.webp',
-                    '/Sunlit%20Colonnade%20and%20Stone%20Statues%20Above%20a%20Rainwashed%20Plaza.webp',
-                    '/Sunlit Colonnade and Stone Statues Above a Rainwashed Plaza.webp',
-                    '/stock-2/Sunlit%20Colonnade%20and%20Stone%20Statues%20Above%20a%20Rainwashed%20Plaza_webp.webp',
-                    '/vertical_4.webp'
+                    '/vertical_4.webp',
+                    '/og/og-stock-vault-2.jpg'
                   ]}
                   alt="Sunlit Colonnade and Stone Statues Above a Rainwashed Plaza"
                 />

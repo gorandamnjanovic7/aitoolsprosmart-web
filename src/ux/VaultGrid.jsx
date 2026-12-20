@@ -2,13 +2,18 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet';
 import { 
   ShieldCheck, Plus, X, Save, 
   Image as ImageIcon, UploadCloud, Loader2, Trash2,
-  ShoppingCart, Lock, Clock, CheckCircle2, AlertTriangle, Copy, ChevronDown, ArrowLeft
+  ShoppingCart, Lock, Clock, CheckCircle2, AlertTriangle, Copy, ChevronDown, ArrowLeft,
+  Sparkles, Gem, Grid3X3, Mail, ArrowUpRight
 } from 'lucide-react';
+import { APPS_REGISTRY } from '../apps/appsRegistry';
+
+const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 import { auth, db } from '../firebase'; 
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { collection, getDocs, setDoc, doc, deleteDoc, serverTimestamp, query, orderBy, onSnapshot, deleteField } from 'firebase/firestore'; 
@@ -37,7 +42,7 @@ const VaultGrid = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [userEmail, setUserEmail] = useState(null);
   const [projects, setProjects] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setIsLoading] = useState(true);
   const [isAuthLoaded, setIsAuthLoaded] = useState(false);
   const [isMigratingLinks, setIsMigratingLinks] = useState(false);
   
@@ -200,7 +205,11 @@ const VaultGrid = () => {
           migratedAt: serverTimestamp()
         }, { merge: true });
 
-        const cleanedPhases = (p.phases || []).map(({ psdLink, ...rest }) => rest);
+        const cleanedPhases = (p.phases || []).map((ph) => {
+          const rest = { ...ph };
+          delete rest.psdLink;
+          return rest;
+        });
 
         await setDoc(doc(db, "v10_projects", p.id), {
           driveLink: deleteField(),
@@ -228,7 +237,7 @@ const VaultGrid = () => {
         setActivePackage(null); 
         closeAlert(); 
       } 
-      catch (error) { 
+      catch { 
         showAlert("System Error", "Došlo je do greške prilikom brisanja."); 
       }
     }, true);
@@ -271,6 +280,7 @@ const VaultGrid = () => {
         setIsPricingModalOpen(true); 
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthLoaded, userEmail, activePackage, pendingProject, isAdmin]);
 
   const fetchProjects = async () => {
@@ -392,7 +402,7 @@ const VaultGrid = () => {
         await deleteDoc(doc(db, "v10_project_vault_links", projectId));
         setProjects(prev => prev.filter(p => p.id !== projectId));
         closeAlert();
-      } catch (error) { closeAlert(); }
+      } catch { closeAlert(); }
     }, true);
   };
 
@@ -492,7 +502,7 @@ const VaultGrid = () => {
           </div>
         )}
         
-        <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-white/10 pb-6 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-white/10 pb-6 mb-8">
           <div>
             <h1 className="text-3xl font-black text-white uppercase tracking-widest mb-2">V10 <span className="text-amber-400">Vault</span></h1>
             <p className="text-slate-400 text-xs font-bold uppercase tracking-[0.2em] flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-amber-400" /> Experimental R&D Sector</p>
@@ -506,6 +516,73 @@ const VaultGrid = () => {
             <span className="text-slate-400 text-xs font-black uppercase tracking-widest">
               {isAdmin ? 'ADMIN ACCESS GRANTED' : (activeFilter === 'all' ? 'SELECT CATEGORY' : `Showing: ${displayProjects.length} Projects`)}
             </span>
+          </div>
+        </div>
+
+        {/* Cross-Vault B2B Quick-Access Strip: Obsidian Gold Vault, 60FPS Showcases & 25 B2B Studios */}
+        <div className="mb-10 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Link
+            to="/obsidian-gold"
+            className="group rounded-2xl bg-gradient-to-r from-[#18140b] via-[#121722] to-[#121722] border border-[#D4AF37]/45 hover:border-[#F3E5AB] p-4 flex items-center justify-between gap-3 transition-all shadow-lg"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F3E5AB] shrink-0">
+                <Gem className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-black uppercase tracking-wider text-[#F3E5AB] group-hover:text-white truncate">
+                  Obsidian &amp; 24K Gold Vault
+                </div>
+                <div className="text-[10px] font-bold text-slate-400 truncate">
+                  7,200 Dark-Luxury Composition Prompts
+                </div>
+              </div>
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-[#D4AF37] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </Link>
+
+          <Link
+            to="/ui-ux/showcases"
+            className="group rounded-2xl bg-gradient-to-r from-[#1b150d] via-[#121722] to-[#121722] border border-orange-500/40 hover:border-amber-400 p-4 flex items-center justify-between gap-3 transition-all shadow-lg"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 rounded-xl bg-orange-500/15 border border-orange-400/40 text-amber-300 shrink-0">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-black uppercase tracking-wider text-amber-200 group-hover:text-white truncate">
+                  60FPS Luxury Web Portals
+                </div>
+                <div className="text-[10px] font-bold text-slate-400 truncate">
+                  10 Restaurants, Aviation, Yachts, Watches &amp; Villas
+                </div>
+              </div>
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-amber-400 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </Link>
+
+          <div className="rounded-2xl bg-[#101824] border border-emerald-400/35 p-4 flex items-center justify-between gap-3 shadow-lg">
+            <Link to="/apps" className="flex items-center gap-3 min-w-0 flex-1 group">
+              <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 shrink-0">
+                <Grid3X3 className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-black uppercase tracking-wider text-emerald-300 group-hover:text-white truncate">
+                  All {LIVE_STUDIO_COUNT} Audited B2B Studios
+                </div>
+                <div className="text-[10px] font-bold text-slate-400 truncate">
+                  Free Live Test · Agency Pass $1,490/yr
+                </div>
+              </div>
+            </Link>
+            <a
+              href="mailto:info@aitoolsprosmart.com?subject=Free%20Commercial%20Samples%20%E2%80%94%20UI%2FUX%20Vault"
+              title="Request Free Commercial Samples"
+              className="px-2.5 py-2 rounded-lg bg-white/[0.05] hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/35 text-[9.5px] font-black uppercase tracking-wider inline-flex items-center gap-1 transition-colors shrink-0"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>Samples</span>
+            </a>
           </div>
         </div>
 

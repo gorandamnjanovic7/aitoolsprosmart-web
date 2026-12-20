@@ -1,6 +1,7 @@
 // POČETAK FAJLA: V8RadarCursor.jsx
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 
 const V8RadarCursor = () => {
@@ -8,11 +9,8 @@ const V8RadarCursor = () => {
   // Ovo nam omogućava da direktno gađamo element mimo React-a.
   const cursorRef = useRef(null);
   const [isHovering, setIsHovering] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-
     const updateMousePosition = (e) => {
       if (cursorRef.current) {
         // 2. SIROVI JAVASCRIPT: Nema kalkulacija, nema redova čekanja.
@@ -39,13 +37,13 @@ const V8RadarCursor = () => {
     };
   }, []);
 
-  if (!mounted) return null;
+  if (typeof document === 'undefined') return null;
 
   return createPortal(
     // 3. SPOLJNI OMOTAČ (Samo za pomeranje, bez Framer Motiona)
     <div
       ref={cursorRef}
-      className="fixed top-0 left-0 pointer-events-none z-[99999999]"
+      className="v8-radar-cursor fixed top-0 left-0 pointer-events-none z-[99999999]"
       style={{ willChange: 'transform' }}
     >
       {/* 4. UNUTRAŠNJI OMOTAČ (Framer Motion zadužen isključivo za hover dizajn) */}

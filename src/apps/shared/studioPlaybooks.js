@@ -149,17 +149,17 @@ export const STUDIO_PLAYBOOKS = {
 
   'prepress-preflight': {
     overview:
-      'Prevents catastrophic $10,000+ print reprints caused by low effective DPI, missing bleed margins, or oversaturated CMYK Total Area Coverage (>300% TAC). Built for print production managers, packaging houses, and large-format OOH studios.',
+      'Prevents catastrophic $10,000+ print reprints across 16 commercial print formats — from 24m Highway Mega-Billboards and City Lights to A4/US Letter/B4 Magazines, A5/DL/A6 Flyers, Tri-Fold Brochures, B2/A3/21×21 Posters, and 85×55mm VIP Business Cards — catching low effective DPI, missing bleed, and >300% CMYK TAC ink hazards before press.',
     howToUse: [
-      'Upload your high-resolution raster print artwork and choose a real-world format preset (Highway Mega-Billboard, City Light, Magazine Spread, Packaging, or custom dimensions).',
-      'Inspect live effective DPI against optimal viewing distance and toggle Trim, Bleed, and Safe-Zone registration guides.',
-      'Activate the pixel-level CMYK TAC >300% ink-saturation heatmap and Out-of-Gamut warning overlay to catch drying/smudging hazards.',
-      'Export a press-ready crop-marked proof PNG alongside a formal Signed Pre-Press Preflight Certificate Vector PDF for the print house.',
+      'Choose any of the 16 grouped print presets (OOH & Fine Art, Magazines & Lookbooks, Flyers & Invites, Posters & Small Commercial Print) or enter custom mm/cm/in/m trim, bleed, and safe-zone dimensions.',
+      'Upload your own print master (with binary EXIF/ICC header audit) or test across 1,366+ clean commercial V10 print-master visuals (strictly mockup-free, live-synced with Firestore vaults).',
+      'Inspect live effective DPI, optimal viewing distance, proportional Trim/Bleed/Safe & fold-crease guides, CMYK FOGRA39 soft-proof, TAC >300% ink heatmap, and Out-of-Gamut neon warnings.',
+      'Export a true-aspect Crop-Marked Print Master PNG (with registration targets & CMYK calibration bar) plus a Signed Pre-Press Preflight Certificate Vector PDF for the print house.',
     ],
     advantages: [
-      'Per-pixel browser-side CMYK ink-coverage analysis catches print-house rejection triggers before files reach the press.',
-      'Zero Acrobat Pro or PitStop Pro subscription required — runs instantaneously on any workstation.',
-      'Signed Pre-Press Preflight Certificate PDF documents technical sign-off and protects the agency from reprint liability.',
+      'Covers every agency print deliverable in one light table: OOH Mega-Billboards, Editorial Magazines, Flyers/Brochures, Showroom Posters, Business Cards, Packaging & 150MP Gallery Prints.',
+      'Per-pixel browser-side CMYK ink-coverage analysis catches print-house rejection triggers before files reach the press — zero Acrobat Pro or PitStop Pro subscription required.',
+      'Signed Pre-Press Preflight Certificate PDF documents technical sign-off and protects the agency from costly reprint liability.',
       '100% local binary inspection keeps confidential client print campaigns off external preflight servers.',
     ],
     timeSavings: {
@@ -172,22 +172,22 @@ export const STUDIO_PLAYBOOKS = {
 
   'asset-cleanroom': {
     overview:
-      'Transforms chaotic, mixed-aspect-ratio client asset folders into spotless, renamed, metadata-stripped sRGB master packs in seconds. Built for social media agencies, content production teams, and brand managers.',
+      'Transforms chaotic, mixed-aspect-ratio client photo and video folders into spotless, renamed, metadata-stripped sRGB & WebM master packs in seconds — backed by 1,366+ clean commercial V10 visuals and 141 verified HTML5 video clips (strictly zero blank mockup frames). Built for social media agencies, content production teams, and brand managers.',
     howToUse: [
-      'Drag and drop an entire batch of mixed-aspect images or clips (or load built-in studio samples) into the local browser queue.',
-      'Select your target deliverable aspect ratio (16:9, 21:9, 9:16, or 1:1) and pick Smart Center Crop, Frosted Ambient Blur Fill, or Studio Matte Frame.',
-      'Configure clean standardized filename prefixes and quality/format settings for client delivery.',
-      'Run 1-click batch re-encoding to strip 100% of residual EXIF/AI metadata and download a single organized cleanroom .ZIP.',
+      'Drag and drop an entire batch of mixed-aspect images or MP4/WebM clips — or queue directly from 1,366+ clean V10 stock scenes and 141 verified HTML5 videos inside SAVED V10 STOCK SCENES.',
+      'Select your target deliverable aspect ratio (16:9, 21:9, 9:16, 4:5, or 1:1) and pick Smart Center Crop, Frosted Ambient Blur Fill, or Studio Matte Frame.',
+      'Configure clean standardized filename prefixes, sRGB image format (WebP/PNG/JPEG), and WebM video bitrate for client delivery.',
+      'Run 1-click batch re-encoding to strip 100% of residual EXIF/XMP/AI metadata and download a single organized cleanroom .ZIP with an IP-safe audit manifest.',
     ],
     advantages: [
-      'Eliminates manual one-by-one cropping and renaming across dozens of campaign visuals.',
-      'Frosted Ambient Blur Fill and Studio Matte Frame rescue horizontal assets for vertical 9:16 placements without awkward subject decapitation.',
-      'Automatic sRGB canvas re-encoding eliminates hidden camera GPS and AI generation tags before public posting.',
-      'Runs 100% locally in-browser with zero file upload caps or cloud transfer delays.',
+      'Unified Image + HTML5 Video Cleanroom queue handles both high-res sRGB stills and .mp4/.webm motion clips in one batch run.',
+      'Frosted Ambient Blur Fill and Studio Matte Frame rescue horizontal assets for vertical 9:16 and 4:5 placements without awkward subject decapitation.',
+      'Automatic sRGB canvas & MediaRecorder re-encoding eliminates hidden camera GPS and AI generation tags before public posting.',
+      'Runs 100% locally in-browser with zero file upload caps or cloud transfer delays ($399 Pro / $1,490 White-Label).',
     ],
     timeSavings: {
-      legacyWorkflow: '2–4 hours of manual batch cropping, blur-background compositing, and metadata stripping in Photoshop',
-      v10Workflow: '2–3 minutes for full batch reframing, renaming, EXIF scrubbing, and organized .ZIP export',
+      legacyWorkflow: '2–4 hours of manual batch cropping, blur-background compositing, video reframing, and metadata stripping in Photoshop/Premiere',
+      v10Workflow: '2–3 minutes for full image + video batch reframing, renaming, EXIF scrubbing, and organized .ZIP export',
       hoursSavedPerProject: '2–3.5 hours saved per asset drop',
       agencyDollarValue: '$600–$1,200 operational savings per drop',
     },
@@ -195,17 +195,17 @@ export const STUDIO_PLAYBOOKS = {
 
   'brand-book-engine': {
     overview:
-      'Solves off-brand, inconsistent AI imagery by locking a client’s exact color-material DNA, optical camera rig, lighting recipe, and IP-safe guardrails across 70 commercial prompts — and packaging it into a standalone Client .HTML Prompt Generator. Built for brand agencies, creative directors, and AI art directors.',
+      'Solves off-brand, inconsistent AI imagery by locking a client’s exact color-material DNA, optical camera rig, lighting recipe, and IP-safe guardrails across 80 commercial prompts — and packaging it into a standalone Client .HTML Prompt Generator ($499 Pro Single Brand / $1,690 Agency White-Label). Built for brand agencies, creative directors, and AI art directors.',
     howToUse: [
-      'Load one of 6 curated luxury Brand DNA presets or enter the client’s 4 custom brand HEX swatches (automatically translated into natural photographic materials with zero raw #HEX leaks).',
-      'Lock the client’s Camera × Lens × Lighting rig and strict IP-safe negative guardrails.',
-      'Switch seamlessly between Midjourney v7, Mystic 2.5, Flux Prose, SDXL, and GPT Image across all 70 commercial prompts in 7 luxury verticals.',
+      'Load one of 6 curated luxury Brand DNA presets (with clean V10 Style Ref thumbnails & smart vertical auto-switching) or enter the client’s 4 custom brand HEX swatches (automatically translated into natural photographic materials with zero raw #HEX leaks).',
+      'Lock the client’s Camera × Lens × Lighting rig, select aspect ratios including 3:2 & 21:9 Ultrawide Cinema, and enforce strict IP-safe negative guardrails.',
+      'Switch seamlessly between Midjourney v7, Mystic 2.5, Flux Prose, SDXL, and GPT Image across all 80 commercial prompts in 8 luxury verticals (including Architecture & Villas) with permanent COPIED ✓ session tracking.',
       'Export a standalone white-label Client .HTML Prompt Generator file, an Executive Brand Visual Bible Vector PDF, and .TXT/.JSON prompt vaults.',
     ],
     advantages: [
       'Eliminates the #1 AI art-direction flaw: raw #HEX codes leaking as text onto generated images — automatically translated into real tactile materials and light.',
-      'Standalone Client .HTML Generator gives agencies a high-margin $1,500–$5,000 interactive deliverable clients can run offline forever.',
-      'Includes a complete 70-prompt commercial English master vault engineered for luxury editorial consistency.',
+      'Standalone Client .HTML Generator gives agencies a high-margin $1,500–$5,000 interactive deliverable clients can run offline forever ($499 Pro / $1,690 Agency White-Label).',
+      'Includes a complete 80-prompt commercial English master vault across 8 luxury verticals with clean V10 150MP visual style references.',
       'Zero external LLM or SaaS costs — compile and export unlimited brand engines 100% inside the browser.',
     ],
     timeSavings: {
@@ -228,8 +228,8 @@ export const STUDIO_PLAYBOOKS = {
     advantages: [
       'Instant mathematically accurate WCAG 2.1 accessibility compliance and print CMYK/PMS conversion without third-party calculators.',
       'Bridges brand strategy and software engineering by exporting both a boardroom Vector PDF and production CSS/JSON tokens.',
-      'White-label agency headers make every brand manual look like a $15,000 boutique identity studio handoff.',
-      '100% browser-local workflow with instant iteration during live client workshops.',
+      'White-label agency headers make every brand manual look like a $15,000 boutique identity studio handoff ($499 Pro / $1,990 White-Label).',
+      '100% browser-local workflow with auto-contrast Glass Plaque & Architectural Wall previews during live client workshops.',
     ],
     timeSavings: {
       legacyWorkflow: '20–35 hours of InDesign pagination, manual color-table conversion, WCAG testing, and token formatting',
@@ -243,15 +243,15 @@ export const STUDIO_PLAYBOOKS = {
     overview:
       'Replaces slow print-menu freelancers whenever executive chefs rotate seasonal tasting courses, sommelier pairings, allergen notices, or guest languages. Purpose-built for Michelin restaurants, luxury hotels, superyacht chefs, and hospitality agencies.',
     howToUse: [
-      'Upload the venue crest, choose one of 3 fine-dining luxury palettes, and configure the 6 supported guest languages (EN/FR/IT/DE/ES/SR).',
-      'Edit multi-course tasting menus, course pricing, sommelier wine pairings, allergen indicators, and editorial dish photography.',
-      'Preview both the print-sheet typography layout and the instant mobile QR guest menu side by side.',
-      'Export a press-ready multi-course Vector PDF menu plus a crisp scalable Vector QR code (.SVG) for brass table cards.',
+      'Upload the restaurant logo/crest, start from 5 luxury templates or a Blank Custom Menu, choose a palette, and configure the 5 supported guest languages (EN/FR/IT/DE/ES).',
+      'Click directly on the menu or use the Course Editor to edit every title, price, wine pairing, allergen badge, and drag-and-drop your own dish photos (stored in MY UPLOADS).',
+      'Set your restaurant’s Live Digital Menu URL (QR Target) and preview both the Print Editorial layout and the QR Mobile Preview side by side.',
+      'Export a press-ready multi-course Vector PDF menu (with embedded logo, custom dish photos & QR code) plus a crisp scalable Vector QR code (.SVG) for brass table cards.',
     ],
     advantages: [
       'Updates seasonal menus in 5 minutes instead of waiting days for external graphic designers.',
-      'Simultaneously generates print-ready Vector PDF menus and vector .SVG QR table codes from a single source of truth.',
-      '6-language hospitality localization elevates international guest experience across hotels and superyachts.',
+      'Simultaneously generates print-ready Vector PDF menus and custom-URL vector .SVG QR table codes from a single source of truth.',
+      '5-language hospitality localization (EN/FR/IT/DE/ES) with smart custom-text sync elevates international guest experience across hotels and superyachts.',
       'Zero monthly SaaS QR-menu fees — agencies can resell turnkey hospitality retainers at 90%+ margin.',
     ],
     timeSavings: {
@@ -264,22 +264,22 @@ export const STUDIO_PLAYBOOKS = {
 
   'ux-audit-studio': {
     overview:
-      'Transforms cold web-redesign pitches into data-backed boardroom sales conversations by pinpointing exact UX friction leaks and modeling monthly lost revenue. Built for UI/UX agencies, CRO consultants, and web design studios.',
+      'Transforms cold web-redesign pitches into data-backed boardroom sales conversations by pinpointing exact UX friction leaks on uploaded client screenshots or 1,366+ clean luxury hero visuals (strictly zero blank device mockups) and modeling monthly lost revenue ($499 Pro / $1,890 White-Label). Built for UI/UX agencies, CRO consultants, and web design studios.',
     howToUse: [
-      'Upload a prospect’s full-page website or SaaS screenshot (or load a curated sample) and input current traffic, conversion rate, and average order/lead value.',
-      'Click directly on the interface to place numbered Critical Friction, High Impact, and Quick Win teardown pins with actionable remediation notes.',
-      'Score the 6 weighted B2B CRO pillars to compute an objective Conversion Health Grade.',
-      'Dial the live Revenue Lift ROI Simulator and export a boardroom-ready multi-page Executive UX Audit & Redesign Proposal Vector PDF.',
+      'Upload one or multiple client website screenshots (JPG, PNG, WebP), press Ctrl+V anywhere to paste from clipboard into MY UPLOADS, click + Start Blank Audit, or load one of 6 curated luxury vertical presets & 1,366+ clean V10 luxury visuals.',
+      'Click + Place UX Pin and drag numbered pins (#1 Critical Blocker, #2 High-Impact Leak, #3 Quick Conversion Win) directly over exact UI trouble spots — click any pin to jump straight to its editable finding & redesign card below.',
+      'Score the 6 weighted B2B CRO pillars and pick your client’s currency ($, €, £, or CHF) inside the live B2B Revenue ROI Simulator.',
+      'Optionally upload your Agency Logo and export a 3-page White-Label Executive UX Audit & Redesign Proposal Vector PDF (complete with numbered pins overlaid on the screenshot).',
     ],
     advantages: [
-      'Quantifies the exact dollar cost of a prospect’s broken UX — making a $15,000–$40,000 redesign fee look like a no-brainer ROI.',
-      'Turns visual teardown pins into a structured, white-labeled consulting dossier in under 15 minutes.',
-      '100% browser-native with zero Loom/Figma/Deck tool hopping required during agency outbound sprints.',
-      'Helps agencies close high-ticket retainer discovery engagements on the very first pitch call.',
+      'Quantifies the exact revenue cost of a prospect’s broken UX in $, €, £, or CHF — making a $15,000–$40,000 redesign fee look like a no-brainer ROI ($499 Pro / $1,890 White-Label).',
+      'Instant multi-page upload + Ctrl+V screenshot paste + draggable pins turn visual teardowns into a branded consulting dossier in under 15 minutes.',
+      'Backed by 1,366+ clean luxury hero & portal visuals plus 6 verified luxury presets (zero empty phone, laptop, or billboard mockup frames).',
+      '100% browser-native with Agency Logo embedding and .JSON save/reload — zero Loom/Figma/Deck tool hopping required during agency outbound sprints.',
     ],
     timeSavings: {
       legacyWorkflow: '6–10 hours screenshotting, annotating in Figma, building ROI spreadsheets, and formatting pitch PDFs',
-      v10Workflow: '15–20 minutes for annotated pin teardown, 6-pillar scorecard, ROI model & Proposal Vector PDF',
+      v10Workflow: '15–20 minutes for multi-screen draggable pin teardown, 6-pillar scorecard, ROI model & White-Label Proposal Vector PDF',
       hoursSavedPerProject: '6–9 hours saved per sales pitch',
       agencyDollarValue: '$2,000–$5,000 paid UX Audit / Pitch tool',
     },
@@ -287,22 +287,22 @@ export const STUDIO_PLAYBOOKS = {
 
   'before-after-studio': {
     overview:
-      'Eliminates blurry email attachments and vague revision feedback by proving retouching, CGI, architectural, and UI redesign upgrades down to every individual pixel. Built for commercial retouchers, CGI studios, and redesign agencies.',
+      'Eliminates blurry email attachments and vague revision feedback by proving retouching, CGI, architectural, and UI redesign upgrades down to every individual pixel. Built for commercial retouchers, CGI studios, and redesign agencies ($349 Pro / $1,290 White-Label).',
     howToUse: [
-      'Upload your Before and After master visuals (or inspect the pre-loaded luxury retouching pair) on the interactive comparison stage.',
-      'Switch between Horizontal Curtain, Vertical Curtain, Onion-Skin fade, and Pixel-Difference Thermal Heatmap modes.',
-      'Engage the synchronized 2×/4× precision inspection loupe and drop numbered callout pins highlighting key retouching improvements.',
-      'Export a stamped 4K comparison proof PNG, a Client Sign-Off PDF, or a standalone interactive HTML slider widget for case-study portfolios.',
+      'Drop your Before (Raw) and After (Retouched) images into the top upload boxes or directly onto the left/right halves of the stage — use Swap, Auto-Simulate Raw from 1 photo, Start Blank Proof, MY UPLOADS, or browse 1,366+ clean luxury scenes (zero blank mockup frames).',
+      'Switch between Horizontal Curtain, Vertical Curtain, Onion-Skin Blend, and Pixel-Difference Thermal Heatmap modes with clear on-screen legends.',
+      'Inspect micro-pixels in the always-live Synchronized 2×/4× Precision Loupe, and place or drag numbered revision callout pins (Approved / Needs Revision / Pending) directly across the image.',
+      'Customize Project Title, Client/Reviewer details, Agency Name & optional Studio Logo, then export a self-contained offline Standalone HTML Slider (with embedded images & pins), 4K Proof PNG, or White-Label Vector Sign-Off PDF.',
     ],
     advantages: [
-      'Pixel-Difference Thermal Heatmap proves every subtle micro-retouching adjustment objectively.',
-      'Standalone HTML slider export embeds straight into agency portfolios, Notion case studies, and client decks with zero external dependencies.',
-      '100% client-side image rendering keeps unreleased luxury campaigns strictly confidential.',
-      'Speeds up client visual approvals and demonstrates unmistakable craft value to justify premium creative rates.',
+      'Pixel-Difference Thermal Heatmap proves every subtle micro-retouching adjustment objectively with exact modified-surface telemetry.',
+      'Offline Standalone HTML export embeds local Before/After images as data URIs plus interactive pins and Studio Logo — zero external dependencies.',
+      '100% browser-local rendering keeps unreleased luxury campaigns strictly confidential, paired with 1,366+ clean luxury photography scenes.',
+      'Speeds up client visual approvals and demonstrates unmistakable craft value to justify premium creative retainers.',
     ],
     timeSavings: {
       legacyWorkflow: '2–3 hours building manual split-screen PSDs, annotated PDF slides, and custom portfolio slider code',
-      v10Workflow: '5 minutes for 4K comparison proof, Sign-Off PDF, and standalone interactive HTML slider',
+      v10Workflow: '5 minutes for White-Label 4K Proof PNG, Sign-Off Vector PDF, and offline Standalone Interactive HTML slider',
       hoursSavedPerProject: '2–2.5 hours saved per delivery',
       agencyDollarValue: '$750–$1,500 proof & case-study asset',
     },
@@ -310,22 +310,22 @@ export const STUDIO_PLAYBOOKS = {
 
   'client-vault': {
     overview:
-      'Protects agency cash flow by stopping clients from walking away with final production masters before invoices are paid, while replacing messy email threads with private PIN-gated review rooms. Built for creative directors, production houses, and boutique agencies.',
+      'Protects agency cash flow by stopping clients from walking away with final production masters before invoices are paid, while replacing messy email threads with private PIN-gated review rooms backed by 1,366+ clean luxury V10 scenes, custom studio watermarks, draggable comment pins, and unlocked .PNG / .ZIP delivery ($199 Pro / $690 White-Label one-time).',
     howToUse: [
-      'Test immediately in the zero-sign-in preview zone or create a private branded Client Vault Room with project metadata and invoice status.',
-      'Upload campaign proofs and share the private review link alongside its separate access PIN with client stakeholders.',
-      'Collect pinned visual review notes, version history, and formal approval timestamps inside one organized room.',
-      'Keep full-resolution masters locked during review; flip the invoice flag to PAID to unlock commercial delivery links from the same vault.',
+      'Launch the Interactive Sample Room to test 6 curated 150MP luxury proofs, pick from 1,366+ clean V10 Luxury Vault scenes (zero devices or blank mockups), or batch-upload / Ctrl+V paste your own images.',
+      'Customize your studio watermark name (e.g. MAISON STUDIO · UNPAID PROOF) and toggle Subtle / Standard / Heavy Protection density, then inspect details at 3× optical loupe and drop or drag numbered comment pins.',
+      'Click Create Client Room (or hit ⚡ Auto-Fill Sample Client & PIN to test in 1 click) to launch a private PIN-gated client link with formal approval sign-off.',
+      'Keep downloads locked while UNPAID; flip the invoice flag to PAID to strip watermarks immediately and unlock clean Master .PNG and .ZIP archive downloads.',
     ],
     advantages: [
-      'Invoice-gated delivery eliminates chasing late final payments after assets are already published.',
-      'Replaces fragmented email/WhatsApp/WeTransfer links with a cohesive luxury client portal experience.',
-      'Zero per-seat SaaS fees unlike enterprise client-portal tools charging $150–$400/month.',
-      'Preserves a timestamped approval and revision audit trail for every deliverable.',
+      'Invoice-gated .PNG / .ZIP delivery eliminates chasing late final payments after assets are already published.',
+      'Custom studio watermark branding + Subtle/Standard/Heavy protection + draggable comment pins give agencies a luxury white-label client portal.',
+      'One-time $199 Pro / $690 White-Label license replaces $150–$400/month per-seat client proofing SaaS subscriptions.',
+      'Preserves a timestamped approval receipt and revision pin audit trail inside every delivered .ZIP package.',
     ],
     timeSavings: {
       legacyWorkflow: '3–5 hours per project chasing email approvals, re-uploading WeTransfer links, and following up on final invoices',
-      v10Workflow: '5 minutes to launch a PIN-gated review room with invoice-locked commercial release',
+      v10Workflow: '2–5 minutes to launch a PIN-gated review room with custom watermarks & invoice-locked .PNG / .ZIP release',
       hoursSavedPerProject: '3–4.5 hours saved per client project',
       agencyDollarValue: 'Protects 100% of final invoice collections',
     },
@@ -333,22 +333,22 @@ export const STUDIO_PLAYBOOKS = {
 
   'agency-pitch-deck': {
     overview:
-      'Closes high-ticket B2B agency retainers faster by unifying 3-tier Good/Better/Best pricing, client-toggleable add-ons, live shareable `?proposal=` deal rooms, handwritten Canvas e-Signatures, and instant Executed Contract & Pro-Forma Invoice PDFs. Built for agency founders and account executives.',
+      'Closes high-ticket B2B agency retainers faster by unifying 4 industry proposal presets + Start Custom Proposal, fully editable 3-tier Good/Better/Best pricing & bullets, client-toggleable add-ons, clean luxury moodboards with custom photo uploads, editable license clauses, live shareable `?proposal=` deal rooms, handwritten Canvas e-Signatures, and instant Executed Contract & Pro-Forma Invoice PDFs ($399 Pro / $1,490 White-Label). Built for agency founders and account executives.',
     howToUse: [
-      'Configure your White-Label Agency header, 3-Tier packages (Essential / Pro / Enterprise), optional add-ons, currency (USD/EUR/GBP/CHF), and milestone split.',
-      'Add ROI payback math and visual moodboard tiles so decision-makers see financial upside alongside creative direction.',
-      'Publish the live shareable `?proposal=V10-PROP-XXXX` Client Deal Room URL (or click Preview Client View) for interactive tier selection.',
-      'Capture the client’s handwritten HTML5 Canvas e-Signature to lock the Firestore contract serial (`V10-CNTR-XXXX`) and export the Executed Contract & Pro-Forma Invoice Vector PDF.',
+      'Start from one of 4 B2B Industry Presets (Flagship Web & Brand, Architectural & 3D Viz, Retainer Marketing & Ads, Custom Software & AI) or click Start Custom Proposal, then set your unified White-Label Agency logo & accent color.',
+      'Customize every package name, subtitle, price, turnaround, and individual deliverable bullet, edit Optional Add-Ons, pick USD/EUR/GBP/CHF currency (synced across ROI & PDFs), and configure Delivery Milestone splits (30/40/30, 50/50, or custom).',
+      'Upload your own JPG/PNG/WebP moodboard photos or pick from 1,366+ clean luxury V10 Vault scenes (strictly zero blank mockups), tune multi-currency ROI, and edit every clause in 04 · Commercial License & Terms.',
+      'Publish the live shareable `?proposal=V10-PROP-XXXX` Client Deal Room URL (or click Preview Client View) so clients can select tiers, sign on the HTML5 Canvas pad (`V10-CNTR-XXXX`), and download the Executed Contract & Pro-Forma Invoice Vector PDF.',
     ],
     advantages: [
-      'Replaces PandaDoc, Proposify, and DocuSign ($120–$300/mo) with one zero-fee white-label closing room.',
+      'Replaces PandaDoc, Proposify, and DocuSign ($120–$300/mo) with one zero-fee white-label closing room ($399 Pro / $1,490 White-Label).',
       'Interactive 3-tier + toggleable add-on architecture consistently lifts average agency deal size by 25–40%.',
       'Instant Canvas e-Signature + Firestore lock removes friction between "looks great" and a signed deposit invoice.',
-      'Multi-currency support (USD/EUR/GBP/CHF) serves US, UK, EU, and Swiss enterprise clients seamlessly.',
+      'Consistent multi-currency formatting (USD $, EUR €, GBP £, CHF) across quotes, ROI forecasts, live client rooms, and exported PDFs serves global enterprise clients seamlessly.',
     ],
     timeSavings: {
       legacyWorkflow: '5–8 hours drafting Word/Keynote proposals, separate pricing tables, DocuSign envelopes, and deposit invoices',
-      v10Workflow: '12–18 minutes from brief to live interactive ?proposal= Deal Room + Executed Contract PDF',
+      v10Workflow: '12–18 minutes from preset to live interactive ?proposal= Deal Room + Executed Contract PDF',
       hoursSavedPerProject: '5–7 hours saved per B2B proposal',
       agencyDollarValue: 'Closes $5,000–$50,000+ agency retainers',
     },
@@ -356,18 +356,18 @@ export const STUDIO_PLAYBOOKS = {
 
   'scope-gatekeeper': {
     overview:
-      'Stops unpaid "just one tiny extra tweak" requests that quietly erode 20–40% of agency net profit on fixed-fee projects by enforcing visual revision token caps and instant Rush-multiplied Change Orders. Built for creative agencies, web studios, and retainer account managers.',
+      'Stops unpaid "just one tiny extra tweak" requests that quietly erode 20–40% of agency net profit on fixed-fee projects by enforcing visual revision token caps, Rush-multiplied Change Orders, visual scope proof exhibits, and Canvas e-Signed Vector PDFs ($499 Pro / $1,690 White-Label). Built for creative agencies, web studios, and retainer account managers.',
     howToUse: [
-      'Configure your White-Label Agency header, project currency (USD/EUR/GBP/CHF), and contracted revision token allowance.',
-      'Mark consumed revision rounds — once tokens hit zero, the studio automatically engages the formal OUT-OF-SCOPE LOCK ACTIVE state.',
-      'Itemize every additional client request with role hours, hourly rates, and Rush Turnaround Multipliers (1.0× Standard to 2.0× Emergency Weekend).',
-      'Export a formal, white-labeled Change-Order Addendum Vector PDF with itemized fees and client authorization sign-off block before starting extra work.',
+      'Start from 4 B2B industry templates (Swiss Watch & 3D, Web & UI/UX, Architectural Villa, Custom Software & AI) or click + Start Blank Change-Order, then configure your White-Label Agency Name/Logo, currency (USD/EUR/GBP/CHF), TAX/VAT (%), and Mobilization Deposit (%).',
+      'Track included vs. used revision rounds to automatically trigger OUT-OF-SCOPE LOCK ACTIVE, and add, duplicate, reorder (↑/↓), or remove itemized client requests with Slack/Email source notes.',
+      'Attach client request screenshots (Drag & Drop, Ctrl+V clipboard paste, PDF briefs) or pick clean reference scenes from the 1,366+ V10 Luxury Vault (zero blank mockups).',
+      'Capture an optional handwritten Canvas e-Signature, copy the 1-click Email/Slack Approval Summary, and export a multi-page white-labeled Change-Order Addendum Vector PDF (auto-saved to localStorage + .JSON save/load).',
     ],
     advantages: [
-      'Removes awkward emotional money conversations by presenting objective, contract-anchored revision token tracking.',
-      'Captures billable Rush SLA premiums (1.25×–2.0×) automatically instead of absorbing weekend overtime for free.',
-      'Generates a clean legal Change-Order Addendum PDF in 60 seconds so work never stalls waiting on ops paperwork.',
-      'Pays for the entire V10 suite on the very first recovered out-of-scope change order.',
+      'Removes awkward emotional money conversations with objective revision token tracking, attached visual proof exhibits, and clear TAX/VAT + Mobilization Deposit math ($499 Pro / $1,690 White-Label).',
+      'Captures billable Rush SLA premiums (1.35×–2.0×) automatically instead of absorbing weekend overtime for free.',
+      'Generates a clean, Canvas e-Signed Change-Order Addendum PDF + ready-to-send Email/Slack summary in 60 seconds so work never stalls waiting on ops paperwork.',
+      'Auto-saves live drafts across browser refreshes and pays for the entire V10 suite on the very first recovered out-of-scope change order.',
     ],
     timeSavings: {
       legacyWorkflow: '2–3 hours writing diplomatic scope emails, recalculating hours, and formatting manual contract addendums',
@@ -379,22 +379,22 @@ export const STUDIO_PLAYBOOKS = {
 
   'onboarding-validator': {
     overview:
-      'Eliminates costly kickoff delays caused by low-resolution client logos, fake-transparent JPEGs, missing color specs, and disorganized kickoff folders. Built for account managers, creative producers, and brand onboarding leads.',
+      'Eliminates costly kickoff delays caused by low-resolution client logos, fake-transparent JPEGs, missing color specs, and disorganized kickoff folders. Features 3 live validation standards (300 DPI Print Master ≥2400px, 4K UHD Digital ≥3840px, Web & Social HD ≥1200px), batch & Ctrl+V uploads, 1,366+ clean luxury scenes (zero blank mockups), 4 B2B Kickoff Presets, and White-Label Intake .ZIP + Cert PDF ($399 Pro / $1,490 White-Label).',
     howToUse: [
-      'Drop client kickoff logos, campaign photography, and print masters (or inspect the pre-loaded demo batch) into the local browser intake gate.',
-      'Review automated pass/fail grades (VERIFIED MASTER / WARNING / REJECTED) across 300 DPI print readiness, PNG/SVG alpha transparency, aspect ratio, and EXIF presence.',
-      'Inspect auto-extracted dominant brand HEX/RGB/CMYK palettes and auto-generated remediation notes for any rejected files.',
-      'Export a clean, organized Validated Intake .ZIP alongside a formal Client Onboarding Asset Audit Certificate Vector PDF.',
+      'Click + Start Blank Client Intake, batch drag-and-drop multiple PNG/JPG/WebP/SVG files, press Ctrl+V from clipboard, or sample from 1,366+ clean luxury V10 scenes (zero blank mockups).',
+      'Switch live between 300 DPI Print Master (≥2400px), 4K UHD Digital (≥3840px), and Web & Social HD (≥1200px) to auto-grade VERIFIED MASTER / WARNING / REJECTED with manual override and editable client remediation notes.',
+      'Click any queued file to extract its dominant HEX/RGB/CMYK brand palette (with 1-click HEX/RGB/CMYK copy, color tuner & CSS tokens) and load 1 of 4 B2B Kickoff Presets with localStorage auto-save.',
+      'Copy the formatted Client Remediation Summary for Email/Slack and export a White-Label Validated Intake .ZIP Pack alongside the Client Onboarding Asset Audit Certificate Vector PDF.',
     ],
     advantages: [
-      'Catches unusable client files on Day 1 instead of discovering pixelated logos two hours before a print deadline.',
-      'Automated brand HEX/RGB/CMYK extraction gives designers an instant color sheet even when clients have no brand book.',
-      '100% browser-local inspection ensures zero NDA kickoff files touch third-party intake SaaS servers.',
-      'Positions your agency as disciplined and enterprise-grade from the very first onboarding touchpoint.',
+      'Catches unusable client files on Day 1 instead of discovering pixelated logos two hours before a print or 4K launch deadline.',
+      'Per-file HEX/RGB/CMYK palette extraction, manual color tuning, and CSS token export give designers an instant color sheet even when clients have no brand book.',
+      '100% browser-local inspection with localStorage auto-save ensures zero NDA kickoff files touch third-party intake SaaS servers.',
+      'White-Label Agency Name, Logo & Accent Color inject directly into exported Audit Cert PDFs and Intake .ZIP Packs ($399 Pro / $1,490 White-Label).',
     ],
     timeSavings: {
       legacyWorkflow: '3–5 hours manually opening client files in Photoshop/Illustrator, checking DPI/alpha, and emailing fix lists',
-      v10Workflow: '4 minutes for full automated intake QA, palette extraction, Clean Intake .ZIP & Audit PDF',
+      v10Workflow: '4 minutes for full automated intake QA, palette tokens, Email/Slack Remediation Summary, Clean Intake .ZIP & Audit PDF',
       hoursSavedPerProject: '3–4.5 hours saved per client kickoff',
       agencyDollarValue: '$900–$1,800 onboarding efficiency value',
     },
@@ -402,22 +402,22 @@ export const STUDIO_PLAYBOOKS = {
 
   'retainer-roi-studio': {
     overview:
-      'Converts raw Meta, Google Ads, LinkedIn, and Shopify CSV exports into executive boardroom Monthly Retainer PDFs in 60 seconds — making monthly client renewals effortless. Built for performance agencies, media buyers, and account directors.',
+      'Converts raw Meta, Google Ads, LinkedIn, and Shopify CSV exports into multi-currency (USD $, EUR €, GBP £, CHF) White-Label Boardroom Monthly Retainer PDFs in 60 seconds — making monthly client renewals effortless. Includes 4 B2B Retainer Presets, + Start Blank Report, 1,366+ clean luxury scenes (zero blank mockups), inline-editable Top Creative Winners with Drag & Drop / Ctrl+V upload, localStorage Auto-Save, Email/Slack Executive Summary copy & Scaling Simulator ($449 Pro / $1,590 White-Label).',
     howToUse: [
-      'Drop any Meta, Google, LinkedIn, or Shopify CSV/JSON performance export (or load the pre-built multi-channel luxury dataset) 100% locally in your browser.',
-      'Verify auto-mapped Spend, Revenue, Blended ROAS, CPA/CPL, CTR, and Month-over-Month Lift KPIs plus visual performance charts.',
-      'Attach Top Performing Creative Winners so executives immediately connect ad creative craft to revenue outcomes.',
-      'Run the interactive Next-Month Budget Scaling Simulator and export a White-Label Boardroom Monthly Vector PDF.',
+      'Select your reporting currency (USD $, EUR €, GBP £, CHF), pick 1 of 4 B2B Retainer Presets, click + Start Blank Report, or drop any Meta, Google, LinkedIn, or Shopify CSV/JSON performance export 100% locally.',
+      'Edit, duplicate, or remove channel rows and tune the Previous Month Baseline / % MoM Revenue Lift control so all 6 KPI cards and the Spend vs. Revenue chart match your client account.',
+      'Upload, Drag & Drop, or Ctrl+V paste ad creatives directly onto each of the 3 Creative Winner cards (or swap from 1,366+ clean luxury scenes & MY UPLOADS) with inline-editable titles, placements, and ROAS/CTR badges.',
+      'Slide the Next-Month Retainer Scaling Simulator, copy the formatted Executive Summary for Email/Slack, save/load .JSON with localStorage Auto-Save, and export your White-Label Boardroom Vector PDF with your Agency Logo.',
     ],
     advantages: [
-      'Replaces fragile $150–$400/mo Looker/Supermetrics dashboards with crisp, CFO-ready executive PDF reports.',
-      '100% client-side CSV parsing — sensitive client ad-spend and revenue numbers never leave your laptop.',
-      'Built-in Budget Scaling Simulator helps agencies upsell higher monthly media budgets and larger management retainers.',
-      'White-label agency cover branding elevates monthly reporting into a signature retention asset.',
+      'Replaces fragile $150–$400/mo Looker/Supermetrics dashboards with crisp, CFO-ready USD/EUR/GBP/CHF executive PDF reports ($449 Pro / $1,590 White-Label).',
+      '100% client-side CSV parsing and localStorage auto-save — sensitive client ad-spend and revenue numbers never leave your laptop.',
+      'Built-in Budget Scaling Simulator and Top Creative Winners showcase help agencies defend retainers and upsell higher monthly media budgets.',
+      'White-label Agency Name, Logo & Accent Color inject cleanly into exported Boardroom Vector PDFs and executive summaries.',
     ],
     timeSavings: {
       legacyWorkflow: '4–6 hours per client every month cleaning CSVs, taking chart screenshots, and building Google Slides decks',
-      v10Workflow: '3–5 minutes from CSV drop to polished White-Label Boardroom Vector PDF',
+      v10Workflow: '3–5 minutes from CSV drop to polished Multi-Currency White-Label Boardroom Vector PDF & Email/Slack Summary',
       hoursSavedPerProject: '4–5.5 hours saved per client / month',
       agencyDollarValue: 'Protects $3,000–$15,000/mo agency retainers',
     },

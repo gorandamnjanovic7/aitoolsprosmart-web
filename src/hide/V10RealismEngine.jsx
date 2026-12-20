@@ -23,6 +23,14 @@ import {
   ChevronRight,
   Edit3
 } from 'lucide-react';
+import {
+  SUBJECT_POSITION_OPTIONS,
+  resolveEffectivePosition,
+  getFramingDirective,
+  sanitizeFramingConflicts,
+  formatPositionBadge
+} from './v10SubjectFraming';
+import { useHiddenNativeCursor } from './useHiddenNativeCursor';
 
 export const HIDDEN_META_ROUTE = '/goran-meta';
 
@@ -824,31 +832,21 @@ const LIGHTING_SETS = {
   ]
 };
 
-const PLACEMENT_OPTIONS = [
-  {
-    id: 'center',
-    label: 'Centrirano (Ceo kadar)',
-    clause:
-      'centered cleanly in the frame with balanced breathing room around all edges'
-  },
-  {
-    id: 'left',
-    label: 'Subjekt LEVO (Prostor za UI desno)',
-    clause:
-      'positioned within the left third of the widescreen frame with clean unobstructed negative space across the right side for UI headlines'
-  },
-  {
-    id: 'right',
-    label: 'Subjekt DESNO (Prostor za UI levo)',
-    clause:
-      'positioned within the right third of the widescreen frame with clean unobstructed dark negative space across the left side for UI typography'
-  },
+const REALISM_POSITION_OPTIONS = [
+  ...SUBJECT_POSITION_OPTIONS,
   {
     id: 'leftEmptyRight',
-    label: 'V10 Auto-Pravilo (Levo + Crno prazno desno)',
-    clause:
-      'framed strictly on the left half of the composition while the entire right half remains completely empty pitch-black negative space with nothing visible there'
+    label: '⬛ LEVO + CRNO DESNO',
+    shortLabel: '⬛ LEFT+BLK',
+    title: 'V10 Auto-Pravilo: subject strictly on the left half, pure pitch-black negative space on the right'
   }
+];
+
+const LEFT_EMPTY_RIGHT_VARIANTS = [
+  'framed strictly on the left half of the composition while the entire right half remains completely empty pitch-black negative space with nothing visible there',
+  'anchored decisively inside the left third of the widescreen frame while the right two-thirds fall into seamless pure obsidian pitch-black empty negative space',
+  'positioned cleanly within the left half of the canvas as the entire right side dissolves into unobstructed pitch-black studio void with zero background elements',
+  'isolated sharply on the left side of the composition while the entire right half remains pure uninterrupted pitch-black negative space'
 ];
 
 const TARGET_TOOL_OPTIONS = [
@@ -883,6 +881,7 @@ const RAW_PREFIX_TEMPLATES = [
 ];
 
 export default function V10RealismEngine() {
+  useHiddenNativeCursor();
   // KONTROLA PADAJUĆEG MENIJA SUBJEKATA (250 REČENICA IZ VIDEA)
   const [selectedSubjectGroupId, setSelectedSubjectGroupId] = useState('ALL');
   const [selectedSubjectId, setSelectedSubjectId] = useState('subj-1'); // Konkretna rečenica ili 'GROUP_MIX'
@@ -897,7 +896,7 @@ export default function V10RealismEngine() {
 
   // SCENA, POZICIJA, ALAT I PAGINACIJA KROZ 5.000 PROMPTOVA
   const [sceneMode, setSceneMode] = useState('portrait');
-  const [placementId, setPlacementId] = useState('center');
+  const [placementId, setPlacementId] = useState('auto');
   const [targetTool, setTargetTool] = useState('mystic');
   const [useRawPrefix, setUseRawPrefix] = useState(true);
 
@@ -974,7 +973,6 @@ export default function V10RealismEngine() {
     const found = ALL_250_SUBJECTS.find((s) => s.id === val);
     if (found) {
       setSceneMode(found.defaultMode);
-      setPlacementId(found.defaultPlacement);
     }
   };
 
@@ -982,8 +980,6 @@ export default function V10RealismEngine() {
   // GLAVNI MOTOR: GENERISANJE 5.000 UNIKATNIH PROMPTOVA BEZ DUPLIKATA
   // ==========================================================================
   const pool5000 = useMemo(() => {
-    const placementObj =
-      PLACEMENT_OPTIONS.find((p) => p.id === placementId) || PLACEMENT_OPTIONS[0];
     const toolObj =
       TARGET_TOOL_OPTIONS.find((t) => t.id === targetTool) || TARGET_TOOL_OPTIONS[0];
     const lightPool = LIGHTING_SETS[sceneMode] || LIGHTING_SETS.auto;
@@ -1061,20 +1057,33 @@ export default function V10RealismEngine() {
       const lightLine = lightPool[lIdx];
       const postLine = postFinishVariants[pIdx];
 
+      const effectivePlacement =
+        placementId === 'leftEmptyRight'
+          ? 'left'
+          : resolveEffectivePosition(placementId, step, subjObj.defaultPlacement || 'center');
+      const placementClause =
+        placementId === 'leftEmptyRight'
+          ? LEFT_EMPTY_RIGHT_VARIANTS[step % LEFT_EMPTY_RIGHT_VARIANTS.length]
+          : getFramingDirective(effectivePlacement, step);
+      const safeTrigger = sanitizeFramingConflicts(trigObj.phrase, effectivePlacement);
+      const safeLight = sanitizeFramingConflicts(lightLine, effectivePlacement);
+
       const fileDigits = String(1020 + ((step * 173 + idx) % 8970));
       const rawTag = RAW_PREFIX_TEMPLATES[(step + cIdx) % RAW_PREFIX_TEMPLATES.length](
         fileDigits
       );
       const prefixPart = useRawPrefix ? `${rawTag} ` : '';
 
-      const promptText = `${prefixPart}Editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementObj.clause} — ${trigObj.phrase}, ${camStack}, ${lightLine}, ${postLine}, zero text, zero logos, zero watermarks.${toolObj.suffix}`;
+      const promptText = `${prefixPart}Editorial ultra-realistic commercial photograph of ${subjObj.text}, ${placementClause} — ${safeTrigger}, ${camStack}, ${safeLight}, ${postLine}, zero text, zero logos, zero watermarks.${toolObj.suffix}`;
 
       results.push({
         index: step + 1,
         subjectNum: subjObj.subjectNum || 1,
         triggerGlobalNum: trigObj.globalNum,
-        triggerPhraseEn: trigObj.phrase,
+        triggerPhraseEn: safeTrigger,
         rawBadge: useRawPrefix ? rawTag.replace(':', '') : 'CLEAN PHOTO',
+        effectivePlacement,
+        framingBadge: formatPositionBadge(effectivePlacement),
         prompt: promptText
       });
     }
@@ -1160,7 +1169,7 @@ export default function V10RealismEngine() {
         `V10-META-${String(item.index).padStart(4, '0')}`,
         item.rawBadge,
         item.triggerPhraseEn,
-        placementId,
+        item.effectivePlacement || placementId,
         item.prompt
       ]
         .map(esc)
@@ -1263,6 +1272,13 @@ export default function V10RealismEngine() {
             >
               <Sparkles className="w-3.5 h-3.5" />
               /goran-unique (3×1) →
+            </a>
+            <a
+              href="/goran-loader"
+              className="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400/60 text-cyan-200 text-xs font-black uppercase tracking-wider shadow-[0_0_20px_rgba(56,189,248,0.22)] transition inline-flex items-center gap-1.5"
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              /goran-loader (350) →
             </a>
           </div>
         </header>
@@ -1379,7 +1395,6 @@ export default function V10RealismEngine() {
                           if (firstInGrp) {
                             setSelectedSubjectId(firstInGrp.id);
                             setSceneMode(firstInGrp.defaultMode);
-                            setPlacementId(firstInGrp.defaultPlacement);
                           }
                         }
                       }}
@@ -1602,64 +1617,84 @@ export default function V10RealismEngine() {
               </div>
 
               {/* ============================================================= */}
-              {/* SEKCIJA 3: SVETLO, POZICIJA U KADRU I CILJANI AI ALAT          */}
+              {/* SEKCIJA 3: POZICIJA SUBJEKTA U KADRU, SVETLO I CILJANI AI ALAT */}
               {/* ============================================================= */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                    Režim svetla i scene
-                  </label>
-                  <select
-                    value={sceneMode}
-                    onChange={(e) => {
-                      setSceneMode(e.target.value);
-                      setBatchOffset(0);
-                    }}
-                    className="w-full rounded-xl bg-[#090d14] border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-white cursor-pointer"
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <label className="text-xs font-semibold text-slate-400">
+                      Subject Framing / Position (Pozicija subjekta u kadru • 0% kontradikcija)
+                    </label>
+                    <span className="text-[11px] font-mono text-amber-300/90 uppercase">
+                      {placementId === 'mix' ? 'L / C / R ROTACIJA' : placementId.toUpperCase()}
+                    </span>
+                  </div>
+                  <div
+                    className="flex flex-wrap gap-2 p-1.5 rounded-xl bg-[#090d14] border border-slate-700"
+                    role="group"
+                    aria-label="Subject Framing Position"
                   >
-                    <option value="auto">Univerzalno filmsko svetlo (10 stilova)</option>
-                    <option value="automotive">Auto-moto (Metalik + Sjajni Karbon + LED)</option>
-                    <option value="architecture">Arhitektura, Vile i Brutalistički Resorti</option>
-                    <option value="culinary">Luksuzna gastronomija (Jak bokeh f/1.4)</option>
-                    <option value="portrait">Portret, Koža i Moda (Prirodne pore)</option>
-                  </select>
+                    {REALISM_POSITION_OPTIONS.map((opt) => {
+                      const active = placementId === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          title={opt.title}
+                          onClick={() => {
+                            setPlacementId(opt.id);
+                            setBatchOffset(0);
+                          }}
+                          className={`flex-1 min-w-[104px] px-3 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider border transition cursor-pointer ${
+                            active
+                              ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.25)]'
+                              : 'bg-[#121822] text-slate-300 border-slate-800 hover:border-cyan-400/50 hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                    Pozicija u kadru (Negativni prostor)
-                  </label>
-                  <select
-                    value={placementId}
-                    onChange={(e) => {
-                      setPlacementId(e.target.value);
-                      setBatchOffset(0);
-                    }}
-                    className="w-full rounded-xl bg-[#090d14] border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-white cursor-pointer"
-                  >
-                    {PLACEMENT_OPTIONS.map((opt) => (
-                      <option key={opt.id} value={opt.id}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">
+                      Režim svetla i scene
+                    </label>
+                    <select
+                      value={sceneMode}
+                      onChange={(e) => {
+                        setSceneMode(e.target.value);
+                        setBatchOffset(0);
+                      }}
+                      className="w-full rounded-xl bg-[#090d14] border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-white cursor-pointer"
+                    >
+                      <option value="auto">Univerzalno filmsko svetlo (10 stilova)</option>
+                      <option value="automotive">Auto-moto (Metalik + Sjajni Karbon + LED)</option>
+                      <option value="architecture">Arhitektura, Vile i Brutalistički Resorti</option>
+                      <option value="culinary">Luksuzna gastronomija (Jak bokeh f/1.4)</option>
+                      <option value="portrait">Portret, Koža i Moda (Prirodne pore)</option>
+                    </select>
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                    Ciljani AI alat (Format kraja prompta)
-                  </label>
-                  <select
-                    value={targetTool}
-                    onChange={(e) => setTargetTool(e.target.value)}
-                    className="w-full rounded-xl bg-[#090d14] border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-white cursor-pointer"
-                  >
-                    {TARGET_TOOL_OPTIONS.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">
+                      Ciljani AI alat (Format kraja prompta)
+                    </label>
+                    <select
+                      value={targetTool}
+                      onChange={(e) => setTargetTool(e.target.value)}
+                      className="w-full rounded-xl bg-[#090d14] border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-white cursor-pointer"
+                    >
+                      {TARGET_TOOL_OPTIONS.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
 
@@ -1794,6 +1829,11 @@ export default function V10RealismEngine() {
                       <span className="px-2.5 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-400/35 text-cyan-300 font-mono text-[11px] font-semibold">
                         {item.rawBadge}
                       </span>
+                      {item.framingBadge && (
+                        <span className="px-2 py-0.5 rounded-md bg-amber-400/15 border border-amber-400/40 text-amber-200 font-mono text-[10px] font-extrabold uppercase">
+                          {item.framingBadge}
+                        </span>
+                      )}
                       <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-mono text-[11px] font-bold">
                         Okidač #{String(item.triggerGlobalNum).padStart(3, '0')}
                       </span>

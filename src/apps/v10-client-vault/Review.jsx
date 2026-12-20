@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Check, CheckCircle2, Copy, Download, FileCheck2, LockKeyhole, MessageSquare, Reply, Settings2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, ArrowUpRight, Check, CheckCircle2, Copy, Download, FileCheck2, LockKeyhole, MessageSquare, Reply, Settings2, Shield, X } from 'lucide-react'
 import ProofCanvas from './ProofCanvas'
 import { useProofs } from './live'
+import { WATERMARK_DENSITIES, loadWatermarkPrefs, saveWatermarkPrefs } from './media'
 import { answerPin, approve, getMaster, httpsLink, linkFor, markPaid, messageFor, money, postPin } from './rooms'
 
 export function Dialog({ title, onClose, children, wide = false, suspended = false }) {
@@ -156,6 +157,24 @@ export function RoomView({ store, room, owner = false, onEdit, onBack }) {
   const [signingRevision, setSigningRevision] = useState(null)
   const [loading, setLoading] = useState(false)
   const [editError, setEditError] = useState('')
+  const [pinOffsets, setPinOffsets] = useState({})
+  const [wmPrefs, setWmPrefs] = useState(() => {
+    const saved = loadWatermarkPrefs(room.id)
+    return {
+      watermarkText: saved.watermarkText || `${(room.agencyName || 'MAISON STUDIO').toUpperCase()} · UNPAID PROOF`,
+      watermarkDensity: saved.watermarkDensity || 'standard',
+    }
+  })
+
+  useEffect(() => {
+    saveWatermarkPrefs(room.id, wmPrefs)
+  }, [room.id, wmPrefs])
+
+  const effectiveComments = useMemo(
+    () => comments.map((c) => (pinOffsets[c.id] ? { ...c, ...pinOffsets[c.id] } : c)),
+    [comments, pinOffsets]
+  )
+
   const ready = assets.length === room.assetCount && !error
   const paid = room.invoiceStatus === 'PAID'
   async function edit() {
@@ -177,9 +196,44 @@ export function RoomView({ store, room, owner = false, onEdit, onBack }) {
     {owner && room.uploading && <p className="cv-error">Upload incomplete. Open Room settings to add the remaining images and save.</p>}
     {(error || editError) && <p role="alert" className="cv-error">{error || editError}</p>}
     <div className="cv-review-grid">
-      <div>{ready ? <ProofCanvas assets={assets} comments={comments} paid={paid}
-        agencyName={room.agencyName} approved={!!room.approval} focusPin={focusPin}
-        onComment={pin => postPin(store, room.id, owner, pin)}/> : !error && <p role="status">Loading proofs…</p>}</div>
+      <div className="cv-stack">
+        {ready ? <ProofCanvas assets={assets} comments={effectiveComments} paid={paid}
+          agencyName={room.agencyName}
+          watermarkText={wmPrefs.watermarkText}
+          watermarkDensity={wmPrefs.watermarkDensity}
+          approved={!!room.approval} focusPin={focusPin}
+          onComment={pin => postPin(store, room.id, owner, pin)}
+          onMovePin={(pinId, coords) => setPinOffsets(prev => ({ ...prev, [pinId]: coords }))}/> : !error && <p role="status">Loading proofs…</p>}
+        {owner && !paid && ready && (
+          <div className="cv-wm-controls" aria-label="Room watermark controls">
+            <label className="cv-wm-input-wrap">
+              <span><Shield size={13} /> Custom Watermark Studio Name</span>
+              <input
+                type="text"
+                maxLength={64}
+                value={wmPrefs.watermarkText}
+                onChange={(e) => setWmPrefs((prev) => ({ ...prev, watermarkText: e.target.value }))}
+                placeholder="MAISON STUDIO · UNPAID PROOF"
+              />
+            </label>
+            <div className="cv-wm-density" role="group" aria-label="Watermark density">
+              <span className="cv-wm-density-label">Protection</span>
+              <div className="cv-wm-pills">
+                {Object.entries(WATERMARK_DENSITIES).map(([key, meta]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={wmPrefs.watermarkDensity === key}
+                    onClick={() => setWmPrefs((prev) => ({ ...prev, watermarkDensity: key }))}
+                  >
+                    {meta.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
       <aside className="cv-stack">
         <section className="cv-card cv-stack">
           <h2><FileCheck2/>Design approval</h2>
@@ -190,7 +244,7 @@ export function RoomView({ store, room, owner = false, onEdit, onBack }) {
             : owner ? <p>Waiting for the client's signature.</p> :
             <button className="cv-btn primary" disabled={!ready} onClick={() => setSigningRevision(room.revision)}><Check/>Approve Final Design</button>}
         </section>
-        <Feedback room={room} comments={comments} owner={owner} focus={setFocusPin}/>
+        <Feedback room={room} comments={effectiveComments} owner={owner} focus={setFocusPin}/>
         <Delivery room={room} owner={owner} master={master} ready={ready && !room.uploading}/>
       </aside>
     </div>

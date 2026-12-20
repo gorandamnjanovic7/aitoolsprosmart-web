@@ -12,12 +12,13 @@ import { createPortal } from 'react-dom';
 import { Helmet } from 'react-helmet-async';
 import {
   Aperture, ArrowLeft, ArrowRight, ArrowUpRight, Calendar, CheckCircle2, ChevronDown,
-  Clock3, Compass, Crown, DownloadCloud, FolderArchive, Layers,
-  Lock, Maximize2, Menu, MousePointerClick, Pause, Plane, Play, Send, ShieldCheck, Sparkles,
+  Clock3, Compass, Crown, DownloadCloud, FolderArchive, Globe2, Layers,
+  Lock, Mail, Maximize2, Menu, MousePointerClick, Pause, Plane, Play, Send, ShieldCheck, Sparkles,
   Video, Volume2, VolumeX, X
 } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { db, auth } from '../../../firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
@@ -25,6 +26,17 @@ import { onAuthStateChanged } from 'firebase/auth';
 import V8SecureCheckout from '../../../V8SecureCheckout';
 import LoginRequiredModal from '../../../LoginRequiredModal';
 import { trackV8Action } from '../../../utils/analytics';
+import { trackQuickLaunchClick } from '../../../utils/v10Analytics';
+import { APPS_REGISTRY } from '../../../apps/appsRegistry';
+
+const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
+
+const AVIATION_60FPS_FLEET_PORTALS = [
+  { label: 'Fleet Hub (4 Portals)', url: '/web/aviation/index.html', tag: '60FPS Master' },
+  { label: 'Azure Sapphire', url: '/web/aviation/sapphire/index.html', tag: 'Daylight Cabin' },
+  { label: 'Atelier Emerald', url: '/web/aviation/atelier/index.html', tag: 'Night Ops' },
+  { label: 'Aurum Horizon', url: '/web/aviation/aurum/index.html', tag: 'Golden Hour' },
+];
 
 const optimizeWebP = (url, width = 1600) => {
   if (!url) return '';
@@ -699,6 +711,145 @@ const PrivateAviationKit = () => {
 
       <main>
         {/* ================================================================= */}
+        {/* 0. INTERACTIVE 60FPS FLEET + B2B STUDIOS + FREE SAMPLES GATEWAY   */}
+        {/* ================================================================= */}
+        <section
+          aria-label="Private Aviation 60FPS Fleet and B2B Studios Gateway"
+          className="border-b border-[#D4AF37]/30 bg-gradient-to-r from-[#080d1a] via-[#0d1424] to-[#080d1a]"
+        >
+          <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-7 lg:px-10 space-y-3">
+            {/* Row 1: 4 Live 60FPS Interactive Aviation Portals */}
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 shrink-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-[#F3E5AB]">
+                  Private Aviation 60FPS Fleet (4 Live Interactive Portals):
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {AVIATION_60FPS_FLEET_PORTALS.map((portal) => (
+                  <a
+                    key={portal.url}
+                    href={portal.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackQuickLaunchClick({
+                        source: 'aviation_starter_gateway',
+                        label: portal.label,
+                        destination: portal.url,
+                        category: 'aviation_60fps_portal',
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37] border border-[#D4AF37]/50 text-[#F3E5AB] hover:text-black text-[11px] font-black uppercase tracking-wider transition-all"
+                  >
+                    <Plane size={13} />
+                    <span>{portal.label}</span>
+                    <span className="hidden sm:inline text-[9px] font-bold opacity-75">· {portal.tag}</span>
+                    <ArrowUpRight size={13} />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Row 2: Related B2B Studios + Free Commercial Samples CTA */}
+            <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-400 mr-1">
+                  Test Live B2B Studios:
+                </span>
+                <Link
+                  to="/apps/campaign-localizer?preset=aviation"
+                  onClick={() =>
+                    trackQuickLaunchClick({
+                      source: 'aviation_starter_gateway',
+                      label: 'Campaign Localizer (Private Jet Preset)',
+                      destination: '/apps/campaign-localizer?preset=aviation',
+                      category: 'aviation_b2b_studio',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-400 border border-sky-400/40 text-sky-200 hover:text-slate-950 text-[10.5px] font-black uppercase tracking-wider transition-colors"
+                >
+                  <Globe2 size={13} />
+                  <span>16-Market Campaign Localizer (Jet Preset)</span>
+                  <ArrowUpRight size={12} />
+                </Link>
+
+                <Link
+                  to="/apps/provenance-vault"
+                  onClick={() =>
+                    trackQuickLaunchClick({
+                      source: 'aviation_starter_gateway',
+                      label: 'IP Provenance Vault',
+                      destination: '/apps/provenance-vault',
+                      category: 'aviation_b2b_studio',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-400 border border-emerald-400/40 text-emerald-200 hover:text-slate-950 text-[10.5px] font-black uppercase tracking-wider transition-colors"
+                >
+                  <ShieldCheck size={13} />
+                  <span>IP &amp; EXIF Provenance Vault</span>
+                  <ArrowUpRight size={12} />
+                </Link>
+
+                <Link
+                  to="/apps"
+                  onClick={() =>
+                    trackQuickLaunchClick({
+                      source: 'aviation_starter_gateway',
+                      label: `All ${LIVE_STUDIO_COUNT} Audited Studios`,
+                      destination: '/apps',
+                      category: 'aviation_b2b_studio',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.15] border border-white/15 text-slate-200 hover:text-white text-[10.5px] font-bold uppercase tracking-wider transition-colors"
+                >
+                  <Layers size={13} />
+                  <span>All {LIVE_STUDIO_COUNT} Studios</span>
+                  <ArrowUpRight size={12} />
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={KIT_CONFIG.freeSampleLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackQuickLaunchClick({
+                      source: 'aviation_starter_gateway',
+                      label: 'Free 150MP Sample Pack',
+                      destination: KIT_CONFIG.freeSampleLink,
+                      category: 'aviation_free_sample',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#C59B27] hover:brightness-110 text-black text-[10.5px] font-black uppercase tracking-wider shadow-md transition-all"
+                >
+                  <DownloadCloud size={13} />
+                  <span>Free Commercial Samples (150MP)</span>
+                </a>
+                <a
+                  href="mailto:info@aitoolsprosmart.com?subject=Free%20Private%20Aviation%20150MP%20Commercial%20Samples%20%26%2060FPS%20Fleet"
+                  onClick={() =>
+                    trackQuickLaunchClick({
+                      source: 'aviation_starter_gateway',
+                      label: 'Email B2B Desk for Samples',
+                      destination: 'mailto:info@aitoolsprosmart.com',
+                      category: 'aviation_free_sample',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-[#D4AF37]/20 border border-[#D4AF37]/40 text-[#F3E5AB] text-[10.5px] font-bold uppercase tracking-wider transition-colors"
+                >
+                  <Mail size={12} />
+                  <span>Request Custom Samples</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
         {/* 1. IMMEDIATE FULL-SCREEN 6-ZONE CABIN FLY-THROUGH SHOWCASE        */}
         {/* ================================================================= */}
         <section
@@ -899,16 +1050,19 @@ const PrivateAviationKit = () => {
               [Video, '16:9 Seedance 2.5 & Kling 4.0 Ready'],
               [ShieldCheck, 'Zero Duplicate Visuals'],
               [Sparkles, '150MP Bespoke Cabin Architecture']
-            ].map(([Icon, label], index) => (
+            ].map(([FeatureIcon, label], index) => {
+              const IconEl = FeatureIcon;
+              return (
               <Reveal key={label} delay={index * 0.06}>
                 <div className="flex items-center gap-3.5 text-xs font-extrabold uppercase tracking-wider text-white">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#F3E5AB]">
-                    <Icon size={17} />
+                    <IconEl size={17} />
                   </span>
                   <span>{label}</span>
                 </div>
               </Reveal>
-            ))}
+              );
+            })}
           </div>
         </section>
 

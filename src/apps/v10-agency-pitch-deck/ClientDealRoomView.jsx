@@ -10,6 +10,7 @@ import {
 } from './pitchPresets';
 import { computeProposalFinancials } from './proposalDealEngine';
 import SignaturePadCanvas from './SignaturePadCanvas';
+import AttachedPdfViewerSection from './AttachedPdfViewerSection';
 
 /**
  * Dedicated dark-obsidian & gold Executive B2B Client Deal Room.
@@ -54,14 +55,22 @@ export default function ClientDealRoomView({
   const isLocked = Boolean(executedContract);
   const fin = computeProposalFinancials(brief, { forceTiers: true });
   const fmt = (n) => formatCurrencyAmount(n, fin.currency);
-  const licenseObj = LICENSE_SCHEDULES[brief.licenseTier] || LICENSE_SCHEDULES.whitelabel;
+  const licenseFallback = LICENSE_SCHEDULES[brief.licenseTier] || LICENSE_SCHEDULES.whitelabel;
+  const licenseObj = {
+    title: brief.licenseTitle || licenseFallback.title,
+    clauses:
+      Array.isArray(brief.licenseClauses) && brief.licenseClauses.length > 0
+        ? brief.licenseClauses
+        : licenseFallback.clauses,
+  };
 
   const brandEnabled = agencyBrand?.enabled !== false;
   const accent = (brandEnabled && agencyBrand?.accentColor) || brief.accentColor || '#D4AF37';
-  const agencyTitle = (brandEnabled && agencyBrand?.agencyName) || brief.agencyName || 'V10 EXECUTIVE STUDIO';
-  const agencyTagline = (brandEnabled && agencyBrand?.tagline) || brief.agencyTagline || '';
-  const agencyEmail = (brandEnabled && agencyBrand?.email) || brief.agencyEmail || 'info@aitoolsprosmart.com';
-  const agencyWebsite = (brandEnabled && agencyBrand?.website) || brief.agencyWebsite || '';
+  const rawAgencyName = ((brandEnabled && agencyBrand?.agencyName) || brief.agencyName || '').trim();
+  const agencyTitle = rawAgencyName || '[YOUR AGENCY / STUDIO NAME]';
+  const agencyTagline = ((brandEnabled && agencyBrand?.tagline) || brief.agencyTagline || '').trim();
+  const agencyEmail = ((brandEnabled && agencyBrand?.email) || brief.agencyEmail || '').trim();
+  const agencyWebsite = ((brandEnabled && agencyBrand?.website) || brief.agencyWebsite || '').trim();
   const agencyLogo = (brandEnabled && agencyBrand?.logoDataUrl) || brief.agencyLogo || '';
 
   const handleSubmitSignature = async (e) => {
@@ -504,8 +513,8 @@ export default function ClientDealRoomView({
           </div>
         </section>
 
-        {/* 5. Visual Moodboard (if populated) */}
-        {brief.moodboard?.length > 0 && (
+        {/* 5. Visual Moodboard (if visible & populated) */}
+        {brief.showMoodboard !== false && brief.moodboard?.length > 0 && (
           <section className="space-y-3">
             <h3 className="text-xs font-black uppercase tracking-[0.22em] text-zinc-400">
               05 · Approved Visual Direction &amp; Moodboard
@@ -524,6 +533,17 @@ export default function ClientDealRoomView({
               ))}
             </div>
           </section>
+        )}
+
+        {/* 5b. Attached Official PDF Document (if uploaded by agency) */}
+        {brief.attachedPdf && brief.attachedPdf.showOnProposal !== false && (
+          <AttachedPdfViewerSection
+            attachedPdf={brief.attachedPdf}
+            accentColor={accent}
+            theme="dark"
+            canManage={false}
+            sectionNumber="05B"
+          />
         )}
 
         {/* 6. Commercial / IP Terms + Canvas E-Signature Pad + Contract Lock */}
