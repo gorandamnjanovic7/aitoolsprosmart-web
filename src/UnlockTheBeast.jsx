@@ -82,7 +82,7 @@ export default function UnlockTheBeast() {
   return (
     <section className="w-full my-16 relative z-10">
       {/* Glavni kontejner u #121822 boji sa narandžastim B2B okvirom */}
-      <div className="max-w-7xl mx-auto rounded-[2.8rem] bg-[#121822] border border-orange-500/35 shadow-[0_25px_85px_rgba(0,0,0,0.78)] px-5 sm:px-8 md:px-12 py-14 md:py-20 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto rounded-3xl sm:rounded-[2.8rem] bg-[#121822] border border-orange-500/35 shadow-[0_25px_85px_rgba(0,0,0,0.78)] px-4 sm:px-8 md:px-12 py-10 sm:py-14 md:py-20 relative overflow-hidden">
         {/* Gornja narandžasta svetlosna linija i ambijentalni odsjaj */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[2px] bg-gradient-to-r from-transparent via-orange-500/70 to-transparent" />
         <div className="pointer-events-none absolute -top-28 left-1/3 w-96 h-96 rounded-full bg-orange-500/10 blur-[120px]" />
@@ -109,7 +109,7 @@ export default function UnlockTheBeast() {
         </motion.div>
 
         {/* DYNAMIC EXPANSION SHOWCASE (Bento harmonika bez Guest Pass trake ispod) */}
-        <div className="w-full h-[540px] lg:h-[580px] flex flex-col lg:flex-row gap-5 relative z-10">
+        <div className="w-full h-auto lg:h-[580px] flex flex-col lg:flex-row gap-4 lg:gap-5 relative z-10">
           {showcaseData.map((item, index) => {
             const isActive = activeCard === index;
             return (

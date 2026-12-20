@@ -204,7 +204,7 @@ export default function HomeV10ArsenalShowcase({ openCheckout }) {
       {/* ================================================================== */}
       {/* BLOCK 1: ALL 25 AUDITED (*) V10 B2B BROWSER STUDIOS + SUITE TIERS  */}
       {/* ================================================================== */}
-      <div id="v10-full-arsenal" className="relative rounded-[2.6rem] bg-[#121822] border-2 border-emerald-400/40 shadow-[0_25px_85px_rgba(0,0,0,0.8)] p-6 sm:p-9 lg:p-11 overflow-hidden">
+      <div id="v10-full-arsenal" className="relative rounded-3xl sm:rounded-[2.6rem] bg-[#121822] border-2 border-emerald-400/40 shadow-[0_25px_85px_rgba(0,0,0,0.8)] p-4 sm:p-9 lg:p-11 overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[2px] bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent" />
         <div className="pointer-events-none absolute -top-28 -right-24 w-[460px] h-[460px] bg-emerald-500/10 rounded-full blur-[130px]" />
         <div className="pointer-events-none absolute -bottom-28 -left-24 w-[460px] h-[460px] bg-amber-500/10 rounded-full blur-[130px]" />
@@ -220,14 +220,14 @@ export default function HomeV10ArsenalShowcase({ openCheckout }) {
               </span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white leading-[1.06]">
+            <h2 className="max-[768px]:text-[clamp(1.65rem,5.8vw,2.45rem)] max-[768px]:leading-[1.15] sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white sm:leading-[1.06]">
               V10 Enterprise{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-amber-300 to-orange-400">
                 Browser Studio Suite ({LIVE_STUDIO_COUNT})
               </span>
             </h2>
 
-            <p className="mt-3 text-xs sm:text-sm md:text-[15px] text-slate-300 leading-relaxed max-w-3xl">
+            <p className="mt-3 text-[14px] sm:text-sm md:text-[15px] text-slate-300 leading-relaxed max-w-3xl">
               Launch all <strong className="text-white">{LIVE_STUDIO_COUNT} production-audited (*) B2B browser apps</strong> with $0 cloud API cost — from{' '}
               <strong className="text-amber-300">Packaging Die-Line &amp; 24K Gold-Foil</strong>,{' '}
               <strong className="text-amber-300">Director&apos;s 60FPS Storyboard &amp; Animatic</strong>,{' '}
@@ -240,10 +240,10 @@ export default function HomeV10ArsenalShowcase({ openCheckout }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0 w-full lg:w-auto">
             <Link
               to="/apps"
-              className="px-6 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-amber-300 to-orange-400 text-slate-950 font-black text-xs uppercase tracking-[0.16em] hover:brightness-110 transition-all shadow-[0_0_30px_rgba(16,185,129,0.35)] inline-flex items-center gap-2"
+              className="w-full lg:w-auto min-h-[48px] px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-amber-300 to-orange-400 text-slate-950 font-black text-[14px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.16em] hover:brightness-110 transition-all shadow-[0_0_30px_rgba(16,185,129,0.35)] inline-flex items-center justify-center gap-2"
             >
               <Grid3X3 className="w-4 h-4" />
               <span>Open All {LIVE_STUDIO_COUNT} Studios Hub</span>
@@ -307,18 +307,18 @@ export default function HomeV10ArsenalShowcase({ openCheckout }) {
                 </span>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => handleSuiteCheckout('monthly')}
-                className="py-3 px-3 rounded-xl bg-white/10 hover:bg-amber-400 text-white hover:text-slate-950 border border-white/15 hover:border-amber-300 font-black text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
+                className="w-full min-h-[48px] sm:min-h-0 py-3 px-3 rounded-xl bg-white/10 hover:bg-amber-400 text-white hover:text-slate-950 border border-white/15 hover:border-amber-300 font-black text-[14px] sm:text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
               >
                 $199/mo Pass
               </button>
               <button
                 type="button"
                 onClick={() => handleSuiteCheckout('annual')}
-                className="py-3 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 hover:brightness-110 text-slate-950 font-black text-[11px] uppercase tracking-wider shadow-lg cursor-pointer"
+                className="w-full min-h-[48px] sm:min-h-0 py-3 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 hover:brightness-110 text-slate-950 font-black text-[14px] sm:text-[11px] uppercase tracking-wider shadow-lg cursor-pointer"
               >
                 $1,490/yr Pass
               </button>
@@ -343,17 +343,17 @@ export default function HomeV10ArsenalShowcase({ openCheckout }) {
                 Own perpetual commercial Pro access to all {LIVE_STUDIO_COUNT} studios (${SUITE_PRO_LIFETIME_USD.toLocaleString('en-US')} one-time) or license the complete React/Vite White-Label Source Code (${SUITE_WL_SOURCE_USD.toLocaleString('en-US')}) for your agency domain.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => handleSuiteCheckout('proLifetime')}
-                className="flex-1 py-3 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-[11px] uppercase tracking-wider transition-all cursor-pointer"
+                className="w-full sm:flex-1 min-h-[48px] sm:min-h-0 py-3 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-[14px] sm:text-[11px] uppercase tracking-wider transition-all cursor-pointer"
               >
                 Unlock All-{LIVE_STUDIO_COUNT} · $2,490
               </button>
               <Link
                 to="/apps#corporate-quote"
-                className="py-3 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-slate-200 font-bold text-[10px] uppercase tracking-wider transition-colors shrink-0"
+                className="w-full sm:w-auto min-h-[48px] sm:min-h-0 py-3 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-slate-200 font-bold text-[13.5px] sm:text-[10px] uppercase tracking-wider transition-colors flex items-center justify-center shrink-0"
               >
                 Proforma PDF
               </Link>

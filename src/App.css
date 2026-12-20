@@ -4,20 +4,36 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body,
+  #root {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
   body {
     @apply bg-[#050505] text-zinc-100 font-sans antialiased;
-    overflow-x: hidden;
   }
 }
 
 /* =========================================
-   V8 PREMIUM CURSOR HIDE
+   V8 PREMIUM CURSOR HIDE (DESKTOP ONLY)
    ========================================= */
-body, a, button, img, video {
-  cursor: none !important;
+@media (min-width: 1024px) {
+  body, a, button, img, video {
+    cursor: none !important;
+  }
+  input, textarea {
+    cursor: text !important;
+  }
 }
-input, textarea {
-  cursor: text !important;
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* =========================================

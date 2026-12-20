@@ -130,7 +130,7 @@ const QUICK_LAUNCH_ITEMS = [
   {
     id: 'inspect_all_studios',
     num: '5.',
-    label: `All ${LIVE_STUDIO_COUNT} (*) B2B Studios`,
+    label: `All ${LIVE_STUDIO_COUNT} B2B Studios`,
     sublabel: 'Scan EXIF & SOW Margin Live',
     anchorId: 'v10-arsenal-showcase',
     fallbackRoute: '/apps',
@@ -233,15 +233,20 @@ const HeroBanner = ({ setIsBannerHovered }) => {
     });
 
     if (item.anchorId) {
-      const target = document.getElementById(item.anchorId);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('v10:open-mobile-section', { detail: { anchorId: item.anchorId } })
+        );
       }
-      if (item.fallbackRoute) {
-        navigate(item.fallbackRoute);
-        return;
-      }
+      window.setTimeout(() => {
+        const target = document.getElementById(item.anchorId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (item.fallbackRoute) {
+          navigate(item.fallbackRoute);
+        }
+      }, 60);
+      return;
     }
 
     if (item.route) {
@@ -252,12 +257,12 @@ const HeroBanner = ({ setIsBannerHovered }) => {
   return (
     <div
       id="home-banner"
-      className="relative w-full min-h-[640px] lg:h-[calc(100svh-80px)] lg:max-h-[880px] flex flex-col justify-end overflow-hidden bg-black text-white border-b border-orange-500/30 isolate after:absolute after:inset-0 after:z-30 after:pointer-events-none after:shadow-[inset_0_0_40px_rgba(234,88,12,0.10)]"
+      className="relative w-full max-[768px]:min-h-0 max-[768px]:px-4 max-[768px]:pt-4 max-[768px]:pb-8 max-[768px]:gap-4 max-[768px]:justify-start min-[769px]:min-h-[640px] lg:h-[calc(100svh-80px)] lg:max-h-[880px] flex flex-col min-[769px]:justify-end overflow-hidden bg-black text-white border-b border-orange-500/30 isolate after:absolute after:inset-0 after:z-30 after:pointer-events-none after:shadow-[inset_0_0_40px_rgba(234,88,12,0.10)]"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Vizuelna / Video Pozadina */}
-      <div className="absolute inset-0 z-0 bg-black flex items-center justify-center">
+      {/* Vizuelna / Video Pozadina (On <=768px: clean unobstructed 16:9 rounded frame; On >768px: full-bleed background) */}
+      <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-orange-500/35 shadow-[0_14px_40px_rgba(0,0,0,0.8)] min-[769px]:aspect-auto min-[769px]:rounded-none min-[769px]:border-0 min-[769px]:shadow-none min-[769px]:absolute min-[769px]:inset-0 z-0 bg-black flex items-center justify-center">
         {(BANNER_DATA || []).map((item, idx) => (
           <div
             key={idx}
@@ -296,39 +301,67 @@ const HeroBanner = ({ setIsBannerHovered }) => {
             )}
           </div>
         ))}
+
+        {/* Mobile-only unobtrusive controls inside the 16:9 frame */}
+        <button
+          type="button"
+          onClick={prevSlide}
+          aria-label="Previous Hero Slide"
+          className="min-[769px]:hidden absolute left-2 top-1/2 -translate-y-1/2 z-40 text-white hover:text-orange-400 min-h-[44px] min-w-[44px] flex items-center justify-center bg-black/60 rounded-full backdrop-blur-sm cursor-pointer border border-white/15"
+        >
+          <ChevronLeft className="w-5 h-5" strokeWidth={3} />
+        </button>
+        <button
+          type="button"
+          onClick={nextSlide}
+          aria-label="Next Hero Slide"
+          className="min-[769px]:hidden absolute right-2 top-1/2 -translate-y-1/2 z-40 text-white hover:text-orange-400 min-h-[44px] min-w-[44px] flex items-center justify-center bg-black/60 rounded-full backdrop-blur-sm cursor-pointer border border-white/15"
+        >
+          <ChevronRight className="w-5 h-5" strokeWidth={3} />
+        </button>
+        {Boolean(activeBanner?.video) && !activeBanner?.isHeroVault && (
+          <button
+            type="button"
+            onClick={() => setIsMuted(!isMuted)}
+            aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+            className="min-[769px]:hidden absolute top-2.5 right-2.5 z-40 bg-black/70 hover:bg-orange-500 text-white p-2.5 rounded-full min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors border border-white/20 backdrop-blur-md cursor-pointer"
+          >
+            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-orange-400" />}
+          </button>
+        )}
       </div>
 
-      {/* Gradijent: na Slajdu #1 leva trecina tamna za tekst, desne dve trecine 100% svetle i ciste */}
+      {/* Gradijent: Desktop only (na <=768px video je u čistom 16:9 okviru bez teksta preko) */}
       {activeBanner?.isHeroVault ? (
         <>
-          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent z-10 pointer-events-none" />
-          <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[#05070c]/90 via-[#05070c]/30 to-transparent z-10 pointer-events-none" />
+          <div className="hidden min-[769px]:block absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent z-10 pointer-events-none" />
+          <div className="hidden min-[769px]:block absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[#05070c]/90 via-[#05070c]/30 to-transparent z-10 pointer-events-none" />
         </>
       ) : (
-        <div className="absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-[#05070c] via-[#05070c]/80 to-transparent z-10 pointer-events-none" />
+        <div className="hidden min-[769px]:block absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-[#05070c] via-[#05070c]/80 to-transparent z-10 pointer-events-none" />
       )}
 
-      {/* Matrix kiša sa slabim opacitetom */}
-      <div className={`absolute inset-0 z-20 w-full h-full pointer-events-none ${activeBanner?.isHeroVault ? 'opacity-[0.04]' : 'opacity-10'}`}><MatrixRain /></div>
+      {/* Matrix kiša sa slabim opacitetom (Desktop only) */}
+      <div className={`hidden min-[769px]:block absolute inset-0 z-20 w-full h-full pointer-events-none ${activeBanner?.isHeroVault ? 'opacity-[0.04]' : 'opacity-10'}`}><MatrixRain /></div>
 
-      {/* Dugme za zvuk (samo na video slajdovima sa zvukom) */}
+      {/* Dugme za zvuk (Desktop only; mobile mute sits inside 16:9 frame) */}
       {Boolean(activeBanner?.video) && !activeBanner?.isHeroVault && (
         <button
           type="button"
           onClick={() => setIsMuted(!isMuted)}
           aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-          className="absolute top-5 right-5 z-50 bg-black/65 hover:bg-orange-500 text-white p-3 rounded-full min-h-[44px] min-w-[44px] transition-colors duration-300 ease-out border border-white/20 backdrop-blur-md cursor-pointer"
+          className="hidden min-[769px]:flex items-center justify-center absolute top-5 right-5 z-50 bg-black/65 hover:bg-orange-500 text-white p-3 rounded-full min-h-[44px] min-w-[44px] transition-colors duration-300 ease-out border border-white/20 backdrop-blur-md cursor-pointer"
         >
           {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5 text-orange-400" />}
         </button>
       )}
 
-      {/* Navigacione strelice */}
+      {/* Navigacione strelice (Desktop only; mobile arrows sit inside 16:9 frame) */}
       <button
         type="button"
         onClick={prevSlide}
         aria-label="Previous Hero Slide"
-        className="absolute left-3 md:left-7 top-[38%] -translate-y-1/2 z-40 text-white/80 hover:text-orange-500 min-h-[44px] min-w-[44px] transition-colors duration-300 ease-out p-2.5 bg-black/45 rounded-full backdrop-blur-sm cursor-pointer border border-white/10"
+        className="hidden min-[769px]:flex items-center justify-center absolute left-3 md:left-7 top-[38%] -translate-y-1/2 z-40 text-white/80 hover:text-orange-500 min-h-[44px] min-w-[44px] transition-colors duration-300 ease-out p-2.5 bg-black/45 rounded-full backdrop-blur-sm cursor-pointer border border-white/10"
       >
         <ChevronLeft className="w-5 h-5 md:w-7 md:h-7" strokeWidth={3} />
       </button>
@@ -336,22 +369,35 @@ const HeroBanner = ({ setIsBannerHovered }) => {
         type="button"
         onClick={nextSlide}
         aria-label="Next Hero Slide"
-        className="absolute right-3 md:right-7 top-[38%] -translate-y-1/2 z-40 text-white/80 hover:text-orange-500 min-h-[44px] min-w-[44px] transition-colors duration-300 ease-out p-2.5 bg-black/45 rounded-full backdrop-blur-sm cursor-pointer border border-white/10"
+        className="hidden min-[769px]:flex items-center justify-center absolute right-3 md:right-7 top-[38%] -translate-y-1/2 z-40 text-white/80 hover:text-orange-500 min-h-[44px] min-w-[44px] transition-colors duration-300 ease-out p-2.5 bg-black/45 rounded-full backdrop-blur-sm cursor-pointer border border-white/10"
       >
         <ChevronRight className="w-5 h-5 md:w-7 md:h-7" strokeWidth={3} />
       </button>
 
-      {/* Glavni tekst + Above-the-Fold Quick Launch Bar (sa prostorom dole za Aria pilulu) */}
-      <div className="relative z-40 max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 w-full text-left pt-24 pb-16 sm:pb-20">
-        <div className="max-w-xl lg:max-w-2xl mb-5 sm:mb-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-600/90 text-[10px] sm:text-[11px] leading-4 text-white drop-shadow-sm font-black uppercase mb-2.5 tracking-widest shadow-lg border border-amber-300/30">
+      {/* Mobile slide indicator dots right below 16:9 video */}
+      <div className="min-[769px]:hidden flex items-center justify-center -my-1.5 z-40">
+        {(BANNER_DATA || []).map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            aria-label={`Go to slide ${i + 1}`}
+            onClick={() => setActiveSlide(i)}
+            className={`flex h-[32px] w-[34px] items-center justify-center cursor-pointer after:h-[3px] after:rounded-full after:transition-[width,background-color,box-shadow] after:duration-300 after:ease-out ${i === activeSlide ? 'after:w-7 after:bg-orange-500 after:shadow-[0_0_10px_rgba(249,115,22,0.8)]' : 'after:w-2 after:bg-white/30 hover:after:bg-white/60'}`}
+          />
+        ))}
+      </div>
+
+      {/* Glavni tekst + Above-the-Fold Quick Launch Bar */}
+      <div className="relative z-40 max-w-7xl 2xl:max-w-[1480px] mx-auto px-0 min-[769px]:px-6 w-full text-left pt-0 pb-0 min-[769px]:pt-24 min-[769px]:pb-20">
+        <div className="max-w-xl lg:max-w-2xl mb-4 min-[769px]:mb-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-600/90 text-[12px] min-[769px]:text-[11px] leading-snug text-white drop-shadow-sm font-black uppercase mb-3 tracking-wider min-[769px]:tracking-widest shadow-lg border border-amber-300/30">
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
-            <span>{activeBanner?.badge}</span>
+            <span className="break-words">{activeBanner?.badge}</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-black uppercase mb-2 tracking-tight leading-[1.06] drop-shadow-2xl">
+          <h1 className="max-[768px]:text-[clamp(1.65rem,6vw,2.5rem)] max-[768px]:leading-[1.15] min-[769px]:text-4xl lg:text-[42px] font-black uppercase mb-2.5 tracking-tight min-[769px]:leading-[1.06] drop-shadow-2xl break-words">
             {activeBanner?.title}
           </h1>
-          <p className="text-zinc-100 text-[13px] sm:text-sm max-w-xl font-medium drop-shadow-md leading-relaxed">
+          <p className="text-zinc-100 text-[14px] min-[769px]:text-sm max-w-xl font-medium drop-shadow-md leading-relaxed">
             {activeBanner?.subtitle}
           </p>
         </div>
@@ -359,11 +405,11 @@ const HeroBanner = ({ setIsBannerHovered }) => {
         {/* ABOVE-THE-FOLD INSTANT INTERACTIVE B2B HOOK — 5 CLEAN BUTTONS, ZERO TRUNCATE */}
         <div
           data-testid="v10-hero-quick-launch"
-          className="rounded-2xl bg-[#090d16]/88 backdrop-blur-xl border border-amber-400/35 shadow-[0_18px_50px_rgba(0,0,0,0.85)] p-3 sm:p-3.5"
+          className="rounded-2xl bg-[#090d16]/92 backdrop-blur-xl border border-amber-400/35 shadow-[0_18px_50px_rgba(0,0,0,0.85)] p-3.5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2.5 mb-2.5 border-b border-white/10">
-            <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] text-amber-300">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2.5 mb-3 border-b border-white/10">
+            <div className="inline-flex items-center gap-2 text-[12px] min-[769px]:text-[11px] font-black uppercase tracking-[0.14em] min-[769px]:tracking-[0.2em] text-amber-300">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
               <span>TRY LIVE IN BROWSER — NO SIGNUP REQUIRED</span>
             </div>
             <span className="hidden sm:inline-block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
@@ -371,7 +417,7 @@ const HeroBanner = ({ setIsBannerHovered }) => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2.5 min-[769px]:gap-2">
             {QUICK_LAUNCH_ITEMS.map((item) => {
               const Icon = item.icon;
               return (
@@ -379,23 +425,23 @@ const HeroBanner = ({ setIsBannerHovered }) => {
                   key={item.id}
                   type="button"
                   onClick={() => handleQuickLaunch(item)}
-                  className={`group flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-xl bg-white/[0.045] border text-left transition-all duration-200 cursor-pointer ${item.accent}`}
+                  className={`group flex items-center justify-between gap-2.5 min-h-[48px] min-[769px]:min-h-0 px-3 min-[769px]:px-2.5 py-2.5 rounded-xl bg-white/[0.045] border text-left transition-all duration-200 cursor-pointer w-full ${item.accent}`}
                 >
-                  <div className="flex items-start gap-2 min-w-0">
-                    <span className="w-7 h-7 rounded-lg bg-black/65 border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
-                      <Icon className="w-3.5 h-3.5" />
+                  <div className="flex items-start gap-2.5 min-[769px]:gap-2 min-w-0">
+                    <span className="w-8 h-8 min-[769px]:w-7 min-[769px]:h-7 rounded-lg bg-black/65 border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
+                      <Icon className="w-4 h-4 min-[769px]:w-3.5 min-[769px]:h-3.5" />
                     </span>
                     <div className="min-w-0">
-                      <div className="text-[11px] font-black text-white group-hover:text-amber-200 leading-snug whitespace-normal">
+                      <div className="text-[14px] min-[769px]:text-[11px] font-black text-white group-hover:text-amber-200 leading-snug whitespace-normal">
                         <span className="text-amber-400 mr-1">{item.num}</span>
                         {item.label}
                       </div>
-                      <div className="text-[10px] text-slate-300 group-hover:text-slate-100 leading-snug whitespace-normal mt-0.5">
+                      <div className="text-[12.5px] min-[769px]:text-[10px] text-slate-300 group-hover:text-slate-100 leading-snug whitespace-normal mt-0.5">
                         {item.sublabel}
                       </div>
                     </div>
                   </div>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <ArrowUpRight className="w-4 h-4 min-[769px]:w-3.5 min-[769px]:h-3.5 shrink-0 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </button>
               );
             })}
@@ -403,8 +449,8 @@ const HeroBanner = ({ setIsBannerHovered }) => {
         </div>
       </div>
 
-      {/* Indikatori (tačkice) dole */}
-      <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 flex z-50">
+      {/* Indikatori (tačkice) dole — Desktop only */}
+      <div className="hidden min-[769px]:flex absolute bottom-0.5 left-1/2 -translate-x-1/2 z-50">
         {(BANNER_DATA || []).map((_, i) => (
           <button
             key={i}

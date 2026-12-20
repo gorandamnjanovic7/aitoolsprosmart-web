@@ -198,7 +198,7 @@ const PortalPreviewMedia = ({ sources, title, Icon, glow }) => {
 
 export default function HomeShowcaseSpotlight() {
   return (
-    <section id="interactive-showcases" className="scroll-mt-24 w-full max-w-7xl mx-auto px-6 pt-14 pb-6 relative z-20">
+    <section id="interactive-showcases" className="scroll-mt-24 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-14 pb-6 relative z-20">
       <style>{`
         @keyframes v10ScanLine {
           0% { transform: translateY(-100%); opacity: 0; }
@@ -227,41 +227,41 @@ export default function HomeShowcaseSpotlight() {
       <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-[820px] h-[260px] bg-gradient-to-r from-orange-600/15 via-amber-500/15 to-fuchsia-600/15 blur-[120px] rounded-full" />
 
       {/* ZAGLAVLJE SEKCIJE */}
-      <div className="relative rounded-3xl bg-[#0d121b] border-2 border-orange-500/40 p-6 sm:p-9 shadow-[0_30px_90px_rgba(0,0,0,0.9)] overflow-hidden">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 pb-6 border-b border-white/10">
+      <div className="relative rounded-3xl bg-[#0d121b] border-2 border-orange-500/40 p-4 sm:p-9 shadow-[0_30px_90px_rgba(0,0,0,0.9)] overflow-hidden">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-6 sm:mb-8 pb-6 border-b border-white/10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-400/40 text-amber-300 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] mb-3">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-400/40 text-amber-300 text-[12px] sm:text-[11px] font-black uppercase tracking-[0.14em] sm:tracking-[0.2em] mb-3">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
               NEW • STANDALONE 60FPS SCROLL-EXPLODED WEBSITES
             </div>
 
-            <h2 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white leading-[1.06]">
+            <h2 className="max-[768px]:text-[clamp(1.6rem,5.8vw,2.4rem)] max-[768px]:leading-[1.15] sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white sm:leading-[1.06]">
               Interactive 60fps{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500">
                 Luxury Web Portals
               </span>
             </h2>
 
-            <p className="mt-3 text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+            <p className="mt-3 text-[14px] sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
               Launch our standalone multi-page luxury websites directly below. Includes full React + Vite source code, static zero-server build, 600–1,205+ WebP scroll frames, and 100% watermark-free 4K/150MP visuals — ready for your brand or agency clients.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0 w-full lg:w-auto">
             <Link
               to="/ui-ux/showcases"
-              className="px-6 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black text-xs uppercase tracking-[0.16em] hover:brightness-110 transition-all shadow-[0_0_30px_rgba(249,115,22,0.4)] inline-flex items-center gap-2"
+              className="w-full lg:w-auto min-h-[48px] px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black text-[14px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.16em] hover:brightness-110 transition-all shadow-[0_0_30px_rgba(249,115,22,0.4)] inline-flex items-center justify-center gap-2"
             >
-              <Layers className="w-4 h-4" />
+              <Layers className="w-4 h-4 shrink-0" />
               <span>All Portals, Specs &amp; Pricing ($490+)</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <ArrowUpRight className="w-4 h-4 shrink-0" />
             </Link>
           </div>
         </div>
 
         {/* 6 ANIMIRANE KARTICE: SATOVI, VILE, NAKIT, SUPERJAHTE, AVIJACIJA, RESTORANI */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
           {SPOTLIGHT_PORTALS.map((portal, index) => {
             const Icon = portal.icon;
 
@@ -323,14 +323,14 @@ export default function HomeShowcaseSpotlight() {
 
                   {/* Kratak opis */}
                   <div className="p-4 pb-3">
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-[14px] sm:text-xs text-slate-300 leading-relaxed">
                       {portal.subtitle}
                     </p>
                   </div>
                 </div>
 
                 {/* DUGMAD ZA DIREKTAN ULAZ NA SAJT + CENOVNIK */}
-                <div className="p-4 pt-2 flex items-center gap-2">
+                <div className="p-4 pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2">
                   {portal.isExternalLive ? (
                     <a
                       href={portal.directUrl}
@@ -344,7 +344,7 @@ export default function HomeShowcaseSpotlight() {
                           category: 'launch_live_portal',
                         })
                       }
-                      className="flex-1 py-3 px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black text-[11px] uppercase tracking-widest hover:brightness-110 transition-all inline-flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(249,115,22,0.3)]"
+                      className="w-full sm:flex-1 min-h-[48px] sm:min-h-0 py-3 px-4 sm:px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black text-[14px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest hover:brightness-110 transition-all inline-flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(249,115,22,0.3)]"
                     >
                       <span>{portal.btnLabel}</span>
                       <ArrowUpRight className="w-4 h-4 shrink-0" />
@@ -360,7 +360,7 @@ export default function HomeShowcaseSpotlight() {
                           category: 'launch_live_portal',
                         })
                       }
-                      className="flex-1 py-3 px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black text-[11px] uppercase tracking-widest hover:brightness-110 transition-all inline-flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(249,115,22,0.3)]"
+                      className="w-full sm:flex-1 min-h-[48px] sm:min-h-0 py-3 px-4 sm:px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black text-[14px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest hover:brightness-110 transition-all inline-flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(249,115,22,0.3)]"
                     >
                       <span>{portal.btnLabel}</span>
                       <ArrowUpRight className="w-4 h-4 shrink-0" />
@@ -369,7 +369,7 @@ export default function HomeShowcaseSpotlight() {
 
                   <Link
                     to="/ui-ux/showcases#pricing-packages"
-                    className="py-3 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-[10px] font-black uppercase tracking-wider text-amber-300 hover:text-white transition-all shrink-0"
+                    className="w-full sm:w-auto min-h-[48px] sm:min-h-0 py-3 px-4 sm:px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-[14px] sm:text-[10px] font-black uppercase tracking-wider text-amber-300 hover:text-white transition-all flex items-center justify-center shrink-0"
                   >
                     Order
                   </Link>

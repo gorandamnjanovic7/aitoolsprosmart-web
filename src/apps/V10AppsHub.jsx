@@ -210,7 +210,7 @@ export default function V10AppsHub() {
                       : `${LIVE_STUDIO_COUNT} ZERO-SERVER B2B PRODUCTION & AGENCY OPS STUDIOS`}
                   </span>
                 </div>
-                <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.06]">
+                <h1 className="max-[768px]:text-[clamp(1.65rem,6vw,2.45rem)] max-[768px]:leading-[1.15] sm:text-5xl font-black tracking-tight text-white sm:leading-[1.06]">
                   Zero-Install B2B{' '}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-emerald-400">
                     Browser Studio App Store
@@ -221,21 +221,21 @@ export default function V10AppsHub() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
                 <button
                   type="button"
                   onClick={openLicenseModal}
-                  className="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl cursor-pointer"
+                  className="w-full sm:w-auto min-h-[48px] sm:min-h-0 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-black font-black text-[13.5px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl cursor-pointer"
                 >
-                  <Crown className="w-4 h-4" />
+                  <Crown className="w-4 h-4 shrink-0" />
                   <span>{isProUnlocked ? `All-${LIVE_STUDIO_COUNT} Suite License Active` : `All-${LIVE_STUDIO_COUNT} Suite Pro · $2,490`}</span>
                 </button>
                 <a
                   href={`mailto:${B2B_SUPPORT_EMAIL}?subject=${encodeURIComponent(`V10 ${LIVE_STUDIO_COUNT}-Studio Enterprise Browser Suite — White-Label Inquiry`)}`}
-                  className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-bold text-xs flex items-center gap-2 transition-colors"
+                  className="w-full sm:w-auto min-h-[48px] sm:min-h-0 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-bold text-[13px] sm:text-xs flex items-center justify-center gap-2 transition-colors"
                 >
-                  <Mail className="w-4 h-4 text-emerald-400" />
-                  <span>{B2B_SUPPORT_EMAIL}</span>
+                  <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span className="truncate">{B2B_SUPPORT_EMAIL}</span>
                 </a>
               </div>
             </div>
@@ -332,12 +332,12 @@ export default function V10AppsHub() {
                     <span className="inline-flex items-center gap-1"><Check className="w-3 h-3 text-emerald-400" /> Unlimited Clients</span>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2">
                   <button
                     type="button"
                     data-v10-checkout-monthly="true"
                     onClick={() => openCheckoutForTier('retainerMonthly')}
-                    className="py-2.5 px-2.5 rounded-xl bg-white/10 hover:bg-amber-400 text-white hover:text-black border border-white/15 hover:border-amber-300 font-black text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
+                    className="w-full min-h-[48px] sm:min-h-0 py-3 sm:py-2.5 px-3 sm:px-2.5 rounded-xl bg-white/10 hover:bg-amber-400 text-white hover:text-black border border-white/15 hover:border-amber-300 font-black text-[14px] sm:text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     $199/mo Pass
                   </button>
@@ -345,7 +345,7 @@ export default function V10AppsHub() {
                     type="button"
                     data-v10-checkout-annual="true"
                     onClick={() => openCheckoutForTier('retainerAnnual')}
-                    className="py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 hover:brightness-110 text-black font-black text-[11px] uppercase tracking-wider shadow-lg cursor-pointer"
+                    className="w-full min-h-[48px] sm:min-h-0 py-3 sm:py-2.5 px-3 sm:px-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 hover:brightness-110 text-black font-black text-[14px] sm:text-[11px] uppercase tracking-wider shadow-lg cursor-pointer"
                   >
                     $1,490/yr Pass
                   </button>
@@ -607,18 +607,18 @@ export default function V10AppsHub() {
                         )}
 
                         {/* Visual INPUT -> AUTO-PROCESS -> EXPORT Strip */}
-                        <div className="mt-3 rounded-xl bg-black/45 border border-white/10 p-2.5 grid grid-cols-3 gap-2">
+                        <div className="mt-3 rounded-xl bg-black/45 border border-white/10 p-3 sm:p-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-2">
                           <div className="min-w-0">
-                            <div className="text-[8.5px] font-black uppercase tracking-widest text-emerald-400">1. Input</div>
-                            <div className="text-[10.5px] text-zinc-200 leading-tight mt-0.5 line-clamp-2">{app.ioFlow.input}</div>
+                            <div className="text-[11px] sm:text-[8.5px] font-black uppercase tracking-widest text-emerald-400">1. Input</div>
+                            <div className="text-[13px] sm:text-[10.5px] text-zinc-200 leading-snug sm:leading-tight mt-0.5 line-clamp-2">{app.ioFlow.input}</div>
                           </div>
-                          <div className="min-w-0 border-x border-white/10 px-2">
-                            <div className="text-[8.5px] font-black uppercase tracking-widest text-amber-300">2. Auto-Process</div>
-                            <div className="text-[10.5px] text-zinc-200 leading-tight mt-0.5 line-clamp-2">{app.ioFlow.action}</div>
+                          <div className="min-w-0 border-y sm:border-y-0 sm:border-x border-white/10 py-2 sm:py-0 sm:px-2">
+                            <div className="text-[11px] sm:text-[8.5px] font-black uppercase tracking-widest text-amber-300">2. Auto-Process</div>
+                            <div className="text-[13px] sm:text-[10.5px] text-zinc-200 leading-snug sm:leading-tight mt-0.5 line-clamp-2">{app.ioFlow.action}</div>
                           </div>
                           <div className="min-w-0">
-                            <div className="text-[8.5px] font-black uppercase tracking-widest text-sky-300">3. Export</div>
-                            <div className="text-[10.5px] text-zinc-200 leading-tight mt-0.5 line-clamp-2">{app.ioFlow.output}</div>
+                            <div className="text-[11px] sm:text-[8.5px] font-black uppercase tracking-widest text-sky-300">3. Export</div>
+                            <div className="text-[13px] sm:text-[10.5px] text-zinc-200 leading-snug sm:leading-tight mt-0.5 line-clamp-2">{app.ioFlow.output}</div>
                           </div>
                         </div>
 
@@ -646,23 +646,23 @@ export default function V10AppsHub() {
                         </div>
 
                         {/* Action Row: How It Works & ROI + Launch Live Studio */}
-                        <div className="mt-auto pt-4 border-t border-white/10 flex items-center gap-2">
+                        <div className="mt-auto pt-4 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2">
                           <button
                             type="button"
                             data-v10-how-to-use-btn={app.id}
                             onClick={() => setGuideModalApp(app)}
-                            className="px-3 py-2.5 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37] border border-[#D4AF37]/45 text-[#F3E5AB] hover:text-black text-[11px] font-black flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                            className="w-full sm:w-auto min-h-[48px] sm:min-h-0 px-3.5 sm:px-3 py-3 sm:py-2.5 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37] border border-[#D4AF37]/45 text-[#F3E5AB] hover:text-black text-[13.5px] sm:text-[11px] font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
                           >
-                            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                            <BookOpen className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                             <span>How It Works &amp; ROI</span>
                           </button>
 
                           <Link
                             to={app.path}
-                            className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1 transition-colors text-center"
+                            className="w-full sm:flex-1 min-h-[48px] sm:min-h-0 py-3 sm:py-2.5 px-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-black text-[14px] sm:text-[11px] uppercase tracking-wider flex items-center justify-center gap-1 transition-colors text-center"
                           >
                             <span>Launch Live Studio</span>
-                            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                            <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                           </Link>
                         </div>
                       </div>

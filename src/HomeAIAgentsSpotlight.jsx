@@ -87,7 +87,7 @@ export default function HomeAIAgentsSpotlight({ openCheckout }) {
       id="v10-ai-agents-spotlight"
       className="scroll-mt-24 w-full max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-4 relative z-20"
     >
-      <div className="relative rounded-[2.5rem] bg-gradient-to-b from-[#0b1628] via-[#0c1322] to-[#080d17] border-2 border-cyan-400/45 shadow-[0_28px_90px_rgba(0,0,0,0.88)] p-5 sm:p-8 lg:p-10 overflow-hidden">
+      <div className="relative rounded-3xl sm:rounded-[2.5rem] bg-gradient-to-b from-[#0b1628] via-[#0c1322] to-[#080d17] border-2 border-cyan-400/45 shadow-[0_28px_90px_rgba(0,0,0,0.88)] p-4 sm:p-8 lg:p-10 overflow-hidden">
         <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-amber-300" />
         <div className="pointer-events-none absolute -top-24 -right-24 w-[460px] h-[460px] bg-cyan-500/12 rounded-full blur-[130px]" />
         <div className="pointer-events-none absolute -bottom-24 -left-24 w-[420px] h-[420px] bg-amber-500/10 rounded-full blur-[130px]" />
@@ -100,14 +100,14 @@ export default function HomeAIAgentsSpotlight({ openCheckout }) {
               <span>{AI_AGENTS_HEADLINE} TURNKEY AI SYSTEMS · 100% WHITE-LABEL SOURCE CODE · $0/MO SAAS</span>
             </div>
 
-            <h2 className="text-2xl sm:text-4xl lg:text-[44px] font-black uppercase tracking-tight text-white leading-[1.06]">
+            <h2 className="max-[768px]:text-[clamp(1.6rem,5.8vw,2.4rem)] max-[768px]:leading-[1.15] sm:text-4xl lg:text-[44px] font-black uppercase tracking-tight text-white sm:leading-[1.06]">
               V10 White-Label{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-300 to-emerald-300">
                 AI Agents &amp; Hermes OS
               </span>
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+            <p className="text-[14px] sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
               Own and resell production React + n8n + Nous Hermes multi-agent systems under your agency brand — from a <strong className="text-emerald-300">$199 24/7 WhatsApp Lead Bar</strong> to <strong className="text-amber-300">{AI_HERMES_WL_COUNT} White-Label Hermes Pro Agents</strong> and <strong className="text-cyan-300">{AI_ENTERPRISE_MULTI_COUNT} Enterprise 3-Agent Operating Systems</strong>.
             </p>
           </div>
@@ -162,36 +162,38 @@ export default function HomeAIAgentsSpotlight({ openCheckout }) {
                 100% Source Code ownership with $0/mo SaaS lock-in. Deploy our live AI Concierge, personalized <code className="text-amber-300">?vip=</code> bar, and real-time WhatsApp lead routing on your domain or resell to unlimited clients.
               </p>
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-2 pt-1">
                 {[
                   { label: 'Aurelia Kit', price: '$199', note: 'Drop-In Bar + n8n' },
                   { label: 'Single Brand', price: '$490', note: '1 Domain · 0 Marks' },
                   { label: 'Turnkey Pro', price: '$990', note: 'Done-For-You Launch' },
                   { label: 'Agency Reseller', price: '$1,990', note: 'Unlimited Clients' }
                 ].map((tier) => (
-                  <div key={tier.label} className="rounded-xl bg-black/45 border border-white/10 p-2.5">
-                    <div className="text-[9.5px] font-black uppercase text-slate-400">{tier.label}</div>
-                    <div className="text-base font-black text-emerald-300">{tier.price}</div>
-                    <div className="text-[9.5px] text-slate-400">{tier.note}</div>
+                  <div key={tier.label} className="rounded-xl bg-black/45 border border-white/10 p-3 sm:p-2.5 flex sm:block items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[12.5px] sm:text-[9.5px] font-black uppercase text-slate-300 sm:text-slate-400">{tier.label}</div>
+                      <div className="text-[12.5px] sm:text-[9.5px] text-slate-400">{tier.note}</div>
+                    </div>
+                    <div className="text-lg sm:text-base font-black text-emerald-300 shrink-0">{tier.price}</div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-white/10">
+            <div className="space-y-2.5 sm:space-y-2 pt-2 border-t border-white/10">
               <button
                 type="button"
                 onClick={handleAureliaCheckout}
-                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg cursor-pointer"
+                className="w-full min-h-[48px] sm:min-h-0 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-[14px] sm:text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg cursor-pointer"
               >
                 <Zap className="w-4 h-4 shrink-0" />
                 <span>Start With Aurelia Kit ($199)</span>
               </button>
               <Link
                 to="/ai-agents#white-label-concierge"
-                className="w-full py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-slate-200 hover:text-white font-black text-[10.5px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full min-h-[48px] sm:min-h-0 py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-slate-200 hover:text-white font-black text-[13.5px] sm:text-[10.5px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
               >
-                <MessageSquare className="w-3.5 h-3.5 text-emerald-300" />
+                <MessageSquare className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-300 shrink-0" />
                 <span>Compare $490 / $990 / $1,990 Tiers →</span>
               </Link>
             </div>
@@ -250,7 +252,7 @@ export default function HomeAIAgentsSpotlight({ openCheckout }) {
                     category: 'ai_agents_demo'
                   })
                 }
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 hover:brightness-110 text-slate-950 font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg"
+                className="w-full min-h-[48px] sm:min-h-0 py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-300 via-orange-400 to-amber-500 hover:brightness-110 text-slate-950 font-black text-[14px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest flex items-center justify-center gap-2 shadow-lg"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>Launch Live Demo ({AI_HERMES_WL_COUNT} Agents)</span>
@@ -304,14 +306,14 @@ export default function HomeAIAgentsSpotlight({ openCheckout }) {
                     category: 'ai_agents_enterprise_sim'
                   })
                 }
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 via-sky-300 to-amber-300 hover:brightness-110 text-slate-950 font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg"
+                className="w-full min-h-[48px] sm:min-h-0 py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 via-sky-300 to-amber-300 hover:brightness-110 text-slate-950 font-black text-[14px] sm:text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg"
               >
                 <Headphones className="w-4 h-4 shrink-0" />
                 <span>Test Live 3-Agent Chain Simulator →</span>
               </Link>
               <Link
                 to="/ai-agents#v10-enterprise-multi-agent-tier"
-                className="w-full py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-cyan-400/40 text-cyan-200 hover:text-white font-black text-[10.5px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full min-h-[48px] sm:min-h-0 py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-cyan-400/40 text-cyan-200 hover:text-white font-black text-[13.5px] sm:text-[10.5px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>50/50 Milestone Quote PDF</span>

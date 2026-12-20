@@ -265,20 +265,20 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
       id="v10-b2b-starter-deals"
       className="scroll-mt-24 w-full max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-4 relative z-20"
     >
-      <div className="relative rounded-[2.4rem] bg-gradient-to-b from-[#121928] via-[#0d1320] to-[#0a0f1a] border-2 border-amber-400/45 shadow-[0_28px_90px_rgba(0,0,0,0.85)] p-5 sm:p-8 lg:p-10 overflow-hidden">
+      <div className="relative rounded-3xl sm:rounded-[2.4rem] bg-gradient-to-b from-[#121928] via-[#0d1320] to-[#0a0f1a] border-2 border-amber-400/45 shadow-[0_28px_90px_rgba(0,0,0,0.85)] p-4 sm:p-8 lg:p-10 overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
         <div className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] bg-emerald-500/10 rounded-full blur-[130px]" />
         <div className="pointer-events-none absolute -bottom-24 -right-24 w-[420px] h-[420px] bg-amber-500/12 rounded-full blur-[130px]" />
 
         {/* Section Header */}
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-7 border-b border-white/10 text-left">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5 pb-6 sm:pb-7 border-b border-white/10 text-left">
           <div className="max-w-4xl">
-            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-300 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] mb-3">
-              <Tag className="w-3.5 h-3.5" />
-              <span>INSTANT B2B ENTRY PACKS &amp; BESTSELLERS · ONE-TIME · $0 SUBSCRIPTION</span>
+            <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-300 text-[12px] sm:text-[11px] font-black uppercase tracking-[0.14em] sm:tracking-[0.2em] mb-3">
+              <Tag className="w-3.5 h-3.5 shrink-0" />
+              <span>INSTANT B2B ENTRY PACKS · ONE-TIME · $0 SUBSCRIPTION</span>
             </div>
 
-            <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-black uppercase tracking-tight text-white leading-[1.06]">
+            <h2 className="max-[768px]:text-[clamp(1.55rem,5.8vw,2.35rem)] max-[768px]:leading-[1.15] sm:text-4xl lg:text-[42px] font-black uppercase tracking-tight text-white sm:leading-[1.06]">
               Start From{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-amber-300 to-orange-400">
                 $49 To $199
@@ -286,31 +286,31 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
               — Test-Drive Any V10 Vertical Today
             </h2>
 
-            <p className="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
+            <p className="mt-2.5 text-[14px] sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
               Skip the $1,490–$14,500 commitment on day one. Grab a single 4K video master, 150MP OOH mockup pack, audited browser studio, white-label AI bar, or 7,200-prompt vault in 30 seconds — with <strong className="text-white">instant delivery, perpetual commercial rights, and $0/mo recurring fees</strong>.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black/55 border border-white/15 text-[11px] font-black uppercase tracking-wider text-amber-200">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black/55 border border-white/15 text-[13px] sm:text-[11px] font-black uppercase tracking-wider text-amber-200">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               Card · PayPal · Payoneer · Crypto
             </span>
           </div>
         </div>
 
-        {/* 6 Micro-Pack Cards */}
-        <div className="relative z-10 mt-7 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {/* 6 Micro-Pack Cards (Strict 1-col on <640px, 2-col on md, 3-col on xl) */}
+        <div className="relative z-10 mt-6 sm:mt-7 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
           {STARTER_PACKS.map((pack) => {
             const Icon = pack.icon;
             return (
               <div
                 key={pack.id}
-                className={`group rounded-3xl bg-[#090e18]/95 border ${pack.accentBorder} overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-[0_18px_45px_rgba(0,0,0,0.65)]`}
+                className={`group rounded-2xl sm:rounded-3xl bg-[#090e18]/95 border ${pack.accentBorder} overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-[0_18px_45px_rgba(0,0,0,0.65)]`}
               >
                 <div>
                   {/* Visual Preview Header */}
-                  <div className="relative h-40 w-full overflow-hidden bg-[#060911] border-b border-white/10">
+                  <div className="relative h-44 sm:h-40 w-full overflow-hidden bg-[#060911] border-b border-white/10">
                     <img
                       src={pack.image}
                       alt={pack.title}
@@ -326,10 +326,10 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#090e18] via-[#090e18]/30 to-transparent" />
 
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                      <span className="p-2 rounded-xl bg-black/80 backdrop-blur-md border border-white/15 text-amber-300">
+                      <span className="p-2 rounded-xl bg-black/80 backdrop-blur-md border border-white/15 text-amber-300 shrink-0">
                         <Icon className="w-4 h-4" />
                       </span>
-                      <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider border backdrop-blur-md ${pack.badgeStyle}`}>
+                      <span className={`px-2.5 py-1 rounded-full text-[12px] sm:text-[9px] font-black uppercase tracking-wider border backdrop-blur-md truncate ${pack.badgeStyle}`}>
                         {pack.badge}
                       </span>
                     </div>
@@ -339,28 +339,28 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                         <span className="text-2xl sm:text-3xl font-black text-white drop-shadow-md">
                           {pack.priceHeadline}
                         </span>
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                        <span className="text-[12.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
                           One-Time
                         </span>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md bg-black/80 border border-amber-400/40 text-[9.5px] font-black uppercase text-amber-200">
+                      <span className="px-2.5 py-0.5 rounded-md bg-black/80 border border-amber-400/40 text-[12px] sm:text-[9.5px] font-black uppercase text-amber-200 shrink-0">
                         {pack.altPriceLabel}
                       </span>
                     </div>
                   </div>
 
                   {/* Body */}
-                  <div className="p-5 text-left space-y-3">
-                    <h3 className="text-base sm:text-lg font-black uppercase tracking-tight text-white group-hover:text-amber-300 transition-colors leading-snug">
+                  <div className="p-4 sm:p-5 text-left space-y-3">
+                    <h3 className="text-[17px] sm:text-lg font-black uppercase tracking-tight text-white group-hover:text-amber-300 transition-colors leading-snug">
                       {pack.title}
                     </h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-[14px] sm:text-xs text-slate-300 leading-relaxed">
                       {pack.subtitle}
                     </p>
-                    <ul className="space-y-1.5 pt-2 border-t border-white/10">
+                    <ul className="space-y-2 sm:space-y-1.5 pt-2.5 sm:pt-2 border-t border-white/10">
                       {pack.bullets.map((b) => (
-                        <li key={b} className="text-[11px] text-slate-200 flex items-start gap-2">
-                          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" strokeWidth={3} />
+                        <li key={b} className="text-[13.5px] sm:text-[11px] text-slate-200 flex items-start gap-2">
+                          <Check className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0 mt-0.5" strokeWidth={3} />
                           <span>{b}</span>
                         </li>
                       ))}
@@ -368,15 +368,15 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                   </div>
                 </div>
 
-                {/* Checkout + Live Preview CTAs */}
-                <div className="px-5 pb-5 pt-2 space-y-2">
-                  <div className={`grid ${pack.secondaryCheckout ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
+                {/* Checkout + Live Preview CTAs (Full-width stacked >=48px on mobile) */}
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 space-y-2.5 sm:space-y-2">
+                  <div className={`grid grid-cols-1 ${pack.secondaryCheckout ? 'sm:grid-cols-2' : ''} gap-2.5 sm:gap-2`}>
                     <button
                       type="button"
                       onClick={() => triggerCheckout(pack.primaryCheckout, pack.id)}
-                      className={`py-3 px-3 rounded-xl bg-gradient-to-r ${pack.primaryBtnStyle} font-black text-[11px] uppercase tracking-wider hover:brightness-110 transition-all shadow-lg flex items-center justify-center gap-1.5 cursor-pointer`}
+                      className={`w-full min-h-[48px] sm:min-h-0 py-3 px-4 sm:px-3 rounded-xl bg-gradient-to-r ${pack.primaryBtnStyle} font-black text-[14px] sm:text-[11px] uppercase tracking-wider hover:brightness-110 transition-all shadow-lg flex items-center justify-center gap-1.5 cursor-pointer`}
                     >
-                      <Zap className="w-3.5 h-3.5 shrink-0" />
+                      <Zap className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                       <span>{pack.primaryCheckout.label}</span>
                     </button>
 
@@ -384,14 +384,14 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                       <button
                         type="button"
                         onClick={() => triggerCheckout(pack.secondaryCheckout, `${pack.id}_alt`)}
-                        className="py-3 px-3 rounded-xl bg-white/[0.08] hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 font-black text-[10.5px] uppercase tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer"
+                        className="w-full min-h-[48px] sm:min-h-0 py-3 px-4 sm:px-3 rounded-xl bg-white/[0.08] hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 font-black text-[14px] sm:text-[10.5px] uppercase tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer"
                       >
                         <span>{pack.secondaryCheckout.label}</span>
                       </button>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <Link
                       to={pack.previewRoute}
                       onClick={() =>
@@ -402,16 +402,16 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                           category: 'starter_pack_preview'
                         })
                       }
-                      className="flex-1 py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.12] border border-white/12 text-slate-200 hover:text-white font-bold text-[10.5px] uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5"
+                      className="w-full sm:flex-1 min-h-[46px] sm:min-h-0 py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.12] border border-white/12 text-slate-200 hover:text-white font-bold text-[13.5px] sm:text-[10.5px] uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5"
                     >
                       <span>{pack.previewLabel}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                      <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                     </Link>
 
                     {pack.extraPreviewRoute && (
                       <Link
                         to={pack.extraPreviewRoute}
-                        className="py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.12] border border-white/12 text-amber-200 hover:text-white font-bold text-[10.5px] uppercase tracking-wider transition-colors shrink-0"
+                        className="w-full sm:w-auto min-h-[46px] sm:min-h-0 py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.12] border border-white/12 text-amber-200 hover:text-white font-bold text-[13.5px] sm:text-[10.5px] uppercase tracking-wider transition-colors flex items-center justify-center shrink-0"
                       >
                         {pack.extraPreviewLabel} →
                       </Link>
@@ -424,25 +424,25 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
         </div>
 
         {/* ZERO-RISK AGENCY HOOK BAR */}
-        <div className="relative z-10 mt-7 rounded-2xl bg-gradient-to-r from-[#161c2c] via-[#131d27] to-[#1a1626] border-2 border-emerald-400/45 p-5 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-left shadow-xl">
+        <div className="relative z-10 mt-6 sm:mt-7 rounded-2xl bg-gradient-to-r from-[#161c2c] via-[#131d27] to-[#1a1626] border-2 border-emerald-400/45 p-4 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-left shadow-xl">
           <div className="flex items-start gap-3.5 max-w-3xl">
             <div className="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 shrink-0 mt-0.5">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[10px] font-black uppercase tracking-[0.22em] text-emerald-300 mb-1">
+              <div className="text-[12px] sm:text-[10px] font-black uppercase tracking-[0.16em] sm:tracking-[0.22em] text-emerald-300 mb-1">
                 ZERO-RISK AGENCY HOOK · REPLY WITHIN 2H
               </div>
-              <p className="text-xs sm:text-sm text-slate-200 font-semibold leading-relaxed">
-                Testing for an upcoming client pitch? Request <strong className="text-amber-300">3 Free 150MP Unwatermarked Sample Masters</strong> or a <strong className="text-fuchsia-300">Custom Branded Video Preview</strong> — direct reply within 2h from <span className="font-mono text-cyan-300">info@aitoolsprosmart.com</span>.
+              <p className="text-[14px] sm:text-sm text-slate-200 font-semibold leading-relaxed">
+                Testing for an upcoming client pitch? Request <strong className="text-amber-300">3 Free 150MP Unwatermarked Sample Masters</strong> or a <strong className="text-fuchsia-300">Custom Branded Video Preview</strong> — direct reply within 2h from <span className="font-mono text-cyan-300 break-all">info@aitoolsprosmart.com</span>.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full lg:w-auto">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 shrink-0 w-full lg:w-auto">
             <a
               href="mailto:info@aitoolsprosmart.com?subject=Request%203%20Free%20150MP%20Unwatermarked%20Masters%20%2F%20Branded%20Video%20Preview&body=Hi%20V10%20Team%2C%0A%0AWe%20are%20testing%20for%20an%20upcoming%20client%20pitch%20and%20would%20like%20to%20request%203%20Free%20150MP%20Unwatermarked%20Sample%20Masters%20or%20a%20Custom%20Branded%20Video%20Preview.%0A%0AAgency%20%2F%20Brand%20Name%3A%20%0ANiche%3A%20"
-              className="flex-1 lg:flex-none px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-400 via-amber-300 to-orange-400 hover:brightness-110 text-slate-950 font-black text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-lg"
+              className="w-full sm:flex-1 lg:flex-none min-h-[48px] sm:min-h-0 px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-400 via-amber-300 to-orange-400 hover:brightness-110 text-slate-950 font-black text-[14px] sm:text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-lg"
             >
               <Mail className="w-4 h-4 shrink-0" />
               <span>Request 3 Free 150MP Samples</span>

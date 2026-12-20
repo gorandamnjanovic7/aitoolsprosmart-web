@@ -6,7 +6,7 @@ import { doc, getDoc, setDoc, updateDoc, increment } from 'firebase/firestore';
 // Tvoja IP adresa (da ne broji tvoje refreše dok radiš)
 const MOJA_IP = "213.196.99.10";
 
-const VisitorCounter = () => {
+const VisitorCounter = ({ inline = false }) => {
   const [visitorCount, setVisitorCount] = useState(0);
 
   useEffect(() => {
@@ -33,12 +33,23 @@ const VisitorCounter = () => {
         } else {
             setVisitorCount(currentCount);
         }
-      } catch (error) {}
+      } catch { /* ignore visitor counter error */ }
   };
     trackVisitor();
   }, []);
 
   if (visitorCount === 0) return null; 
+
+  if (inline) {
+    return (
+      <div className="inline-flex items-center gap-2 bg-[#0a0a0a]/90 border border-orange-500/30 px-4 py-2 rounded-full shadow-[0_0_15px_rgba(234,88,12,0.18)] font-sans">
+        <Users className="w-4 h-4 text-orange-500 shrink-0" />
+        <span className="text-[12px] font-black text-zinc-400 uppercase tracking-widest">
+          VISITS: <span className="text-white text-[13px]">{visitorCount.toLocaleString('en-US')}</span>
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed bottom-6 right-20 md:right-28 z-[4900] bg-[#0a0a0a]/90 backdrop-blur-md border border-orange-500/30 px-4 py-2 rounded-full shadow-[0_0_15px_rgba(234,88,12,0.2)] flex items-center gap-2 font-sans transition-all hover:border-orange-500">

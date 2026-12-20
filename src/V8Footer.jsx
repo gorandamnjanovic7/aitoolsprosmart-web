@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Youtube, Clock, Linkedin, Mail } from 'lucide-react';
 import { APPS_REGISTRY } from './apps/appsRegistry';
+import VisitorCounter from './VisitorCounter';
 
 const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 
@@ -56,7 +57,7 @@ const V8Footer = () => {
       {/* Glavni sadržaj futera */}
       <div className="relative z-10 flex flex-col items-center gap-6 w-full text-center text-zinc-100">
         {/* Društvene i B2B mreže (100% čisti SVG bez spoljnih PNG linkova) */}
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 px-4">
           {/* LinkedIn */}
           <a
             href="https://www.linkedin.com/in/goran-damnjanovic/"
@@ -223,6 +224,11 @@ const V8Footer = () => {
             synthetically engineered in-house, free of third-party copyrighted photography, brand
             trademarks, logos, or likenesses, and cleared for perpetual worldwide commercial use.
             Digital vaults are delivered via instant electronic access.
+          </div>
+
+          {/* Mobile Visitor Counter (moved out of fixed viewport overlay on <= 768px) */}
+          <div className="md:hidden mt-1">
+            <VisitorCounter inline />
           </div>
 
           {/* Pravni linkovi sa boljim kontrastom */}

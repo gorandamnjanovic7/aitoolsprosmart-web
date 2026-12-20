@@ -7,6 +7,7 @@ import {
   Check, Cpu, Zap, Crown, Globe, FileText, Image as ImageIcon,
   LayoutGrid, Briefcase, X, ChevronDown, Download, Loader2, Film, Images
 } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
@@ -507,8 +508,8 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
         </div>
 
         {/* HERO HEADER */}
-        <div className="max-w-4xl mb-12">
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[1.05] text-white">
+        <div className="max-w-4xl mb-10 sm:mb-12">
+          <h1 className="max-[768px]:text-[clamp(1.65rem,6vw,2.45rem)] max-[768px]:leading-[1.15] sm:text-5xl lg:text-6xl font-black uppercase tracking-tight sm:leading-[1.05] text-white">
             60FPS <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-amber-200">Scroll-Exploded</span> Luxury Web Portals
           </h1>
           <p className="mt-5 text-sm sm:text-base text-zinc-300 leading-relaxed max-w-3xl">
@@ -646,15 +647,15 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                 </div>
 
                 {/* Card Footer Buttons */}
-                <div className="px-6 pb-6 pt-1 flex flex-col gap-2.5">
-                  <div className="flex items-center gap-2.5">
+                <div className="px-4 sm:px-6 pb-5 sm:pb-6 pt-1 flex flex-col gap-2.5">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                     {isLive ? (
                       <>
                         <a
                           href={item.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black font-black text-[11px] uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_0_25px_rgba(249,115,22,0.35)] text-center"
+                          className="w-full sm:flex-1 min-h-[48px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-black font-black text-[14px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_0_25px_rgba(249,115,22,0.35)] text-center"
                         >
                           <span>{item.ctaLabel || 'Live Demo'}</span>
                           <ArrowUpRight className="w-4 h-4 shrink-0" />
@@ -662,7 +663,7 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                         <button
                           type="button"
                           onClick={() => handleOpenOrderModal(item.title, 'turnkey-brand')}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-amber-400/50 text-amber-200 hover:text-white font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer"
+                          className="w-full sm:flex-1 min-h-[48px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-amber-400/50 text-amber-200 hover:text-white font-black text-[14px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest transition-all cursor-pointer"
                         >
                           <span>Order / Pricing</span>
                         </button>
@@ -671,7 +672,7 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
                       <button
                         type="button"
                         onClick={() => handleOpenOrderModal(item.title, 'bespoke-buyout')}
-                        className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-zinc-300 hover:text-amber-200 font-black text-[11px] uppercase tracking-widest transition-all cursor-pointer"
+                        className="w-full min-h-[48px] sm:min-h-0 inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-zinc-300 hover:text-amber-200 font-black text-[14px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest transition-all cursor-pointer"
                       >
                         <Lock className="w-3.5 h-3.5 text-amber-400" />
                         <span>Pre-Order Custom Build ({item.startingPrice}+)</span>
@@ -704,7 +705,7 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
         {/* SEKCIJA 1B: 10 SUNLIT LUXURY 60FPS RESTAURANTS + 10-IN-1 MASTER HUB */}
         {/* ==================================================================== */}
         <div id="restaurant-collection-10" className="mb-24 scroll-mt-32">
-          <div className="rounded-3xl bg-gradient-to-br from-[#101318] via-[#0B0D12] to-[#0A0A0F] border border-amber-400/35 p-6 sm:p-9 shadow-[0_30px_80px_rgba(0,0,0,0.85)]">
+          <div className="rounded-3xl bg-gradient-to-br from-[#101318] via-[#0B0D12] to-[#0A0A0F] border border-amber-400/35 p-4 sm:p-9 shadow-[0_30px_80px_rgba(0,0,0,0.85)]">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-white/10">
               <div className="max-w-3xl">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-[0.2em] mb-3">

@@ -5,7 +5,10 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Film, ArrowUpRight, Layers, Sparkles } from 'lucide-react';
+import {
+  Film, ArrowUpRight, Layers, Sparkles, ChevronDown,
+  Tag, Clapperboard, Bot, Grid3X3, MonitorPlay, LayoutGrid
+} from 'lucide-react';
 
 // AKTIVNI POSTOJEĆI V10 B2B BLOKOVI IZ ISTOG src/ FOLDERA
 import HeroBanner from './HeroBanner';
@@ -234,20 +237,229 @@ function UiUxCinemaReel() {
   );
 }
 
+// ============================================================================
+// MOBILE-ONLY (<= 768px) CATEGORY ACCORDION & QUICK SEGMENTED BUTTON BAR
+// Desktop (> 768px / > 1024px) renders children directly with ZERO DOM changes.
+// ============================================================================
+const MOBILE_HOME_CATEGORIES = [
+  {
+    id: 'starter',
+    shortLabel: 'Starter Kits',
+    badge: '$49–$199',
+    title: 'B2B Starter Kits & Micro-Packs',
+    subtitle: 'Instant 4K clips, 150MP mockups, single studio & AI bar',
+    anchorId: 'v10-b2b-starter-deals',
+    icon: Tag,
+  },
+  {
+    id: 'video',
+    shortLabel: 'Video Ads',
+    badge: 'Live Sim',
+    title: '4K Commercial Video Ads & Brand Simulator',
+    subtitle: 'Type your brand live on 4K video · $79 single / $199 vault',
+    anchorId: 'v10-video-ads-spotlight',
+    icon: Clapperboard,
+  },
+  {
+    id: 'portals',
+    shortLabel: '60FPS Portals',
+    badge: '22 Live',
+    title: 'Interactive 60FPS Luxury Web Portals',
+    subtitle: 'Watches, Villas, Jewelry, Yachts, Aviation & 10 Restaurants',
+    anchorId: 'interactive-showcases',
+    icon: Layers,
+  },
+  {
+    id: 'agents',
+    shortLabel: 'AI Agents',
+    badge: '29+ Systems',
+    title: 'White-Label AI Agents & Hermes OS',
+    subtitle: 'WhatsApp lead bar ($199), 15 Hermes Pro & Enterprise OS',
+    anchorId: 'v10-ai-agents-spotlight',
+    icon: Bot,
+  },
+  {
+    id: 'apps',
+    shortLabel: `Apps (${LIVE_STUDIO_COUNT})`,
+    badge: `${LIVE_STUDIO_COUNT} Studios`,
+    title: `V10 Enterprise Browser Studios (${LIVE_STUDIO_COUNT})`,
+    subtitle: 'Zero-server client-side apps · $199/mo or $1,490/yr pass',
+    anchorId: 'v10-arsenal-showcase',
+    icon: Grid3X3,
+  },
+  {
+    id: 'mockups',
+    shortLabel: 'Stock & Mockups',
+    badge: '150MP',
+    title: '150MP Stock Vaults & SaaS Mockups',
+    subtitle: 'Stock Vault I & II, OOH Billboards, Walls & Glass Plaques',
+    anchorId: 'mobile-sec-mockups',
+    icon: MonitorPlay,
+  },
+  {
+    id: 'uiux',
+    shortLabel: 'UI/UX & Specs',
+    badge: 'Pipeline',
+    title: 'UI/UX Systems, V10 Pipeline & B2B Protocols',
+    subtitle: 'Licensing, 150MP pipeline, ecosystem & 70mm cinema reel',
+    anchorId: 'mobile-sec-uiux',
+    icon: LayoutGrid,
+  },
+];
+
+const ANCHOR_TO_MOBILE_CATEGORY = {
+  'v10-b2b-starter-deals': 'starter',
+  'v10-video-ads-spotlight': 'video',
+  'interactive-showcases': 'portals',
+  'v10-ai-agents-spotlight': 'agents',
+  'v10-arsenal-showcase': 'apps',
+  'v10-full-arsenal': 'apps',
+  'saas-promo': 'mockups',
+  'v10-150mp-protocol': 'uiux',
+};
+
+function MobileCategorySection({ isMobile, category, isOpen, onToggle, children }) {
+  if (!isMobile) return <>{children}</>;
+  const Icon = category.icon;
+  return (
+    <div id={`mobile-cat-${category.id}`} className="scroll-mt-24 px-4 pt-3">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        className={`w-full min-h-[64px] rounded-2xl border p-4 flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${
+          isOpen
+            ? 'bg-gradient-to-r from-[#1a150b] via-[#141926] to-[#0f1420] border-amber-400/75 shadow-[0_8px_28px_rgba(245,158,11,0.18)]'
+            : 'bg-[#0e1420] border-white/15 hover:border-amber-400/45'
+        }`}
+      >
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
+            isOpen
+              ? 'bg-amber-400 text-slate-950 border-amber-200'
+              : 'bg-black/60 text-amber-300 border-white/15'
+          }`}>
+            <Icon className="w-5 h-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[14px] font-black uppercase tracking-wide text-white leading-snug">
+                {category.title}
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/45 text-amber-200 text-[12px] font-black uppercase shrink-0">
+                {category.badge}
+              </span>
+            </div>
+            <p className="text-[13px] text-slate-300 font-medium leading-snug mt-0.5 line-clamp-2">
+              {category.subtitle}
+            </p>
+            <span className="inline-block mt-1.5 text-[12px] font-black uppercase tracking-wider text-amber-300">
+              {isOpen ? 'Tap to Collapse' : 'Tap to Expand / View Kits'}
+            </span>
+          </div>
+        </div>
+        <ChevronDown
+          className={`w-5 h-5 text-amber-300 shrink-0 transition-transform duration-300 ${
+            isOpen ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {isOpen && (
+        <div className="mt-3 -mx-4">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // GLAVNA KOMPONENTA NASLOVNE STRANICE
 export default function HomePage({ openCheckout }) {
   const location = useLocation();
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
+  );
+  // First primary B2B section ('starter') open by default on mobile
+  const [activeMobileCategory, setActiveMobileCategory] = useState('starter');
+  const [openMobileSections, setOpenMobileSections] = useState(() => ({
+    starter: true,
+    video: false,
+    portals: false,
+    agents: false,
+    apps: false,
+    mockups: false,
+    uiux: false,
+  }));
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)');
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+    else mq.addListener(sync);
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener('change', sync);
+      else mq.removeListener(sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleOpenSectionEvent = (ev) => {
+      const anchorId = ev?.detail?.anchorId;
+      const catId = ANCHOR_TO_MOBILE_CATEGORY[anchorId];
+      if (!catId) return;
+      setActiveMobileCategory(catId);
+      setOpenMobileSections((prev) => ({ ...prev, [catId]: true }));
+    };
+    window.addEventListener('v10:open-mobile-section', handleOpenSectionEvent);
+    return () => window.removeEventListener('v10:open-mobile-section', handleOpenSectionEvent);
+  }, []);
+
+  const [prevHash, setPrevHash] = useState(location.hash);
+  if (location.hash !== prevHash) {
+    setPrevHash(location.hash);
+    const targetId = location.hash.replace('#', '');
+    const mappedCat = ANCHOR_TO_MOBILE_CATEGORY[targetId];
+    if (mappedCat) {
+      setActiveMobileCategory(mappedCat);
+      setOpenMobileSections((prev) => ({ ...prev, [mappedCat]: true }));
+    }
+  }
 
   useEffect(() => {
     if (location.hash) {
       const targetId = location.hash.replace('#', '');
-      const el = document.getElementById(targetId);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+      return () => window.clearTimeout(timer);
     }
-  }, [location]);
+    return undefined;
+  }, [location.hash]);
+
+  const handleMobilePillClick = (cat) => {
+    setActiveMobileCategory(cat.id);
+    setOpenMobileSections((prev) => ({ ...prev, [cat.id]: true }));
+    window.setTimeout(() => {
+      const el = document.getElementById(`mobile-cat-${cat.id}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const toggleMobileSection = (catId) => {
+    setOpenMobileSections((prev) => {
+      const nextVal = !prev[catId];
+      if (nextVal) setActiveMobileCategory(catId);
+      return { ...prev, [catId]: nextVal };
+    });
+  };
+
+  const catById = Object.fromEntries(MOBILE_HOME_CATEGORIES.map((c) => [c.id, c]));
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white">
+    <div className="min-h-screen bg-[#050505] text-white overflow-x-hidden">
       <Helmet>
         <title>{`Visionary Factory V10 | ${LIVE_STUDIO_COUNT} B2B Browser Studios, 60FPS Portals, 150MP Stock & White-Label AI`}</title>
         <meta
@@ -291,50 +503,163 @@ export default function HomePage({ openCheckout }) {
       {/* 2. TEHNIČKA TRAKA */}
       <TechSlant />
 
+      {/* MOBILE QUICK CATEGORY BUTTON BAR (<= 768px ONLY) */}
+      {isMobile && (
+        <div
+          data-testid="v10-mobile-category-bar"
+          className="px-4 pt-5 pb-2 bg-[#050505]"
+        >
+          <div className="rounded-2xl bg-[#0d121d] border border-amber-400/35 p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-[13px] font-black uppercase tracking-wider text-amber-300">
+                Browse V10 Verticals
+              </span>
+              <span className="text-[12px] font-bold text-slate-400">
+                Tap any category
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {MOBILE_HOME_CATEGORIES.map((cat) => {
+                const Icon = cat.icon;
+                const isActive = activeMobileCategory === cat.id && openMobileSections[cat.id];
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => handleMobilePillClick(cat)}
+                    className={`min-h-[48px] px-3 py-2.5 rounded-xl border text-left flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98] ${
+                      isActive
+                        ? 'bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 text-slate-950 border-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.35)]'
+                        : 'bg-[#121826] text-white border-white/12 hover:border-amber-400/50'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-slate-950' : 'text-amber-400'}`} />
+                    <span className="text-[13px] font-black uppercase tracking-tight leading-tight truncate">
+                      {cat.shortLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 2.1 INSTANT B2B ENTRY PACKS & BESTSELLERS ($49–$199 ONE-TIME) */}
-      <HomeB2BStarterPacks openCheckout={openCheckout} />
+      <MobileCategorySection
+        isMobile={isMobile}
+        category={catById.starter}
+        isOpen={openMobileSections.starter}
+        onToggle={() => toggleMobileSection('starter')}
+      >
+        <HomeB2BStarterPacks openCheckout={openCheckout} />
+      </MobileCategorySection>
 
       {/* 2.2 4K COMMERCIAL VIDEO ADS & LIVE BRAND SIMULATOR (HOME MAGNET) */}
-      <HomeVideoAdsSpotlight openCheckout={openCheckout} />
+      <MobileCategorySection
+        isMobile={isMobile}
+        category={catById.video}
+        isOpen={openMobileSections.video}
+        onToggle={() => toggleMobileSection('video')}
+      >
+        <HomeVideoAdsSpotlight openCheckout={openCheckout} />
+      </MobileCategorySection>
 
       {/* 2.5 ANIMIRANI 60FPS PORTALI (SATOVI, VILE, NAKIT, JAHTE, AVIJACIJA, 10 RESTORANA) */}
-      <HomeShowcaseSpotlight />
+      <MobileCategorySection
+        isMobile={isMobile}
+        category={catById.portals}
+        isOpen={openMobileSections.portals}
+        onToggle={() => toggleMobileSection('portals')}
+      >
+        <HomeShowcaseSpotlight />
+      </MobileCategorySection>
 
       {/* 2.8 WHITE-LABEL AI AGENTS & HERMES MULTI-AGENT SYSTEMS */}
-      <HomeAIAgentsSpotlight openCheckout={openCheckout} />
+      <MobileCategorySection
+        isMobile={isMobile}
+        category={catById.agents}
+        isOpen={openMobileSections.agents}
+        onToggle={() => toggleMobileSection('agents')}
+      >
+        <HomeAIAgentsSpotlight openCheckout={openCheckout} />
+      </MobileCategorySection>
 
       {/* 3. CENTRALNI B2B PANELI (#121822) */}
-      <div className="max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 text-left relative space-y-14 sm:space-y-20 lg:space-y-24">
-        <div className="absolute top-32 left-1/4 w-[500px] h-[500px] bg-[#ff5500]/10 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-1/3 right-1/4 w-[400px] h-[400px] bg-[#ff5500]/10 rounded-full blur-[100px] pointer-events-none" />
+      {isMobile ? (
+        <div className="pb-6">
+          <MobileCategorySection
+            isMobile={isMobile}
+            category={catById.apps}
+            isOpen={openMobileSections.apps}
+            onToggle={() => toggleMobileSection('apps')}
+          >
+            <div className="px-4 py-4">
+              <HomeV10ArsenalShowcase openCheckout={openCheckout} />
+            </div>
+          </MobileCategorySection>
 
-        <div className="relative z-10">
-          <HomeV10ArsenalShowcase openCheckout={openCheckout} />
+          <MobileCategorySection
+            isMobile={isMobile}
+            category={catById.mockups}
+            isOpen={openMobileSections.mockups}
+            onToggle={() => toggleMobileSection('mockups')}
+          >
+            <div className="px-4 py-4 space-y-6">
+              <VerticalCardsBox />
+              <SaasPromo />
+            </div>
+          </MobileCategorySection>
+
+          <MobileCategorySection
+            isMobile={isMobile}
+            category={catById.uiux}
+            isOpen={openMobileSections.uiux}
+            onToggle={() => toggleMobileSection('uiux')}
+          >
+            <div className="px-4 py-4 space-y-6">
+              <V10PipelineMatrix />
+              <B2BProtocols />
+              <UnlockTheBeast />
+            </div>
+            <UiUxCinemaReel />
+          </MobileCategorySection>
         </div>
+      ) : (
+        <>
+          <div className="max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 text-left relative space-y-14 sm:space-y-20 lg:space-y-24">
+            <div className="absolute top-32 left-1/4 w-[500px] h-[500px] bg-[#ff5500]/10 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute bottom-1/3 right-1/4 w-[400px] h-[400px] bg-[#ff5500]/10 rounded-full blur-[100px] pointer-events-none" />
 
-        <div className="relative z-10">
-          <VerticalCardsBox />
-        </div>
+            <div className="relative z-10">
+              <HomeV10ArsenalShowcase openCheckout={openCheckout} />
+            </div>
 
-        <div className="relative z-10">
-          <V10PipelineMatrix />
-        </div>
+            <div className="relative z-10">
+              <VerticalCardsBox />
+            </div>
 
-        <div className="relative z-10">
-          <B2BProtocols />
-        </div>
+            <div className="relative z-10">
+              <V10PipelineMatrix />
+            </div>
 
-        <div className="relative z-10">
-          <SaasPromo />
-        </div>
+            <div className="relative z-10">
+              <B2BProtocols />
+            </div>
 
-        <div className="relative z-10">
-          <UnlockTheBeast />
-        </div>
-      </div>
+            <div className="relative z-10">
+              <SaasPromo />
+            </div>
 
-      {/* 4. BIOSKOPSKA 70MM FILMSKA TRAKA U PUNOJ ŠIRINI EKRANA */}
-      <UiUxCinemaReel />
+            <div className="relative z-10">
+              <UnlockTheBeast />
+            </div>
+          </div>
+
+          {/* 4. BIOSKOPSKA 70MM FILMSKA TRAKA U PUNOJ ŠIRINI EKRANA */}
+          <UiUxCinemaReel />
+        </>
+      )}
     </div>
   );
 }

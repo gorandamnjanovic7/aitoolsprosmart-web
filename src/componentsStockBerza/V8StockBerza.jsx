@@ -1077,18 +1077,18 @@ const V8StockBerzaBase = () => {
             </button>
           </div>
 
-          <h1 data-stock-hero-title="true" className="text-3xl sm:text-5xl lg:text-[50px] font-black uppercase tracking-tight text-[#F7F4EE] max-w-5xl mx-auto leading-[1.12] pt-1 mb-5">{currentTabInfo.headline}</h1>
-          <p className="text-slate-300 text-xs sm:text-[13.5px] font-semibold uppercase tracking-[0.12em] max-w-4xl mx-auto leading-relaxed mb-9">{currentTabInfo.subheadline}</p>
+          <h1 data-stock-hero-title="true" className="max-[768px]:text-[clamp(1.55rem,5.8vw,2.4rem)] max-[768px]:leading-[1.15] sm:text-5xl lg:text-[50px] font-black uppercase tracking-tight text-[#F7F4EE] max-w-5xl mx-auto sm:leading-[1.12] pt-1 mb-5">{currentTabInfo.headline}</h1>
+          <p className="text-slate-300 text-[14px] sm:text-[13.5px] font-semibold uppercase tracking-[0.08em] sm:tracking-[0.12em] max-w-4xl mx-auto leading-relaxed mb-7 sm:mb-9">{currentTabInfo.subheadline}</p>
 
-          <div className="flex flex-wrap items-center justify-center gap-2.5 max-w-6xl mx-auto">
+          <div className="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-2.5 max-w-6xl mx-auto overflow-x-auto no-scrollbar pb-1 sm:pb-0 snap-x">
             {INDUSTRY_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
-                <button key={tab.id} type="button" onClick={() => { setActiveTab(tab.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`px-3.5 py-3 sm:px-4 sm:py-3 rounded-xl font-extrabold text-[10px] sm:text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer border ${isActive ? 'bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] border-[#F3E5AB] shadow-[0_10px_28px_rgba(197,160,89,0.28)] scale-[1.02]' : 'bg-[#171E2C] text-slate-200 border-white/10 hover:bg-[#1E2738] hover:border-[#C5A059]/50 hover:text-white'}`}>
+                <button key={tab.id} type="button" onClick={() => { setActiveTab(tab.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`shrink-0 snap-start min-h-[46px] sm:min-h-0 px-4 py-3 rounded-xl font-extrabold text-[13px] sm:text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer border ${isActive ? 'bg-gradient-to-r from-[#C5A059] via-[#E2C383] to-[#C5A059] text-[#0B0E14] border-[#F3E5AB] shadow-[0_10px_28px_rgba(197,160,89,0.28)] scale-[1.02]' : 'bg-[#171E2C] text-slate-200 border-white/10 hover:bg-[#1E2738] hover:border-[#C5A059]/50 hover:text-white'}`}>
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#0B0E14]' : 'text-[#C5A059]'}`} />
                   <span>{tab.shortLabel}</span>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${isActive ? 'bg-[#0B0E14] text-[#F3E5AB]' : 'bg-[#0B0E14]/70 text-[#C5A059]'}`}>{getCountForTab(tab.id)}</span>
+                  <span className={`text-[12px] sm:text-[10px] px-2 py-0.5 rounded-full font-black ${isActive ? 'bg-[#0B0E14] text-[#F3E5AB]' : 'bg-[#0B0E14]/70 text-[#C5A059]'}`}>{getCountForTab(tab.id)}</span>
                 </button>
               );
             })}

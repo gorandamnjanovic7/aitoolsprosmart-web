@@ -1,5 +1,6 @@
 // POČETAK FAJLA: V8ContactWidget.jsx
 import React, { useState } from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, Mail, X, Zap, Copy, Check } from 'lucide-react'; 
 
@@ -14,7 +15,7 @@ const V8ContactWidget = () => {
       navigator.clipboard?.writeText(SUPPORT_EMAIL);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (_) {}
+    } catch { /* ignore clipboard errors */ }
   };
 
   return (
@@ -28,7 +29,7 @@ const V8ContactWidget = () => {
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
             transition={{ duration: 0.3, type: "spring", stiffness: 200 }}
             // Smanjeni padingzi i širina na telefonu
-            className="bg-[#0a0a0a]/90 backdrop-blur-xl border border-orange-500/30 p-4 md:p-6 rounded-3xl shadow-[0_0_40px_rgba(234,88,12,0.2)] mb-3 md:mb-4 w-[250px] sm:w-[280px] md:w-80 flex flex-col gap-3 md:gap-4"
+            className="bg-[#0a0a0a]/95 backdrop-blur-xl border border-orange-500/30 p-4 md:p-6 rounded-3xl shadow-[0_0_40px_rgba(234,88,12,0.2)] mb-3 md:mb-4 w-[calc(100vw-2rem)] max-w-[320px] md:w-80 flex flex-col gap-3 md:gap-4"
           >
             <div className="flex justify-between items-center border-b border-orange-500/20 pb-2 md:pb-3">
               <span className="text-white font-black uppercase tracking-widest text-[10px] md:text-[12px] flex items-center gap-2">
@@ -76,10 +77,12 @@ const V8ContactWidget = () => {
         )}
       </AnimatePresence>
 
-      {/* GLAVNO PLIVAJUĆE DUGME - Smanjeno na telefonu (p-3 i w-6 umesto w-8) */}
+      {/* GLAVNO PLIVAJUĆE DUGME - 52x52px na mobilnom, original na desktopu */}
       <button
+        type="button"
+        aria-label={isOpen ? 'Close direct contact menu' : 'Open direct contact menu'}
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-gradient-to-r from-orange-600 to-red-600 p-3 md:p-4 rounded-full text-white shadow-[0_0_25px_rgba(234,88,12,0.6)] hover:scale-110 active:scale-95 transition-all flex items-center justify-center group cursor-pointer"
+        className="w-[52px] h-[52px] md:w-auto md:h-auto md:p-4 bg-gradient-to-r from-orange-600 to-red-600 rounded-full text-white shadow-[0_0_25px_rgba(234,88,12,0.6)] hover:scale-110 active:scale-95 transition-all flex items-center justify-center group cursor-pointer"
       >
         {isOpen ? <X className="w-6 h-6 md:w-8 md:h-8" /> : <MessageCircle className="w-6 h-6 md:w-8 md:h-8 group-hover:animate-pulse" />}
       </button>

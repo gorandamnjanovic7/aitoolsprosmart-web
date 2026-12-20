@@ -15,10 +15,11 @@ import {
 import { db, auth } from './firebase';
 import {
   collection, addDoc, getDoc, getDocs, setDoc, deleteDoc, deleteField,
-  doc, updateDoc, serverTimestamp, query, orderBy, where, onSnapshot
+  doc, updateDoc, serverTimestamp, query, where, onSnapshot
 } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { v8Toast } from './v8Utils';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 
@@ -793,6 +794,7 @@ export default function StandardMocup() {
     );
   };
 
+  // eslint-disable-next-line no-unused-vars
   const renderBundleBanner = ({ iconBg, borderCol, accentText, title, formatSpec, badgeLabel, bodyTitle, bodyDesc, IconComp = Diamond }) => (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className={`w-full max-w-[1200px] mx-auto mb-12 bg-gradient-to-b from-[#171e2c] to-[#0d121b] border ${borderCol} rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.55)] font-sans flex flex-col md:flex-row relative z-10`}>
       <div className="w-full md:w-[35%] bg-[#121722]/90 border-b md:border-b-0 md:border-r border-white/10 p-6 md:p-8 flex flex-col relative rounded-t-[2rem] md:rounded-l-[2rem] md:rounded-tr-none">
@@ -899,7 +901,7 @@ export default function StandardMocup() {
           };
 
           return (
-            <div key={paket.id} className={`bg-gradient-to-b from-[#171e2c] to-[#0d121b] rounded-[2.5rem] border ${borderClass} overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.5)] ${hoverShadow} transition-all flex flex-col relative w-full lg:w-[calc(50%-1.5rem)]`}>
+            <div key={paket.id} className={`bg-gradient-to-b from-[#171e2c] to-[#0d121b] rounded-3xl sm:rounded-[2.5rem] border ${borderClass} overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.5)] ${hoverShadow} transition-all flex flex-col relative w-full lg:w-[calc(50%-1.5rem)]`}>
               <div className="p-4 md:p-5 relative w-full" style={{ width: '100%' }}>
                 {paket.volume && (
                   <div className={`absolute top-8 left-8 z-20 pointer-events-none ${gradientBg} text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full shadow-lg`}>{paket.volume}</div>
@@ -1023,18 +1025,18 @@ export default function StandardMocup() {
                         compact
                       />
                     </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      <button type="button" onClick={() => setSelectedMockupTiers(prev => ({ ...prev, [paket.id]: 'standard' }))} className={`p-2.5 rounded-xl border text-left cursor-pointer ${activeMockupTier === 'standard' ? 'bg-[#182235] border-[#C5A059]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
-                        <div className="text-[10px] font-black uppercase text-white">Standard</div>
-                        <div className="text-xs font-black text-[#F3E5AB]">${stdMockupPrice}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <button type="button" onClick={() => setSelectedMockupTiers(prev => ({ ...prev, [paket.id]: 'standard' }))} className={`min-h-[48px] sm:min-h-0 p-3 sm:p-2.5 rounded-xl border text-left flex sm:block items-center justify-between cursor-pointer ${activeMockupTier === 'standard' ? 'bg-[#182235] border-[#C5A059]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
+                        <div className="text-[13px] sm:text-[10px] font-black uppercase text-white">Standard</div>
+                        <div className="text-sm sm:text-xs font-black text-[#F3E5AB]">${stdMockupPrice}</div>
                       </button>
-                      <button type="button" onClick={() => setSelectedMockupTiers(prev => ({ ...prev, [paket.id]: 'enterprise' }))} className={`p-2.5 rounded-xl border text-left cursor-pointer ${activeMockupTier === 'enterprise' ? 'bg-[#231E15] border-[#F3E5AB]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
-                        <div className="text-[10px] font-black uppercase text-[#F3E5AB]">Enterprise</div>
-                        <div className="text-xs font-black text-[#F3E5AB]">${entMockupPrice}</div>
+                      <button type="button" onClick={() => setSelectedMockupTiers(prev => ({ ...prev, [paket.id]: 'enterprise' }))} className={`min-h-[48px] sm:min-h-0 p-3 sm:p-2.5 rounded-xl border text-left flex sm:block items-center justify-between cursor-pointer ${activeMockupTier === 'enterprise' ? 'bg-[#231E15] border-[#F3E5AB]' : 'bg-[#111622] border-white/10 opacity-80'}`}>
+                        <div className="text-[13px] sm:text-[10px] font-black uppercase text-[#F3E5AB]">Enterprise</div>
+                        <div className="text-sm sm:text-xs font-black text-[#F3E5AB]">${entMockupPrice}</div>
                       </button>
-                      <button type="button" onClick={() => setSelectedMockupTiers(prev => ({ ...prev, [paket.id]: 'buyout' }))} className={`p-2.5 rounded-xl border text-left cursor-pointer ${activeMockupTier === 'buyout' ? 'bg-[#3A280A] border-amber-300' : 'bg-[#151109] border-amber-500/40'}`}>
-                        <div className="text-[10px] font-black uppercase text-amber-300">Buyout</div>
-                        <div className="text-xs font-black text-amber-300">$1,290</div>
+                      <button type="button" onClick={() => setSelectedMockupTiers(prev => ({ ...prev, [paket.id]: 'buyout' }))} className={`min-h-[48px] sm:min-h-0 p-3 sm:p-2.5 rounded-xl border text-left flex sm:block items-center justify-between cursor-pointer ${activeMockupTier === 'buyout' ? 'bg-[#3A280A] border-amber-300' : 'bg-[#151109] border-amber-500/40'}`}>
+                        <div className="text-[13px] sm:text-[10px] font-black uppercase text-amber-300">Buyout</div>
+                        <div className="text-sm sm:text-xs font-black text-amber-300">$1,290</div>
                       </button>
                     </div>
                   </div>

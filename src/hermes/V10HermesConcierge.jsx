@@ -1742,7 +1742,22 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
   const [isDismissedToOrb, setIsDismissedToOrb] = useState(false);
   const [isScrolledCompact, setIsScrolledCompact] = useState(false);
   const [isHomeHeroTop, setIsHomeHeroTop] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
+  );
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' | 'links' | 'whitelabel'
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)');
+    const syncMobile = () => setIsMobileViewport(mq.matches);
+    syncMobile();
+    if (mq.addEventListener) mq.addEventListener('change', syncMobile);
+    else mq.addListener(syncMobile);
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener('change', syncMobile);
+      else mq.removeListener(syncMobile);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -1755,7 +1770,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, [currentPath]);
 
-  const isCompactOrb = isDismissedToOrb || isScrolledCompact || isHomeHeroTop;
+  const isCompactOrb = isMobileViewport || isDismissedToOrb || isScrolledCompact || isHomeHeroTop;
   const [linkFilter, setLinkFilter] = useState('');
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -2138,7 +2153,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             data-testid="v10-hermes-launcher"
             aria-label={`Open Aria Concierge — ${TOTAL_60FPS_PORTALS} Live 60FPS Portals & ${LIVE_APPS_COUNT} Studios`}
             title={`Aria Concierge · ${TOTAL_60FPS_PORTALS} Live 60FPS Portals & ${LIVE_APPS_COUNT} Studios`}
-            className="fixed bottom-4 right-4 z-[9995] group relative w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 via-[#F59E0B] to-cyan-400 p-[2px] shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_24px_rgba(212,175,55,0.35)] cursor-pointer"
+            className="fixed bottom-4 right-4 z-[9995] group w-[52px] h-[52px] md:w-12 md:h-12 rounded-full bg-gradient-to-br from-amber-300 via-[#F59E0B] to-cyan-400 p-[2px] shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_24px_rgba(212,175,55,0.35)] cursor-pointer"
           >
             <CartoonFemaleAvatar className="w-full h-full rounded-full group-hover:scale-105 transition-transform duration-300" />
             <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#070B14]" />
@@ -2212,11 +2227,11 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className={`fixed bottom-4 right-4 sm:right-6 z-[9999] ${
+            className={`fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-4 sm:right-6 z-[9999] ${
               isExpanded
-                ? 'w-[96vw] max-w-[760px] h-[84vh] max-h-[780px]'
-                : 'w-[94vw] max-w-[460px] h-[660px] max-h-[88vh]'
-            } rounded-[26px] bg-[#070A12]/95 backdrop-blur-3xl border border-white/[0.12] shadow-[0_32px_110px_rgba(0,0,0,0.95),inset_0_1px_0_0_rgba(255,255,255,0.12)] flex flex-col overflow-hidden font-sans text-white transition-[max-width,height] duration-300`}
+                ? 'sm:w-[96vw] sm:max-w-[760px] h-[84dvh] sm:h-[84vh] max-h-[780px]'
+                : 'sm:w-[94vw] sm:max-w-[460px] h-[82dvh] sm:h-[660px] max-h-[88vh]'
+            } rounded-[24px] sm:rounded-[26px] bg-[#070A12]/95 backdrop-blur-3xl border border-white/[0.12] shadow-[0_32px_110px_rgba(0,0,0,0.95),inset_0_1px_0_0_rgba(255,255,255,0.12)] flex flex-col overflow-hidden font-sans text-white transition-[max-width,height] duration-300`}
           >
             <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-44 bg-gradient-to-r from-amber-500/20 via-cyan-500/15 to-fuchsia-500/15 blur-3xl" />
 
