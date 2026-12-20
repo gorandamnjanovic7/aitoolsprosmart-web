@@ -7,7 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
   Film, ArrowUpRight, Layers, Sparkles, ChevronDown,
-  Tag, Clapperboard, Bot, Grid3X3, MonitorPlay, LayoutGrid
+  Tag, Clapperboard, Bot, Grid3X3, MonitorPlay
 } from 'lucide-react';
 
 // AKTIVNI POSTOJEĆI V10 B2B BLOKOVI IZ ISTOG src/ FOLDERA
@@ -238,40 +238,40 @@ function UiUxCinemaReel() {
 }
 
 // ============================================================================
-// MOBILE-ONLY (<= 768px) CATEGORY ACCORDION & QUICK SEGMENTED BUTTON BAR
-// Desktop (> 768px / > 1024px) renders children directly with ZERO DOM changes.
+// MOBILE-ONLY (<= 768px) 2x3 CATEGORY SELECTOR & SINGLE-OPEN ACCORDION
+// Desktop (> 768px) renders all sections directly with ZERO layout changes.
 // ============================================================================
 const MOBILE_HOME_CATEGORIES = [
   {
     id: 'starter',
-    shortLabel: 'Starter Kits',
+    shortLabel: 'Starter Kits ($49–$199)',
     badge: '$49–$199',
-    title: 'B2B Starter Kits & Micro-Packs',
+    title: 'B2B Starter Kits ($49–$199)',
     subtitle: 'Instant 4K clips, 150MP mockups, single studio & AI bar',
     anchorId: 'v10-b2b-starter-deals',
     icon: Tag,
   },
   {
-    id: 'video',
-    shortLabel: 'Video Ads',
-    badge: 'Live Sim',
-    title: '4K Commercial Video Ads & Brand Simulator',
-    subtitle: 'Type your brand live on 4K video · $79 single / $199 vault',
-    anchorId: 'v10-video-ads-spotlight',
-    icon: Clapperboard,
-  },
-  {
     id: 'portals',
-    shortLabel: '60FPS Portals',
+    shortLabel: '60FPS Web Portals',
     badge: '22 Live',
-    title: 'Interactive 60FPS Luxury Web Portals',
+    title: '60FPS Luxury Web Portals',
     subtitle: 'Watches, Villas, Jewelry, Yachts, Aviation & 10 Restaurants',
     anchorId: 'interactive-showcases',
     icon: Layers,
   },
   {
+    id: 'video',
+    shortLabel: '4K Video Ads',
+    badge: 'Live Sim',
+    title: '4K Video Ads & Brand Simulator',
+    subtitle: 'Type your brand live on 4K video · $79 single / $199 vault',
+    anchorId: 'v10-video-ads-spotlight',
+    icon: Clapperboard,
+  },
+  {
     id: 'agents',
-    shortLabel: 'AI Agents',
+    shortLabel: 'AI Workforce',
     badge: '29+ Systems',
     title: 'White-Label AI Agents & Hermes OS',
     subtitle: 'WhatsApp lead bar ($199), 15 Hermes Pro & Enterprise OS',
@@ -280,30 +280,21 @@ const MOBILE_HOME_CATEGORIES = [
   },
   {
     id: 'apps',
-    shortLabel: `Apps (${LIVE_STUDIO_COUNT})`,
-    badge: `${LIVE_STUDIO_COUNT} Studios`,
-    title: `V10 Enterprise Browser Studios (${LIVE_STUDIO_COUNT})`,
+    shortLabel: `${LIVE_STUDIO_COUNT} B2B Studios`,
+    badge: `${LIVE_STUDIO_COUNT} Apps`,
+    title: `V10 Browser Studios (${LIVE_STUDIO_COUNT})`,
     subtitle: 'Zero-server client-side apps · $199/mo or $1,490/yr pass',
     anchorId: 'v10-arsenal-showcase',
     icon: Grid3X3,
   },
   {
     id: 'mockups',
-    shortLabel: 'Stock & Mockups',
-    badge: '150MP',
-    title: '150MP Stock Vaults & SaaS Mockups',
-    subtitle: 'Stock Vault I & II, OOH Billboards, Walls & Glass Plaques',
+    shortLabel: 'Mockups & UI/UX',
+    badge: '150MP + UI',
+    title: 'SaaS Mockups, 150MP Stock & UI/UX',
+    subtitle: 'Stock Vault I & II, OOH Mockups, Pipeline & 70mm Reel',
     anchorId: 'mobile-sec-mockups',
     icon: MonitorPlay,
-  },
-  {
-    id: 'uiux',
-    shortLabel: 'UI/UX & Specs',
-    badge: 'Pipeline',
-    title: 'UI/UX Systems, V10 Pipeline & B2B Protocols',
-    subtitle: 'Licensing, 150MP pipeline, ecosystem & 70mm cinema reel',
-    anchorId: 'mobile-sec-uiux',
-    icon: LayoutGrid,
   },
 ];
 
@@ -315,47 +306,44 @@ const ANCHOR_TO_MOBILE_CATEGORY = {
   'v10-arsenal-showcase': 'apps',
   'v10-full-arsenal': 'apps',
   'saas-promo': 'mockups',
-  'v10-150mp-protocol': 'uiux',
+  'v10-150mp-protocol': 'mockups',
 };
 
 function MobileCategorySection({ isMobile, category, isOpen, onToggle, children }) {
   if (!isMobile) return <>{children}</>;
   const Icon = category.icon;
   return (
-    <div id={`mobile-cat-${category.id}`} className="scroll-mt-24 px-4 pt-3">
+    <div id={`mobile-cat-${category.id}`} className="md:hidden scroll-mt-24 px-4 pt-3">
       <button
         type="button"
         aria-expanded={isOpen}
         onClick={onToggle}
-        className={`w-full min-h-[64px] rounded-2xl border p-4 flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${
+        className={`w-full min-h-[56px] rounded-2xl border p-3.5 flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${
           isOpen
-            ? 'bg-gradient-to-r from-[#1a150b] via-[#141926] to-[#0f1420] border-amber-400/75 shadow-[0_8px_28px_rgba(245,158,11,0.18)]'
-            : 'bg-[#0e1420] border-white/15 hover:border-amber-400/45'
+            ? 'bg-gradient-to-r from-[#1c160b] via-[#131722] to-[#0d111b] border-amber-300/80 shadow-[0_8px_28px_rgba(245,158,11,0.2)]'
+            : 'bg-[#0d1018] border-amber-400/30 hover:border-amber-300/65'
         }`}
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
+          <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
             isOpen
               ? 'bg-amber-400 text-slate-950 border-amber-200'
-              : 'bg-black/60 text-amber-300 border-white/15'
+              : 'bg-amber-400/10 text-amber-300 border-amber-400/35'
           }`}>
             <Icon className="w-5 h-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[14px] font-black uppercase tracking-wide text-white leading-snug">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[13.5px] font-black uppercase tracking-wide text-white leading-snug">
                 {category.title}
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/45 text-amber-200 text-[12px] font-black uppercase shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/45 text-amber-200 text-[11px] font-black uppercase shrink-0">
                 {category.badge}
               </span>
             </div>
-            <p className="text-[13px] text-slate-300 font-medium leading-snug mt-0.5 line-clamp-2">
+            <p className="text-[12.5px] text-slate-300 font-medium leading-snug mt-0.5 line-clamp-1">
               {category.subtitle}
             </p>
-            <span className="inline-block mt-1.5 text-[12px] font-black uppercase tracking-wider text-amber-300">
-              {isOpen ? 'Tap to Collapse' : 'Tap to Expand / View Kits'}
-            </span>
           </div>
         </div>
         <ChevronDown
@@ -380,17 +368,8 @@ export default function HomePage({ openCheckout }) {
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
   );
-  // First primary B2B section ('starter') open by default on mobile
+  // Strictly ONE active section open at a time on mobile (first primary section open by default)
   const [activeMobileCategory, setActiveMobileCategory] = useState('starter');
-  const [openMobileSections, setOpenMobileSections] = useState(() => ({
-    starter: true,
-    video: false,
-    portals: false,
-    agents: false,
-    apps: false,
-    mockups: false,
-    uiux: false,
-  }));
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
@@ -410,7 +389,6 @@ export default function HomePage({ openCheckout }) {
       const catId = ANCHOR_TO_MOBILE_CATEGORY[anchorId];
       if (!catId) return;
       setActiveMobileCategory(catId);
-      setOpenMobileSections((prev) => ({ ...prev, [catId]: true }));
     };
     window.addEventListener('v10:open-mobile-section', handleOpenSectionEvent);
     return () => window.removeEventListener('v10:open-mobile-section', handleOpenSectionEvent);
@@ -423,7 +401,6 @@ export default function HomePage({ openCheckout }) {
     const mappedCat = ANCHOR_TO_MOBILE_CATEGORY[targetId];
     if (mappedCat) {
       setActiveMobileCategory(mappedCat);
-      setOpenMobileSections((prev) => ({ ...prev, [mappedCat]: true }));
     }
   }
 
@@ -441,7 +418,6 @@ export default function HomePage({ openCheckout }) {
 
   const handleMobilePillClick = (cat) => {
     setActiveMobileCategory(cat.id);
-    setOpenMobileSections((prev) => ({ ...prev, [cat.id]: true }));
     window.setTimeout(() => {
       const el = document.getElementById(`mobile-cat-${cat.id}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -449,11 +425,7 @@ export default function HomePage({ openCheckout }) {
   };
 
   const toggleMobileSection = (catId) => {
-    setOpenMobileSections((prev) => {
-      const nextVal = !prev[catId];
-      if (nextVal) setActiveMobileCategory(catId);
-      return { ...prev, [catId]: nextVal };
-    });
+    setActiveMobileCategory((prev) => (prev === catId ? '' : catId));
   };
 
   const catById = Object.fromEntries(MOBILE_HOME_CATEGORIES.map((c) => [c.id, c]));
@@ -503,25 +475,25 @@ export default function HomePage({ openCheckout }) {
       {/* 2. TEHNIČKA TRAKA */}
       <TechSlant />
 
-      {/* MOBILE QUICK CATEGORY BUTTON BAR (<= 768px ONLY) */}
+      {/* MOBILE-ONLY (md:hidden / <= 768px) 2x3 DARK-GOLD CATEGORY SELECTOR BUTTON GRID */}
       {isMobile && (
         <div
           data-testid="v10-mobile-category-bar"
-          className="px-4 pt-5 pb-2 bg-[#050505]"
+          className="md:hidden px-4 pt-5 pb-2 bg-[#050505]"
         >
-          <div className="rounded-2xl bg-[#0d121d] border border-amber-400/35 p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
+          <div className="rounded-2xl bg-[#0c0f17] border border-amber-400/40 p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="text-[13px] font-black uppercase tracking-wider text-amber-300">
-                Browse V10 Verticals
+              <span className="text-[12.5px] font-black uppercase tracking-wider text-amber-300">
+                Select V10 Category
               </span>
-              <span className="text-[12px] font-bold text-slate-400">
-                Tap any category
+              <span className="text-[11.5px] font-bold text-slate-400">
+                1 section at a time
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               {MOBILE_HOME_CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
-                const isActive = activeMobileCategory === cat.id && openMobileSections[cat.id];
+                const isActive = activeMobileCategory === cat.id;
                 return (
                   <button
                     key={cat.id}
@@ -530,11 +502,11 @@ export default function HomePage({ openCheckout }) {
                     className={`min-h-[48px] px-3 py-2.5 rounded-xl border text-left flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98] ${
                       isActive
                         ? 'bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 text-slate-950 border-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.35)]'
-                        : 'bg-[#121826] text-white border-white/12 hover:border-amber-400/50'
+                        : 'bg-[#12151f] text-amber-50 border-amber-400/30 hover:border-amber-300/75'
                     }`}
                   >
                     <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-slate-950' : 'text-amber-400'}`} />
-                    <span className="text-[13px] font-black uppercase tracking-tight leading-tight truncate">
+                    <span className="text-[12px] font-black uppercase tracking-tight leading-tight line-clamp-2">
                       {cat.shortLabel}
                     </span>
                   </button>
@@ -549,7 +521,7 @@ export default function HomePage({ openCheckout }) {
       <MobileCategorySection
         isMobile={isMobile}
         category={catById.starter}
-        isOpen={openMobileSections.starter}
+        isOpen={activeMobileCategory === 'starter'}
         onToggle={() => toggleMobileSection('starter')}
       >
         <HomeB2BStarterPacks openCheckout={openCheckout} />
@@ -559,7 +531,7 @@ export default function HomePage({ openCheckout }) {
       <MobileCategorySection
         isMobile={isMobile}
         category={catById.video}
-        isOpen={openMobileSections.video}
+        isOpen={activeMobileCategory === 'video'}
         onToggle={() => toggleMobileSection('video')}
       >
         <HomeVideoAdsSpotlight openCheckout={openCheckout} />
@@ -569,7 +541,7 @@ export default function HomePage({ openCheckout }) {
       <MobileCategorySection
         isMobile={isMobile}
         category={catById.portals}
-        isOpen={openMobileSections.portals}
+        isOpen={activeMobileCategory === 'portals'}
         onToggle={() => toggleMobileSection('portals')}
       >
         <HomeShowcaseSpotlight />
@@ -579,7 +551,7 @@ export default function HomePage({ openCheckout }) {
       <MobileCategorySection
         isMobile={isMobile}
         category={catById.agents}
-        isOpen={openMobileSections.agents}
+        isOpen={activeMobileCategory === 'agents'}
         onToggle={() => toggleMobileSection('agents')}
       >
         <HomeAIAgentsSpotlight openCheckout={openCheckout} />
@@ -591,7 +563,7 @@ export default function HomePage({ openCheckout }) {
           <MobileCategorySection
             isMobile={isMobile}
             category={catById.apps}
-            isOpen={openMobileSections.apps}
+            isOpen={activeMobileCategory === 'apps'}
             onToggle={() => toggleMobileSection('apps')}
           >
             <div className="px-4 py-4">
@@ -602,22 +574,12 @@ export default function HomePage({ openCheckout }) {
           <MobileCategorySection
             isMobile={isMobile}
             category={catById.mockups}
-            isOpen={openMobileSections.mockups}
+            isOpen={activeMobileCategory === 'mockups'}
             onToggle={() => toggleMobileSection('mockups')}
           >
             <div className="px-4 py-4 space-y-6">
               <VerticalCardsBox />
               <SaasPromo />
-            </div>
-          </MobileCategorySection>
-
-          <MobileCategorySection
-            isMobile={isMobile}
-            category={catById.uiux}
-            isOpen={openMobileSections.uiux}
-            onToggle={() => toggleMobileSection('uiux')}
-          >
-            <div className="px-4 py-4 space-y-6">
               <V10PipelineMatrix />
               <B2BProtocols />
               <UnlockTheBeast />

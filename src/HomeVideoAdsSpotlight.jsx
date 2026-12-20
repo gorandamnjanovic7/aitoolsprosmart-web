@@ -264,14 +264,7 @@ export default function HomeVideoAdsSpotlight({ openCheckout }) {
                   <div className="pointer-events-none hidden md:block absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/35" />
                 )}
 
-                {/* Minimal unobtrusive top-left brand tag on mobile (<=768px) so video stays crystal clear */}
-                {overlayMode !== 'clean' && (
-                  <div className="pointer-events-none md:hidden absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-amber-300/45 text-[12px] font-black uppercase tracking-wider text-[#F3E5AB]">
-                    {liveBrandName.trim() || 'YOUR BRAND NAME'}
-                  </div>
-                )}
-
-                {/* Full Desktop Overlay (md+ only) */}
+                {/* Full Desktop Overlay (md+ only; <=768px keeps 16:9 video 100% unobstructed) */}
                 {overlayMode === 'web' && (
                   <div className="pointer-events-none hidden md:flex absolute inset-0 p-4 sm:p-6 flex-col justify-between text-left">
                     <div className="flex items-center justify-between gap-2 border-b border-white/20 pb-2.5">
@@ -393,8 +386,8 @@ export default function HomeVideoAdsSpotlight({ openCheckout }) {
               </div>
             </div>
 
-            {/* 4 Clean 4K Clip Selector Cards (1-col on <640px, 2-col on sm+) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-2.5">
+            {/* 4 Clean 4K Clip Selector Cards (strict 1-col on <=768px, 2-col on md+) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-2.5">
               {HOME_VIDEO_SHOWCASE_CLIPS.map((clip, idx) => {
                 const active = idx === selectedClipIdx;
                 return (

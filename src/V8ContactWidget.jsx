@@ -77,14 +77,14 @@ const V8ContactWidget = () => {
         )}
       </AnimatePresence>
 
-      {/* GLAVNO PLIVAJUĆE DUGME - 52x52px na mobilnom, original na desktopu */}
+      {/* GLAVNO PLIVAJUĆE DUGME - kompaktno 48x48px na mobilnom, original na desktopu */}
       <button
         type="button"
         aria-label={isOpen ? 'Close direct contact menu' : 'Open direct contact menu'}
         onClick={() => setIsOpen(!isOpen)}
-        className="w-[52px] h-[52px] md:w-auto md:h-auto md:p-4 bg-gradient-to-r from-orange-600 to-red-600 rounded-full text-white shadow-[0_0_25px_rgba(234,88,12,0.6)] hover:scale-110 active:scale-95 transition-all flex items-center justify-center group cursor-pointer"
+        className="w-12 h-12 md:w-auto md:h-auto md:p-4 bg-gradient-to-r from-orange-600 to-red-600 rounded-full text-white shadow-[0_0_22px_rgba(234,88,12,0.55)] hover:scale-110 active:scale-95 transition-all flex items-center justify-center group cursor-pointer"
       >
-        {isOpen ? <X className="w-6 h-6 md:w-8 md:h-8" /> : <MessageCircle className="w-6 h-6 md:w-8 md:h-8 group-hover:animate-pulse" />}
+        {isOpen ? <X className="w-5 h-5 md:w-8 md:h-8" /> : <MessageCircle className="w-5 h-5 md:w-8 md:h-8 group-hover:animate-pulse" />}
       </button>
     </div>
   );

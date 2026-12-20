@@ -257,7 +257,7 @@ const HeroBanner = ({ setIsBannerHovered }) => {
   return (
     <div
       id="home-banner"
-      className="relative w-full max-[768px]:min-h-0 max-[768px]:px-4 max-[768px]:pt-4 max-[768px]:pb-8 max-[768px]:gap-4 max-[768px]:justify-start min-[769px]:min-h-[640px] lg:h-[calc(100svh-80px)] lg:max-h-[880px] flex flex-col min-[769px]:justify-end overflow-hidden bg-black text-white border-b border-orange-500/30 isolate after:absolute after:inset-0 after:z-30 after:pointer-events-none after:shadow-[inset_0_0_40px_rgba(234,88,12,0.10)]"
+      className="relative w-full max-[768px]:min-h-0 max-[768px]:px-4 max-[768px]:pt-4 max-[768px]:pb-6 max-[768px]:gap-4 max-[768px]:justify-start min-[769px]:min-h-[640px] lg:h-[calc(100svh-80px)] lg:max-h-[880px] flex flex-col min-[769px]:justify-end overflow-hidden bg-black text-white border-b border-orange-500/30 isolate after:absolute after:inset-0 after:z-30 after:pointer-events-none after:shadow-[inset_0_0_40px_rgba(234,88,12,0.10)]"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -394,7 +394,7 @@ const HeroBanner = ({ setIsBannerHovered }) => {
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span className="break-words">{activeBanner?.badge}</span>
           </div>
-          <h1 className="max-[768px]:text-[clamp(1.65rem,6vw,2.5rem)] max-[768px]:leading-[1.15] min-[769px]:text-4xl lg:text-[42px] font-black uppercase mb-2.5 tracking-tight min-[769px]:leading-[1.06] drop-shadow-2xl break-words">
+          <h1 className="text-2xl sm:text-3xl leading-tight min-[769px]:text-4xl lg:text-[42px] font-black uppercase mb-2.5 tracking-tight min-[769px]:leading-[1.06] drop-shadow-2xl break-words">
             {activeBanner?.title}
           </h1>
           <p className="text-zinc-100 text-[14px] min-[769px]:text-sm max-w-xl font-medium drop-shadow-md leading-relaxed">
@@ -417,7 +417,7 @@ const HeroBanner = ({ setIsBannerHovered }) => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2.5 min-[769px]:gap-2">
+          <div className="grid grid-cols-1 min-[769px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2.5 min-[769px]:gap-2">
             {QUICK_LAUNCH_ITEMS.map((item) => {
               const Icon = item.icon;
               return (

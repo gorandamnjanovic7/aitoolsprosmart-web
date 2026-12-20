@@ -120,8 +120,8 @@ export default function UnlockTheBeast() {
                 onClick={() => setActiveCard(index)}
                 className={`relative overflow-hidden rounded-[2.2rem] cursor-pointer group bg-[#0b0f17] border transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] ${
                   isActive
-                    ? `lg:flex-[3] flex-1 ${item.borderActive}`
-                    : 'lg:flex-1 flex-[0.35] border-slate-800/90 hover:border-slate-600'
+                    ? `min-h-[280px] lg:min-h-0 lg:flex-[3] flex-1 ${item.borderActive}`
+                    : 'min-h-[92px] lg:min-h-0 lg:flex-1 flex-[0.35] border-slate-800/90 hover:border-slate-600'
                 }`}
               >
                 {/* Pozadinska slika sa auto-fallbackom ako neka promo slika fali */}
@@ -184,7 +184,7 @@ export default function UnlockTheBeast() {
                             e.stopPropagation();
                             navigate(item.link);
                           }}
-                          className={`self-start px-8 py-3.5 bg-gradient-to-r ${item.color} font-black uppercase tracking-widest text-[11px] rounded-xl shadow-lg hover:brightness-110 transition-all flex items-center gap-2 cursor-pointer`}
+                          className={`w-full sm:w-auto sm:self-start min-h-[48px] sm:min-h-0 px-8 py-3.5 bg-gradient-to-r ${item.color} font-black uppercase tracking-widest text-[12px] sm:text-[11px] rounded-xl shadow-lg hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer`}
                         >
                           Explore Module <ChevronRight size={15} strokeWidth={3} />
                         </button>

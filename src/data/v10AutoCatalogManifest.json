@@ -2,8 +2,8 @@
   "schemaVersion": "10.72h.1",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-20T22:30:02.343Z",
-  "nextScheduledSyncAt": "2026-12-23T22:30:02.343Z",
+  "lastSyncedAt": "2026-12-20T22:55:19.773Z",
+  "nextScheduledSyncAt": "2026-12-23T22:55:19.773Z",
   "health": {
     "status": "PASS",
     "brokenRoutesCount": 0,
@@ -514,7 +514,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-20T22:30:01.243Z",
+      "catalogGeneratedAt": "2026-12-20T22:55:18.865Z",
       "remoteSyncStatus": "live",
       "totalImages": 1621,
       "cleanCampaignScenes": 1372,

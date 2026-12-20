@@ -185,17 +185,17 @@ export default function B2BProtocols() {
               Evaluate 150MP ultra-print sharpness, OOH billboard mockups, 60FPS portals, or multi-seat white-label licensing before ordering. Direct response from our architecture team.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 shrink-0 w-full lg:w-auto">
             <a
               href="mailto:info@aitoolsprosmart.com?subject=Free%20Commercial%20Samples%20%26%20B2B%20Enterprise%20Inquiry"
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black uppercase tracking-wider text-xs hover:brightness-110 transition-all shadow-lg"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 text-slate-950 font-black uppercase tracking-wider text-xs hover:brightness-110 transition-all shadow-lg"
             >
               <Mail size={15} />
               <span>Request Free Samples</span>
             </a>
             <a
               href="mailto:info@aitoolsprosmart.com?subject=Corporate%20Proforma%20Invoice%20Request"
-              className="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl bg-[#121822] hover:bg-white/10 border border-white/15 text-slate-200 font-black uppercase tracking-wider text-[11px] transition-colors"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-[#121822] hover:bg-white/10 border border-white/15 text-slate-200 font-black uppercase tracking-wider text-[11px] transition-colors"
             >
               info@aitoolsprosmart.com
             </a>

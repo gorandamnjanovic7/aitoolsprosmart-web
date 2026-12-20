@@ -452,7 +452,7 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
               href="https://wa.me/381648201496?text=Hi%20V10%20Desk%2C%20I%20would%20like%20to%20request%203%20Free%20150MP%20Unwatermarked%20Sample%20Masters%20or%20a%20Branded%20Video%20Preview."
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 border border-emerald-400/45 font-black text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full sm:w-auto min-h-[48px] sm:min-h-0 px-4 py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 border border-emerald-400/45 font-black text-[13.5px] sm:text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors"
             >
               <MessageSquare className="w-4 h-4 shrink-0" />
               <span>WhatsApp 2h Desk</span>

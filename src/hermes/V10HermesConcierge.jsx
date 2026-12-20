@@ -2153,7 +2153,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             data-testid="v10-hermes-launcher"
             aria-label={`Open Aria Concierge — ${TOTAL_60FPS_PORTALS} Live 60FPS Portals & ${LIVE_APPS_COUNT} Studios`}
             title={`Aria Concierge · ${TOTAL_60FPS_PORTALS} Live 60FPS Portals & ${LIVE_APPS_COUNT} Studios`}
-            className="fixed bottom-4 right-4 z-[9995] group w-[52px] h-[52px] md:w-12 md:h-12 rounded-full bg-gradient-to-br from-amber-300 via-[#F59E0B] to-cyan-400 p-[2px] shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_24px_rgba(212,175,55,0.35)] cursor-pointer"
+            className="fixed bottom-4 right-4 z-[9995] group w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 via-[#F59E0B] to-cyan-400 p-[2px] shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_24px_rgba(212,175,55,0.35)] cursor-pointer"
           >
             <CartoonFemaleAvatar className="w-full h-full rounded-full group-hover:scale-105 transition-transform duration-300" />
             <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#070B14]" />
@@ -2166,7 +2166,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             initial={{ opacity: 0, y: 16, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.94 }}
-            className="fixed bottom-4 right-4 z-[9995] flex items-center gap-1 rounded-full bg-[#070B14]/95 backdrop-blur-2xl border border-amber-300/35 hover:border-amber-300/75 shadow-[0_14px_38px_rgba(0,0,0,0.88),0_0_24px_rgba(212,175,55,0.22)] p-1.5 pr-2"
+            className="hidden md:flex fixed bottom-4 right-4 z-[9995] items-center gap-1 rounded-full bg-[#070B14]/95 backdrop-blur-2xl border border-amber-300/35 hover:border-amber-300/75 shadow-[0_14px_38px_rgba(0,0,0,0.88),0_0_24px_rgba(212,175,55,0.22)] p-1.5 pr-2"
           >
             <button
               type="button"

@@ -522,7 +522,7 @@ const SmartScrollButton = () => {
       type="button"
       aria-label={isScrolled ? 'Scroll to top' : 'Scroll to bottom'}
       onClick={handleAction}
-      className="fixed bottom-[86px] right-[26px] md:bottom-[150px] md:right-6 z-[9990] flex flex-col items-center group transition-all duration-500"
+      className="hidden md:flex fixed md:bottom-[150px] md:right-6 z-[9990] flex-col items-center group transition-all duration-500"
     >
       <div className={`w-1.5 rounded-full transition-all duration-700 flex items-center justify-center ${isScrolled ? 'bg-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.8)] h-16' : 'bg-white/20 h-10 hover:bg-white/40'}`}>
         <div className={`transition-transform duration-700 text-white ${isScrolled ? 'rotate-0' : 'rotate-180'}`}><ChevronUp size={14} strokeWidth={4} /></div>
@@ -682,6 +682,9 @@ function AppContent({ appsData, refreshData }) {
           #v8-counter-container > * { position: relative !important; right: auto !important; left: auto !important; bottom: auto !important; top: auto !important; margin: 0 !important; }
         }
         @media (max-width: 1023px) {
+          #v8-counter-container { display: none !important; }
+        }
+        @media (max-width: 768px) {
           #v8-counter-container { display: none !important; }
         }
       `}</style>

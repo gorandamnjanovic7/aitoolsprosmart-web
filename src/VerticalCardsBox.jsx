@@ -127,7 +127,7 @@ export default function VerticalCardsBox() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate('/stock')}
-                className="w-full md:w-auto bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-widest px-9 py-4.5 rounded-2xl transition-all shadow-[0_10px_30px_rgba(249,115,22,0.32)] flex items-center justify-center gap-3 cursor-pointer"
+                className="w-full md:w-auto min-h-[48px] bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-widest px-9 py-4 rounded-2xl transition-all shadow-[0_10px_30px_rgba(249,115,22,0.32)] flex items-center justify-center gap-3 cursor-pointer"
               >
                 Explore Stock Market <ArrowRight size={18} strokeWidth={3} />
               </motion.button>
@@ -201,7 +201,7 @@ export default function VerticalCardsBox() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => navigate('/stock-2')}
-                className="w-full md:w-auto bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-widest px-9 py-4.5 rounded-2xl transition-all shadow-[0_10px_30px_rgba(16,185,129,0.32)] flex items-center justify-center gap-3 cursor-pointer"
+                className="w-full md:w-auto min-h-[48px] bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-widest px-9 py-4 rounded-2xl transition-all shadow-[0_10px_30px_rgba(16,185,129,0.32)] flex items-center justify-center gap-3 cursor-pointer"
               >
                 Explore Stock Exchange II <ArrowRight size={18} strokeWidth={3} />
               </motion.button>

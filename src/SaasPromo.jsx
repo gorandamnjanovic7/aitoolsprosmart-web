@@ -267,7 +267,7 @@ const SaasPromo = () => {
                   <button
                     type="button"
                     onClick={() => navigate(pkg.link)}
-                    className={`w-full py-4 font-black uppercase tracking-widest text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${pkg.buttonStyle}`}
+                    className={`w-full min-h-[48px] py-4 font-black uppercase tracking-widest text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${pkg.buttonStyle}`}
                   >
                     DEPLOY PROTOCOL <ChevronRight size={16} strokeWidth={3} />
                   </button>
