@@ -51,7 +51,6 @@ const masterTools = [
 const b2bEcosystemSystems = [
   { path: '/apps', name: `${LIVE_APPS_COUNT} V10 BROWSER STUDIOS`, desc: `Packaging, Storyboard, Proofing & ${LIVE_APPS_COUNT - 3} More`, icon: Cpu, color: 'text-emerald-400', bg: 'bg-emerald-500/20', hover: 'group-hover:bg-emerald-500/40', border: 'border-emerald-500/40' },
   { path: '/ui-ux/showcases', name: '60FPS LUXURY PORTALS', desc: '10 Restaurants, Jets, Yachts, Watches & Villas', icon: Sparkles, color: 'text-amber-300', bg: 'bg-amber-500/20', hover: 'group-hover:bg-amber-500/40', border: 'border-amber-400/40' },
-  { path: '/obsidian-gold', name: 'OBSIDIAN GOLD VAULT', desc: '7,200 Dark-Luxury Commercial Prompts', icon: Award, color: 'text-yellow-300', bg: 'bg-yellow-500/20', hover: 'group-hover:bg-yellow-500/40', border: 'border-yellow-400/40' },
   { path: '/video-ads', name: '4K VIDEO ADS STUDIO', desc: 'Kling 4.0 & Seedance 2.5 Commercial Spots', icon: Clapperboard, color: 'text-fuchsia-400', bg: 'bg-fuchsia-500/20', hover: 'group-hover:bg-fuchsia-500/40', border: 'border-fuchsia-500/40' },
   { path: '/aviation-charter-kit', name: 'PRIVATE AVIATION KIT', desc: '5 Linked React Portals ($349 / $1,490)', icon: Plane, color: 'text-amber-400', bg: 'bg-amber-500/20', hover: 'group-hover:bg-amber-500/40', border: 'border-amber-500/40' },
   { path: '/superyacht-charter-kit', name: 'SUPERYACHT CHARTER KIT', desc: '5 Turnkey React Kits ($349 / $1,490)', icon: Anchor, color: 'text-cyan-400', bg: 'bg-cyan-500/20', hover: 'group-hover:bg-cyan-500/40', border: 'border-cyan-500/40' },

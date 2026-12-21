@@ -12,8 +12,8 @@ import {
   Clapperboard,
   Crown,
   FileText,
-  Gem,
   Grid3X3,
+  Layers,
   LayoutGrid,
   Mail,
   ShieldCheck,
@@ -41,8 +41,6 @@ const ANNUAL_SAVINGS_USD =
 const PRO_PRICE_RANGE_TEXT = autoCatalogManifest?.studios?.proPriceRange?.formatted || '$199 – $790';
 const WL_PRICE_RANGE_TEXT =
   autoCatalogManifest?.studios?.whiteLabelPriceRange?.formatted || '$690 – $2,490';
-const OBSIDIAN_PROMPTS_COUNT = autoCatalogManifest?.collections?.obsidianGoldPrompts || 7200;
-const OBSIDIAN_PROMPTS_LABEL = OBSIDIAN_PROMPTS_COUNT.toLocaleString('en-US');
 const AI_AGENTS_HEADLINE = autoCatalogManifest?.collections?.aiAgents?.displayHeadlineCount || '29+';
 const AI_HERMES_WL_COUNT = autoCatalogManifest?.collections?.aiAgents?.hermesWhiteLabelAgents || 15;
 const AI_ENTERPRISE_MULTI_COUNT =
@@ -65,15 +63,20 @@ const NEWEST_FLAGSHIP_IDS = [
 
 const ARSENAL_VERTICALS = [
   {
-    id: 'obsidian-gold',
-    badge: `${OBSIDIAN_PROMPTS_LABEL} PROMPTS • DARK LUXURY`,
-    title: 'Obsidian & 24K Gold Prompt Vault',
-    price: 'B2B Vault Access',
-    description: `${OBSIDIAN_PROMPTS_LABEL} precision-engineered dark-luxury commercial prompts with live Left / Center / Right UI negative-space framing, RAW optical camera tags, and persistent copy tracking.`,
-    route: '/obsidian-gold',
-    cta: 'Open Obsidian Gold Vault',
-    image: '/og/og-brand-book-engine.jpg',
-    icon: Gem,
+    id: 'stock-ooh-vaults',
+    badge: '150MP ULTRA-PRINT • ZERO TEXT',
+    title: '150MP Commercial Stock & OOH Mockup Vaults',
+    price: '$49.99 – $1,500',
+    description:
+      '100% IP-safe, unbranded 150MP Master Print JPG & 4K UHD commercial photography across Stock Vault I & II plus 225 clean blank OOH billboards, architectural walls, and executive glass plaques.',
+    route: '/stock',
+    cta: 'Explore 150MP Stock & Mockups',
+    extraLinks: [
+      { label: 'Stock Vault II', path: '/stock-2' },
+      { label: 'OOH Mockups', path: '/standard-mockup' }
+    ],
+    image: '/og/og-stock-vault-1.jpg',
+    icon: Layers,
     accentBorder: 'hover:border-amber-400/75',
     badgeClass: 'bg-amber-400/15 text-amber-300 border-amber-400/40'
   },

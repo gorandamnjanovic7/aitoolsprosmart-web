@@ -893,18 +893,19 @@ function runHealthChecks(routesData, studiosData) {
     });
   }
 
-  // Hidden /goran* route leak check in public surfaces
+  // Hidden /goran* and /obsidian-gold route leak check in public surfaces
   const hiddenRouteLeaks = [];
   const publicLeakTargets = [
     { label: 'src/V8Navbar.jsx', file: path.join(SRC_DIR, 'V8Navbar.jsx') },
     { label: 'src/V8Footer.jsx', file: path.join(SRC_DIR, 'V8Footer.jsx') },
+    { label: 'src/HomeB2BStarterPacks.jsx', file: path.join(SRC_DIR, 'HomeB2BStarterPacks.jsx') },
     { label: 'src/HomeV10ArsenalShowcase.jsx', file: path.join(SRC_DIR, 'HomeV10ArsenalShowcase.jsx') },
     { label: 'scripts/generate-seo-pages.mjs', file: path.join(ROOT_DIR, 'scripts', 'generate-seo-pages.mjs') },
   ];
   for (const target of publicLeakTargets) {
     const refs = target.label.endsWith('.mjs') ? seoRoutes : fileRoutesMap[target.label] || new Set();
     for (const r of refs) {
-      if (/^\/goran\b/i.test(r)) {
+      if (/^\/(?:goran\b|obsidian-gold\b)/i.test(r)) {
         hiddenRouteLeaks.push({ file: target.label, route: r });
       }
     }

@@ -69,7 +69,7 @@ export default function UnlockTheBeast() {
       id: 4,
       badge: 'VAULT 05 // AI WORKFORCE',
       title: 'WHITE-LABEL AI AGENTS',
-      subtitle: '29+ Turnkey AI Agents, Hermes Multi-Agent & Obsidian Gold',
+      subtitle: '29+ Turnkey AI Agents, Hermes Multi-Agent & WhatsApp Lead Bar',
       icon: <Bot size={26} />,
       color: 'from-cyan-400 to-blue-500 text-slate-950',
       borderActive: 'border-cyan-400/75 shadow-[0_20px_60px_rgba(34,211,238,0.22)]',

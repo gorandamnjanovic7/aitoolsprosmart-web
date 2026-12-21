@@ -233,7 +233,7 @@ export default function HomeShowcaseSpotlight() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-400/40 text-amber-300 text-[12px] sm:text-[11px] font-black uppercase tracking-[0.14em] sm:tracking-[0.2em] mb-3">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
               <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              NEW • STANDALONE 60FPS SCROLL-EXPLODED WEBSITES
+              6 VERTICALS • 22 LIVE 60FPS STANDALONE WEBSITES
             </div>
 
             <h2 className="max-[768px]:text-[clamp(1.6rem,5.8vw,2.4rem)] max-[768px]:leading-[1.15] sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white sm:leading-[1.06]">

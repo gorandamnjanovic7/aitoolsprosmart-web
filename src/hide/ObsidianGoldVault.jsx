@@ -628,20 +628,11 @@ export function ObsidianGoldVault() {
     <div className="ogv-root">
       <Helmet>
         <title>Obsidian &amp; 24K Gold Prompt Vault (7,200 Prompts) | Visionary Factory V10</title>
+        <meta name="robots" content="noindex, nofollow" />
         <meta
           name="description"
-          content="Explore 7,200 composition-locked Obsidian & 24K Gold luxury dark-mode commercial prompts with live Left, Center & Right UI negative-space framing and RAW optical metadata."
+          content="Private 7,200 composition-locked Obsidian & 24K Gold luxury dark-mode commercial prompts vault."
         />
-        <link rel="canonical" href="https://aitoolsprosmart.com/obsidian-gold" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content="Obsidian & 24K Gold Prompt Vault (7,200 Prompts) | Visionary Factory V10" />
-        <meta
-          property="og:description"
-          content="7,200 composition-locked Obsidian & 24K Gold dark-luxury commercial prompts with live Left/Center/Right UI framing."
-        />
-        <meta property="og:url" content="https://aitoolsprosmart.com/obsidian-gold" />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-brand-book-engine.jpg" />
       </Helmet>
       <style>{VAULT_STYLES}</style>
 

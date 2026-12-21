@@ -521,10 +521,10 @@ const VaultGrid = () => {
           </div>
         </div>
 
-        {/* Cross-Vault B2B Quick-Access Strip: Obsidian Gold Vault, 60FPS Showcases & 25 B2B Studios */}
+        {/* Cross-Vault B2B Quick-Access Strip: 150MP OOH Mockups, 60FPS Showcases & 25 B2B Studios */}
         <div className="mb-10 grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
-            to="/obsidian-gold"
+            to="/standard-mockup"
             className="group rounded-2xl bg-gradient-to-r from-[#18140b] via-[#121722] to-[#121722] border border-[#D4AF37]/45 hover:border-[#F3E5AB] p-4 flex items-center justify-between gap-3 transition-all shadow-lg"
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -533,10 +533,10 @@ const VaultGrid = () => {
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-black uppercase tracking-wider text-[#F3E5AB] group-hover:text-white truncate">
-                  Obsidian &amp; 24K Gold Vault
+                  150MP OOH &amp; Plaque Mockups
                 </div>
                 <div className="text-[10px] font-bold text-slate-400 truncate">
-                  7,200 Dark-Luxury Composition Prompts
+                  225 Blank Billboards, Walls &amp; Glass Plaques
                 </div>
               </div>
             </div>

@@ -59,13 +59,6 @@ const pages = [
     "alt": "Luxury property from the React showcase collection"
   },
   {
-    "route": "obsidian-gold",
-    "title": "Obsidian & 24K Gold Prompt Vault (7,200 Dark-Luxury Prompts) | Visionary Factory V10",
-    "description": "Explore 7,200 composition-locked Obsidian & 24K Gold luxury dark-mode commercial prompts with live Left, Center & Right UI negative-space framing and RAW optical metadata.",
-    "image": "/og/og-brand-book-engine.jpg",
-    "alt": "Obsidian and 24K Gold Prompt Vault dark-luxury composition visual"
-  },
-  {
     "route": "video-ads",
     "title": "4K Commercial Motion & Video Ads Studio | Visionary Factory V10",
     "description": "License unbranded 4K commercial video packs and commission bespoke Kling 4.0 & Seedance 2.5 luxury commercials with instant clean ZIP delivery.",

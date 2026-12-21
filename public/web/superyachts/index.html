@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>MAISON MARITIME — Bespoke Superyacht Fleet Portals</title>
     <meta
       name="description"
@@ -20,49 +23,6 @@
   </head>
   <body>
     <div id="root"></div>
-    <style>
-      .v10-back-pill {
-        position: fixed;
-        bottom: 18px;
-        left: 18px;
-        z-index: 99999;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 8px 14px;
-        border-radius: 9999px;
-        background: rgba(8, 10, 14, 0.72);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(201, 169, 110, 0.35);
-        color: rgba(244, 241, 234, 0.9);
-        font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        text-decoration: none;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-        transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-      }
-      .v10-back-pill:hover {
-        background: rgba(14, 17, 24, 0.92);
-        border-color: rgba(212, 175, 55, 0.85);
-        color: #f3d999;
-        transform: translateY(-1px);
-      }
-      @media (max-width: 640px) {
-        .v10-back-pill {
-          bottom: 12px;
-          left: 12px;
-          padding: 7px 11px;
-          font-size: 10px;
-        }
-      }
-    </style>
-    <a href="/ui-ux/showcases" class="v10-back-pill" aria-label="Back to Visionary Factory V10">
-      <span aria-hidden="true">←</span>
-      <span>Visionary Factory V10</span>
-    </a>
+    <script src="/web/v10-portal-nav.js" defer></script>
   </body>
 </html>

@@ -2,14 +2,14 @@
   "schemaVersion": "10.72h.1",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-21T09:01:57.467Z",
-  "nextScheduledSyncAt": "2026-12-24T09:01:57.467Z",
+  "lastSyncedAt": "2026-12-21T17:02:21.611Z",
+  "nextScheduledSyncAt": "2026-12-24T17:02:21.611Z",
   "health": {
     "status": "PASS",
     "brokenRoutesCount": 0,
     "checkedOgImagesCount": 48,
     "missingOgImagesCount": 0,
-    "checkedLocalMediaCount": 70,
+    "checkedLocalMediaCount": 69,
     "missingLocalMediaCount": 0,
     "forbiddenLinksCount": 0,
     "staleStudioCountsCount": 0,
@@ -514,7 +514,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-21T09:01:56.348Z",
+      "catalogGeneratedAt": "2026-12-21T17:02:20.751Z",
       "remoteSyncStatus": "live",
       "totalImages": 1621,
       "cleanCampaignScenes": 1372,
@@ -786,7 +786,6 @@
       "/apps/sow-profit-architect",
       "/apps/storyboard-animatic-studio",
       "/apps/ux-audit-studio",
-      "/obsidian-gold",
       "/pdf-translator",
       "/portfolio",
       "/standard-mockup",
@@ -931,7 +930,7 @@
         "route": "/stock-2",
         "navbar": true,
         "footer": true,
-        "home": false,
+        "home": true,
         "seo": true,
         "hermesClient": true,
         "hermesServer": true

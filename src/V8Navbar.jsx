@@ -30,7 +30,7 @@ import { APPS_REGISTRY } from './apps/appsRegistry';
 import VisitorCounter from './VisitorCounter';
 
 // ============================================================================
-// 10 RAZDVOJENIH HIGH-TICKET TURNKEY BRAND PAKETA (6 LIVE + 4 SOON VAULTS)
+// 13 TURNKEY BRAND PAKETA (9 LIVE + 4 SOON VAULTS — DYNAMIC COUNT)
 // ============================================================================
 const TURNKEY_KITS_MENU = [
   {
@@ -788,7 +788,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                         </span>
                       </div>
                       <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">
-                        10 Restaurants, Jets, Yachts, Watches &amp; Villas
+                        22 Live Portals • 6 Luxury Verticals
                       </span>
                     </div>
                   </Link>

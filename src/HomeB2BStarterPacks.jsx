@@ -69,7 +69,7 @@ const STARTER_PACKS = [
       projectImage: '/videos/v10-spot-jewelry-poster.webp'
     },
     previewRoute: '/video-ads',
-    previewLabel: 'Test Brand Overlay Live →'
+    previewLabel: 'Test Brand Overlay Live'
   },
   {
     id: 'starter-stock-mockup',
@@ -107,7 +107,7 @@ const STARTER_PACKS = [
       projectImage: '/vertikal_1.webp'
     },
     previewRoute: '/standard-mockup',
-    previewLabel: 'Inspect 150MP Mockups →',
+    previewLabel: 'Inspect 150MP Mockups',
     extraPreviewRoute: '/stock',
     extraPreviewLabel: 'Stock Vault'
   },
@@ -139,7 +139,7 @@ const STARTER_PACKS = [
       projectImage: '/og/og-ip-provenance-vault.webp'
     },
     previewRoute: '/apps',
-    previewLabel: 'Try Free Scan first →'
+    previewLabel: 'Try Free Scan First'
   },
   {
     id: 'starter-aurelia-ai',
@@ -169,7 +169,7 @@ const STARTER_PACKS = [
       projectImage: '/videos/v10-ai-agents-poster.webp'
     },
     previewRoute: '/ai-agents',
-    previewLabel: 'Test Live Demo →'
+    previewLabel: 'Test Live Demo'
   },
   {
     id: 'starter-obsidian-vault',
@@ -206,8 +206,8 @@ const STARTER_PACKS = [
       licenseTier: 'enterprise',
       projectImage: '/og/og-brand-book-engine.webp'
     },
-    previewRoute: '/obsidian-gold',
-    previewLabel: `Open ${OBSIDIAN_PROMPTS_LABEL} Vault →`
+    previewRoute: '/stock',
+    previewLabel: 'Preview 150MP Visuals'
   },
   {
     id: 'starter-single-portal',
@@ -237,7 +237,7 @@ const STARTER_PACKS = [
       projectImage: '/web/restaurants/preview.webp'
     },
     previewRoute: '/ui-ux/showcases',
-    previewLabel: 'Spin Live 60FPS Demo →'
+    previewLabel: 'Spin Live 60FPS Demo'
   }
 ];
 
@@ -329,7 +329,7 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                       <span className="p-2 rounded-xl bg-black/80 backdrop-blur-md border border-white/15 text-amber-300 shrink-0">
                         <Icon className="w-4 h-4" />
                       </span>
-                      <span className={`px-2.5 py-1 rounded-full text-[12px] sm:text-[9px] font-black uppercase tracking-wider border backdrop-blur-md truncate ${pack.badgeStyle}`}>
+                      <span className={`px-2.5 py-1 rounded-full text-[11px] sm:text-[9px] font-black uppercase tracking-wide border backdrop-blur-md text-right leading-tight ${pack.badgeStyle}`}>
                         {pack.badge}
                       </span>
                     </div>
@@ -368,13 +368,13 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                   </div>
                 </div>
 
-                {/* Checkout + Live Preview CTAs (Full-width stacked >=48px on mobile) */}
+                {/* Checkout + Live Preview CTAs (Full-width stacked >=48px on mobile, zero clipping on desktop) */}
                 <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 space-y-2.5 sm:space-y-2">
                   <div className={`grid grid-cols-1 ${pack.secondaryCheckout ? 'sm:grid-cols-2' : ''} gap-2.5 sm:gap-2`}>
                     <button
                       type="button"
                       onClick={() => triggerCheckout(pack.primaryCheckout, pack.id)}
-                      className={`w-full min-h-[48px] sm:min-h-0 py-3 px-4 sm:px-3 rounded-xl bg-gradient-to-r ${pack.primaryBtnStyle} font-black text-[14px] sm:text-[11px] uppercase tracking-wider hover:brightness-110 transition-all shadow-lg flex items-center justify-center gap-1.5 cursor-pointer`}
+                      className={`w-full min-h-[48px] sm:min-h-[42px] py-2.5 px-3 sm:px-2.5 rounded-xl bg-gradient-to-r ${pack.primaryBtnStyle} font-black text-[13px] sm:text-[10px] uppercase tracking-wide leading-tight text-center whitespace-normal hover:brightness-110 transition-all shadow-lg flex items-center justify-center gap-1.5 cursor-pointer`}
                     >
                       <Zap className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                       <span>{pack.primaryCheckout.label}</span>
@@ -384,14 +384,14 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                       <button
                         type="button"
                         onClick={() => triggerCheckout(pack.secondaryCheckout, `${pack.id}_alt`)}
-                        className="w-full min-h-[48px] sm:min-h-0 py-3 px-4 sm:px-3 rounded-xl bg-white/[0.08] hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 font-black text-[14px] sm:text-[10.5px] uppercase tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer"
+                        className="w-full min-h-[48px] sm:min-h-[42px] py-2.5 px-3 sm:px-2.5 rounded-xl bg-white/[0.08] hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 font-black text-[13px] sm:text-[10px] uppercase tracking-wide leading-tight text-center whitespace-normal transition-all flex items-center justify-center gap-1 cursor-pointer"
                       >
                         <span>{pack.secondaryCheckout.label}</span>
                       </button>
                     )}
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <div className={`grid grid-cols-1 ${pack.extraPreviewRoute ? 'sm:grid-cols-2' : ''} gap-2`}>
                     <Link
                       to={pack.previewRoute}
                       onClick={() =>
@@ -402,7 +402,7 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                           category: 'starter_pack_preview'
                         })
                       }
-                      className="w-full sm:flex-1 min-h-[46px] sm:min-h-0 py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.12] border border-white/12 text-slate-200 hover:text-white font-bold text-[13.5px] sm:text-[10.5px] uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5"
+                      className="w-full min-h-[46px] sm:min-h-[38px] py-2 px-3 sm:px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.12] border border-white/12 text-slate-200 hover:text-white font-bold text-[13px] sm:text-[10px] uppercase tracking-wide leading-tight text-center whitespace-normal transition-colors flex items-center justify-center gap-1.5"
                     >
                       <span>{pack.previewLabel}</span>
                       <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
@@ -411,9 +411,10 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                     {pack.extraPreviewRoute && (
                       <Link
                         to={pack.extraPreviewRoute}
-                        className="w-full sm:w-auto min-h-[46px] sm:min-h-0 py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.12] border border-white/12 text-amber-200 hover:text-white font-bold text-[13.5px] sm:text-[10.5px] uppercase tracking-wider transition-colors flex items-center justify-center shrink-0"
+                        className="w-full min-h-[46px] sm:min-h-[38px] py-2 px-3 sm:px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.12] border border-white/12 text-amber-200 hover:text-white font-bold text-[13px] sm:text-[10px] uppercase tracking-wide leading-tight text-center whitespace-normal transition-colors flex items-center justify-center gap-1.5"
                       >
-                        {pack.extraPreviewLabel} →
+                        <span>{pack.extraPreviewLabel}</span>
+                        <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                       </Link>
                     )}
                   </div>
