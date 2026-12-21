@@ -45,6 +45,11 @@
     Cache-Control = "public, max-age=604800"
 
 [[headers]]
+  for = "/downloads/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
   for = "/*.pdf"
   [headers.values]
     Content-Type = "application/pdf"

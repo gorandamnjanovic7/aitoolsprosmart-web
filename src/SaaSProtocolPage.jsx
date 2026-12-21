@@ -26,6 +26,7 @@ import {
   useV10AntiTheftShield,
   V10AdminDownloadBtn
 } from './dodatno/V10AdminMediaGuard';
+import { useV10AppEntitlement } from './apps/shared/useV10AppEntitlement';
 
 // 🔥 VRAĆENE TVOJE ORIGINALNE KOORDINATE (VIŠE SE NE DIRAJU!) 🔥
 const SCENE_PRESETS = {
@@ -100,6 +101,11 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
 
   // Stroga verifikacija Admina isključivo preko Firebase naloga (za Download i otključavanje desnog klika)
   const isVerifiedAdmin = Boolean(isAdmin === true || isV10AdminUser(currentUser));
+  const saasEntitlement = useV10AppEntitlement('saas-protocol', [
+    'v10_obsidian_10x_prompt_pass_99',
+    'v10_saas_mockup_export_20'
+  ]);
+  const hasPassExportUnlock = isVerifiedAdmin || Boolean(saasEntitlement.pro);
 
   // Aktivira globalni štit protiv desnog klika i prevlačenja za sve koji nisu verifikovani Admin
   useV10AntiTheftShield(isVerifiedAdmin);
@@ -246,7 +252,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
 
   // DIREKTAN BESPLATAN PNG RENDER KOMPOZITA SAMO ZA VERIFIKOVANOG ADMINA
   const handleAdminFreeCompositeExport = async () => {
-    if (!isVerifiedAdmin || !mockupRef.current) return;
+    if (!hasPassExportUnlock || !mockupRef.current) return;
     setIsProcessing(true);
     try {
       const canvas = await html2canvas(mockupRef.current, {
@@ -269,27 +275,23 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
   // POČETAK FUNKCIJE: handlePurchaseAndDownload
   // 🔥 SECURITY CHECKOUT LOGIKA ($20 EXPORT) 🔥
   const handlePurchaseAndDownload = async () => {
-    if (isVerifiedAdmin) {
+    if (hasPassExportUnlock) {
       await handleAdminFreeCompositeExport();
       return;
     }
 
+    if (openCheckout) {
+      openCheckout({
+        paketId: 'v10_saas_mockup_export_20',
+        name: `V10 Premium Mockup: ${activeBg}`,
+        price: '20.00',
+        licenseTier: 'standard'
+      });
+      return;
+    }
+
     setIsProcessing(true);
-    let paymentSuccess = false;
-
     try {
-      if (openCheckout) {
-        const result = await openCheckout(20.00, `V10 Premium Mockup: ${activeBg}`);
-        paymentSuccess = result !== false;
-      } else {
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        paymentSuccess = true;
-      }
-
-      if (!paymentSuccess) {
-        throw new Error("Payment declined by processor");
-      }
-
       if (mockupRef.current) {
         const canvas = await html2canvas(mockupRef.current, {
           scale: 2,
@@ -303,10 +305,8 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
         downloadLink.download = `V10_Mockup_Export_${Date.now()}.png`;
         downloadLink.click();
       }
-
     } catch (error) {
-      console.error("Payment failure:", error);
-      alert("Payment authorization failed. Your transaction did not pass. Please verify your payment details and try again.");
+      console.error("Export failure:", error);
     } finally {
       setIsProcessing(false);
     }

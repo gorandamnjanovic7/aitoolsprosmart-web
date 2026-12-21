@@ -117,6 +117,7 @@ export default function HomeVideoAdsSpotlight({ openCheckout }) {
         paketId: `${activeClip.id}_standard`,
         name: `SINGLE 4K CLIP: ${activeClip.title} [STANDARD COMMERCIAL]`,
         price: activeClip.singlePrice,
+        zipLink: activeClip.videoUrl,
         licenseTier: 'standard',
         projectImage: activeClip.posterUrl
       });
@@ -132,9 +133,10 @@ export default function HomeVideoAdsSpotlight({ openCheckout }) {
     });
     if (typeof openCheckout === 'function') {
       openCheckout({
-        paketId: 'v10_motion_8clip_vault_199',
+        paketId: '3KgVPp0YZPrDEKtg7Az7',
         name: 'MOTION VAULT PACK: 8-Clip 4K Commercial Motion Vault [STANDARD COMMERCIAL]',
         price: activeClip.vaultPrice,
+        zipLink: 'https://drive.google.com/file/d/1DjPouJfh_WMeXYpvFd2hUMEVvU6Z2RXH/view?usp=sharing',
         licenseTier: 'standard',
         projectImage: activeClip.posterUrl
       });

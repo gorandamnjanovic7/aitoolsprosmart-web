@@ -1,7 +1,7 @@
 // POČETAK FAJLA: src/V8PayoneerDashboard.jsx
 import React, { useState, useEffect } from 'react';
 import { db } from './firebase';
-import { collection, query, orderBy, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, orderBy, onSnapshot, doc, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import {
   Zap, Clock, CheckCircle, Send, DollarSign, User,
   ShieldAlert, Mail, FileText, FileCheck2, Landmark
@@ -14,7 +14,7 @@ import {
 
 const PayoneerRowActions = ({ req, onUpdateStatus, usdRate = 106.5 }) => {
   const [tier, setTier] = useState(() => detectOrderLicenseTier(req));
-  const isSettled = req.status === 'paid';
+  const isSettled = req.status === 'paid' || req.isPaid === true;
 
   const normalizedOrder = {
     ...req,
@@ -189,7 +189,23 @@ const V8PayoneerDashboard = () => {
   const updateStatus = async (id, newStatus) => {
     try {
       const requestRef = doc(db, 'v8_payoneer_requests', id);
-      await updateDoc(requestRef, { status: newStatus });
+      const updatePayload =
+        newStatus === 'paid'
+          ? { status: 'paid', isPaid: true, paidAt: serverTimestamp() }
+          : { status: newStatus };
+      await updateDoc(requestRef, updatePayload);
+
+      if (newStatus === 'paid') {
+        const matchedReq = requests.find((r) => r.id === id);
+        const buyerEmail = String(matchedReq?.clientEmail || matchedReq?.email || '').trim().toLowerCase();
+        if (buyerEmail && Array.isArray(matchedReq?.selectedProjects) && matchedReq.selectedProjects.length > 0) {
+          await setDoc(
+            doc(db, 'checkout_requests', buyerEmail),
+            { status: 'paid', isPaid: true, paidAt: serverTimestamp() },
+            { merge: true }
+          );
+        }
+      }
     } catch (error) {
       console.error('Error updating status:', error);
       alert('Greška pri ažuriranju statusa!');

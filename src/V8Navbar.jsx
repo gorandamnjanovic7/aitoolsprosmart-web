@@ -6,7 +6,7 @@ import {
   ShieldAlert, Lock, LogOut, User, MonitorPlay, Grid3X3, ShieldCheck,
   LayoutGrid, Cpu, Gift, Menu, X, Sparkles, Bot, Clapperboard,
   Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2,
-  AlertTriangle, Loader2
+  AlertTriangle, Loader2, FolderOpen
 } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
@@ -846,6 +846,16 @@ const V8Navbar = ({ handleHomeClick }) => {
                        <p className="text-[11px] font-black text-white truncate">{user.displayName || 'V10 Account'}</p>
                        <p className="text-[10px] font-medium text-zinc-400 truncate normal-case">{user.email}</p>
                      </div>
+
+                     <Link
+                       to="/my-vault"
+                       onClick={() => setIsAccountMenuOpen(false)}
+                       className="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-500/20 via-amber-400/15 to-emerald-500/15 hover:from-amber-400 hover:to-amber-300 border border-amber-400/50 px-3 py-2.5 rounded-xl text-amber-200 hover:text-black transition-all shadow-sm"
+                     >
+                       <span className="font-black text-[10px] uppercase tracking-widest flex items-center gap-2">
+                         <FolderOpen className="w-3.5 h-3.5 shrink-0" /> MY VAULT (PURCHASES)
+                       </span>
+                     </Link>
                      
                      {userCredits?.trialClaimed === false && !isAdmin && (
                         <div className="mb-2 border-b border-white/10 pb-3">
@@ -1317,6 +1327,14 @@ const V8Navbar = ({ handleHomeClick }) => {
                         <p className="text-[12px] text-zinc-400 font-medium truncate">{user.email}</p>
                       </div>
                     </div>
+
+                    <Link
+                      to="/my-vault"
+                      onClick={handleMobileLinkClick}
+                      className="w-full min-h-[48px] bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-110 text-slate-950 font-black uppercase text-[13px] tracking-wider py-3 rounded-xl shadow-lg px-3 flex items-center justify-center gap-2"
+                    >
+                      <FolderOpen className="w-4 h-4 shrink-0" /> My Vault (Purchases)
+                    </Link>
 
                     {userCredits?.trialClaimed === false && !isAdmin && (
                       <button type="button" onClick={handleClaimTrial} className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-black uppercase text-[13px] py-3 rounded-xl shadow-lg px-3">

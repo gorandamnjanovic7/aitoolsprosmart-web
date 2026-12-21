@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'; // 🔥 DODATO: Za zakucavanje modala 
 import { Link } from 'react-router-dom';
 import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import { Zap, Loader2, Eye, Trash2, UploadCloud, Dices, History, Lock, X, PlayCircle, ShieldAlert, ChevronLeft, DownloadCloud } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -11,7 +12,61 @@ import { useGSAP } from '@gsap/react';
 // FIREBASE
 import { db, auth } from './firebase';
 import { signInWithPopup, onAuthStateChanged, signOut, GoogleAuthProvider } from "firebase/auth";
-import { collection, getDocs, doc, getDoc, setDoc, serverTimestamp, onSnapshot, addDoc } from "firebase/firestore";
+import { collection, getDocs, doc, getDoc, setDoc, serverTimestamp, onSnapshot, addDoc, query, where } from "firebase/firestore";
+import { ALL_ACCESS_SUITE_PAKET_IDS, OBSIDIAN_10X_99_PAKET_IDS } from './utils/v10DeliveryResolver';
+
+const ENHANCER_UNLOCK_PAKET_IDS = [
+  ...OBSIDIAN_10X_99_PAKET_IDS,
+  ...ALL_ACCESS_SUITE_PAKET_IDS,
+  'v10_10x_enhancer_lifetime_199',
+];
+const ENHANCER_ORDER_COLLECTIONS = [
+  'v8_paypal_requests',
+  'v8_crypto_requests',
+  'v8_payoneer_requests',
+  'v8_paypal_subscriptions',
+];
+const ENHANCER_PAID_STATUSES = new Set(['PAID', 'COMPLETED', 'COMPLETED_VERIFIED', 'ACTIVE', 'PLAĆENO', 'PLACENO']);
+
+async function hasVerified10xPaidOrder(user) {
+  if (!user) return false;
+  const uid = user.uid || '';
+  const emailRaw = String(user.email || '').trim();
+  const emailLower = emailRaw.toLowerCase();
+  const emails = [...new Set([emailLower, emailRaw].filter(Boolean))];
+
+  for (const colName of ENHANCER_ORDER_COLLECTIONS) {
+    const colRef = collection(db, colName);
+    const qs = [];
+    if (uid) qs.push(query(colRef, where('uid', '==', uid)));
+    for (const em of emails) {
+      qs.push(query(colRef, where('clientEmail', '==', em)));
+      qs.push(query(colRef, where('email', '==', em)));
+    }
+    const snaps = await Promise.all(qs.map((q) => getDocs(q).catch(() => null)));
+    for (const snap of snaps) {
+      if (!snap) continue;
+      for (const d of snap.docs) {
+        const ord = d.data() || {};
+        const isPaid =
+          ord.isPaid === true ||
+          ENHANCER_PAID_STATUSES.has(String(ord.status || '').trim().toUpperCase());
+        if (!isPaid) continue;
+        const pid = String(ord.paketId || '').trim().toLowerCase();
+        const pname = String(ord.productName || ord.selectedPackage || ord.zeliPaket || '').toLowerCase();
+        if (
+          ENHANCER_UNLOCK_PAKET_IDS.includes(pid) ||
+          pname.includes('10x prompt engine') ||
+          pname.includes('10x enhancer') ||
+          (pname.includes('obsidian') && pname.includes('10x'))
+        ) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
 
 // DATA & TOAST
 import * as data from './data';
@@ -27,7 +82,7 @@ const BASE_BACKEND_URL = window.location.hostname === 'localhost'
 const ScrambleText = ({ text }) => {
   const [displayed, setDisplayed] = useState('');
   useEffect(() => {
-    if (!text) { setDisplayed(''); return; }
+    if (!text) return undefined;
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!<>-_\\/[]{}—=+*^?#';
     let iteration = 0;
     const interval = setInterval(() => {
@@ -41,7 +96,7 @@ const ScrambleText = ({ text }) => {
     }, 25);
     return () => clearInterval(interval);
   }, [text]);
-  return <span>{displayed || "WAITING FOR CORE INPUT..."}<span className="animate-pulse opacity-50 text-orange-500">_</span></span>;
+  return <span>{(text ? displayed : '') || "WAITING FOR CORE INPUT..."}<span className="animate-pulse opacity-50 text-orange-500">_</span></span>;
 };
 
 const RippleButton = ({ children, onClick, disabled, className }) => {
@@ -72,7 +127,7 @@ const OptionButton = ({ label, selected, onClick, type, disabled }) => {
 /// KRAJ POMOĆNIH KOMPONENTI ZA ENHANCER ///
 
 /// POČETAK FUNKCIJE: V8Enhancer10x ///
-const V8Enhancer10x = () => {
+const V8Enhancer10x = ({ openCheckout }) => {
   // --- STATE JEZGRO ---
   const [demoInput, setDemoInput] = useState(''); 
   const [customerPrompt, setCustomerPrompt] = useState(''); 
@@ -81,7 +136,6 @@ const V8Enhancer10x = () => {
   const [isEnhancing, setIsEnhancing] = useState(false); 
   const [isScanning, setIsScanning] = useState(false);
   const [selectedAR, setSelectedAR] = useState('16:9'); 
-  const [selectedQuality, setSelectedQuality] = useState('4x'); 
   const [copiedBox, setCopiedBox] = useState(''); 
   const [isRolling, setIsRolling] = useState(false);
   const [uploadedImage, setUploadedImage] = useState(null);
@@ -129,10 +183,17 @@ const V8Enhancer10x = () => {
           try {
             const docRef = doc(db, "vip_users", email);
             const docSnap = await getDoc(docRef);
-            if (docSnap.exists() && docSnap.data().unlockedApps && (docSnap.data().unlockedApps.includes('FULL_ACCESS') || docSnap.data().unlockedApps.includes('10X_ENHANCER'))) { 
-              setIsVIP(true); v8Toast.success("Premium Access Granted!"); loadHistory(email); 
+            const isVipDoc = Boolean(
+              docSnap.exists() &&
+                docSnap.data().unlockedApps &&
+                (docSnap.data().unlockedApps.includes('FULL_ACCESS') ||
+                  docSnap.data().unlockedApps.includes('10X_ENHANCER'))
+            );
+            const isPaidViaOrders = isVipDoc || (await hasVerified10xPaidOrder(user));
+            if (isPaidViaOrders) {
+              setIsVIP(true); v8Toast.success("Premium Access Granted!"); loadHistory(email);
             } else { setIsVIP(false); }
-          } catch(e) { setIsVIP(false); }
+          } catch { setIsVIP(false); }
         }
       } else { setIsVIP(false); setVipHistory([]); }
     });
@@ -175,12 +236,19 @@ const V8Enhancer10x = () => {
       } else {
         const docRef = doc(db, "vip_users", email);
         const docSnap = await getDoc(docRef);
-        if (docSnap.exists() && docSnap.data().unlockedApps && (docSnap.data().unlockedApps.includes('FULL_ACCESS') || docSnap.data().unlockedApps.includes('10X_ENHANCER'))) { setIsVIP(true); } else {
+        const isVipDoc = Boolean(
+          docSnap.exists() &&
+            docSnap.data().unlockedApps &&
+            (docSnap.data().unlockedApps.includes('FULL_ACCESS') ||
+              docSnap.data().unlockedApps.includes('10X_ENHANCER'))
+        );
+        const isPaidViaOrders = isVipDoc || (await hasVerified10xPaidOrder(user));
+        if (isPaidViaOrders) { setIsVIP(true); loadHistory(email); } else {
            v8Toast.error("Email not found in the premium database.");
            await signOut(auth);
         }
       }
-    } catch (err) { v8Toast.error("Login failed!"); }
+    } catch { v8Toast.error("Login failed!"); }
   };
 
   // 🔥 V8 BLINDIRANA FUNKCIJA ZA PLAĆANJE (SA LOGIN MODALOM) 🔥
@@ -217,21 +285,30 @@ const V8Enhancer10x = () => {
     const docRef = doc(db, "vip_users", email);
     const docSnap = await getDoc(docRef);
 
-    if (
+    const isVipDoc = Boolean(
       docSnap.exists() &&
-      docSnap.data().unlockedApps &&
-      (
-        docSnap.data().unlockedApps.includes('FULL_ACCESS') ||
-        docSnap.data().unlockedApps.includes('10X_ENHANCER')
-      )
-    ) {
+        docSnap.data().unlockedApps &&
+        (docSnap.data().unlockedApps.includes('FULL_ACCESS') ||
+          docSnap.data().unlockedApps.includes('10X_ENHANCER'))
+    );
+    const isPaidViaOrders = isVipDoc || (await hasVerified10xPaidOrder(currentUser));
+
+    if (isPaidViaOrders) {
       setIsVIP(true);
       v8Toast.success("Access already unlocked!");
       loadHistory(email);
       return;
     }
 
-    if (lemonLink && lemonLink.includes("http")) {
+    if (typeof openCheckout === 'function') {
+      openCheckout({
+        paketId: 'v10_10x_enhancer_lifetime_199',
+        name: tip || '10X ENHANCER LIFETIME',
+        price: String(cena || '199.99'),
+        disableExclusiveBuyout: true,
+        productCategory: 'software_studio',
+      });
+    } else if (lemonLink && lemonLink.includes("http")) {
       window.location.href = lemonLink;
     } else {
       setShowPaymentModal({ tip, cena });
@@ -264,7 +341,7 @@ const V8Enhancer10x = () => {
 
   useEffect(() => {
     const fetchGallery = async () => {
-      try { const snapshot = await getDocs(collection(db, "enhancer_gallery")); const items = []; snapshot.forEach(doc => items.push({ id: doc.id, ...doc.data() })); setGallery(items.sort((a, b) => b.createdAt - a.createdAt)); } catch (err) {}
+      try { const snapshot = await getDocs(collection(db, "enhancer_gallery")); const items = []; snapshot.forEach(doc => items.push({ id: doc.id, ...doc.data() })); setGallery(items.sort((a, b) => b.createdAt - a.createdAt)); } catch { /* ignore */ }
     }; fetchGallery();
   }, []);
 
@@ -288,7 +365,7 @@ const V8Enhancer10x = () => {
     try {
       const res = await fetch(`https://api.cloudinary.com/v1_1/${data.CLOUDINARY_CLOUD_NAME}/upload`, { method: 'POST', body: fd });
       const resData = await res.json(); setUploadedImage(resData.secure_url); setDemoInput(prev => prev ? `${resData.secure_url} ${prev}` : resData.secure_url);
-    } catch (err) {} finally { setIsImageUploading(false); }
+    } catch { /* ignore */ } finally { setIsImageUploading(false); }
   };
 
   const handleAnalyzeImage = async (e) => {
@@ -304,7 +381,7 @@ const V8Enhancer10x = () => {
         
         const apiData = await res.json();
         if (apiData.result) { setDemoInput(apiData.result); setCustomerPrompt(''); v8Toast.success("Vision Analysis Complete!"); }
-    } catch (err) { v8Toast.error("Vision server unavailable."); } finally { setIsAnalyzingImage(false); }
+    } catch { v8Toast.error("Vision server unavailable."); } finally { setIsAnalyzingImage(false); }
   };
 
   // --- V8 PRIVATNA BAZA PROMPTOVA ---
@@ -382,7 +459,7 @@ const V8Enhancer10x = () => {
             saveToHistory(result.enhanced_prompt, "10X Enhanced Reconstruction");
         }
         v8Toast.success("V8 Engine Cycle Complete!");
-    } catch (err) {
+    } catch {
         v8Toast.error("Engine failure. Please check the V8 server connection.");
     } finally {
         setIsEnhancing(false); 
@@ -553,7 +630,6 @@ const V8Enhancer10x = () => {
                    const currentShadow = isCopied ? 'shadow-[0_0_20px_rgba(34,197,94,0.4)]' : stil.shadowClass;
                    const currentTitleColor = isCopied ? 'text-green-400' : stil.textClass;
                    const currentDivider = isCopied ? 'border-green-500/50' : 'border-white/30';
-                   const currentBtnBg = isCopied ? 'bg-green-600 hover:bg-green-500' : stil.bgHover;
 
                    return (
                      <div key={stil.id} className={`gsap-result-box border rounded-xl p-6 bg-[#0a0a0a] min-h-[280px] flex flex-col transition-all duration-500 transform ${!isCopied ? 'hover:-translate-y-3' : ''} ${currentBorder} ${currentShadow}`}>

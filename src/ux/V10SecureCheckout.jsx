@@ -1,12 +1,13 @@
 // FAJL: src/ux/V10SecureCheckout.jsx
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom'; 
+import { Link } from 'react-router-dom';
 import { db, auth } from '../firebase'; 
 import { collection, addDoc, serverTimestamp, doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth'; 
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion'; 
-import { ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon, Download, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Building2, UserCircle, Folder, Check, Sparkles, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon, Download, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Building2, UserCircle, Folder, FolderOpen, Layers, Check, Sparkles, AlertTriangle } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js"; 
 import { isV10AdminUser } from '../dodatno/V10AdminMediaGuard';
 import V10CorporateQuoteGuideModal from '../dodatno/V10CorporateQuoteGuideModal';
@@ -79,7 +80,7 @@ const V10SecureCheckout = ({
   const [cryptoOrderId, setCryptoOrderId] = useState(null);
   const [isCryptoPaid, setIsCryptoPaid] = useState(false);
   const [adminUnlocking, setAdminUnlocking] = useState(false);
-  const [adminResolvedProjects, setAdminResolvedProjects] = useState(null);
+  const [resolvedProjects, setResolvedProjects] = useState(null);
   const [orderBumpSelected, setOrderBumpSelected] = useState(false);
   const [verifiedCrossSellUrl, setVerifiedCrossSellUrl] = useState(null);
   const [issuedCertificate, setIssuedCertificate] = useState(null);
@@ -112,8 +113,30 @@ const V10SecureCheckout = ({
     id: p?.id || "unknown",
     title: p?.title || "Unknown Asset",
     driveLink: p?.driveLink || p?.zipLink || "",
-    zipLink: p?.zipLink || p?.driveLink || "" 
+    zipLink: p?.zipLink || p?.driveLink || "",
+    psdLink: p?.psdLink || ""
   }));
+
+  const resolveProjectsVaultLinks = async (projectsList) => {
+    if (!Array.isArray(projectsList) || projectsList.length === 0) return [];
+    return Promise.all(
+      projectsList.map(async (proj) => {
+        if ((proj.driveLink || proj.zipLink) && proj.psdLink) return proj;
+        try {
+          const snap = await getDoc(doc(db, 'v10_project_vault_links', proj.id));
+          if (snap.exists()) {
+            const v = snap.data() || {};
+            const drive = v.driveLink || v.zipLink || proj.driveLink || proj.zipLink || '';
+            const psd = v.psdLink || proj.psdLink || '';
+            return { ...proj, driveLink: drive, zipLink: drive, psdLink: psd };
+          }
+        } catch (err) {
+          console.warn('Project vault lookup:', proj.id, err);
+        }
+        return proj;
+      })
+    );
+  };
 
   const paypalClientId = (import.meta.env.VITE_PAYPAL_CLIENT_ID || '').trim();
   const initialOptions = {
@@ -152,7 +175,7 @@ const V10SecureCheckout = ({
     if (!isOpen) {
       setLoading(false); setSuccess(false); setShowPaymentModal(false); setCheckoutError('');
       setDownloadUrl(null); setCryptoOrderId(null); setIsCryptoPaid(false);
-      setAdminUnlocking(false); setAdminResolvedProjects(null);
+      setAdminUnlocking(false); setResolvedProjects(null);
       setOrderBumpSelected(false); setVerifiedCrossSellUrl(null); setIssuedCertificate(null);
       setCompanyName(''); setFirstName(''); setLastName(''); 
       setVatNumber(''); setAddress(''); setCity(''); setZipCode('');
@@ -163,12 +186,25 @@ const V10SecureCheckout = ({
   useEffect(() => {
     if (cryptoOrderId && paymentMethod === 'crypto') {
       const unsub = onSnapshot(doc(db, "v8_crypto_requests", cryptoOrderId), async (docSnap) => {
-        if (docSnap.exists() && docSnap.data().status === 'PLAĆENO') {
-          const finalUrl = docSnap.data().zipLink;
+        if (!docSnap.exists()) return;
+        const data = docSnap.data() || {};
+        const statusUpper = String(data.status || '').toUpperCase();
+        const confirmed =
+          data.isPaid === true ||
+          statusUpper === 'PLAĆENO' ||
+          statusUpper === 'PLACENO' ||
+          statusUpper === 'PAID' ||
+          statusUpper === 'COMPLETED';
+        if (confirmed) {
+          const finalUrl = data.zipLink || zipLink || '';
+          const enriched = await resolveProjectsVaultLinks(cleanProjects);
+          if (enriched.length > 0) setResolvedProjects(enriched);
           const normalizedEmail = (email || user?.email || '').toLowerCase();
           if (normalizedEmail) {
             await setDoc(doc(db, "checkout_requests", normalizedEmail), {
               status: "paid",
+              isPaid: true,
+              ...(enriched.length > 0 ? { selectedProjects: enriched } : {}),
               paidAt: serverTimestamp()
             }, { merge: true });
           }
@@ -217,22 +253,8 @@ const V10SecureCheckout = ({
     setAdminUnlocking(true);
     try {
       if (cleanProjects.length > 0) {
-        const enriched = await Promise.all(
-          cleanProjects.map(async (proj) => {
-            if (proj.driveLink || proj.zipLink) return proj;
-            try {
-              const snap = await getDoc(doc(db, 'v10_project_vault_links', proj.id));
-              if (snap.exists()) {
-                const v = snap.data();
-                return { ...proj, driveLink: v.driveLink || '', zipLink: v.driveLink || v.zipLink || '' };
-              }
-            } catch (err) {
-              console.warn('Admin vault lookup:', err);
-            }
-            return proj;
-          })
-        );
-        setAdminResolvedProjects(enriched);
+        const enriched = await resolveProjectsVaultLinks(cleanProjects);
+        setResolvedProjects(enriched);
       }
       setDownloadUrl(zipLink || '');
       if (canShowOrderBump && orderBumpSelected && smartCrossSellOffer) {
@@ -342,20 +364,32 @@ const V10SecureCheckout = ({
   const paypalOnApproveSubscription = async (data) => { 
     try { 
       const payload = getCheckoutPayload();
+      const enriched = await resolveProjectsVaultLinks(cleanProjects);
+      if (enriched.length > 0) setResolvedProjects(enriched);
       await setDoc(doc(db, "v8_paypal_subscriptions", data.subscriptionID), {
         ...payload,
+        uid: user?.uid || null,
+        selectedProjects: enriched.length > 0 ? enriched : cleanProjects,
         subscriptionId: data.subscriptionID,
         status: "ACTIVE",
+        isPaid: true,
         createdAt: serverTimestamp()
       });
       await setDoc(doc(db, "checkout_requests", payload.email), {
         ...payload,
+        uid: user?.uid || null,
+        selectedProjects: enriched.length > 0 ? enriched : cleanProjects,
         subscriptionId: data.subscriptionID,
         paymentMethod: "paypal_subscription",
         status: "paid",
+        isPaid: true,
         paidAt: serverTimestamp()
       }, { merge: true });
 
+      if (canShowOrderBump && orderBumpSelected && smartCrossSellOffer) {
+        const addonUrl = await resolveCrossSellDownloadUrl(smartCrossSellOffer);
+        if (addonUrl) setVerifiedCrossSellUrl(addonUrl);
+      }
       setShowPaymentModal(false);
       setSuccess(true); 
       if (zipLink) setDownloadUrl(zipLink);
@@ -389,14 +423,24 @@ const V10SecureCheckout = ({
       }); 
       const resData = await response.json().catch(() => ({})); 
       if (response.ok && resData.success) { 
+        const enriched = await resolveProjectsVaultLinks(cleanProjects);
+        if (enriched.length > 0) setResolvedProjects(enriched);
+
         await setDoc(doc(db, "checkout_requests", payload.email), {
           ...payload,
+          uid: user?.uid || null,
+          selectedProjects: enriched.length > 0 ? enriched : cleanProjects,
           orderId: details.id,
           paymentMethod: "paypal_card",
           status: "paid",
+          isPaid: true,
           paidAt: serverTimestamp()
         }, { merge: true });
 
+        if (canShowOrderBump && orderBumpSelected && smartCrossSellOffer) {
+          const addonUrl = await resolveCrossSellDownloadUrl(smartCrossSellOffer);
+          if (addonUrl) setVerifiedCrossSellUrl(addonUrl);
+        }
         setShowPaymentModal(false);
         setSuccess(true); 
         const url = resData.downloadUrl || zipLink;
@@ -647,26 +691,47 @@ const V10SecureCheckout = ({
                                   Extract Master Archives:
                                 </p>
 
-                                {(adminResolvedProjects || cleanProjects) && (adminResolvedProjects || cleanProjects).length > 0 ? (
+                                {(resolvedProjects || cleanProjects) && (resolvedProjects || cleanProjects).length > 0 ? (
                                   <div className="w-full flex flex-col gap-3 max-h-[260px] overflow-y-auto pr-2 custom-scrollbar">
-                                    {(adminResolvedProjects || cleanProjects).map((p, idx) => {
+                                    {(resolvedProjects || cleanProjects).map((p, idx) => {
                                       const fileHref = p.zipLink || p.driveLink;
-                                      return fileHref ? (
-                                        <a 
-                                          key={idx} 
-                                          href={fileHref} 
-                                          target="_blank" 
-                                          rel="noopener noreferrer" 
-                                          className="w-full px-4 py-3.5 bg-white hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-400 rounded-xl flex items-center justify-between group transition-all cursor-pointer shadow-sm"
+                                      const psdHref = p.psdLink || '';
+                                      return fileHref || psdHref ? (
+                                        <div
+                                          key={idx}
+                                          className="w-full px-4 py-3 bg-white border-2 border-slate-200 hover:border-blue-400 rounded-xl flex flex-col gap-2 transition-all shadow-sm"
                                         >
-                                          <div className="flex items-center gap-3 overflow-hidden">
-                                            <Folder className="w-5 h-5 text-slate-400 group-hover:text-blue-600 transition-colors shrink-0" />
-                                            <span className="text-[12px] font-black text-slate-800 group-hover:text-blue-800 uppercase tracking-widest truncate">{p.title}</span>
+                                          <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2.5 overflow-hidden">
+                                              <Folder className="w-5 h-5 text-blue-600 shrink-0" />
+                                              <span className="text-[12px] font-black text-slate-900 uppercase tracking-wider truncate">{p.title}</span>
+                                            </div>
                                           </div>
-                                          <div className="w-8 h-8 rounded-full bg-slate-50 border-2 border-slate-200 flex items-center justify-center group-hover:bg-blue-600 group-hover:border-blue-600 transition-all shrink-0">
-                                            <Download className="w-4 h-4 text-slate-500 group-hover:text-white transition-colors" />
+                                          <div className="flex flex-wrap items-center gap-2">
+                                            {fileHref && (
+                                              <a
+                                                href={fileHref}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="flex-1 min-w-[140px] px-3.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[10.5px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all"
+                                              >
+                                                <Download className="w-3.5 h-3.5 shrink-0" />
+                                                <span>Download Master ZIP</span>
+                                              </a>
+                                            )}
+                                            {psdHref && (
+                                              <a
+                                                href={psdHref}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="px-3.5 py-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-300 rounded-lg text-[10.5px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all"
+                                              >
+                                                <Layers className="w-3.5 h-3.5 shrink-0" />
+                                                <span>Master PSD</span>
+                                              </a>
+                                            )}
                                           </div>
-                                        </a>
+                                        </div>
                                       ) : (
                                         <div key={idx} className="w-full px-4 py-3.5 bg-slate-100 border-2 border-slate-200 rounded-xl flex items-center justify-between">
                                           <span className="text-[12px] font-black text-slate-700 uppercase tracking-widest truncate">{p.title}</span>
@@ -727,12 +792,21 @@ const V10SecureCheckout = ({
                               </div>
                             </div>
 
-                            <button 
-                              onClick={() => { if (onSuccess) onSuccess(); else onClose(); }}
-                              className="mt-2 w-full px-4 py-5 min-h-[60px] bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black uppercase tracking-widest text-[12px] transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-md"
-                            >
-                              CLOSE SECURE TERMINAL
-                            </button>
+                            <div className="mt-2 w-full flex flex-col sm:flex-row gap-2">
+                              <Link
+                                to="/ui-ux/my-vault"
+                                onClick={() => { if (onSuccess) onSuccess(); else onClose(); }}
+                                className="flex-1 px-4 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black uppercase tracking-widest text-[11px] transition-all flex items-center justify-center gap-2 shadow-md text-center"
+                              >
+                                <FolderOpen className="w-4 h-4 shrink-0" /> OPEN IN MY VAULT
+                              </Link>
+                              <button 
+                                onClick={() => { if (onSuccess) onSuccess(); else onClose(); }}
+                                className="flex-1 px-4 py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black uppercase tracking-widest text-[11px] transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-md"
+                              >
+                                CLOSE SECURE TERMINAL
+                              </button>
+                            </div>
                           </motion.div>
                         ) : (
                           <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-3xl border-2 border-slate-200 shadow-sm w-full">

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import autoCatalogManifest from './data/v10AutoCatalogManifest.json';
 import { trackQuickLaunchClick } from './utils/v10Analytics';
+import { AURELIA_PULSE_KIT_ZIP_PATH } from './utils/v10DeliveryResolver';
 
 const AI_AGENTS_HEADLINE = autoCatalogManifest?.collections?.aiAgents?.displayHeadlineCount || '29+';
 const AI_HERMES_WL_COUNT = autoCatalogManifest?.collections?.aiAgents?.hermesWhiteLabelAgents || 15;
@@ -76,6 +77,7 @@ export default function HomeAIAgentsSpotlight({ openCheckout }) {
         paketId: 'aurelia-pulse-booking-bar_kit_199',
         name: 'Aurelia Pulse 24/7 AI Concierge & WhatsApp Lead Bar Kit (100% Source Code)',
         price: '199.00',
+        zipLink: AURELIA_PULSE_KIT_ZIP_PATH,
         licenseTier: 'standard',
         projectImage: '/videos/v10-ai-agents-poster.webp'
       });

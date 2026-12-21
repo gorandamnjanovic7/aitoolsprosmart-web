@@ -30,3 +30,4 @@ dist-ssr
 !.env.example
 serviceAccountKey.json
 *.zip
+!public/downloads/v10-vault/*.zip

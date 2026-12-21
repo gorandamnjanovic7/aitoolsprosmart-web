@@ -53,6 +53,13 @@
       "continue": true
     },
     {
+      "src": "^/downloads/(.*)$",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive"
+      },
+      "continue": true
+    },
+    {
       "src": "^/(.*)\\.pdf$",
       "headers": {
         "Content-Type": "application/pdf",

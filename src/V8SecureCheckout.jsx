@@ -3,18 +3,20 @@
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
 import { db, auth } from './firebase';
-import { collection, addDoc, serverTimestamp, doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon,
-  Download, FileText, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Sparkles, AlertTriangle
+  Download, FileText, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Sparkles, AlertTriangle,
+  ArrowUpRight, FolderOpen, Mail
 } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { isV10AdminUser } from './dodatno/V10AdminMediaGuard';
-import { resolveVaultDownloadUrl } from './utils/v10CatalogUtils';
+import { classifyOrderDelivery, lookupProtectedVaultUrl } from './utils/v10DeliveryResolver';
 import V10CorporateQuoteGuideModal from './dodatno/V10CorporateQuoteGuideModal';
 import V10IPClearancePreviewModal from './dodatno/V10IPClearancePreviewModal';
 import {
@@ -165,6 +167,7 @@ const V8SecureCheckout = ({
   const paymentSuccessNotifiedRef = useRef(false);
 
   const [firebaseVerifiedPaid, setFirebaseVerifiedPaid] = useState(false);
+  const [vaultLookupFinished, setVaultLookupFinished] = useState(false);
   const [verifiedDownloadUrl, setVerifiedDownloadUrl] = useState(null);
   const [verifiedCrossSellUrl, setVerifiedCrossSellUrl] = useState(null);
   const [issuedCertificate, setIssuedCertificate] = useState(null);
@@ -247,29 +250,11 @@ const V8SecureCheckout = ({
   };
 
   const fetchProtectedZipAfterPaid = async (docData) => {
-    const directFromOrder = resolveVaultDownloadUrl(docData);
-    if (directFromOrder) return directFromOrder;
-    if (paketId) {
-      for (const colName of [
-        "v8_mockup_vault_links",
-        "v8_stock_vault_links",
-        "v10_project_vault_links",
-        "v8_stock_paketi",
-        "v8_standard_mockups",
-        "v8_stock2_paketi"
-      ]) {
-        try {
-          const snap = await getDoc(doc(db, colName, paketId));
-          if (snap.exists()) {
-            const resolved = resolveVaultDownloadUrl(snap.data());
-            if (resolved) return resolved;
-          }
-        } catch (err) {
-          console.error(`Vault lookup (${colName}):`, err);
-        }
-      }
-    }
-    return resolveVaultDownloadUrl(null, zipLink) || null;
+    return lookupProtectedVaultUrl(db, {
+      paketId,
+      docData,
+      fallbackZipLink: zipLink
+    });
   };
 
   const sendWhatsAppSaleAlert = async (methodLabel, customProductName = null, customPrice = null) => {
@@ -333,6 +318,7 @@ const V8SecureCheckout = ({
       setOrderBumpSelected(Boolean(preselectedCrossSell));
       setExclusiveBuyoutUpgraded(!exclusiveBuyoutDisabled && String(licenseTier || '').toLowerCase() === 'buyout');
       setFirebaseVerifiedPaid(false);
+      setVaultLookupFinished(false);
       setVerifiedDownloadUrl(null);
       setVerifiedCrossSellUrl(null);
       setIssuedCertificate(null);
@@ -404,11 +390,15 @@ const V8SecureCheckout = ({
       const data = docSnap.data();
 
       if (isFirebasePaymentConfirmed(data)) {
-        const safeUrl = await fetchProtectedZipAfterPaid(data);
-        if (safeUrl) {
-          setVerifiedDownloadUrl(safeUrl);
+        try {
+          const safeUrl = await fetchProtectedZipAfterPaid(data);
+          if (safeUrl) {
+            setVerifiedDownloadUrl(safeUrl);
+          }
+        } finally {
+          setVaultLookupFinished(true);
+          setFirebaseVerifiedPaid(true);
         }
-        setFirebaseVerifiedPaid(true);
         await finalizePostPurchaseFulfillment(pendingVerificationRef.docId);
         triggerGoogleAnalyticsPurchase(pendingVerificationRef.docId, activePrice);
         if (typeof onPaymentSuccess === 'function' && !paymentSuccessNotifiedRef.current) {
@@ -428,6 +418,7 @@ const V8SecureCheckout = ({
     try {
       const safeUrl = await fetchProtectedZipAfterPaid({});
       setVerifiedDownloadUrl(safeUrl || null);
+      setVaultLookupFinished(true);
       setAdminBypassUnlocked(true);
       setFirebaseVerifiedPaid(true);
       await finalizePostPurchaseFulfillment(`ADMIN_${Date.now()}`);
@@ -472,6 +463,7 @@ const V8SecureCheckout = ({
           orderBump99: Boolean(canShowOrderBump && orderBumpSelected),
           cenaPaketa: activePrice,
           price: activePrice,
+          zipLink: zipLink || '',
           isMonthly: activeIsMonthly,
           method: "payoneer",
           handledBy: "info@aitoolsprosmart.com",
@@ -499,6 +491,7 @@ const V8SecureCheckout = ({
           licensePdf: resolvedLicensePdf,
           orderBump99: Boolean(canShowOrderBump && orderBumpSelected),
           price: activePrice,
+          zipLink: zipLink || '',
           isMonthly: activeIsMonthly,
           method: "crypto",
           status: "initiating_gateway",
@@ -517,7 +510,8 @@ const V8SecureCheckout = ({
             clientEmail: email,
             productName: finalProductName,
             licenseType: resolvedLicenseName,
-            price: activePrice
+            price: activePrice,
+            zipLink: zipLink || ''
           })
         });
         const data = await response.json().catch(() => ({}));
@@ -789,46 +783,153 @@ const V8SecureCheckout = ({
                     </button>
                   </div>
 
-                  {success ? (
-                    <div className="flex flex-col items-center justify-center py-10 flex-grow">
-                      {firebaseVerifiedPaid && (verifiedDownloadUrl || adminBypassUnlocked) ? (
-                        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center w-full">
-                          <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center border border-emerald-200 mb-6 shadow-sm">
-                            <Download className="w-10 h-10 text-emerald-500 animate-bounce" />
+                  {success ? (() => {
+                    const deliveryInfo = classifyOrderDelivery({
+                      paketId,
+                      productName: activeName,
+                      downloadUrl: verifiedDownloadUrl || '',
+                      productCategory,
+                      disableExclusiveBuyout: exclusiveBuyoutDisabled
+                    });
+                    const confirmedOrderId =
+                      pendingVerificationRef?.docId || issuedCertificate?.orderId || 'VERIFIED';
+                    const isLocalAsset = Boolean(verifiedDownloadUrl && verifiedDownloadUrl.startsWith('/'));
+
+                    return (
+                    <div className="flex flex-col items-center justify-center py-6 flex-grow">
+                      {firebaseVerifiedPaid && (vaultLookupFinished || adminBypassUnlocked) ? (
+                        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center w-full">
+                          <div className={`w-16 h-16 rounded-full flex items-center justify-center border mb-4 shadow-sm ${
+                            deliveryInfo.type === 'download'
+                              ? 'bg-emerald-50 border-emerald-200'
+                              : deliveryInfo.type === 'entitlement'
+                              ? 'bg-blue-50 border-blue-200'
+                              : 'bg-amber-50 border-amber-300'
+                          }`}>
+                            {deliveryInfo.type === 'download' ? (
+                              <Download className="w-8 h-8 text-emerald-500 animate-bounce" />
+                            ) : deliveryInfo.type === 'entitlement' ? (
+                              <Rocket className="w-8 h-8 text-blue-600" />
+                            ) : (
+                              <CheckCircle className="w-8 h-8 text-amber-600" />
+                            )}
                           </div>
-                          <h2 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-widest mb-2 text-center">
-                            {adminBypassUnlocked ? 'ADMIN MASTER UNLOCK' : 'PAYMENT VERIFIED'}
+
+                          <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[9.5px] font-black uppercase tracking-widest mb-2">
+                            {adminBypassUnlocked ? 'ADMIN MASTER UNLOCK' : deliveryInfo.badge}
+                          </span>
+
+                          <h2 className="text-lg sm:text-xl font-black text-slate-900 uppercase tracking-wider mb-1.5 text-center leading-snug">
+                            {deliveryInfo.type === 'bespoke'
+                              ? 'ORDER CONFIRMED — PRIORITY 24H PRODUCTION BRIEF LOGGED'
+                              : adminBypassUnlocked
+                              ? 'ADMIN MASTER UNLOCK'
+                              : deliveryInfo.headline}
                           </h2>
-                          <p className="text-emerald-600 text-xs font-bold mb-5 text-center">
+
+                          <p className="text-emerald-700 text-xs font-bold mb-4 text-center leading-relaxed">
                             {adminBypassUnlocked
                               ? 'Owner Bypass Active • Direct Vault & Legal Clearance Unlocked'
                               : buyoutRetiredConfirmed
                               ? 'Exclusive Market Buyout Confirmed • Asset Permanently Retired From Store'
-                              : 'Firebase Ledger Confirmed • Master ZIP & IP Clearance Certificate Unlocked'}
+                              : deliveryInfo.type === 'download'
+                              ? 'Firebase Ledger Confirmed • Master Archive & IP Clearance Certificate Unlocked'
+                              : deliveryInfo.type === 'entitlement'
+                              ? 'Firebase Ledger Confirmed • Account License Unlocked Instantly'
+                              : 'Firebase Ledger Confirmed • Priority Production Concierge Activated'}
                           </p>
-                          <div className="flex flex-col gap-3 w-full items-center">
-                            {verifiedDownloadUrl && (
-                              <a href={verifiedDownloadUrl} target="_blank" rel="noopener noreferrer" className="w-full justify-center px-8 py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-black uppercase tracking-widest text-[11px] shadow-lg transition-all hover:scale-105 flex items-center gap-3">
-                                <Download size={16} /> DOWNLOAD PRIMARY MASTER ZIP
+
+                          {deliveryInfo.type === 'bespoke' && (
+                            <div className="w-full mb-4 p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-left space-y-2">
+                              <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider text-amber-900">
+                                <span>Verified Order ID</span>
+                                <span className="font-mono text-slate-900 bg-white px-2 py-0.5 rounded border border-amber-200">
+                                  {confirmedOrderId}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-700 font-semibold leading-relaxed">
+                                Your bespoke production brief has been logged with our executive desk. Delivery updates &amp; onboarding confirm within 24h from{' '}
+                                <a href="mailto:info@aitoolsprosmart.com" className="font-mono font-black text-blue-700 underline inline-flex items-center gap-1">
+                                  <Mail size={11} /> info@aitoolsprosmart.com
+                                </a>.
+                              </p>
+                            </div>
+                          )}
+
+                          <div className="flex flex-col gap-2.5 w-full items-center">
+                            {deliveryInfo.type === 'download' && verifiedDownloadUrl && (
+                              <a
+                                href={verifiedDownloadUrl}
+                                {...(isLocalAsset ? { download: true } : {})}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-full justify-center px-6 py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-black uppercase tracking-widest text-[11px] shadow-lg transition-all hover:brightness-110 flex items-center gap-2.5 text-center"
+                              >
+                                <Download size={16} className="shrink-0" />
+                                <span>DOWNLOAD MASTER ARCHIVE (.ZIP)</span>
                               </a>
                             )}
+
+                            {deliveryInfo.type === 'entitlement' && (
+                              <>
+                                <Link
+                                  to={deliveryInfo.launchRoute}
+                                  onClick={onClose}
+                                  className="w-full justify-center px-6 py-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 text-white rounded-xl font-black uppercase tracking-widest text-[11px] shadow-lg transition-all hover:brightness-110 flex items-center gap-2 text-center"
+                                >
+                                  <Rocket size={16} className="shrink-0" />
+                                  <span>{deliveryInfo.launchLabel || 'ACCESS UNLOCKED — LAUNCH NOW'}</span>
+                                  <ArrowUpRight size={15} className="shrink-0" />
+                                </Link>
+
+                                {deliveryInfo.secondaryRoute && (
+                                  <Link
+                                    to={deliveryInfo.secondaryRoute}
+                                    onClick={onClose}
+                                    className="w-full justify-center px-5 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-black uppercase tracking-widest text-[10.5px] shadow-md transition-all hover:brightness-110 flex items-center gap-2 text-center"
+                                  >
+                                    <Sparkles size={15} className="shrink-0" />
+                                    <span>{deliveryInfo.secondaryLabel}</span>
+                                    <ArrowUpRight size={14} className="shrink-0" />
+                                  </Link>
+                                )}
+                              </>
+                            )}
+
+                            <Link
+                              to="/my-vault"
+                              onClick={onClose}
+                              className="w-full justify-center px-5 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black uppercase tracking-widest text-[10.5px] shadow-md transition-all flex items-center gap-2 text-center"
+                            >
+                              <FolderOpen size={15} className="text-amber-400 shrink-0" />
+                              <span>
+                                {deliveryInfo.type === 'bespoke'
+                                  ? 'VIEW RECEIPT IN MY VAULT'
+                                  : deliveryInfo.type === 'entitlement'
+                                  ? 'VIEW IN MY VAULT'
+                                  : 'OPEN IN MY VAULT (/my-vault)'}
+                              </span>
+                            </Link>
+
                             {verifiedCrossSellUrl && orderBumpSelected && smartCrossSellOffer && (
-                              <a href={verifiedCrossSellUrl} target="_blank" rel="noopener noreferrer" className="w-full justify-center px-6 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-black uppercase tracking-widest text-[10.5px] shadow-lg transition-all hover:scale-105 flex items-center gap-2">
-                                <Sparkles size={15} /> DOWNLOAD VIP +$99 ADD-ON ({smartCrossSellOffer.shortTitle})
+                              <a href={verifiedCrossSellUrl} target="_blank" rel="noopener noreferrer" className="w-full justify-center px-6 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-black uppercase tracking-widest text-[10.5px] shadow-lg transition-all hover:brightness-110 flex items-center gap-2 text-center">
+                                <Sparkles size={15} className="shrink-0" /> DOWNLOAD VIP +$99 ADD-ON ({smartCrossSellOffer.shortTitle})
                               </a>
                             )}
+
                             {issuedCertificate && (
                               <button
                                 type="button"
                                 onClick={() => generateIPClearanceCertificatePdf(issuedCertificate, { isSpecimen: false })}
-                                className="w-full justify-center px-6 py-3.5 bg-[#0B111E] hover:bg-slate-800 text-[#F3E5AB] border-2 border-[#C5A059] rounded-xl font-black uppercase tracking-widest text-[10.5px] shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                                className="w-full justify-center px-5 py-3 bg-[#0B111E] hover:bg-slate-800 text-[#F3E5AB] border-2 border-[#C5A059] rounded-xl font-black uppercase tracking-widest text-[10px] shadow-md transition-all flex items-center gap-2 cursor-pointer text-center"
                               >
-                                <ShieldCheck size={15} className="text-emerald-400" />
-                                DOWNLOAD IP-SAFE CLEARANCE CERTIFICATE ({issuedCertificate.certificateId})
+                                <ShieldCheck size={15} className="text-emerald-400 shrink-0" />
+                                <span>DOWNLOAD IP-SAFE CLEARANCE CERTIFICATE ({issuedCertificate.certificateId})</span>
                               </button>
                             )}
-                            <a href={resolvedLicensePdf} download target="_blank" rel="noopener noreferrer" className="w-full justify-center px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 rounded-xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center gap-2">
-                              <FileText size={14} /> DOWNLOAD {isBuyoutLicense ? 'EXCLUSIVE BUYOUT' : isEnterpriseLicense ? 'ENTERPRISE' : 'STANDARD'} EULA PDF
+
+                            <a href={resolvedLicensePdf} download target="_blank" rel="noopener noreferrer" className="w-full justify-center px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 rounded-xl font-black uppercase tracking-widest text-[10px] transition-all flex items-center gap-2 text-center">
+                              <FileText size={14} className="shrink-0" /> DOWNLOAD {isBuyoutLicense ? 'EXCLUSIVE BUYOUT' : isEnterpriseLicense ? 'ENTERPRISE' : 'STANDARD'} EULA PDF
                             </a>
                           </div>
                         </motion.div>
@@ -845,7 +946,7 @@ const V8SecureCheckout = ({
                           <Radar className="w-16 h-16 text-blue-600 animate-spin mb-4" />
                           <h2 className="text-xl font-black text-slate-900 uppercase tracking-widest mb-3">VERIFYING FIREBASE LEDGER...</h2>
                           <p className="text-slate-600 text-xs uppercase font-bold tracking-widest leading-relaxed">
-                            Confirming cleared funds in database.<br />Download unlocks automatically the moment payment is recorded.
+                            Confirming cleared funds in database.<br />Access unlocks automatically the moment payment is recorded.
                           </p>
                         </div>
                       ) : (
@@ -858,7 +959,8 @@ const V8SecureCheckout = ({
                         </div>
                       )}
                     </div>
-                  ) : (
+                    );
+                  })() : (
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4 flex-1">
                       {isAdmin && (
                         <div className="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400/80 flex flex-col gap-2 shadow-sm">
@@ -1055,6 +1157,7 @@ const V8SecureCheckout = ({
                             productName: activeName,
                             licenseType: resolvedLicenseName,
                             licensePdf: resolvedLicensePdf,
+                            zipLink: zipLink || '',
                             subscriptionId: data.subscriptionID,
                             status: "ACTIVE",
                             isPaid: true,
@@ -1115,6 +1218,7 @@ const V8SecureCheckout = ({
                             licensePdf: resolvedLicensePdf,
                             orderBump99: Boolean(canShowOrderBump && orderBumpSelected),
                             price: activePrice,
+                            zipLink: zipLink || '',
                             status: "verifying_backend",
                             isPaid: false,
                             createdAt: serverTimestamp(),
@@ -1141,17 +1245,19 @@ const V8SecureCheckout = ({
                               licenseType: resolvedLicenseName,
                               licensePdf: resolvedLicensePdf,
                               price: activePrice,
+                              zipLink: zipLink || '',
                               selectedProjects: selectedProjects
                             })
                           });
                           const resData = await response.json().catch(() => ({}));
 
                           if (response.ok && captureCompleted && resData.success) {
+                            const resolvedUrlFromBackend = resData.downloadUrl || zipLink || '';
                             await setDoc(paypalDocRef, {
                               isPaid: true,
                               status: "PAID",
                               paidAt: serverTimestamp(),
-                              ...(resData.downloadUrl ? { downloadUrl: resData.downloadUrl } : {})
+                              ...(resolvedUrlFromBackend ? { downloadUrl: resolvedUrlFromBackend, zipLink: resolvedUrlFromBackend } : {})
                             }, { merge: true });
 
                             void sendWhatsAppSaleAlert('PayPal / Card (FIREBASE VERIFIED & PAID)', activeName, activePrice);

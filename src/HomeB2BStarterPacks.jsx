@@ -3,12 +3,13 @@
 // PURPOSE: Instant B2B Entry Packs & Bestsellers ($49–$199 / Single-Portal)
 //          immediately below HeroBanner on HomePage.jsx for fast B2B conversions.
 // ============================================================================
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
   Bot,
   Check,
+  ChevronDown,
   Clapperboard,
   Gem,
   Grid3X3,
@@ -24,6 +25,7 @@ import {
 import { APPS_REGISTRY } from './apps/appsRegistry';
 import autoCatalogManifest from './data/v10AutoCatalogManifest.json';
 import { trackQuickLaunchClick } from './utils/v10Analytics';
+import { AURELIA_PULSE_KIT_ZIP_PATH, getStudioPaketId } from './utils/v10DeliveryResolver';
 
 const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 const OBSIDIAN_PROMPTS_LABEL = (
@@ -31,6 +33,63 @@ const OBSIDIAN_PROMPTS_LABEL = (
 ).toLocaleString('en-US');
 
 const FALLBACK_CARD_IMG = '/og-cover-v10.jpg';
+
+const SIXTY_FPS_VERTICAL_OPTIONS = [
+  {
+    id: 'watches',
+    label: 'Swiss Watches (60FPS Chronograph Portal)',
+    shortLabel: 'Swiss Watches',
+    paketId: 'v10-60fps-watches',
+    zipLink: 'https://drive.google.com/file/d/1qGDVYwVbE8WaMuMtzoPakFknC9Do3bXs/view?usp=sharing',
+    image: '/web/watches/preview.webp',
+    demoUrl: '/web/watches/index.html',
+  },
+  {
+    id: 'villas',
+    label: 'Architectural Villas (Ultra-Prime Estate Portal)',
+    shortLabel: 'Villas',
+    paketId: 'v10-60fps-villas',
+    zipLink: 'https://drive.google.com/file/d/1QZwMYGBriviDZxdo9BQ80Gc75KFT4Jy4/view?usp=sharing',
+    image: '/web/villas/preview.webp',
+    demoUrl: '/web/villas/index.html',
+  },
+  {
+    id: 'jewelry',
+    label: 'Diamonds & High Jewelry (Maison Lumière Portal)',
+    shortLabel: 'Diamonds',
+    paketId: 'v10-60fps-jewelry',
+    zipLink: 'https://drive.google.com/file/d/1mx4JyhuccfJvBlfUQiPY0zowGxzBBE5W/view?usp=sharing',
+    image: '/web/jewelry/preview.webp',
+    demoUrl: '/web/jewelry/index.html',
+  },
+  {
+    id: 'yachts',
+    label: 'Superyachts Fleet (5 Scroll-Exploded Portals)',
+    shortLabel: 'Superyachts',
+    paketId: 'v10-60fps-superyachts-fleet',
+    zipLink: 'https://drive.google.com/file/d/1zPRl9GFZ42VEDUimdIxlv49tIhjmQS1r/view?usp=sharing',
+    image: '/web/superyachts/preview.webp',
+    demoUrl: '/web/superyachts/index.html',
+  },
+  {
+    id: 'aviation',
+    label: 'Private Aviation Fleet (4 Bright 60FPS Portals)',
+    shortLabel: 'Aviation',
+    paketId: 'v10-60fps-aviation-fleet',
+    zipLink: 'https://drive.google.com/file/d/1uNWQBFyzwzF7FnKnt6s_H3b_iUajJJ41/view?usp=sharing',
+    image: '/web/aviation/preview.webp',
+    demoUrl: '/web/aviation/index.html',
+  },
+  {
+    id: 'restaurants',
+    label: 'Michelin Restaurants (Villa Verde 60FPS Portal)',
+    shortLabel: 'Restaurants',
+    paketId: 'v10-60fps-restaurant-01',
+    zipLink: 'https://drive.google.com/file/d/1m8mRsM3MPyiXlLq13uZPX1EquDLNmigi/view?usp=sharing',
+    image: '/web/restaurants/preview.webp',
+    demoUrl: '/web/restaurants/index.html',
+  },
+];
 
 const STARTER_PACKS = [
   {
@@ -57,14 +116,16 @@ const STARTER_PACKS = [
       paketId: 'v10_starter_single_4k_video_79',
       name: 'SINGLE 4K CLIP: 4K Commercial Video Ad Master [STANDARD COMMERCIAL]',
       price: '79.00',
+      zipLink: '/videos/download-video/watch_1.mp4',
       licenseTier: 'standard',
       projectImage: '/videos/v10-spot-watch-poster.webp'
     },
     secondaryCheckout: {
       label: '8-Clip Vault ($199)',
-      paketId: 'v10_motion_runway_couture_standard',
+      paketId: '3KgVPp0YZPrDEKtg7Az7',
       name: 'MOTION VAULT PACK: 8-Video 4K Commercial Motion Vault [STANDARD COMMERCIAL]',
       price: '199.00',
+      zipLink: 'https://drive.google.com/file/d/1DjPouJfh_WMeXYpvFd2hUMEVvU6Z2RXH/view?usp=sharing',
       licenseTier: 'standard',
       projectImage: '/videos/v10-spot-jewelry-poster.webp'
     },
@@ -92,17 +153,19 @@ const STARTER_PACKS = [
     ],
     primaryCheckout: {
       label: 'Mockup Pack ($49.99)',
-      paketId: 'v10_starter_150mp_mockup_49',
+      paketId: 'cLQOEbsdRDi3zXB7fvaq',
       name: 'V10 150MP OOH Billboard, Wall & Glass Plaque Mockup Starter Pack',
       price: '49.99',
+      zipLink: 'https://drive.google.com/file/d/1U4NTAhjK2G6SXqMyo3Tz1YnFFR0UpAnA/view?usp=sharing',
       licenseTier: 'standard',
       projectImage: '/promo-mockup.webp'
     },
     secondaryCheckout: {
       label: 'Stock Starter ($79)',
-      paketId: 'v10_starter_150mp_stock_79',
+      paketId: 'nVxfblhVvAmHQJshHx1a',
       name: 'V10 150MP Ultra-Print Commercial Stock Starter Pack (Vault I/II)',
       price: '79.00',
+      zipLink: 'https://drive.google.com/file/d/14YsFWn1UKJiODHP8jigtGTwCwsrFbYl-/view?usp=sharing',
       licenseTier: 'standard',
       projectImage: '/vertikal_1.webp'
     },
@@ -165,6 +228,7 @@ const STARTER_PACKS = [
       paketId: 'aurelia-pulse-booking-bar_kit_199',
       name: 'Aurelia Pulse 24/7 AI Sales Concierge & WhatsApp Lead Bar Kit (100% Source)',
       price: '199.00',
+      zipLink: AURELIA_PULSE_KIT_ZIP_PATH,
       licenseTier: 'standard',
       projectImage: '/videos/v10-ai-agents-poster.webp'
     },
@@ -196,6 +260,8 @@ const STARTER_PACKS = [
       name: `Obsidian & 24K Gold Vault (${OBSIDIAN_PROMPTS_LABEL} Commercial Prompts) — Instant Access`,
       price: '49.00',
       licenseTier: 'standard',
+      disableExclusiveBuyout: true,
+      productCategory: 'software_studio',
       projectImage: '/og/og-brand-book-engine.webp'
     },
     secondaryCheckout: {
@@ -204,6 +270,8 @@ const STARTER_PACKS = [
       name: `Obsidian & 24K Gold Vault (${OBSIDIAN_PROMPTS_LABEL} Prompts) + 10X Prompt Engine Pass`,
       price: '99.00',
       licenseTier: 'enterprise',
+      disableExclusiveBuyout: true,
+      productCategory: 'software_studio',
       projectImage: '/og/og-brand-book-engine.webp'
     },
     previewRoute: '/stock',
@@ -242,6 +310,16 @@ const STARTER_PACKS = [
 ];
 
 export default function HomeB2BStarterPacks({ openCheckout }) {
+  const [selectedStudioId, setSelectedStudioId] = useState(
+    () => APPS_REGISTRY.find((s) => s.id === 'ip-provenance-vault')?.id || APPS_REGISTRY[0]?.id || 'pdf-translator'
+  );
+  const [selectedVerticalId, setSelectedVerticalId] = useState(SIXTY_FPS_VERTICAL_OPTIONS[0].id);
+
+  const selectedStudio =
+    APPS_REGISTRY.find((s) => s.id === selectedStudioId) || APPS_REGISTRY[0];
+  const selectedVertical =
+    SIXTY_FPS_VERTICAL_OPTIONS.find((v) => v.id === selectedVerticalId) || SIXTY_FPS_VERTICAL_OPTIONS[0];
+
   const triggerCheckout = (pkg, sourceTag) => {
     trackQuickLaunchClick({
       source: 'home_b2b_starter_deals',
@@ -254,7 +332,10 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
         paketId: pkg.paketId,
         name: pkg.name,
         price: pkg.price,
+        zipLink: pkg.zipLink || '',
         licenseTier: pkg.licenseTier || 'standard',
+        disableExclusiveBuyout: Boolean(pkg.disableExclusiveBuyout),
+        productCategory: pkg.productCategory || '',
         projectImage: pkg.projectImage || FALLBACK_CARD_IMG
       });
     }
@@ -303,6 +384,42 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
         <div className="relative z-10 mt-6 sm:mt-7 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
           {STARTER_PACKS.map((pack) => {
             const Icon = pack.icon;
+            const isSingleStudioCard = pack.id === 'starter-single-studio';
+            const isSinglePortalCard = pack.id === 'starter-single-portal';
+
+            const cardImage = isSingleStudioCard
+              ? selectedStudio?.image || pack.image
+              : isSinglePortalCard
+              ? selectedVertical?.image || pack.image
+              : pack.image;
+
+            const resolvedPrimaryCheckout = isSingleStudioCard && selectedStudio
+              ? {
+                  label: 'License 1 Studio ($199)',
+                  paketId: getStudioPaketId(selectedStudio.id),
+                  name: `${selectedStudio.title} — Single Studio Pro Lifetime License`,
+                  price: '199.00',
+                  licenseTier: 'standard',
+                  disableExclusiveBuyout: true,
+                  productCategory: 'software_studio',
+                  projectImage: selectedStudio.image || pack.image
+                }
+              : isSinglePortalCard && selectedVertical
+              ? {
+                  label: `Buy ${selectedVertical.shortLabel} ($290)`,
+                  paketId: selectedVertical.paketId,
+                  name: `Turnkey 60FPS Luxury Portal — ${selectedVertical.label} [SINGLE SITE]`,
+                  price: '290.00',
+                  zipLink: selectedVertical.zipLink,
+                  licenseTier: 'standard',
+                  projectImage: selectedVertical.image || pack.image
+                }
+              : pack.primaryCheckout;
+
+            const resolvedPreviewRoute = isSingleStudioCard && selectedStudio
+              ? selectedStudio.path
+              : pack.previewRoute;
+
             return (
               <div
                 key={pack.id}
@@ -312,7 +429,7 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                   {/* Visual Preview Header */}
                   <div className="relative h-44 sm:h-40 w-full overflow-hidden bg-[#060911] border-b border-white/10">
                     <img
-                      src={pack.image}
+                      src={cardImage}
                       alt={pack.title}
                       loading="lazy"
                       onError={(e) => {
@@ -357,6 +474,59 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                     <p className="text-[14px] sm:text-xs text-slate-300 leading-relaxed">
                       {pack.subtitle}
                     </p>
+
+                    {isSingleStudioCard && (
+                      <div className="pt-1">
+                        <label
+                          htmlFor="v10-starter-studio-select"
+                          className="block text-[10px] font-black uppercase tracking-widest text-emerald-300 mb-1.5"
+                        >
+                          Choose Your Studio (1 of {LIVE_STUDIO_COUNT}):
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="v10-starter-studio-select"
+                            value={selectedStudioId}
+                            onChange={(e) => setSelectedStudioId(e.target.value)}
+                            className="w-full appearance-none bg-[#0d1526] border border-emerald-400/50 hover:border-emerald-300 focus:border-emerald-300 rounded-xl px-3 py-2.5 pr-8 text-[12px] sm:text-[11px] font-extrabold text-white outline-none cursor-pointer"
+                          >
+                            {APPS_REGISTRY.map((studio, sIdx) => (
+                              <option key={studio.id} value={studio.id} className="bg-[#0b101d] text-white">
+                                #{String(sIdx + 1).padStart(2, '0')} · {studio.shortTitle}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown className="w-4 h-4 text-emerald-300 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                        </div>
+                      </div>
+                    )}
+
+                    {isSinglePortalCard && (
+                      <div className="pt-1">
+                        <label
+                          htmlFor="v10-starter-portal-select"
+                          className="block text-[10px] font-black uppercase tracking-widest text-sky-300 mb-1.5"
+                        >
+                          Choose Luxury Vertical (1 of {SIXTY_FPS_VERTICAL_OPTIONS.length}):
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="v10-starter-portal-select"
+                            value={selectedVerticalId}
+                            onChange={(e) => setSelectedVerticalId(e.target.value)}
+                            className="w-full appearance-none bg-[#0d1526] border border-sky-400/50 hover:border-sky-300 focus:border-sky-300 rounded-xl px-3 py-2.5 pr-8 text-[12px] sm:text-[11px] font-extrabold text-white outline-none cursor-pointer"
+                          >
+                            {SIXTY_FPS_VERTICAL_OPTIONS.map((v) => (
+                              <option key={v.id} value={v.id} className="bg-[#0b101d] text-white">
+                                {v.label}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown className="w-4 h-4 text-sky-300 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                        </div>
+                      </div>
+                    )}
+
                     <ul className="space-y-2 sm:space-y-1.5 pt-2.5 sm:pt-2 border-t border-white/10">
                       {pack.bullets.map((b) => (
                         <li key={b} className="text-[13.5px] sm:text-[11px] text-slate-200 flex items-start gap-2">
@@ -373,11 +543,11 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
                   <div className={`grid grid-cols-1 ${pack.secondaryCheckout ? 'sm:grid-cols-2' : ''} gap-2.5 sm:gap-2`}>
                     <button
                       type="button"
-                      onClick={() => triggerCheckout(pack.primaryCheckout, pack.id)}
+                      onClick={() => triggerCheckout(resolvedPrimaryCheckout, pack.id)}
                       className={`w-full min-h-[48px] sm:min-h-[42px] py-2.5 px-3 sm:px-2.5 rounded-xl bg-gradient-to-r ${pack.primaryBtnStyle} font-black text-[13px] sm:text-[10px] uppercase tracking-wide leading-tight text-center whitespace-normal hover:brightness-110 transition-all shadow-lg flex items-center justify-center gap-1.5 cursor-pointer`}
                     >
                       <Zap className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
-                      <span>{pack.primaryCheckout.label}</span>
+                      <span>{resolvedPrimaryCheckout.label}</span>
                     </button>
 
                     {pack.secondaryCheckout && (
@@ -393,18 +563,18 @@ export default function HomeB2BStarterPacks({ openCheckout }) {
 
                   <div className={`grid grid-cols-1 ${pack.extraPreviewRoute ? 'sm:grid-cols-2' : ''} gap-2`}>
                     <Link
-                      to={pack.previewRoute}
+                      to={resolvedPreviewRoute}
                       onClick={() =>
                         trackQuickLaunchClick({
                           source: 'home_b2b_starter_deals',
                           label: pack.previewLabel,
-                          destination: pack.previewRoute,
+                          destination: resolvedPreviewRoute,
                           category: 'starter_pack_preview'
                         })
                       }
                       className="w-full min-h-[46px] sm:min-h-[38px] py-2 px-3 sm:px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.12] border border-white/12 text-slate-200 hover:text-white font-bold text-[13px] sm:text-[10px] uppercase tracking-wide leading-tight text-center whitespace-normal transition-colors flex items-center justify-center gap-1.5"
                     >
-                      <span>{pack.previewLabel}</span>
+                      <span>{isSingleStudioCard && selectedStudio ? `Try ${selectedStudio.shortTitle}` : pack.previewLabel}</span>
                       <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
                     </Link>
 

@@ -189,6 +189,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Discover Timepieces',
     aspect: '16:9',
     previewVideoUrl: '',
+    downloadZipUrl: 'https://drive.google.com/file/d/1ERBm0OBedjVWpDcxfskT4yriPGSrrlSj/view?usp=sharing',
     fallbackPoster: '/videos/v10-spot-watch-poster.webp'
   },
   {
@@ -206,6 +207,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Explore Collection',
     aspect: '9:16',
     previewVideoUrl: '',
+    downloadZipUrl: 'https://drive.google.com/file/d/1DjPouJfh_WMeXYpvFd2hUMEVvU6Z2RXH/view?usp=sharing',
     fallbackPoster: '/videos/v10-spot-pinkdiamond-poster.webp'
   },
   {
@@ -223,6 +225,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Start Free Trial',
     aspect: '16:9',
     previewVideoUrl: '',
+    downloadZipUrl: 'https://drive.google.com/file/d/1PO4_19yWpvhe8ixbdJPNgT-_T4ChzquE/view?usp=sharing',
     fallbackPoster: '/videos/v10-spot-jewelry-poster.webp'
   },
   {
@@ -240,6 +243,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Try Free Now',
     aspect: '9:16',
     previewVideoUrl: '',
+    downloadZipUrl: 'https://drive.google.com/file/d/1DjPouJfh_WMeXYpvFd2hUMEVvU6Z2RXH/view?usp=sharing',
     fallbackPoster: '/videos/v10-spot-villa-poster.webp'
   },
   {
@@ -257,6 +261,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Play Now',
     aspect: '9:16',
     previewVideoUrl: '',
+    downloadZipUrl: 'https://drive.google.com/file/d/1ERBm0OBedjVWpDcxfskT4yriPGSrrlSj/view?usp=sharing',
     fallbackPoster: '/v8_roman/roman_1.webp'
   },
   {
@@ -274,6 +279,7 @@ const DEFAULT_READY_MOTION_VAULTS = [
     defaultAdCta: 'Explore Series',
     aspect: '16:9',
     previewVideoUrl: '',
+    downloadZipUrl: 'https://drive.google.com/file/d/1PO4_19yWpvhe8ixbdJPNgT-_T4ChzquE/view?usp=sharing',
     fallbackPoster: '/web/superyachts/preview.webp'
   }
 ];
@@ -1534,7 +1540,7 @@ export default function V10MotionAdStudio() {
   const [isSubmittingBrief, setIsSubmittingBrief] = useState(false);
 
   const [checkoutData, setCheckoutData] = useState({
-    isOpen: false, paketId: null, name: '', price: '490.00', licenseTier: 'enterprise', previewUrl: '/v8-secure-blue.webp'
+    isOpen: false, paketId: null, name: '', price: '490.00', zipLink: '', licenseTier: 'enterprise', previewUrl: '/v8-secure-blue.webp'
   });
   const [loginModal, setLoginModal] = useState({ isOpen: false, pendingAction: null, name: '', price: '490.00' });
 
@@ -2090,7 +2096,12 @@ export default function V10MotionAdStudio() {
         });
       } catch (e) { console.error(e); }
 
-      setCheckoutData({ isOpen: true, paketId: `${asset.id}_${chosenTier}`, name: fullTitle, price, licenseTier: chosenTier, previewUrl: asset.fallbackPoster || '/v8-secure-blue.webp' });
+      const resolvedAssetZip =
+        asset.downloadZipUrl ||
+        asset.zipLink ||
+        (asset.forSale !== false ? asset.previewVideoUrl : '') ||
+        '';
+      setCheckoutData({ isOpen: true, paketId: `${asset.id}_${chosenTier}`, name: fullTitle, price, zipLink: resolvedAssetZip, licenseTier: chosenTier, previewUrl: asset.fallbackPoster || '/v8-secure-blue.webp' });
     };
 
     const u = currentUser || auth.currentUser;
@@ -2129,7 +2140,7 @@ export default function V10MotionAdStudio() {
         });
       } catch (err) { console.error(err); } finally { setIsSubmittingBrief(false); }
 
-      setCheckoutData({ isOpen: true, paketId: activeCustomPkg.id, name: orderTitle, price: activeCustomPkg.price, licenseTier: activeCustomPkg.tierCode, previewUrl: briefProductAssetUrl || '/v8-secure-blue.webp' });
+      setCheckoutData({ isOpen: true, paketId: activeCustomPkg.id, name: orderTitle, price: activeCustomPkg.price, zipLink: '', licenseTier: activeCustomPkg.tierCode, previewUrl: briefProductAssetUrl || '/v8-secure-blue.webp' });
     };
 
     const u = currentUser || auth.currentUser;
@@ -3288,6 +3299,7 @@ export default function V10MotionAdStudio() {
             paketId={checkoutData.paketId}
             productName={checkoutData.name}
             price={checkoutData.price}
+            zipLink={checkoutData.zipLink || ''}
             licenseTier={checkoutData.licenseTier}
             projectImage={checkoutData.previewUrl}
             onClose={() => setCheckoutData((prev) => ({ ...prev, isOpen: false }))}

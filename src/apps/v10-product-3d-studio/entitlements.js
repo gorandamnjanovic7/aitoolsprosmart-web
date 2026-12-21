@@ -49,7 +49,13 @@ export function resolveStudioProduct(tier) {
   return STUDIO_3D_PRODUCTS.pro;
 }
 
-const packageIds = Object.values(STUDIO_3D_PRODUCTS).map(({ paketId }) => paketId);
+const packageIds = [
+  ...Object.values(STUDIO_3D_PRODUCTS).map(({ paketId }) => paketId),
+  'v10-enterprise-apps-suite-pro',
+  'v10-enterprise-apps-suite-whitelabel',
+  'v10-agency-retainer-monthly',
+  'v10-agency-whitelabel-annual',
+];
 const orderCollections = [
   'v8_paypal_requests',
   'v8_payoneer_requests',

@@ -79,7 +79,11 @@ export function normalizeDriveZipLink(input) {
 export function resolveVaultDownloadUrl(vaultDocData, fallbackUrl = '') {
   if (vaultDocData && typeof vaultDocData === 'object') {
     const direct = String(
-      vaultDocData.zipLink || vaultDocData.driveLink || vaultDocData.downloadUrl || ''
+      vaultDocData.zipLink ||
+        vaultDocData.driveLink ||
+        vaultDocData.downloadZipUrl ||
+        vaultDocData.downloadUrl ||
+        ''
     ).trim();
     if (direct) return normalizeDriveZipLink(direct);
 

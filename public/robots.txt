@@ -9,6 +9,7 @@ Disallow: /ui-ux/my-vault
 Disallow: /pitch/
 Disallow: /media
 Disallow: /promo
+Disallow: /downloads/
 
 User-agent: Googlebot-Image
 Allow: /

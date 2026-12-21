@@ -5,7 +5,8 @@ import LoginRequiredModal from './LoginRequiredModal';
 import V8SecureCheckout from '../../V8SecureCheckout'; 
 import { auth } from '../../firebase';
 import { getStudioByPath } from '../appsRegistry';
-import { V10StudioGuideModal } from '../shared/V10StudioGuideModal'; 
+import { V10StudioGuideModal } from '../shared/V10StudioGuideModal';
+import { useV10AppEntitlement } from '../shared/useV10AppEntitlement';
 
 const SUPPORTED_LANGUAGES = [
   { code: 'af', name: 'Afrikaans' },
@@ -173,6 +174,8 @@ const V10PdfTranslator = () => {
   const [guideOpen, setGuideOpen] = useState(false);
   const activePollRef = useRef(false);
   const pdfStudioMeta = getStudioByPath('/apps/pdf');
+  const suiteEntitlement = useV10AppEntitlement('pdf-translator', ['v10-pdf-translator-pro']);
+  const hasSuiteOrProUnlock = Boolean(suiteEntitlement.pro);
 
   const getApiBase = useCallback(() => {
     if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
@@ -290,7 +293,11 @@ const V10PdfTranslator = () => {
       return;
     }
 
-    if (userQuota.isUnlimited || (userQuota.isPaid && userQuota.remainingPages > 0)) {
+    if (
+      userQuota.isUnlimited ||
+      (userQuota.isPaid && userQuota.remainingPages > 0) ||
+      hasSuiteOrProUnlock
+    ) {
       executeTranslation(false);
       return;
     }
@@ -534,21 +541,25 @@ const V10PdfTranslator = () => {
                 )}
               </div>
 
-              {auth.currentUser && (userQuota.isPaid || userQuota.isUnlimited || isAdmin) && (
+              {auth.currentUser && (userQuota.isPaid || userQuota.isUnlimited || isAdmin || hasSuiteOrProUnlock) && (
                 <div className="mb-8 bg-[#050914] border border-emerald-500/40 rounded-2xl p-5 shadow-[0_0_25px_rgba(16,185,129,0.15)] relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 blur-[40px] rounded-full pointer-events-none"></div>
                   <div className="relative z-10">
                     <div className="flex justify-between items-end mb-3">
                        <div className="flex items-center gap-2">
                          <ShieldCheck className="text-emerald-400 w-5 h-5" />
-                         <span className="text-[11px] font-black text-emerald-400 uppercase tracking-widest">Active Enterprise Quota</span>
+                         <span className="text-[11px] font-black text-emerald-400 uppercase tracking-widest">
+                           {hasSuiteOrProUnlock && !isAdmin ? 'All-Access Suite / Pro Quota Active' : 'Active Enterprise Quota'}
+                         </span>
                        </div>
                        <span className="text-base font-black text-white">
-                         {isAdmin || userQuota.isUnlimited ? '∞' : `${userQuota.used} / ${userQuota.total}`} Pages
+                         {isAdmin || userQuota.isUnlimited || (hasSuiteOrProUnlock && !userQuota.isPaid)
+                           ? '∞'
+                           : `${userQuota.used} / ${userQuota.total}`} Pages
                        </span>
                     </div>
                     
-                    {!(isAdmin || userQuota.isUnlimited) && (
+                    {!(isAdmin || userQuota.isUnlimited || (hasSuiteOrProUnlock && !userQuota.isPaid)) && (
                       <>
                         <div className="w-full bg-emerald-950/40 rounded-full h-3 overflow-hidden border border-emerald-900/50 mb-2">
                            <div 
@@ -561,9 +572,9 @@ const V10PdfTranslator = () => {
                         </p>
                       </>
                     )}
-                    {(isAdmin || userQuota.isUnlimited) && (
+                    {(isAdmin || userQuota.isUnlimited || (hasSuiteOrProUnlock && !userQuota.isPaid)) && (
                       <p className="text-[10px] text-emerald-300/80 font-bold tracking-widest uppercase">
-                          Admin Bypass: Unlimited Pages Active
+                          {isAdmin ? 'Admin Bypass: Unlimited Pages Active' : 'V10 All-Access Studio License Active'}
                       </p>
                     )}
                   </div>
