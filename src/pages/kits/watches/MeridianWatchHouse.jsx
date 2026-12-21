@@ -6,7 +6,7 @@
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   Aperture, ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown,
   Compass, Crown, DownloadCloud, Film, FolderArchive, Globe, Layers, Lock,
@@ -497,9 +497,7 @@ const MeridianWatchHouse = () => {
 
   return (
     <div className={`min-h-screen ${THEME.pageBg} ${THEME.textMain} pb-24 font-sans relative overflow-x-hidden`}>
-      <Helmet>
-        <title>Meridian Watch House — Monumental Antigravity Hero & 150MP Turnkey Watch Kit</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       {/* TOP ZERO-GRAVITY TELEMETRY RIBBON */}
       <div className={`border-b px-4 py-2 text-center text-[11px] font-black uppercase tracking-[0.22em] ${THEME.ribbonBg}`}>

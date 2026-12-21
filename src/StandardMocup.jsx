@@ -4,7 +4,7 @@
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import { CLOUDINARY_UPLOAD_PRESET, CLOUDINARY_CLOUD_NAME } from './data';
 import {
   Zap, X, Image as ImageIcon, Images, DownloadCloud, Type, Layers,
@@ -1104,35 +1104,15 @@ export default function StandardMocup() {
     );
   };
 
-  let seoTitle = '150MP Commercial Mockups | AI Tools Pro Smart';
-  let seoDesc = '150MP Billboard, Architectural Wall, and Executive Glass Plaque Mockups engineered for B2B presentations and enterprise campaigns.';
-  if (activeTab === 'ultra3') seoTitle = '150MP Billboard Mockups | V10 Master Engine';
-  else if (activeTab === 'ultra4') seoTitle = '150MP Architectural Wall Mockups | V10 Master Engine';
-  else if (activeTab === 'ultra5') seoTitle = '150MP Executive Plaques Extreme | V10 Master Engine';
-  else if (activeTab === 'uiux') seoTitle = '150MP Commercial Images Bundles | V10 Master Engine';
+  let tabTitleOverride;
+  if (activeTab === 'ultra3') tabTitleOverride = '150MP Billboard Mockups | V10 Master Engine';
+  else if (activeTab === 'ultra4') tabTitleOverride = '150MP Architectural Wall Mockups | V10 Master Engine';
+  else if (activeTab === 'ultra5') tabTitleOverride = '150MP Executive Glass Plaque Mockups | V10 Engine';
+  else if (activeTab === 'uiux') tabTitleOverride = '150MP Commercial Visual Bundles | V10 Master Engine';
 
   return (
     <div className="min-h-screen bg-[#121722] font-sans text-white relative transition-all duration-1000 ease-in-out" data-v10-protected="true">
-      <Helmet>
-        <title>{seoTitle}</title>
-        <meta name="description" content={seoDesc} />
-        <link rel="canonical" href="https://aitoolsprosmart.com/standard-mockup" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content={seoTitle} />
-        <meta property="og:description" content={seoDesc} />
-        <meta property="og:url" content="https://aitoolsprosmart.com/standard-mockup" />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-stock-vault-1.jpg" />
-        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-stock-vault-1.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="675" />
-        <meta property="og:image:alt" content="Diamond imagery for commercial mockups" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={seoTitle} />
-        <meta name="twitter:description" content={seoDesc} />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-stock-vault-1.jpg" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/standard-mockup" titleOverride={tabTitleOverride} />
 
       {activeTab === 'ultra3' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 opacity-35" src="/vertical_trece_dugme.mp4" />)}
       {activeTab === 'ultra4' && (<video autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover z-0 opacity-35" src="/vertical_cetvrto_dugme.mp4" />)}

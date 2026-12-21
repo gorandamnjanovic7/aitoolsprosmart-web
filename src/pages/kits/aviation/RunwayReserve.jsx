@@ -4,7 +4,7 @@
 // Mosaic Hero Layout + Smart Image Fallback + Floating Prev/Next Navigation
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   Aperture, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Calendar,
   CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock3, Compass,
@@ -703,7 +703,7 @@ const RunwayReserve = () => {
   return (
     <div className="av-page min-h-screen overflow-hidden font-sans" style={paletteStyle}>
       <style>{STYLES}</style>
-      <Helmet><title>{SITE.brand} | Private Jet Charter</title><meta name="description" content={SITE.description} /><meta name="theme-color" content={SITE.palette.inverse} /></Helmet>
+      <V10SeoHelmet />
       <div className="av-inverse px-4 py-2 text-center text-[8px] font-extrabold uppercase tracking-[0.2em] sm:text-[9px]">{SITE.topline}</div>
       <header className="sticky top-0 z-40 border-b av-line av-panel backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1480px] items-center justify-between gap-3 px-4 py-4 sm:px-8">

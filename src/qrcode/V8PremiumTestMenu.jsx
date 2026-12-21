@@ -1,6 +1,6 @@
 // POČETAK FAJLA: src/qrcode/V8PremiumTestMenu.jsx
 import React, { useState, useEffect } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../seo/V10SeoHelmet';
 import { motion, AnimatePresence } from 'framer-motion';
 import { v8Toast } from '../v8Utils';
 import { db, auth, provider as googleAuthProvider } from '../firebase'; 
@@ -278,20 +278,7 @@ export default function PremiumMenu() {
   if (!currentUser) {
     return (
       <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 relative overflow-hidden">
-        <Helmet>
-          <title>V8 QR Menu Builder | Cinematic Restaurant Suite</title>
-          <meta name="description" content="Kreiraj premium digitalne QR menije uz V10 Ultra-Print Engine. Pristupi masivnim template-ima i preuzmi interaktivni meni u visokoj rezoluciji." />
-          <meta name="keywords" content="QR meni, izrada qr menija, restoran meni, digitalni meni, V8 engine, V10, premium UI/UX, B2B SaaS" />
-          <meta property="og:type" content="website" />
-          <meta property="og:title" content="V8 QR Menu Builder | Cinematic Protocol" />
-          <meta property="og:description" content="Vrhunski B2B softver za kreiranje restoranskih QR menija. Generiši kodove, izaberi dizajn i lansiraj platformu odmah." />
-          <meta property="og:image" content="https://aitoolsprosmart.com/QRMenuPromo.webp" />
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:title" content="V8 QR Menu Builder" />
-          <meta name="twitter:description" content="Lansiraj premium QR meni za svoj restoran uz V10 Ultra-Print inženjering." />
-          <meta name="twitter:image" content="https://aitoolsprosmart.com/QRMenuPromo.webp" />
-          <meta name="theme-color" content="#ea580c" />
-        </Helmet>
+        <V10SeoHelmet routeKey="/premium-menu" themeColor="#ea580c" />
         <div className="absolute inset-0 bg-[url('/video_bg_explore.mp4')] bg-cover opacity-20 blur-sm mix-blend-overlay"></div>
         <div className="relative z-10 max-w-xl text-center bg-[#0a0f1c] border border-blue-500/30 p-10 rounded-[2.5rem] shadow-[0_0_50px_rgba(37,99,235,0.2)]">
           <Lock className="w-16 h-16 text-blue-500 mx-auto mb-6 drop-shadow-[0_0_15px_rgba(37,99,235,0.6)]" />
@@ -314,20 +301,7 @@ export default function PremiumMenu() {
     <PayPalScriptProvider options={paypalOptions}>
       <div className="relative min-h-screen bg-black text-white font-sans selection:bg-orange-500/30">
         
-        <Helmet>
-          <title>V8 QR Menu Builder | Cinematic Restaurant Suite</title>
-          <meta name="description" content="Kreiraj premium digitalne QR menije uz V10 Ultra-Print Engine. Pristupi masivnim template-ima i preuzmi interaktivni meni u visokoj rezoluciji." />
-          <meta name="keywords" content="QR meni, izrada qr menija, restoran meni, digitalni meni, V8 engine, V10, premium UI/UX, B2B SaaS" />
-          <meta property="og:type" content="website" />
-          <meta property="og:title" content="V8 QR Menu Builder | Cinematic Protocol" />
-          <meta property="og:description" content="Vrhunski B2B softver za kreiranje restoranskih QR menija. Generiši kodove, izaberi dizajn i lansiraj platformu odmah." />
-          <meta property="og:image" content="https://aitoolsprosmart.com/QRMenuPromo.webp" />
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:title" content="V8 QR Menu Builder" />
-          <meta name="twitter:description" content="Lansiraj premium QR meni za svoj restoran uz V10 Ultra-Print inženjering." />
-          <meta name="twitter:image" content="https://aitoolsprosmart.com/QRMenuPromo.webp" />
-          <meta name="theme-color" content="#ea580c" />
-        </Helmet>
+        <V10SeoHelmet routeKey="/premium-menu" themeColor="#ea580c" />
 
         {/* --- GLAVNI VIDEO BACKGROUND SLOJ --- */}
         <div className="fixed top-0 left-0 w-full h-full z-0 overflow-hidden pointer-events-none bg-black">

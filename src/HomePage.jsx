@@ -4,7 +4,7 @@
 // ============================================================================
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import {
   Film, ArrowUpRight, Layers, Sparkles, ChevronDown,
   Tag, Clapperboard, Bot, Grid3X3, MonitorPlay
@@ -432,42 +432,7 @@ export default function HomePage({ openCheckout }) {
 
   return (
     <div className="min-h-screen bg-[#050505] text-white overflow-x-hidden">
-      <Helmet>
-        <title>{`Visionary Factory V10 | ${LIVE_STUDIO_COUNT} B2B Browser Studios, 60FPS Portals, 150MP Stock & White-Label AI`}</title>
-        <meta
-          name="description"
-          content={`Launch ${LIVE_STUDIO_COUNT} zero-server B2B browser studios, 60FPS luxury web portals (incl. 10-in-1 Sunlit Restaurants), Obsidian & 24K Gold 7,200-Prompt Vault, 29+ White-Label AI Agents, Neural PDF Translator (160+ languages), 150MP commercial stock & OOH mockups.`}
-        />
-        <meta name="thumbnail" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-        <link rel="canonical" href="https://aitoolsprosmart.com/" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta
-          property="og:title"
-          content={`Visionary Factory V10 | ${LIVE_STUDIO_COUNT} B2B Studios, 60FPS Portals, 150MP Stock & AI Systems`}
-        />
-        <meta
-          property="og:description"
-          content={`100% IP-safe 150MP Master Print & 4K stock vaults, ${LIVE_STUDIO_COUNT} audited zero-server B2B studios, 60FPS luxury web portals, Obsidian Gold Vault, Neural PDF Translator & White-Label AI Agents.`}
-        />
-        <meta property="og:url" content="https://aitoolsprosmart.com/" />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={`Visionary Factory V10 commercial visuals, ${LIVE_STUDIO_COUNT} B2B studios, and luxury UI systems`} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta
-          name="twitter:title"
-          content={`Visionary Factory V10 | ${LIVE_STUDIO_COUNT} B2B Studios, 60FPS Portals, 150MP Stock & AI Systems`}
-        />
-        <meta
-          name="twitter:description"
-          content={`100% IP-safe 150MP Master Print & 4K stock vaults, ${LIVE_STUDIO_COUNT} audited zero-server B2B studios, 60FPS luxury web portals, Obsidian Gold Vault & White-Label AI Agents.`}
-        />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og-cover-v10.jpg" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/" />
 
       {/* 1. GLAVNI 150MP B2B HERO (2.mp4 24K GOLD TOURBILLON VAULT) */}
       <HeroBanner />

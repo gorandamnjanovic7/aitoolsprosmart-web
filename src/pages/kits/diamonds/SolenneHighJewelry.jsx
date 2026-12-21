@@ -7,7 +7,7 @@
 // Zero Duplicate Images • Zero Dead Space • Full V8 Checkout ($349 / $1,490)
 // ============================================================================
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   motion,
   useMotionTemplate,
@@ -243,9 +243,7 @@ export default function SolenneHighJewelry() {
 
   return (
     <div className="min-h-screen bg-[#030304] text-white selection:bg-amber-200 selection:text-black">
-      <Helmet>
-        <title>Maison Solenne — Interactive Curtain & 3D Gyro Showcase (02/05)</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       <DiamondSubHeader
         brandName="Maison Solenne"

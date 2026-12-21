@@ -41,6 +41,7 @@ import {
   withBrightPreviewFragment
 } from './videoVaultSanitizer';
 import V10HeroFrameGrabberBar, { CapturedFrameBridgeActions } from './V10HeroFrameGrabber';
+import { V10SeoHelmet } from '../seo/V10SeoHelmet';
 
 // PUBLIC STORE IS 100% UNLOCKED
 const PUBLIC_COMING_SOON_LOCK = false;
@@ -2164,6 +2165,7 @@ export default function V10MotionAdStudio() {
       className="min-h-screen bg-gradient-to-b from-[#070A10] via-[#0C1322] to-[#070A10] text-white font-sans pt-28 sm:pt-32 md:pt-36 pb-24 px-4 sm:px-6 relative overflow-x-clip"
       data-v10-protected="true"
     >
+      <V10SeoHelmet routeKey="/video-ads" />
       {/* ADMIN CONTROL PANEL + PACKAGE BUILDER FORM */}
       {isAdmin && (
         <div ref={builderFormRef} className="max-w-7xl mx-auto mb-12 space-y-4">

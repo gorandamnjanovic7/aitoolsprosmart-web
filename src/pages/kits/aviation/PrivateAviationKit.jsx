@@ -9,7 +9,7 @@
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   Aperture, ArrowLeft, ArrowRight, ArrowUpRight, Calendar, CheckCircle2, ChevronDown,
   Clock3, Compass, Crown, DownloadCloud, FolderArchive, Globe2, Layers,
@@ -592,14 +592,7 @@ const PrivateAviationKit = () => {
 
   return (
     <div className="min-h-screen bg-[#050811] pb-24 font-sans text-white selection:bg-[#D4AF37] selection:text-black">
-      <Helmet>
-        <title>Private Jets — Sovereign Scroll Fly-Through & 150MP Visual Kit | Aero Privé</title>
-        <meta
-          name="description"
-          content="Ultra-luxury private jet charter landing page featuring an interactive 6-zone 150MP cabin fly-through, 16:9 4K motion reel, 24/7 AI Flight Desk with Google Calendar slots, and B2B agency licensing."
-        />
-        <meta name="theme-color" content="#050811" />
-      </Helmet>
+      <V10SeoHelmet />
 
       {/* TOP IMPERIAL GOLD RIBBON */}
       <div className="border-b border-[#D4AF37]/30 bg-[#090D18] px-4 py-2 text-center text-[11px] font-black uppercase tracking-[0.2em] text-[#F3E5AB]">

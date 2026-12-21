@@ -8,7 +8,7 @@ import React, {
   memo,
 } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10NoIndexHelmet } from '../seo/V10SeoHelmet';
 import { APPS_REGISTRY } from '../apps/appsRegistry';
 import {
   OBSIDIAN_GOLD_PROMPTS,
@@ -626,14 +626,10 @@ export function ObsidianGoldVault() {
 
   return (
     <div className="ogv-root">
-      <Helmet>
-        <title>Obsidian &amp; 24K Gold Prompt Vault (7,200 Prompts) | Visionary Factory V10</title>
-        <meta name="robots" content="noindex, nofollow" />
-        <meta
-          name="description"
-          content="Private 7,200 composition-locked Obsidian & 24K Gold luxury dark-mode commercial prompts vault."
-        />
-      </Helmet>
+      <V10NoIndexHelmet
+        title="Private Vault | Visionary Factory V10"
+        description="Authorized private vault workspace."
+      />
       <style>{VAULT_STYLES}</style>
 
       {/* Ambient 24K Gold Top Aura */}

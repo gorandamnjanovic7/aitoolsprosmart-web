@@ -2,7 +2,7 @@
 // Ne zaboravi da ažuriraš svoj React source code link u glavnom repozitorijumu!
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Helmet } from 'react-helmet-async'; // 🔥 DODATO ZA SEO 🔥
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import { Upload, Layers, Settings2, X, Diamond, Lock, DownloadCloud, Zap, ShieldCheck, AlertTriangle, FileImage, Cpu, Crown, ArrowUpCircle, CheckCircle, FileText, Archive, RefreshCcw, Download, Trash2, Eye } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
@@ -670,11 +670,7 @@ const V8MasterEngine33MP = () => {
     <div className="bg-[#050505] p-8 md:p-12 rounded-[2.5rem] border border-[#FF8C00]/30 shadow-[0_0_50px_rgba(234,179,8,0.1)] max-w-6xl mx-auto mt-28 relative overflow-hidden">
       
       {/* 🔥 SEO TAGOVI SAMO ZA OVU STRANICU 🔥 */}
-      <Helmet>
-        <title>33.2MP AI Upscaler | Professional Master Engine</title>
-        <meta name="description" content="Enhance your AI images to 33.2MP with the Master Engine. Built for production-ready, commercial, and high-end advertising aesthetics." />
-        <meta name="keywords" content="33mp ai upscaler, professional AI upscaling, high-end ai enhancement, image quality improver, ai batch processing" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/master-33mp" />
 
       <FullScreenLightbox imageUrl={fullScreenImageUrl} onClose={() => setFullScreenImageUrl(null)} />
 

@@ -2,7 +2,7 @@
 // POČETAK FAJLA: src/componentsStockBerza/V8Stock2.jsx
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../seo/V10SeoHelmet';
 import { CLOUDINARY_UPLOAD_PRESET, CLOUDINARY_CLOUD_NAME } from '../data';
 import {
   Zap, X, UploadCloud, DownloadCloud, Crown, AlertCircle,
@@ -852,32 +852,11 @@ const V8Stock2Base = () => {
   }).slice(0, topStripSlotCount);
   const activeTabPreviewUrls = activeTabPreviewItems.map(it => it.url);
 
-  const seoTitle = activeTab === 'all' ? 'Optical Camera Archive II — 150MP & 4K Commercial Stock Vaults | Visionary Factory V10' : `${currentTabInfo.shortLabel} — 150MP & 4K IP-Safe Commercial Vault II`;
-  const seoDesc = 'License 100% IP-safe, unbranded 150MP Master Print JPG, 4K UHD & WebP commercial photography bundles across Optical, Cinema, Macro, IMAX Worlds & Imperial Relics.';
+  const tabTitleOverride = activeTab === 'all' ? undefined : `${currentTabInfo.shortLabel} | Optical Stock Vault II`;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#090C12] via-[#0E131D] to-[#090C12] text-[#EAE6DF] font-sans relative pb-28" data-v10-protected="true">
-      <Helmet>
-        <html lang="en" />
-        <title>{seoTitle}</title>
-        <meta name="description" content={seoDesc} />
-        <link rel="canonical" href="https://aitoolsprosmart.com/stock-2" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content={seoTitle} />
-        <meta property="og:description" content={seoDesc} />
-        <meta property="og:url" content="https://aitoolsprosmart.com/stock-2" />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-stock-vault-2.jpg" />
-        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-stock-vault-2.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="675" />
-        <meta property="og:image:alt" content="Stock Vault II commercial photography collection" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={seoTitle} />
-        <meta name="twitter:description" content={seoDesc} />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-stock-vault-2.jpg" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/stock-2" titleOverride={tabTitleOverride} />
 
       <div className="relative z-10 pt-28 sm:pt-32 md:pt-36 px-4 sm:px-6 max-w-[1600px] mx-auto">
 

@@ -2,7 +2,7 @@
 // Ne zaboravi da ažuriraš svoj React source code link u glavnom repozitorijumu!
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Helmet } from 'react-helmet-async'; // 🔥 DODATO ZA SEO 🔥
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import { Upload, FileImage, Clock, Wand2, MonitorPlay, Smartphone, Video, Settings2, X, Diamond, Lock, DownloadCloud, Zap, ShieldCheck, AlertTriangle, Copy, CheckCircle, RefreshCcw, Crown, ArrowUpCircle, FileText, Trash2, Play } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
@@ -659,11 +659,7 @@ const CinematikPromptEngine = ({ initialEngine = "SEEDANCE 2.0", openCheckout })
     <div className="bg-[#050505] p-8 md:p-12 rounded-[2.5rem] border border-[#FF8C00]/30 shadow-[0_0_50px_rgba(255,140,0,0.1)] max-w-5xl mx-auto mt-28 relative overflow-hidden">
       
       {/* 🔥 SEO TAGOVI SAMO ZA OVU STRANICU 🔥 */}
-      <Helmet>
-        <title>Cinematic Video Prompt Engine | V8 AI Tools</title>
-        <meta name="description" content="Generate master-level cinematic video prompts optimized for Seedance and Kling AI models. Command hyper-realistic physics and flawless kinetic motion." />
-        <meta name="keywords" content="cinematic video prompts, ai video generation, kling ai prompts, seedance ai prompts, text to video ai" />
-      </Helmet>
+      <V10SeoHelmet />
 
       <FullScreenVideoPlayer src={fullScreenVideo} onClose={() => setFullScreenVideo(null)} />
 

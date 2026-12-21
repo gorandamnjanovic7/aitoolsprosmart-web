@@ -6,7 +6,7 @@
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   MapPin, Phone, Wine, Check, X, ArrowUpRight, ArrowLeft, ArrowRight,
   Crown, DownloadCloud, Lock, Play, Pause, Volume2, VolumeX, Link2,
@@ -404,9 +404,7 @@ export default function MaisonLumiereParis() {
 
   return (
     <div className="lumiere-root relative z-20 min-h-screen w-full bg-[#081511] text-[#F6F1E7] overflow-x-hidden selection:bg-[#D9B978] selection:text-[#081511]">
-      <Helmet>
-        <title>Maison Lumière — Three Michelin Stars | Place Vendôme, Paris</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Italiana&family=Montserrat:wght@300;400;500;600&family=Pinyon+Script&display=swap');

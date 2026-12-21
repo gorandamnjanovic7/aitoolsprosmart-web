@@ -7,7 +7,7 @@
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   MapPin, Phone, ChevronRight, ChevronLeft, Star, Wine, Check, X,
   ArrowUpRight, ArrowLeft, ArrowRight, Crown, DownloadCloud, Lock,
@@ -650,9 +650,7 @@ export default function IgnisGoldRestaurant() {
 
   return (
     <div className="ignis-lux-root relative z-20 min-h-screen w-full bg-[#080706] text-[#F2EAE0] overflow-x-hidden selection:bg-[#C5A46D] selection:text-[#080706]">
-      <Helmet>
-        <title>L&apos;Atelier Ignis — Three Michelin Stars | Mayfair, London</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jost:wght@300;400;500;600&display=swap');

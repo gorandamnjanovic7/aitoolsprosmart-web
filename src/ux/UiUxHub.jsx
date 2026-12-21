@@ -1,6 +1,6 @@
 // FAJL: UiUxHub.jsx
 import React, { useState, useEffect } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../seo/V10SeoHelmet';
 import { Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FlaskConical, Briefcase, ChevronRight, Lock, Sparkles, ShieldAlert, Loader2 } from 'lucide-react';
@@ -44,26 +44,7 @@ const UiUxHub = () => {
   // Ovaj ekran vidiš isključivo ti kao ulogovan Admin
   return (
     <div className="min-h-screen bg-[#121722] pt-24 pb-20 px-4 sm:px-8 flex flex-col items-center justify-center relative overflow-hidden font-sans">
-      <Helmet>
-        <title>UI/UX Design Hub for Agencies and Studios | Visionary Factory V10</title>
-        <meta name="description" content="Explore the V10 UI/UX design collection, from high-resolution interfaces and layered PSD files to presentation assets for client proposals." />
-        <link rel="canonical" href="https://aitoolsprosmart.com/ui-ux" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content="UI/UX Design Hub for Agencies and Studios | Visionary Factory V10" />
-        <meta property="og:description" content="Explore the V10 UI/UX design collection, from high-resolution interfaces and layered PSD files to presentation assets for client proposals." />
-        <meta property="og:url" content="https://aitoolsprosmart.com/ui-ux" />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-ui-ux-vault.jpg" />
-        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-ui-ux-vault.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="675" />
-        <meta property="og:image:alt" content="Luxury watch interface for the UI/UX Hub" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="UI/UX Design Hub for Agencies and Studios | Visionary Factory V10" />
-        <meta name="twitter:description" content="Explore the V10 UI/UX design collection, from high-resolution interfaces and layered PSD files to presentation assets for client proposals." />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-ui-ux-vault.jpg" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/ui-ux" />
       
       {/* AMBIJENTALNA SVETLA PRILAGOĐENA #121722 PALETI */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">

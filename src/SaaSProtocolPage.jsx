@@ -5,7 +5,7 @@ import {
   Monitor, Tablet, Smartphone, Layers, Minus, Maximize2, Zap, ArrowLeft, Search
 } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import { AnimatePresence } from 'framer-motion';
 import html2canvas from 'html2canvas';
 
@@ -548,10 +548,7 @@ export default function SaaSProtocolPage({ openCheckout, isAdmin }) {
         </div>
       )}
 
-      <Helmet>
-        <title>SaaS Visual Protocol | 150MP Enterprise Mockups</title>
-        <meta name="description" content="Wrap your software in 150MP physical reality. Mathematical cinematic environments engineered for your UI and B2B SaaS platform." />
-      </Helmet>
+      <V10SeoHelmet routeKey="/saas-protocol" />
 
       {/* HERO SECTION */}
       <section className="relative pt-24 pb-12 px-6 text-center overflow-hidden">

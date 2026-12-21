@@ -18,6 +18,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  V10_PUBLIC_SEO_ROUTES,
+  V10_STANDALONE_WEB_PORTALS,
+} from '../src/seo/v10SeoRegistry.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -725,10 +729,9 @@ function extractReferencedRoutes(sourceText) {
 }
 
 function extractSeoRoutes() {
-  const seoSrc = readTextSafe(path.join(ROOT_DIR, 'scripts', 'generate-seo-pages.mjs'));
   const routes = new Set();
-  for (const m of seoSrc.matchAll(/"route"\s*:\s*"([^"]+)"/g)) {
-    const clean = normalizeRoutePath(`/${m[1].replace(/^\/+/, '')}`);
+  for (const entry of V10_PUBLIC_SEO_ROUTES) {
+    const clean = normalizeRoutePath(entry.path);
     if (clean) routes.add(clean);
   }
   return routes;
@@ -794,7 +797,7 @@ function runHealthChecks(routesData, studiosData) {
   // Missing /og/* preview images check
   const ogFilesToCheck = [
     { label: 'src/apps/appsRegistry.js', file: path.join(SRC_DIR, 'apps', 'appsRegistry.js') },
-    { label: 'scripts/generate-seo-pages.mjs', file: path.join(ROOT_DIR, 'scripts', 'generate-seo-pages.mjs') },
+    { label: 'src/seo/v10SeoRegistry.js', file: path.join(SRC_DIR, 'seo', 'v10SeoRegistry.js') },
     { label: 'src/HomeV10ArsenalShowcase.jsx', file: path.join(SRC_DIR, 'HomeV10ArsenalShowcase.jsx') },
     { label: 'src/hermes/V10HermesConcierge.jsx', file: path.join(SRC_DIR, 'hermes', 'V10HermesConcierge.jsx') },
     { label: 'netlify/functions/hermes-concierge.mjs', file: path.join(NETLIFY_FUNCTIONS_DIR, 'hermes-concierge.mjs') },
@@ -869,7 +872,7 @@ function runHealthChecks(routesData, studiosData) {
     { label: 'src/apps/shared/V10VipPitchBar.jsx', file: path.join(SRC_DIR, 'apps', 'shared', 'V10VipPitchBar.jsx') },
     { label: 'src/hermes/V10HermesConcierge.jsx', file: path.join(SRC_DIR, 'hermes', 'V10HermesConcierge.jsx') },
     { label: 'netlify/functions/hermes-concierge.mjs', file: path.join(NETLIFY_FUNCTIONS_DIR, 'hermes-concierge.mjs') },
-    { label: 'scripts/generate-seo-pages.mjs', file: path.join(ROOT_DIR, 'scripts', 'generate-seo-pages.mjs') },
+    { label: 'src/seo/v10SeoRegistry.js', file: path.join(SRC_DIR, 'seo', 'v10SeoRegistry.js') },
   ];
   const staleStudioCountMatches = [];
   const studioCountPhraseRe = /\b(\d{2})\s+(?:Standalone\s+V10\s+Browser\s+Studios|Zero-Server\s+(?:B2B\s+)?Studios|Live\s+(?:Zero-Server\s+)?B2B\s+Studios|Audited\s+B2B\s+Browser\s+Studios|B2B\s+Studios|LIVE\s+STUDIOS)\b/gi;
@@ -900,15 +903,19 @@ function runHealthChecks(routesData, studiosData) {
     { label: 'src/V8Footer.jsx', file: path.join(SRC_DIR, 'V8Footer.jsx') },
     { label: 'src/HomeB2BStarterPacks.jsx', file: path.join(SRC_DIR, 'HomeB2BStarterPacks.jsx') },
     { label: 'src/HomeV10ArsenalShowcase.jsx', file: path.join(SRC_DIR, 'HomeV10ArsenalShowcase.jsx') },
-    { label: 'scripts/generate-seo-pages.mjs', file: path.join(ROOT_DIR, 'scripts', 'generate-seo-pages.mjs') },
+    { label: 'src/seo/v10SeoRegistry.js', file: path.join(SRC_DIR, 'seo', 'v10SeoRegistry.js') },
   ];
   for (const target of publicLeakTargets) {
-    const refs = target.label.endsWith('.mjs') ? seoRoutes : fileRoutesMap[target.label] || new Set();
+    const refs = target.label.endsWith('v10SeoRegistry.js') ? seoRoutes : fileRoutesMap[target.label] || new Set();
     for (const r of refs) {
       if (/^\/(?:goran\b|obsidian-gold\b)/i.test(r)) {
         hiddenRouteLeaks.push({ file: target.label, route: r });
       }
     }
+  }
+  const robotsText = readTextSafe(path.join(PUBLIC_DIR, 'robots.txt'));
+  if (/obsidian-gold|\bgoran\b/i.test(robotsText)) {
+    hiddenRouteLeaks.push({ file: 'public/robots.txt', route: 'secret-route-disclosed' });
   }
 
   // Core product routes coverage matrix
@@ -1076,32 +1083,53 @@ function buildSitemapXml(canonicalPublicRoutes, studiosData, todayIsoDate) {
     return a.localeCompare(b);
   });
 
-  const urlEntries = ordered.map((route) => {
-    const loc = route === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${route}`;
-    let priority = '0.7';
-    let changefreq = 'weekly';
-    if (route === '/') {
-      priority = '1.0';
-      changefreq = 'weekly';
-    } else if (highPriorityRoutes.has(route)) {
-      priority = '0.9';
-      changefreq = 'weekly';
-    } else if (studioPaths.has(route)) {
-      priority = '0.85';
-      changefreq = 'weekly';
-    } else if (legalPaths.has(route)) {
-      priority = '0.3';
-      changefreq = 'monthly';
-    }
-    return [
-      '  <url>',
-      `    <loc>${loc}</loc>`,
-      `    <lastmod>${todayIsoDate}</lastmod>`,
-      `    <changefreq>${changefreq}</changefreq>`,
-      `    <priority>${priority}</priority>`,
-      '  </url>',
-    ].join('\n');
-  });
+  const webPortalEntries = V10_STANDALONE_WEB_PORTALS.map((portal) => ({
+    route: portal.path,
+    loc: `${SITE_ORIGIN}${portal.path}`,
+    priority: portal.priority || '0.8',
+    changefreq: portal.changefreq || 'weekly',
+  }));
+
+  const urlEntries = [
+    ...ordered.map((route) => {
+      const loc = route === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${route}`;
+      let priority = '0.7';
+      let changefreq = 'weekly';
+      if (route === '/') {
+        priority = '1.0';
+        changefreq = 'weekly';
+      } else if (highPriorityRoutes.has(route)) {
+        priority = '0.9';
+        changefreq = 'weekly';
+      } else if (studioPaths.has(route)) {
+        priority = '0.85';
+        changefreq = 'weekly';
+      } else if (legalPaths.has(route)) {
+        priority = '0.3';
+        changefreq = 'monthly';
+      }
+      return [
+        '  <url>',
+        `    <loc>${loc}</loc>`,
+        `    <lastmod>${todayIsoDate}</lastmod>`,
+        `    <changefreq>${changefreq}</changefreq>`,
+        `    <priority>${priority}</priority>`,
+        '  </url>',
+      ].join('\n');
+    }),
+    ...webPortalEntries.map((portal) =>
+      [
+        '  <url>',
+        `    <loc>${portal.loc}</loc>`,
+        `    <lastmod>${todayIsoDate}</lastmod>`,
+        `    <changefreq>${portal.changefreq}</changefreq>`,
+        `    <priority>${portal.priority}</priority>`,
+        '  </url>',
+      ].join('\n')
+    ),
+  ];
+
+  const allUrls = [...ordered, ...webPortalEntries.map((p) => p.route)];
 
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -1111,7 +1139,7 @@ function buildSitemapXml(canonicalPublicRoutes, studiosData, todayIsoDate) {
     '',
   ].join('\n');
 
-  return { xml, count: ordered.length, urls: ordered };
+  return { xml, count: allUrls.length, urls: allUrls };
 }
 
 // ----------------------------------------------------------------------------

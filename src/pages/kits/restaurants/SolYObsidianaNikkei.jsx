@@ -6,7 +6,7 @@
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   MapPin, Phone, Wine, Check, X, ArrowUpRight, ArrowLeft, ArrowRight,
   Crown, DownloadCloud, Lock, Play, Pause, Volume2, VolumeX, Link2,
@@ -418,9 +418,7 @@ export default function SolYObsidianaNikkei() {
 
   return (
     <div className="nikkei-root relative z-20 min-h-screen w-full bg-[#0A0807] text-[#F3ECE1] overflow-x-hidden selection:bg-[#C87A4B] selection:text-[#0A0807]">
-      <Helmet>
-        <title>SOL Y OBSIDIANA — Peruvian Nikkei &amp; Mezcaleria | Miami &amp; Tulum</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap');

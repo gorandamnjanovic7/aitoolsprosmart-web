@@ -3,7 +3,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   ArrowLeft,
   ArrowRight,
@@ -485,9 +485,7 @@ Free Sample Vault Drive: ${KIT_CONFIG.freeSampleLink}
 
   return (
     <div className="min-h-screen bg-[#03110D] text-[#F2F7F5] selection:bg-emerald-400 selection:text-[#03110D] font-sans">
-      <Helmet>
-        <title>Skyglass Reserve • Emerald & Bordeaux Private Aviation Kit (Page 5/5)</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       {/* TOP BRITISH RACING EMERALD & PLATINUM NAVIGATION BAR */}
       <header className="sticky top-0 z-40 border-b border-emerald-400/20 bg-[#03110D]/90 backdrop-blur-xl">

@@ -4,7 +4,7 @@
 // Local DIAMOND_KIT_CONFIG exclusively for Page 01 ZIPs, Sample, Video & Webhook
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -183,15 +183,7 @@ export default function VerdantOrangerieJewels() {
 
   return (
     <div className="min-h-screen bg-[#040608] text-white font-['Plus_Jakarta_Sans','Inter',sans-serif] antialiased selection:bg-emerald-400 selection:text-black overflow-x-hidden">
-      <Helmet>
-        <title>Verdant Spatial — Standalone High-Jewelry React + 150MP Kit (01)</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </Helmet>
+      <V10SeoHelmet />
 
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -top-48 left-1/4 h-[520px] w-[880px] rounded-full bg-gradient-to-r from-emerald-500/16 via-teal-500/10 to-cyan-500/12 blur-[150px]" />

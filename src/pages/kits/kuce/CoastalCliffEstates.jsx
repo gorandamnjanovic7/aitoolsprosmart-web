@@ -7,7 +7,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   AnimatePresence,
   motion,
@@ -757,15 +757,7 @@ export default function CoastalCliffEstates() {
 
   return (
     <div className="min-h-screen bg-[#04070D] text-white font-['Plus_Jakarta_Sans','Inter',sans-serif] antialiased selection:bg-amber-300 selection:text-slate-950 overflow-x-hidden relative">
-      <Helmet>
-        <title>Coastal Cliff Estates — Zero-G Antigravity Real Estate Kit (02)</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </Helmet>
+      <V10SeoHelmet />
 
       <style>{`
         @keyframes ccSpinCW {

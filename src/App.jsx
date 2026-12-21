@@ -3,7 +3,8 @@
 // ============================================================================
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { Helmet, HelmetProvider } from 'react-helmet-async';
+import { Helmet } from 'react-helmet-async';
+import { V10RouteSeo } from './seo/V10SeoHelmet';
 import { Globe, Award, ChevronDown, Layers, Image as ImageIcon, Zap, Settings, ShieldAlert, Lock, LogOut, User, Video, MonitorPlay, CheckCircle, ChevronUp, Bitcoin, CreditCard, DollarSign, X, Palette } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1057,10 +1058,10 @@ export default function App() {
     </React.Suspense>
   );
   return (
-    <HelmetProvider>
-      <Router>
-        <V10HumanTelemetry />
-        <Routes>
+    <Router>
+      <V10RouteSeo />
+      <V10HumanTelemetry />
+      <Routes>
           <Route path="/apps" element={appsHub} />
           <Route path="/apps/client-vault" element={vault} />
           <Route path="/client-vault" element={vault} />
@@ -1129,8 +1130,7 @@ export default function App() {
 
           <Route path="*" element={<Platform />} />
         </Routes>
-      </Router>
-    </HelmetProvider>
+    </Router>
   );
 }
 // ============================================================================

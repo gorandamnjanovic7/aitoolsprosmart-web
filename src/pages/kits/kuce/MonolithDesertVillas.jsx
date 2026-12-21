@@ -7,7 +7,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   AnimatePresence,
   motion,
@@ -762,15 +762,7 @@ export default function MonolithDesertVillas() {
 
   return (
     <div className="min-h-screen bg-[#090605] text-white font-['Plus_Jakarta_Sans','Inter',sans-serif] antialiased selection:bg-orange-400 selection:text-slate-950 overflow-x-hidden relative">
-      <Helmet>
-        <title>Monolith Desert Villas — Thermal Zero-G Real Estate Kit (03)</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </Helmet>
+      <V10SeoHelmet />
 
       <style>{`
         @keyframes mdSpinCW {

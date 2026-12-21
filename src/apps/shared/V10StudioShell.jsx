@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../seo/V10SeoHelmet';
+import { V10_PUBLIC_SEO_BY_PATH } from '../../seo/v10SeoRegistry';
 import {
   ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Crown, ExternalLink, Eye, Grid3X3,
   HelpCircle, Home, Link2, Lock, Mail, Search, ShieldCheck, Sparkles, X
@@ -92,12 +93,15 @@ export function V10StudioShell({
   const isUnlocked = isSimulatingBuyer ? false : Boolean(entitlement?.pro);
   const totalStudios = APPS_REGISTRY.length;
 
+  const hasRegistrySeo = Boolean(appPath && V10_PUBLIC_SEO_BY_PATH[appPath]);
+
   return (
     <div ref={setPortalTarget} className="min-h-screen w-full bg-[#090b10] text-zinc-100 flex flex-col !cursor-default selection:bg-amber-500/30 selection:text-amber-100">
-      <Helmet>
-        <title>{metaTitle}</title>
-        <meta name="description" content={metaDescription} />
-      </Helmet>
+      <V10SeoHelmet
+        routeKey={appPath}
+        titleOverride={hasRegistrySeo ? undefined : metaTitle}
+        descriptionOverride={hasRegistrySeo ? undefined : metaDescription}
+      />
 
       {/* Top Studio Bar */}
       <header className="sticky top-0 z-[100] w-full min-h-14 border-b border-white/10 bg-[#090b10] px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">

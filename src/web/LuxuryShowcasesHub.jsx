@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../seo/V10SeoHelmet';
 import { Link } from 'react-router-dom';
 import {
   Sparkles, Watch, Diamond, Building2, Anchor, Plane, Utensils,
@@ -459,26 +459,7 @@ const LuxuryShowcasesHub = ({ openCheckout }) => {
 
   return (
     <div className="min-h-screen bg-[#050507] text-white pt-28 md:pt-36 pb-28 px-4 sm:px-6 lg:px-10 relative overflow-hidden">
-      <Helmet>
-        <title>Luxury React Website Showcases | Visionary Factory V10</title>
-        <meta name="description" content="Explore multi-page React website designs for luxury real estate, private aviation, yacht charters, fine jewelry, watches and restaurants." />
-        <link rel="canonical" href="https://aitoolsprosmart.com/ui-ux/showcases" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content="Luxury React Website Showcases | Visionary Factory V10" />
-        <meta property="og:description" content="Explore multi-page React website designs for luxury real estate, private aviation, yacht charters, fine jewelry, watches and restaurants." />
-        <meta property="og:url" content="https://aitoolsprosmart.com/ui-ux/showcases" />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-luxury-showcases.jpg" />
-        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-luxury-showcases.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="675" />
-        <meta property="og:image:alt" content="Luxury property from the React showcase collection" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Luxury React Website Showcases | Visionary Factory V10" />
-        <meta name="twitter:description" content="Explore multi-page React website designs for luxury real estate, private aviation, yacht charters, fine jewelry, watches and restaurants." />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-luxury-showcases.jpg" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/ui-ux/showcases" />
       {/* Ambient background glow */}
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[960px] h-[440px] bg-gradient-to-r from-orange-600/15 via-amber-500/15 to-fuchsia-600/15 blur-[135px] rounded-full" />
 

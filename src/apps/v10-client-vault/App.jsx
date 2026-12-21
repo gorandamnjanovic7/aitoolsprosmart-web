@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Helmet } from 'react-helmet-async'
+import { V10NoIndexHelmet } from '../../seo/V10SeoHelmet'
 import { onAuthStateChanged, signInWithPopup } from 'firebase/auth'
 import { doc, getDocFromServer } from 'firebase/firestore'
 import {
@@ -350,7 +350,7 @@ function ClientPortal({ id }) {
     endVisit(visit.session).catch(() => {})
   }
   return <>
-    <Helmet><title>Private client review</title><meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/></Helmet>
+    <V10NoIndexHelmet title="Private Client Review | Visionary Factory V10" noReferrer />
     {visit ? <ClientSession id={id} visit={visit} leave={leave}/> :
       <div className="cv-surface"><PinGate id={id} unlock={setVisit}/></div>}
   </>

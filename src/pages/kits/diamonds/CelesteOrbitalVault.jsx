@@ -5,7 +5,7 @@
 // Strictly Unique Files: hero_3.webp + 22.webp..31.webp (33 Production Files)
 // ============================================================================
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion';
 import {
   ArrowDownRight,
@@ -165,15 +165,7 @@ export default function CelesteOrbitalVault() {
 
   return (
     <div className="min-h-screen bg-[#030710] text-white font-['Plus_Jakarta_Sans','Inter',sans-serif] antialiased selection:bg-sky-400 selection:text-black overflow-x-hidden">
-      <Helmet>
-        <title>CelesteOrbitalVault — Standalone Cryo-Scanner Jewelry Kit (03)</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </Helmet>
+      <V10SeoHelmet />
 
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -top-44 left-1/3 h-[520px] w-[900px] rounded-full bg-gradient-to-r from-sky-500/16 via-cyan-500/10 to-indigo-500/14 blur-[150px]" />

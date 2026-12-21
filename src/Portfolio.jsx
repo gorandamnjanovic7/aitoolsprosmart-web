@@ -1,6 +1,6 @@
 // START OF FILE: Portfolio.jsx
 import React, { useEffect } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 import { ArrowLeft, ShieldCheck, Briefcase, Linkedin, Mail } from 'lucide-react';
@@ -16,26 +16,7 @@ export default function Portfolio() {
 
   return (
     <div className="min-h-screen font-sans text-white relative pt-28 pb-24 px-6 overflow-hidden bg-black">
-      <Helmet>
-        <title>Corporate Portfolio &amp; Documents | Visionary Factory V10</title>
-        <meta name="description" content="Explore the Visionary Factory V10 corporate portfolio, enterprise architecture credentials, and commercial B2B documentation for creative agencies." />
-        <link rel="canonical" href="https://aitoolsprosmart.com/portfolio" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content="Corporate Portfolio &amp; Documents | Visionary Factory V10" />
-        <meta property="og:description" content="Explore the Visionary Factory V10 corporate portfolio, enterprise architecture credentials, and commercial B2B documentation for creative agencies." />
-        <meta property="og:url" content="https://aitoolsprosmart.com/portfolio" />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-portfolio.jpg" />
-        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-portfolio.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="675" />
-        <meta property="og:image:alt" content="Jewelry photography from the corporate portfolio" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Corporate Portfolio &amp; Documents | Visionary Factory V10" />
-        <meta name="twitter:description" content="Explore the Visionary Factory V10 corporate portfolio, enterprise architecture credentials, and commercial B2B documentation for creative agencies." />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-portfolio.jpg" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/portfolio" />
 
       {/* 🔥 GLOBALNA VERTIKALNA VIDEO POZADINA (SADA U BOJI) 🔥 */}
       <div className="fixed inset-0 w-full h-full z-0 pointer-events-none overflow-hidden bg-black">

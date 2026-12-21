@@ -1,6 +1,6 @@
 // POČETAK FAJLA: V8RawRealityEngine.jsx
 import React, { useState, useEffect, useRef } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import { createPortal } from 'react-dom';
 import { 
   Camera, Zap, Cpu, Settings2, CheckCircle, Copy, Database, Sparkles, 
@@ -604,10 +604,7 @@ const V8RawRealityEngine = () => {
   // 7. GLAVNI RETURN
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-start overflow-x-hidden">
-      <Helmet>
-        <title>V8 Raw Reality Engine | Epic Premium Prompt Generator</title>
-        <meta name="description" content="Generate evidence-grade, epic, unreleased photographic reality. V8 Forensic Intelligence." />
-      </Helmet>
+      <V10SeoHelmet routeKey="/raw-reality" />
 
       {/* FULL SCREEN LIGHTBOX */}
       <FullScreenLightbox imageUrl={fullScreenImageUrl} onClose={() => setFullScreenImageUrl(null)} />

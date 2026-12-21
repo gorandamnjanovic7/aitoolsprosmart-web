@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, Cpu, Layers, Plus, Save, X, Trash2, UploadCloud, Loader2, ChevronDown, Copy, CheckCircle2, Lock, Maximize, ShoppingCart, Link as LinkIcon, Clock, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Helmet } from 'react-helmet'; 
+import { Helmet } from 'react-helmet-async'; 
 import { auth, db, provider as googleAuthProvider } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc, setDoc, onSnapshot, serverTimestamp, deleteField } from 'firebase/firestore';
@@ -461,8 +461,10 @@ const V10SplitScreen = () => {
   return (
     <div className="bg-[#121722] min-h-screen text-white relative selection:bg-amber-400 selection:text-[#121722] font-sans">
       <Helmet>
-        <title>{safeTitle} | V10 Premium Asset</title>
-        <meta name="description" content={projectData?.description || "Explore this premium 150MP UI/UX commercial asset within the V10 Vault."} />
+        <title>{safeTitle} | V10 UI/UX Asset Vault</title>
+        <meta name="description" content={projectData?.description || "Explore this 150MP UI/UX commercial asset inside the Visionary Factory V10 Vault."} />
+        <meta name="robots" content="noindex, follow" />
+        <link rel="canonical" href="https://aitoolsprosmart.com/ui-ux/vault" />
         <meta name="theme-color" content="#121722" />
       </Helmet>
 

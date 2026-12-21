@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   ArrowLeft,
   ArrowRight,
@@ -431,9 +431,7 @@ Free Sample Vault Drive: ${KIT_CONFIG.freeSampleLink}
 
   return (
     <div className="min-h-screen bg-[#070709] text-[#F8F5EE] selection:bg-[#D4AF37] selection:text-black font-sans">
-      <Helmet>
-        <title>Cloudline Prestige • Stratospheric Private Aviation Turnkey Kit (Page 3/5)</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       {/* TOP NAVIGATION BAR */}
       <header className="sticky top-0 z-40 border-b border-[#D4AF37]/25 bg-[#070709]/90 backdrop-blur-xl">

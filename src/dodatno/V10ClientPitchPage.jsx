@@ -6,7 +6,7 @@
 // ============================================================================
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10NoIndexHelmet } from '../seo/V10SeoHelmet';
 import { AnimatePresence } from 'framer-motion';
 import {
   Sparkles, ShieldCheck, Crown, Diamond, Layers, Search,
@@ -238,10 +238,10 @@ export default function V10ClientPitchPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#080B11] via-[#0E1420] to-[#080B11] text-[#EAE6DF] font-sans pt-28 pb-24 px-4 sm:px-6">
-      <Helmet>
-        <title>{`${pitchData.projectTitle || 'Client Visual Pitch'} — 150MP Moodboard | Visionary Factory V10`}</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
+      <V10NoIndexHelmet
+        title={`${pitchData.projectTitle || 'Client Visual Pitch'} | Visionary Factory V10`}
+        noReferrer
+      />
 
       <div className="max-w-6xl mx-auto">
         {/* GORNJA NAVIGACIJA */}

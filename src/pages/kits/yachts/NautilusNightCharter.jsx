@@ -6,7 +6,7 @@
 // ============================================================================
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   Anchor, Aperture, ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown,
   Compass, Crown, DownloadCloud, Film, FolderArchive, Lock, Maximize2, Menu, Moon,
@@ -457,9 +457,7 @@ const NautilusNightCharter = () => {
 
   return (
     <div className={`min-h-screen ${THEME.pageBg} ${THEME.textMain} pb-24 font-sans`}>
-      <Helmet>
-        <title>Nautilus Night Charter — Monaco Nocturnal Superyacht & 150MP Kit</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       {/* TOP MARITIME RIBBON */}
       <div className={`border-b px-4 py-2 text-center text-[11px] font-black uppercase tracking-[0.2em] ${THEME.ribbonBg}`}>

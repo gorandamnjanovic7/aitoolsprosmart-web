@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10NoIndexHelmet } from './seo/V10SeoHelmet';
 import { Lock, Loader2 } from 'lucide-react';
 import { auth, db } from './firebase';
 import { onAuthStateChanged } from "firebase/auth";
@@ -40,7 +40,7 @@ export default function TrezorPage({ apps = [] }) {
 
   return (
     <div className="pt-32 pb-24 px-6 max-w-7xl mx-auto font-sans text-left text-white min-h-screen">
-      <Helmet><title>MY VAULT | AI TOOLS PRO SMART</title></Helmet>
+      <V10NoIndexHelmet title="Client Purchases Vault | Visionary Factory V10" />
       <div className="flex items-center gap-4 mb-10 border-b border-orange-500/20 pb-6"><Lock className="w-8 h-8 text-orange-500" /><h1 className="text-3xl md:text-4xl font-black uppercase tracking-widest text-white">VIP VAULT</h1></div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {myApps.map((app) => {

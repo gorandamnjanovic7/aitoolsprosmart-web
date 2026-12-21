@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom'; // 🔥 DODATO: Za zakucavanje modala na centar ekrana
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async'; // 🔥 DODATO ZA SEO 🔥
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import { Zap, Loader2, Eye, Trash2, UploadCloud, Dices, History, Lock, X, PlayCircle, ShieldAlert, ChevronLeft, DownloadCloud } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import gsap from 'gsap';
@@ -409,11 +409,7 @@ const V8Enhancer10x = () => {
     <div ref={containerRef} className="pt-32 pb-24 px-6 max-w-[1600px] mx-auto font-sans text-left text-white min-h-screen relative flex flex-col xl:flex-row gap-8">
       
       {/* 🔥 SEO TAGOVI SAMO ZA OVU STRANICU 🔥 */}
-      <Helmet>
-        <title>10X AI Image Enhancer | Premium Upscaling Tool</title>
-        <meta name="description" content="Use the 10X AI Enhancer to transform raw prompts into ultra-detailed, photorealistic, and cinematic visions. Generate premium commercial concepts instantly." />
-        <meta name="keywords" content="10x ai image enhancer, premium prompt builder, cinematic ai generator, photorealistic ai concepts, improve ai prompts" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/enxance" />
 
       <style>{`
         @keyframes scanLineAmber { 0% { top: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }

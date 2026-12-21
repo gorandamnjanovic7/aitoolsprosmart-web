@@ -4,7 +4,7 @@
 // ============================================================================
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../seo/V10SeoHelmet';
 import { 
   Bot, Briefcase, Cpu, Maximize, Zap, ScanLine, Sparkles, Award, 
   Terminal, Aperture, Clapperboard, Code, ShieldCheck, MonitorPlay, 
@@ -1288,27 +1288,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
       data-v10-protected="true"
       onContextMenu={(e) => !isAdmin && e.preventDefault()}
     >
-      <Helmet>
-        <title>White-Label AI Agents &amp; Enterprise Hermes Multi-Agent Systems | AI Tools Pro Smart</title>
-        <meta name="description" content="Acquire 29+ turnkey White-Label AI Agents, 15 Nous Hermes Function-Calling Agents, and 5 Enterprise Multi-Agent Hermes Systems ($5,900-$14,500) with zero monthly SaaS fees." />
-        <meta name="thumbnail" content="https://aitoolsprosmart.com/og/og-ai-agents.jpg" />
-        <link rel="canonical" href="https://aitoolsprosmart.com/ai-agents" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content="V10 White-Label AI Systems & Enterprise Hermes Multi-Agent Suite" />
-        <meta property="og:description" content="Production-ready B2B AI architectures, 15 White-Label Hermes Agents, 5 Enterprise Multi-Agent Systems, Aurelia Pulse 24/7 Booking Bar, and 170-City Lead Hunter." />
-        <meta property="og:url" content="https://aitoolsprosmart.com/ai-agents" />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-ai-agents.jpg" />
-        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-ai-agents.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="675" />
-        <meta property="og:image:alt" content="Computing infrastructure for enterprise AI agents" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="V10 White-Label AI Systems & Enterprise Hermes Multi-Agent Suite" />
-        <meta name="twitter:description" content="Production-ready B2B AI architectures, 15 White-Label Hermes Agents, 5 Enterprise Multi-Agent Systems, Aurelia Pulse 24/7 Booking Bar, and 170-City Lead Hunter." />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-ai-agents.jpg" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/ai-agents" />
 
       <V10HermesHunterModal
         isOpen={isHermesHunterOpen}

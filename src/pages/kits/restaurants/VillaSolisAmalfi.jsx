@@ -5,7 +5,7 @@
 // ============================================================================
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   MapPin, Phone, Wine, Check, X, ArrowUpRight, ArrowLeft, ArrowRight,
   Crown, DownloadCloud, Lock, Sun, Eye, Play, Pause, Volume2, VolumeX,
@@ -452,9 +452,7 @@ export default function VillaSolisAmalfi() {
 
   return (
     <div className="solis-root relative z-20 min-h-screen w-full bg-[#FAF7F2] text-[#231F1B] overflow-x-hidden selection:bg-[#B55D3D] selection:text-[#FAF7F2]">
-      <Helmet>
-        <title>Villa Solis — Amalfi Coast Cliffside Dining | Two Michelin Stars</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap');

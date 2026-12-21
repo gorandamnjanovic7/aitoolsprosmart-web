@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import {
   ArrowLeft,
   ArrowRight,
@@ -488,9 +488,7 @@ Free Sample Vault Drive: ${KIT_CONFIG.freeSampleLink}
 
   return (
     <div className="min-h-screen bg-[#04050A] text-[#F5F5F7] selection:bg-amber-400 selection:text-black font-sans">
-      <Helmet>
-        <title>Midnight Altitude • Nocturnal Private Aviation Turnkey Kit (Page 4/5)</title>
-      </Helmet>
+      <V10SeoHelmet />
 
       {/* TOP NOCTURNAL COMMAND NAVIGATION BAR */}
       <header className="sticky top-0 z-40 border-b border-amber-500/20 bg-[#04050A]/90 backdrop-blur-xl">

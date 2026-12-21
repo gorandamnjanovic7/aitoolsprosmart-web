@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../seo/V10SeoHelmet';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../../firebase';
 import LoginRequiredModal from '../../LoginRequiredModal';
@@ -31,13 +31,7 @@ export default function Product3DStudioApp() {
 
   return (
     <div ref={setPortalTarget} className="relative min-h-screen w-full bg-[#111214] !cursor-default">
-      <Helmet>
-        <title>V10 · 3D Product Studio | AI Tools Pro Smart</title>
-        <meta
-          name="description"
-          content="Interactive browser-based 3D PBR Product Studio for 4K renders, deterministic 360° 1080p 60FPS turntable videos, .GLB exports, and white-label storefront configurators."
-        />
-      </Helmet>
+      <V10SeoHelmet routeKey="/apps/product-3d-studio" />
 
       <V10Product3DStudio
         isProUnlocked={plan.pro}

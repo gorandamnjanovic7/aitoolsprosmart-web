@@ -2,12 +2,12 @@
   "schemaVersion": "10.72h.1",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-21T17:02:21.611Z",
-  "nextScheduledSyncAt": "2026-12-24T17:02:21.611Z",
+  "lastSyncedAt": "2026-12-21T18:56:23.704Z",
+  "nextScheduledSyncAt": "2026-12-24T18:56:23.704Z",
   "health": {
     "status": "PASS",
     "brokenRoutesCount": 0,
-    "checkedOgImagesCount": 48,
+    "checkedOgImagesCount": 49,
     "missingOgImagesCount": 0,
     "checkedLocalMediaCount": 69,
     "missingLocalMediaCount": 0,
@@ -514,7 +514,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-21T17:02:20.751Z",
+      "catalogGeneratedAt": "2026-12-21T18:56:22.681Z",
       "remoteSyncStatus": "live",
       "totalImages": 1621,
       "cleanCampaignScenes": 1372,
@@ -629,7 +629,7 @@
   },
   "routes": {
     "totalAppRoutes": 175,
-    "sitemapUrlsCount": 86,
+    "sitemapUrlsCount": 95,
     "canonicalPublicRoutes": [
       "/",
       "/ai-agents",
@@ -716,7 +716,16 @@
       "/villa-solis",
       "/privacy",
       "/refund",
-      "/terms"
+      "/terms",
+      "/web/watches/",
+      "/web/villas/",
+      "/web/jewelry/",
+      "/web/superyachts/",
+      "/web/restaurants/",
+      "/web/aviation/",
+      "/web/aviation/atelier/",
+      "/web/aviation/aurum/",
+      "/web/aviation/sapphire/"
     ],
     "coreProductRoutes": [
       "/apps",
@@ -760,6 +769,9 @@
       "/apps/ip-provenance-vault"
     ],
     "seoStaticPreviewRoutes": [
+      "/",
+      "/abyss-chronograph",
+      "/aegean-yacht-kit",
       "/ai-agents",
       "/apps",
       "/apps/ad-campaign-engine",
@@ -778,6 +790,7 @@
       "/apps/mockup-composer",
       "/apps/onboarding-validator",
       "/apps/packaging-dieline-studio",
+      "/apps/pdf",
       "/apps/prepress-preflight",
       "/apps/product-3d-studio",
       "/apps/retainer-roi-studio",
@@ -786,15 +799,62 @@
       "/apps/sow-profit-architect",
       "/apps/storyboard-animatic-studio",
       "/apps/ux-audit-studio",
+      "/atelier-horology",
+      "/aurelia-lumina-maison",
+      "/aviation-charter-kit",
+      "/aviation-cloudline-kit",
+      "/aviation-midnight-kit",
+      "/aviation-runway-kit",
+      "/aviation-skyglass-kit",
+      "/celeste-orbital-vault",
+      "/coastal-cliff-estates",
+      "/enxance",
+      "/extractor",
+      "/grid-system",
+      "/ignis-gold-restaurant",
+      "/kling",
+      "/kurokawa-kaiseki",
+      "/lumen-watch-collective",
+      "/maison-lumiere",
+      "/master-33mp",
+      "/master-45mp",
+      "/master-60mp",
+      "/meridian-watch-house",
+      "/monarch-timepieces",
+      "/monolith-desert-villas",
+      "/nautilus-yacht-kit",
+      "/nordic-alpine-sanctuaries",
+      "/obsidian-crown-sovereign",
       "/pdf-translator",
       "/portfolio",
+      "/premium-menu",
+      "/privacy",
+      "/prompt-factory",
+      "/raw-reality",
+      "/refund",
+      "/saas-protocol",
+      "/sapphire-yacht-kit",
+      "/seedance",
+      "/showroom",
+      "/sol-y-obsidiana",
+      "/solenne-high-jewelry",
+      "/solis-sky-penthouses",
+      "/sovereign-island-mandates",
       "/standard-mockup",
       "/stock",
       "/stock-2",
+      "/superyacht-charter-kit",
+      "/terms",
+      "/tideglass-yacht-kit",
       "/ui-ux",
+      "/ui-ux/commercial",
       "/ui-ux/showcases",
       "/ui-ux/vault",
-      "/video-ads"
+      "/v8-debranding-extractor",
+      "/v8-standard-16mp",
+      "/verdant-orangerie-jewels",
+      "/video-ads",
+      "/villa-solis"
     ],
     "turnkeyJsxKits": {
       "verticalsCount": 6,
@@ -851,35 +911,35 @@
       {
         "route": "/extractor",
         "inFooter": false,
-        "inSeo": false,
+        "inSeo": true,
         "inHermesClient": true,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
       {
         "route": "/v8-debranding-extractor",
         "inFooter": false,
-        "inSeo": false,
+        "inSeo": true,
         "inHermesClient": true,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
       {
         "route": "/grid-system",
         "inFooter": false,
-        "inSeo": false,
+        "inSeo": true,
         "inHermesClient": true,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
       {
         "route": "/raw-reality",
         "inFooter": false,
-        "inSeo": false,
+        "inSeo": true,
         "inHermesClient": true,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
       {
         "route": "/saas-protocol",
         "inFooter": false,
-        "inSeo": false,
+        "inSeo": true,
         "inHermesClient": true,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
@@ -893,14 +953,14 @@
       {
         "route": "/premium-menu",
         "inFooter": false,
-        "inSeo": false,
+        "inSeo": true,
         "inHermesClient": true,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
       {
         "route": "/ui-ux/commercial",
         "inFooter": false,
-        "inSeo": false,
+        "inSeo": true,
         "inHermesClient": true,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       }
@@ -1012,7 +1072,7 @@
         "navbar": false,
         "footer": true,
         "home": true,
-        "seo": false,
+        "seo": true,
         "hermesClient": true,
         "hermesServer": true
       }

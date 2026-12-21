@@ -1,6 +1,6 @@
 // POČETAK FAJLA: V8MasterEngine60MP.jsx
 import React, { useState, useRef, useEffect } from 'react';
-import { Helmet } from 'react-helmet-async'; // 🔥 DODATO ZA SEO 🔥
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import {
   Upload,
   Layers,
@@ -992,11 +992,7 @@ const V8MasterEngine60MP = () => {
     <div className="bg-[#050505] p-8 md:p-12 rounded-[2.5rem] border border-red-500/30 shadow-[0_0_50px_rgba(220,38,38,0.1)] max-w-6xl mx-auto mt-28 relative overflow-hidden">
       
       {/* 🔥 SEO TAGOVI SAMO ZA OVU STRANICU 🔥 */}
-      <Helmet>
-        <title>60MP Cinematic AI Engine | God Tier Upscaler</title>
-        <meta name="description" content="Access the 60MP God Tier Upscaler. Turn raw AI images into flawless commercial assets with precise LANCZOS interpolation and sRGB color profiles." />
-        <meta name="keywords" content="60MP AI upscaler, cinematic AI assets, buy 60MP photos, commercial AI tools, high-resolution AI upscaling" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/master-60mp" />
 
       <FullScreenLightbox
         imageUrl={fullScreenImageUrl}

@@ -68,6 +68,18 @@
       "dest": "/web/$1/index.html"
     },
     {
+      "src": "^/(apps(?:/(?:pdf|product-3d-studio|scroll-engine-studio|storyboard-animatic-studio|ad-preflight-lab|ad-campaign-engine|mockup-composer|prepress-preflight|asset-cleanroom|packaging-dieline-studio|brand-book-engine|brand-book-studio|culinary-studio|ux-audit-studio|before-after-studio|client-vault|agency-pitch-deck|client-proofing-room|scope-gatekeeper|onboarding-validator|retainer-roi-studio|ip-clearance-dossier|campaign-localizer|sow-profit-architect|ip-provenance-vault))?)/?$",
+      "dest": "/$1/index.html"
+    },
+    {
+      "src": "^/(stock|stock-2|standard-mockup|video-ads|ai-agents|ui-ux|ui-ux/vault|ui-ux/showcases|ui-ux/commercial|pdf-translator|portfolio|v8-standard-16mp|master-33mp|master-45mp|master-60mp|extractor|v8-debranding-extractor|grid-system|prompt-factory|raw-reality|saas-protocol|seedance|kling|enxance|showroom|premium-menu|terms|privacy|refund)/?$",
+      "dest": "/$1/index.html"
+    },
+    {
+      "src": "^/(aviation-charter-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)/?$",
+      "dest": "/$1/index.html"
+    },
+    {
       "src": "^/(?!assets/|videos/|og/|web/|.*\\.(?:js|mjs|cjs|css|map|webp|png|jpe?g|gif|svg|ico|avif|mp4|webm|mov|woff2?|ttf|otf|eot|pdf|zip|json|xml|txt|wasm|glb|gltf)$).*$",
       "dest": "/index.html"
     }

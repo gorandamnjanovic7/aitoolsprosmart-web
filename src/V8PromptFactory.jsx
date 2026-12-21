@@ -1,6 +1,6 @@
 // POČETAK FAJLA: V8PromptFactory.jsx
 import React, { useState, useEffect, useRef } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import { createPortal } from 'react-dom';
 import { 
   Terminal, Zap, Cpu, Settings2, CheckCircle, Copy, Database, Sparkles, 
@@ -553,12 +553,7 @@ const V8PromptFactory = () => {
     <div className="relative min-h-screen w-full flex flex-col items-center justify-start overflow-x-hidden">
       
       {/* 🔥 SEO HELMET OTIMIZOVAN ZA MOBILNE 🔥 */}
-      <Helmet>
-        <title>V8 Prompt Factory | Epic Prompt Matrix Generator</title>
-        <meta name="description" content="Multiply a single idea into a massive matrix of IP-Safe, professional Midjourney prompts. Ultimate tool for epic, evidence-grade AI cinematography." />
-        <meta name="keywords" content="V8 engine, prompt factory, midjourney prompts, ip-safe prompts, ai cinematography, stable diffusion, premium ai art" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/prompt-factory" />
 
       {/* FULL SCREEN LIGHTBOX */}
       <FullScreenLightbox imageUrl={fullScreenImageUrl} onClose={() => setFullScreenImageUrl(null)} />

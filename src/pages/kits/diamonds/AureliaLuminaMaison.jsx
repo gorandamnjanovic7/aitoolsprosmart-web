@@ -6,7 +6,7 @@
 // Strictly Unique Files: hero_4.webp + 32.webp..41.webp (33 Production Files)
 // ============================================================================
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { V10SeoHelmet } from '../../../seo/V10SeoHelmet';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -147,15 +147,7 @@ export default function AureliaLuminaMaison() {
 
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#0A0A0C] font-['Plus_Jakarta_Sans','Inter',sans-serif] antialiased selection:bg-rose-500 selection:text-white overflow-x-hidden">
-      <Helmet>
-        <title>AureliaLuminaMaison — 2026 Studio Pro Daylight Jewelry Kit (04)</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </Helmet>
+      <V10SeoHelmet />
 
       <DiamondSubHeader
         brandName="Aurelia Studio Pro"

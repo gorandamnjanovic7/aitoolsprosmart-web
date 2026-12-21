@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
-import { Helmet } from 'react-helmet';
+import { V10SeoHelmet } from '../seo/V10SeoHelmet';
 import { 
   ShieldCheck, Plus, X, Save, 
   Image as ImageIcon, UploadCloud, Loader2, Trash2,
@@ -453,27 +453,7 @@ const VaultGrid = () => {
 
   return (
     <div className="min-h-screen bg-[#121722] pt-24 pb-12 px-4 sm:px-8 relative selection:bg-amber-400 selection:text-[#121722] font-sans">
-      <Helmet>
-        <title>V10 Master Vault | Premium B2B UI/UX Assets</title>
-        <meta name="description" content="Exclusive B2B repository for 150MP UI/UX designs, Master PSDs, and cinematic commercial pitches." />
-        <meta name="theme-color" content="#121722" />
-        <link rel="canonical" href="https://aitoolsprosmart.com/ui-ux/vault" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Visionary Factory V10" />
-        <meta property="og:title" content="V10 Master Vault | Premium B2B UI/UX Assets" />
-        <meta property="og:description" content="Exclusive B2B repository for 150MP UI/UX designs, Master PSDs, and cinematic commercial pitches." />
-        <meta property="og:url" content="https://aitoolsprosmart.com/ui-ux/vault" />
-        <meta property="og:image" content="https://aitoolsprosmart.com/og/og-ui-ux-vault.jpg" />
-        <meta property="og:image:secure_url" content="https://aitoolsprosmart.com/og/og-ui-ux-vault.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="675" />
-        <meta property="og:image:alt" content="Luxury watch interface from the V10 UI/UX Vault" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="V10 Master Vault | Premium B2B UI/UX Assets" />
-        <meta name="twitter:description" content="Exclusive B2B repository for 150MP UI/UX designs, Master PSDs, and cinematic commercial pitches." />
-        <meta name="twitter:image" content="https://aitoolsprosmart.com/og/og-ui-ux-vault.jpg" />
-      </Helmet>
+      <V10SeoHelmet routeKey="/ui-ux/vault" themeColor="#121722" />
 
       <div className="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.09)_0%,_transparent_50%),_radial-gradient(circle_at_bottom_right,_rgba(255,106,0,0.08)_0%,_transparent_50%)]"></div>
       

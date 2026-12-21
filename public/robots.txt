@@ -1,5 +1,14 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin-payoneer
+Disallow: /dashboard
+Disallow: /trezor
+Disallow: /my-vault
+Disallow: /ui-ux/my-vault
+Disallow: /pitch/
+Disallow: /media
+Disallow: /promo
 
 User-agent: Googlebot-Image
 Allow: /
