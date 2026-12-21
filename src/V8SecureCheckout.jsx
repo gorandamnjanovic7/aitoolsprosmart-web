@@ -1,7 +1,7 @@
 // ============================================================================
 // POČETAK FAJLA: src/V8SecureCheckout.jsx (STRICT FIREBASE GATE + $99 VIP ORDER BUMP)
 // ============================================================================
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { db, auth } from './firebase';
 import { collection, addDoc, serverTimestamp, doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
@@ -10,7 +10,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon,
-  Download, FileText, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Sparkles
+  Download, FileText, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Sparkles, AlertTriangle
 } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { isV10AdminUser } from './dodatno/V10AdminMediaGuard';
@@ -33,7 +33,16 @@ const countryList = [
   "Australia", "Austria", "Belgium", "Canada", "Denmark", "Finland", "France", "Germany", "Ireland", "Italy", "Japan", "Luxembourg", "Netherlands", "New Zealand", "Norway", "Qatar", "Saudi Arabia", "Singapore", "Spain", "Sweden", "Switzerland", "United Arab Emirates", "United Kingdom", "United States", "Other", "Serbia"
 ];
 
-const getBackendUrl = () => "https://aitoolsprosmart-becend-production.up.railway.app";
+const getBackendUrl = () => {
+  const configured = (import.meta.env.VITE_BACKEND_URL || '').trim().replace(/\/+$/, '');
+  return configured || "https://aitoolsprosmart-becend-production.up.railway.app";
+};
+const parsePriceValue = (raw) => {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
+  const cleaned = String(raw ?? '').replace(/[^0-9.-]/g, '');
+  const parsed = parseFloat(cleaned);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
 const N8N_WHATSAPP_WEBHOOK = "https://aitools-n8n.app.n8n.cloud/webhook/v10-sale-alert";
 const TIER_ICONS = [Rocket, Briefcase, Crown, Package];
 const VIP_ORDER_BUMP_PRICE = VIP_CROSS_SELL_PRICE;
@@ -119,9 +128,10 @@ const V8SecureCheckout = ({
   sourceCollection = "",
   disableExclusiveBuyout = false,
   productCategory = "",
-  simulateBuyerView = false
+  simulateBuyerView = false,
+  onPaymentSuccess = null
 }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null));
 
   const exclusiveBuyoutDisabled = isStudioSoftwareCheckout({
     disableExclusiveBuyout,
@@ -145,12 +155,14 @@ const V8SecureCheckout = ({
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [companyField, setCompanyField] = useState(buyerCompany || '');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => auth.currentUser?.email || '');
   const [country, setCountry] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [showPayPalModal, setShowPayPalModal] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+  const paymentSuccessNotifiedRef = useRef(false);
 
   const [firebaseVerifiedPaid, setFirebaseVerifiedPaid] = useState(false);
   const [verifiedDownloadUrl, setVerifiedDownloadUrl] = useState(null);
@@ -174,7 +186,8 @@ const V8SecureCheckout = ({
       String(licenseTier || '').toLowerCase() === 'buyout' ||
       /EXCLUSIVE.*BUYOUT|RETIRE/i.test(String(baseActiveName || '')));
 
-  const baseActivePrice = isBuyoutLicense ? EXCLUSIVE_BUYOUT_PRICE : rawBasePrice;
+  const rawBasePriceNum = parsePriceValue(rawBasePrice);
+  const baseActivePriceNum = isBuyoutLicense ? parsePriceValue(EXCLUSIVE_BUYOUT_PRICE) : rawBasePriceNum;
 
   const smartCrossSellOffer =
     crossSellOfferOverride ||
@@ -184,16 +197,16 @@ const V8SecureCheckout = ({
       selectedProjects
     });
 
-  const canShowOrderBump = !activeIsMonthly && (parseFloat(baseActivePrice) || 0) > 0 && Boolean(smartCrossSellOffer);
+  const canShowOrderBump = !activeIsMonthly && baseActivePriceNum > 0 && Boolean(smartCrossSellOffer);
   const canToggleExclusiveBuyout =
     !exclusiveBuyoutDisabled &&
     !activeIsMonthly &&
-    (parseFloat(rawBasePrice) || 0) > 0 &&
-    (parseFloat(rawBasePrice) || 0) < EXCLUSIVE_BUYOUT_NUMERIC &&
+    rawBasePriceNum > 0 &&
+    rawBasePriceNum < EXCLUSIVE_BUYOUT_NUMERIC &&
     String(licenseTier || '').toLowerCase() !== 'buyout';
 
   const activePrice = (
-    (parseFloat(baseActivePrice) || 0) + (canShowOrderBump && orderBumpSelected ? VIP_ORDER_BUMP_PRICE : 0)
+    baseActivePriceNum + (canShowOrderBump && orderBumpSelected ? VIP_ORDER_BUMP_PRICE : 0)
   ).toFixed(2);
   const isWhiteLabelSoftwareTier =
     exclusiveBuyoutDisabled &&
@@ -206,7 +219,7 @@ const V8SecureCheckout = ({
     ? 'whitelabel'
     : licenseTier && !(exclusiveBuyoutDisabled && String(licenseTier).toLowerCase() === 'buyout')
     ? licenseTier
-    : (/ENTERPRISE|BESPOKE/i.test(String(baseActiveName || '')) || (!/STANDARD COMMERCIAL/i.test(String(baseActiveName || '')) && parseFloat(rawBasePrice) >= 299))
+    : (/ENTERPRISE|BESPOKE/i.test(String(baseActiveName || '')) || (!/STANDARD COMMERCIAL/i.test(String(baseActiveName || '')) && rawBasePriceNum >= 299))
     ? 'enterprise'
     : 'standard';
 
@@ -225,7 +238,13 @@ const V8SecureCheckout = ({
     ? '/PREMIUM ENTERPRISE LICENSE.pdf'
     : '/V8_COMMERCIAL_LICENSE.pdf';
 
-  const initialOptions = { "client-id": import.meta.env.VITE_PAYPAL_CLIENT_ID, currency: "USD", vault: true };
+  const paypalClientId = (import.meta.env.VITE_PAYPAL_CLIENT_ID || '').trim();
+  const initialOptions = {
+    "client-id": paypalClientId || "sb",
+    currency: "USD",
+    intent: activeIsMonthly ? "subscription" : "capture",
+    vault: Boolean(activeIsMonthly)
+  };
 
   const fetchProtectedZipAfterPaid = async (docData) => {
     const directFromOrder = resolveVaultDownloadUrl(docData);
@@ -309,6 +328,8 @@ const V8SecureCheckout = ({
       setLoading(false);
       setSuccess(false);
       setShowPayPalModal(false);
+      setCheckoutError('');
+      paymentSuccessNotifiedRef.current = false;
       setOrderBumpSelected(Boolean(preselectedCrossSell));
       setExclusiveBuyoutUpgraded(!exclusiveBuyoutDisabled && String(licenseTier || '').toLowerCase() === 'buyout');
       setFirebaseVerifiedPaid(false);
@@ -390,6 +411,10 @@ const V8SecureCheckout = ({
         setFirebaseVerifiedPaid(true);
         await finalizePostPurchaseFulfillment(pendingVerificationRef.docId);
         triggerGoogleAnalyticsPurchase(pendingVerificationRef.docId, activePrice);
+        if (typeof onPaymentSuccess === 'function' && !paymentSuccessNotifiedRef.current) {
+          paymentSuccessNotifiedRef.current = true;
+          onPaymentSuccess({ orderId: pendingVerificationRef.docId, amount: activePrice, productName: activeName });
+        }
       }
     });
 
@@ -414,7 +439,15 @@ const V8SecureCheckout = ({
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
-    if (!user || !firstName || !lastName || !country || !email) return alert("Please complete all fields.");
+    setCheckoutError('');
+    if (!user || !firstName || !lastName || !country || !email) {
+      setCheckoutError("Please complete all required billing fields before continuing.");
+      return;
+    }
+    if (Number(activePrice) <= 0) {
+      setCheckoutError("Invalid package price detected. Please re-select the package and try again.");
+      return;
+    }
 
     setLoading(true);
     const finalProductName = hasMultipleTiers && productName !== baseActiveName
@@ -448,7 +481,7 @@ const V8SecureCheckout = ({
           vreme: serverTimestamp(),
           selectedProjects: selectedProjects
         });
-        await sendWhatsAppSaleAlert('Payoneer B2B Invoice Request (PENDING PAYMENT)', finalProductName, activePrice);
+        void sendWhatsAppSaleAlert('Payoneer B2B Invoice Request (PENDING PAYMENT)', finalProductName, activePrice);
         setPendingVerificationRef({ collectionName: "v8_payoneer_requests", docId: docRef.id });
         setSuccess(true);
         setLoading(false);
@@ -473,7 +506,7 @@ const V8SecureCheckout = ({
           requestDate: serverTimestamp(),
           selectedProjects: selectedProjects
         });
-        await sendWhatsAppSaleAlert('Crypto Checkout Initiated (WAITING BLOCKCHAIN)', finalProductName, activePrice);
+        void sendWhatsAppSaleAlert('Crypto Checkout Initiated (WAITING BLOCKCHAIN)', finalProductName, activePrice);
         const response = await fetch(`${getBackendUrl()}/api/crypto-checkout`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -487,20 +520,20 @@ const V8SecureCheckout = ({
             price: activePrice
           })
         });
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         if (response.ok && data.paymentUrl) {
-          window.open(data.paymentUrl, '_blank');
+          window.open(data.paymentUrl, '_blank', 'noopener,noreferrer');
           setPendingVerificationRef({ collectionName: "v8_crypto_requests", docId: docRef.id });
           setSuccess(true);
           setLoading(false);
         } else {
-          alert("Gateway connection failed.");
+          setCheckoutError(data?.error || `Crypto gateway error (HTTP ${response.status}). Please try Card/PayPal or B2B Link.`);
           setLoading(false);
         }
       }
     } catch (error) {
       console.error("Error:", error);
-      alert("An error occurred.");
+      setCheckoutError(error?.message || "An error occurred while initiating payment. Please try again.");
       setLoading(false);
     }
   };
@@ -508,7 +541,7 @@ const V8SecureCheckout = ({
   if (!isOpen) return null;
 
   return createPortal(
-    <PayPalScriptProvider options={initialOptions}>
+    <PayPalScriptProvider key={activeIsMonthly ? 'v8-paypal-sub' : 'v8-paypal-cap'} options={initialOptions}>
       <AnimatePresence>
         {isOpen && (
           <div className="fixed inset-0 z-[9999999] flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4 sm:p-8 font-sans">
@@ -883,13 +916,43 @@ const V8SecureCheckout = ({
                         </div>
                       </div>
 
+                      {checkoutError && (
+                        <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold flex items-start gap-2">
+                          <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                          <span>{checkoutError}</span>
+                        </div>
+                      )}
+
                       <button
                         type={paymentMethod === 'card' ? 'button' : 'submit'}
-                        onClick={() => { if (paymentMethod === 'card' && firstName && lastName && country) setShowPayPalModal(true); }}
+                        onClick={() => {
+                          setCheckoutError('');
+                          if (paymentMethod === 'card') {
+                            if (!user) {
+                              setCheckoutError('Please sign in with Google before completing payment.');
+                              return;
+                            }
+                            if (!firstName || !lastName || !country) {
+                              setCheckoutError('Please enter your First Name, Last Name, and Country.');
+                              return;
+                            }
+                            if (Number(activePrice) <= 0) {
+                              setCheckoutError('Invalid package price detected.');
+                              return;
+                            }
+                            setShowPayPalModal(true);
+                          }
+                        }}
                         disabled={loading || !country || !firstName || !lastName || !user}
                         className="mt-auto w-full bg-slate-900 hover:bg-blue-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-black py-4 rounded-xl text-xs tracking-widest uppercase transition-all shadow-lg hover:shadow-[0_10px_30px_rgba(37,99,235,0.3)] active:scale-95 cursor-pointer"
                       >
-                        {loading ? 'Processing...' : paymentMethod === 'card' ? `PROCEED TO SECURE PAYMENT ($${activePrice})` : `REQUEST B2B INVOICE ($${activePrice})`}
+                        {loading
+                          ? 'Processing...'
+                          : paymentMethod === 'card'
+                          ? `PROCEED TO SECURE PAYMENT ($${activePrice})`
+                          : paymentMethod === 'crypto'
+                          ? `PAY WITH CRYPTO ($${activePrice})`
+                          : `REQUEST B2B INVOICE ($${activePrice})`}
                       </button>
                     </form>
                   )}
@@ -954,12 +1017,31 @@ const V8SecureCheckout = ({
                 </div>
 
                 <div className="relative z-10 w-full">
-                  {activeIsMonthly ? (
+                  {checkoutError && (
+                    <div role="alert" className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                      <span>{checkoutError}</span>
+                    </div>
+                  )}
+
+                  {!paypalClientId ? (
+                    <div role="alert" className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold leading-relaxed">
+                      PayPal / Card gateway is missing its client configuration (`VITE_PAYPAL_CLIENT_ID`). Please configure it in Vercel Environment Variables or use B2B Link / Crypto.
+                    </div>
+                  ) : activeIsMonthly && activePlanId ? (
                     <PayPalButtons
                       forceReRender={[activePlanId, activeIsMonthly]}
                       style={{ layout: "vertical", color: "blue", shape: "rect", label: "subscribe" }}
                       createSubscription={(data, actions) => {
+                        setCheckoutError('');
                         return actions.subscription.create({ plan_id: activePlanId });
+                      }}
+                      onCancel={() => {
+                        setCheckoutError('Subscription window was closed before completing payment.');
+                      }}
+                      onError={(err) => {
+                        console.error('PayPal subscription error:', err);
+                        setCheckoutError('PayPal subscription failed to initialize. Please try again or choose B2B Link / Crypto.');
                       }}
                       onApprove={async (data) => {
                         try {
@@ -982,10 +1064,10 @@ const V8SecureCheckout = ({
                           setPendingVerificationRef({ collectionName: "v8_paypal_subscriptions", docId: data.subscriptionID });
                           setShowPayPalModal(false);
                           setSuccess(true);
-                          await sendWhatsAppSaleAlert('PayPal Monthly Subscription (FIREBASE RECORDED)', activeName, `${activePrice}/mo`);
+                          void sendWhatsAppSaleAlert('PayPal Monthly Subscription (FIREBASE RECORDED)', activeName, `${activePrice}/mo`);
                         } catch (error) {
                           console.error("Greška:", error);
-                          alert("Subscription captured, awaiting database confirmation.");
+                          setCheckoutError("Subscription captured, awaiting database confirmation.");
                         }
                       }}
                     />
@@ -994,9 +1076,24 @@ const V8SecureCheckout = ({
                       forceReRender={[activePrice, activeName]}
                       style={{ layout: "vertical", color: "blue", shape: "rect", label: "pay" }}
                       createOrder={(data, actions) => {
+                        setCheckoutError('');
                         return actions.order.create({
-                          purchase_units: [{ description: `${activeName} (${resolvedLicenseName})`.slice(0, 125), amount: { value: activePrice.toString() } }]
+                          intent: "CAPTURE",
+                          purchase_units: [{
+                            description: `${activeName} (${resolvedLicenseName})`.slice(0, 125),
+                            amount: {
+                              currency_code: "USD",
+                              value: activePrice.toString()
+                            }
+                          }]
                         });
+                      }}
+                      onCancel={() => {
+                        setCheckoutError('Payment popup was closed before completing checkout. Click PayPal or Debit/Credit Card to try again.');
+                      }}
+                      onError={(err) => {
+                        console.error('PayPal order error:', err);
+                        setCheckoutError('Card / PayPal gateway encountered an error. Please check your card details, allow popups, or use B2B Link / Crypto.');
                       }}
                       onApprove={async (data, actions) => {
                         try {
@@ -1047,9 +1144,9 @@ const V8SecureCheckout = ({
                               selectedProjects: selectedProjects
                             })
                           });
-                          const resData = await response.json();
+                          const resData = await response.json().catch(() => ({}));
 
-                          if (captureCompleted && resData.success) {
+                          if (response.ok && captureCompleted && resData.success) {
                             await setDoc(paypalDocRef, {
                               isPaid: true,
                               status: "PAID",
@@ -1057,13 +1154,13 @@ const V8SecureCheckout = ({
                               ...(resData.downloadUrl ? { downloadUrl: resData.downloadUrl } : {})
                             }, { merge: true });
 
-                            await sendWhatsAppSaleAlert('PayPal / Card (FIREBASE VERIFIED & PAID)', activeName, activePrice);
+                            void sendWhatsAppSaleAlert('PayPal / Card (FIREBASE VERIFIED & PAID)', activeName, activePrice);
                           } else {
-                            alert("Payment verification pending. Files remain locked until confirmed in Firebase.");
+                            setCheckoutError(resData?.error || resData?.message || "Payment verification pending. Files remain locked until confirmed in Firebase.");
                           }
                         } catch (error) {
                           console.error("Greška:", error);
-                          alert("Payment captured, awaiting Firebase ledger confirmation before unlocking files.");
+                          setCheckoutError("Payment captured, awaiting Firebase ledger confirmation before unlocking files.");
                         }
                       }}
                     />

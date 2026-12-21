@@ -12,6 +12,7 @@ import { V10HumanTelemetry } from './utils/v10Analytics';
 import { db, auth } from './firebase';
 import { onAuthStateChanged } from "firebase/auth";
 import { collection, addDoc, query, orderBy, getDocs, limit, onSnapshot } from 'firebase/firestore';
+import { v8Toast as sharedV8Toast } from './v8Utils';
 
 import './App.css'; 
 
@@ -267,34 +268,24 @@ export const logAnalyticsEvent = async (type, details) => {
 };
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const v8Toast = {
-  listeners: [],
-  success: (msg) => {
-    playV8Sound('success');
-    v8Toast.listeners.forEach(l => l({ type: 'success', msg, id: Date.now() }));
-  },
-  error: (msg) => {
-    playV8Sound('error');
-    v8Toast.listeners.forEach(l => l({ type: 'error', msg, id: Date.now() }));
-  },
-  subscribe: (l) => { v8Toast.listeners.push(l); return () => v8Toast.listeners = v8Toast.listeners.filter(cb => cb !== l); }
-};
+export const v8Toast = sharedV8Toast;
 
 const V8ToastContainer = () => {
   const [toasts, setToasts] = useState([]);
   useEffect(() => {
-    return v8Toast.subscribe((t) => {
+    return sharedV8Toast.subscribe((t) => {
+      playV8Sound(t.type === 'error' ? 'error' : 'success');
       setToasts(p => [...p, t]);
-      setTimeout(() => setToasts(p => p.filter(x => x.id !== t.id)), 3500);
+      setTimeout(() => setToasts(p => p.filter(x => x.id !== t.id)), t.type === 'error' ? 6000 : 3500);
     });
   }, []);
   return (
-    <div className="fixed top-24 right-6 z-[99999999] flex flex-col gap-3 pointer-events-none">
+    <div className="fixed top-24 right-6 z-[99999999] flex flex-col gap-3 max-w-md pointer-events-none">
       <AnimatePresence>
         {toasts.map(t => (
-          <motion.div key={t.id} initial={{ opacity: 0, x: 50, scale: 0.9 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: 20, scale: 0.9 }} className={`p-4 rounded-xl shadow-2xl border flex items-center gap-3 backdrop-blur-xl transform-gpu ${t.type === 'success' ? 'bg-green-900/40 border-green-500/50 text-green-100' : 'bg-red-900/40 border-red-500/50 text-red-100'}`}>
-            {t.type === 'success' ? <CheckCircle className="w-5 h-5 text-green-400" /> : <ShieldAlert className="w-5 h-5 text-red-400" />}
-            <span className="text-[11px] font-black uppercase tracking-widest">{t.msg}</span>
+          <motion.div key={t.id} initial={{ opacity: 0, x: 50, scale: 0.9 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: 20, scale: 0.9 }} className={`p-4 rounded-xl shadow-2xl border flex items-start gap-3 backdrop-blur-xl transform-gpu ${t.type === 'success' ? 'bg-green-900/75 border-green-500/60 text-green-100' : 'bg-red-950/90 border-red-500/70 text-red-100'}`}>
+            {t.type === 'success' ? <CheckCircle className="w-5 h-5 text-green-400 shrink-0 mt-0.5" /> : <ShieldAlert className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />}
+            <span className="text-[11px] font-black tracking-wide leading-relaxed">{t.msg}</span>
           </motion.div>
         ))}
       </AnimatePresence>
@@ -537,7 +528,6 @@ function AppContent({ appsData, refreshData }) {
   const prevLocation = useRef(location.pathname);
   const entryTime = useRef(0);
   useEffect(() => { entryTime.current = Date.now(); }, []);
-  const [authVersion, setAuthVersion] = useState(0); 
   const [notification, setNotification] = useState(null);
   const [checkoutData, setCheckoutData] = useState({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
   const [loginRequiredData, setLoginRequiredData] = useState({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
@@ -559,11 +549,16 @@ function AppContent({ appsData, refreshData }) {
         zipLink: productOrObj.zipLink || zipLink || '',
         paketId: productOrObj.paketId || productOrObj.id || paketId || null,
         licenseTier: productOrObj.licenseTier || null,
+        availableTiers: Array.isArray(productOrObj.availableTiers) ? productOrObj.availableTiers : [],
+        selectedProjects: Array.isArray(productOrObj.selectedProjects) ? productOrObj.selectedProjects : [],
         preselectedCrossSell: Boolean(productOrObj.preselectedCrossSell),
         crossSellOfferOverride: productOrObj.crossSellOfferOverride || null,
         quoteCode: productOrObj.quoteCode || '',
         buyerCompany: productOrObj.buyerCompany || '',
         quoteItems: productOrObj.quoteItems || [],
+        sourceCollection: productOrObj.sourceCollection || '',
+        disableExclusiveBuyout: Boolean(productOrObj.disableExclusiveBuyout),
+        productCategory: productOrObj.productCategory || '',
         projectImage: productOrObj.projectImage || '/v8-secure-blue.webp'
       };
     }
@@ -573,11 +568,16 @@ function AppContent({ appsData, refreshData }) {
       zipLink: zipLink || '',
       paketId: paketId || null,
       licenseTier: null,
+      availableTiers: [],
+      selectedProjects: [],
       preselectedCrossSell: false,
       crossSellOfferOverride: null,
       quoteCode: '',
       buyerCompany: '',
       quoteItems: [],
+      sourceCollection: '',
+      disableExclusiveBuyout: false,
+      productCategory: '',
       projectImage: '/v8-secure-blue.webp'
     };
   }, []);
@@ -607,12 +607,14 @@ function AppContent({ appsData, refreshData }) {
   }, []);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (user) => { 
-      setAuthVersion(v => v + 1); 
+    const unsub = onAuthStateChanged(auth, (user) => {
       if (user && typeof window !== 'undefined' && window.gtag) {
         window.gtag('config', 'G-86XYNNT6H8', { 'user_id': user.uid });
       }
-    }); 
+      if (!user) {
+        setCheckoutData((prev) => (prev.isOpen ? { isOpen: false, name: '', price: '', zipLink: '', paketId: null } : prev));
+      }
+    });
     return () => unsub();
   }, []);
 
@@ -673,7 +675,7 @@ function AppContent({ appsData, refreshData }) {
   }
 
   return (
-    <div key={authVersion} className="min-h-screen text-zinc-100 font-sans relative text-left">
+    <div className="min-h-screen text-zinc-100 font-sans relative text-left">
       <div className="fixed inset-0 z-[-2] bg-[url('/v8-supercomputer-bg.jpg')] bg-cover bg-center bg-no-repeat pointer-events-none transform-gpu" />
       <div className="fixed inset-0 z-[-1] bg-[radial-gradient(circle_at_center,_rgba(5,5,5,0.95)_30%,_rgba(5,5,5,0.4)_100%)] pointer-events-none transform-gpu" />
       <style>{`
@@ -862,7 +864,10 @@ function AppContent({ appsData, refreshData }) {
           packageName={loginRequiredData.name}
           price={loginRequiredData.price}
           onLoginSuccess={() => {
-            openSecureCheckout(loginRequiredData);
+            const pendingPackage = { ...loginRequiredData };
+            if (pendingPackage.name || pendingPackage.price) {
+              openSecureCheckout(pendingPackage);
+            }
           }}
         />
         <V10QuoteReloadHandler onOpenCheckout={handleOpenCheckout} />
@@ -875,11 +880,16 @@ function AppContent({ appsData, refreshData }) {
               price={checkoutData.price} 
               zipLink={checkoutData.zipLink}
               licenseTier={checkoutData.licenseTier}
+              availableTiers={checkoutData.availableTiers}
+              selectedProjects={checkoutData.selectedProjects}
               preselectedCrossSell={checkoutData.preselectedCrossSell}
               crossSellOfferOverride={checkoutData.crossSellOfferOverride}
               quoteCode={checkoutData.quoteCode}
               buyerCompany={checkoutData.buyerCompany}
               quoteItems={checkoutData.quoteItems}
+              sourceCollection={checkoutData.sourceCollection}
+              disableExclusiveBuyout={checkoutData.disableExclusiveBuyout}
+              productCategory={checkoutData.productCategory}
               projectImage={checkoutData.projectImage}
               onClose={handleCloseCheckout} 
             />

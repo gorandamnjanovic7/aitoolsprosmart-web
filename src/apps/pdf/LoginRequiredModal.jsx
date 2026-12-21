@@ -1,9 +1,10 @@
 // POČETAK FAJLA: LoginRequiredModal.jsx
 import React, { useState } from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Lock, ShieldCheck, CheckCircle, AlertTriangle, FileText } from 'lucide-react';
-import { auth } from '../../firebase'; 
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { X, ShieldCheck, CheckCircle, AlertTriangle, FileText } from 'lucide-react';
+import { auth, provider } from '../../firebase';
+import { signInWithGoogleSafe, formatFirebaseAuthError, isAdminEmail } from '../../utils/v10Auth';
 
 const LoginRequiredModal = ({
   isOpen,
@@ -12,64 +13,70 @@ const LoginRequiredModal = ({
   price = 399
 }) => {
   const [loading, setLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [prevOpen, setPrevOpen] = useState(isOpen);
+
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen);
+    if (!isOpen) {
+      setLoading(false);
+      setAuthError('');
+    }
+  }
 
   const handleGoogleLogin = async () => {
-    setLoading(true);
-    let result;
+    if (loading) return;
+    setAuthError('');
+    let signedInUser = null;
 
     try {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      result = await signInWithPopup(auth, provider);
+      const { user, redirected } = await signInWithGoogleSafe(auth, provider);
+      if (redirected) {
+        setLoading(true);
+        return;
+      }
+      signedInUser = user;
     } catch (error) {
       console.error("Google login error:", error);
-      alert("Prijava preko Google-a nije uspela. Molimo pokušajte ponovo.");
+      setAuthError(formatFirebaseAuthError(error));
       setLoading(false);
-      return; 
+      return;
     }
 
-    if (result?.user) {
-      const userEmail = result.user.email;
-      let isAdmin = false;
+    if (signedInUser) {
+      setLoading(true);
+      const userEmail = signedInUser.email;
+      let isAdmin = isAdminEmail(userEmail);
 
       try {
-        // 🔥 Ovde je ispravljen port na 8000! 🔥
-        const API_BASE = window.location.hostname === 'localhost' 
-          ? 'http://localhost:8000' 
-          : 'https://aitoolsprosmart-becend-production.up.railway.app';
+        const envBackend = (import.meta.env.VITE_BACKEND_URL || '').trim().replace(/\/+$/, '');
+        const API_BASE = window.location.hostname === 'localhost'
+          ? 'http://localhost:8000'
+          : (envBackend || 'https://aitoolsprosmart-becend-production.up.railway.app');
 
+        const idToken = await signedInUser.getIdToken();
         const response = await fetch(`${API_BASE}/api/check-admin`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`
+          },
           body: JSON.stringify({ email: userEmail })
         });
-        
+
         if (response.ok) {
           const data = await response.json();
-          isAdmin = data.isAdmin;
+          if (data.isAdmin) isAdmin = true;
         }
       } catch (backendError) {
-        console.error("Backend nije dostupan za provjeru admina:", backendError);
+        console.warn("Backend admin check skipped:", backendError);
       }
 
-      if (isAdmin) {
-        console.log("[V10 ADMIN BYPASS] Server potvrdio administratorski pristup.");
-        alert("Admin pristup odobren! PDF prevod je besplatan za tebe.");
-        onClose();
-        setLoading(false);
-
-        if (onLoginSuccess) {
-          onLoginSuccess({ ...result.user, isAdmin: true });
-        }
-      } else {
-        onClose();
-        setLoading(false);
-        setTimeout(() => {
-          if (onLoginSuccess) {
-            onLoginSuccess({ ...result.user, isAdmin: false });
-          }
-        }, 250);
+      if (onLoginSuccess) {
+        await onLoginSuccess({ ...signedInUser, isAdmin });
       }
+      onClose();
+      setLoading(false);
     }
   };
 
@@ -136,10 +143,22 @@ const LoginRequiredModal = ({
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-cyan-400 text-white font-black py-3.5 sm:py-4 rounded-xl text-xs sm:text-sm tracking-widest uppercase transition-all duration-300 disabled:opacity-60 shadow-[0_0_30px_rgba(37,99,235,0.35)] hover:scale-[1.01]"
+                className="w-full bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-cyan-400 text-white font-black py-3.5 sm:py-4 rounded-xl text-xs sm:text-sm tracking-widest uppercase transition-all duration-300 disabled:opacity-60 shadow-[0_0_30px_rgba(37,99,235,0.35)] hover:scale-[1.01] cursor-pointer"
               >
                 {loading ? "Verifying Account..." : "Continue with Google to Translate"}
               </button>
+
+              {authError && (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-start gap-3 bg-red-950/60 border border-red-500/60 rounded-xl p-4 text-left"
+                >
+                  <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                  <p className="text-[11px] sm:text-xs text-red-100 font-semibold leading-relaxed">
+                    {authError}
+                  </p>
+                </div>
+              )}
 
               <div className="mt-6 flex items-start gap-3 bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-4 text-left">
                 <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 flex-shrink-0 mt-0.5" />

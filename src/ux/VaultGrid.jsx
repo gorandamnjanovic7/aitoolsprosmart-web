@@ -14,8 +14,10 @@ import {
 import { APPS_REGISTRY } from '../apps/appsRegistry';
 
 const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
-import { auth, db } from '../firebase'; 
-import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { auth, db, provider as googleAuthProvider } from '../firebase'; 
+import { onAuthStateChanged } from 'firebase/auth';
+import { signInWithGoogleSafe, formatFirebaseAuthError } from '../utils/v10Auth';
+import { v8Toast } from '../v8Utils';
 import { collection, getDocs, setDoc, doc, deleteDoc, serverTimestamp, query, orderBy, onSnapshot, deleteField } from 'firebase/firestore'; 
 
 import V10SecureCheckout from './V10SecureCheckout'; 
@@ -306,11 +308,11 @@ const VaultGrid = () => {
     if (!userEmail) {
       sessionStorage.setItem('v10_pending_project', JSON.stringify(cleanProj));
       setPendingProject(cleanProj);
-      const provider = new GoogleAuthProvider();
       try {
-        await signInWithPopup(auth, provider);
+        await signInWithGoogleSafe(auth, googleAuthProvider);
       } catch (error) {
         console.error("Login failed", error);
+        v8Toast.error(formatFirebaseAuthError(error));
         sessionStorage.removeItem('v10_pending_project');
         setPendingProject(null);
       }

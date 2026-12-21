@@ -7,9 +7,11 @@ import { Upload, FileImage, Clock, Wand2, MonitorPlay, Smartphone, Video, Settin
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 
-import { db, auth } from './firebase';
+import { db, auth, provider as googleAuthProvider } from './firebase';
 import { doc, onSnapshot, increment, serverTimestamp, collection, query, where, setDoc } from 'firebase/firestore';
-import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
+import { signInWithGoogleSafe, formatFirebaseAuthError } from './utils/v10Auth';
+import { v8Toast } from './v8Utils';
 
 import V8SecureCheckout from './V8SecureCheckout';
 import LoginRequiredModal from './LoginRequiredModal';
@@ -142,10 +144,10 @@ const CinematikPromptEngine = ({ initialEngine = "SEEDANCE 2.0", openCheckout })
 
   const handleGoogleLogin = async () => {
     try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      await signInWithGoogleSafe(auth, googleAuthProvider);
     } catch (error) {
       console.error("Login prekinut:", error);
+      v8Toast.error(formatFirebaseAuthError(error));
     }
   };
 

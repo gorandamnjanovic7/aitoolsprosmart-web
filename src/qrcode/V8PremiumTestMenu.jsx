@@ -3,9 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { v8Toast } from '../v8Utils';
-import { db, auth } from '../firebase'; 
+import { db, auth, provider as googleAuthProvider } from '../firebase'; 
 import { collection, addDoc, serverTimestamp, doc, getDoc, setDoc } from 'firebase/firestore';
-import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider } from 'firebase/auth'; 
+import { onAuthStateChanged } from 'firebase/auth'; 
+import { signInWithGoogleSafe, formatFirebaseAuthError } from '../utils/v10Auth';
 import { Settings, Home, Layout, Zap, Image as ImageIcon, Box, Lock, ChevronDown, Store, FileText, PenTool, Crown, Upload, RefreshCcw, CheckCircle, Globe, Pizza, Save, Download, Flame, Anchor, Wine, Coffee, Utensils, Cake, Fish, Leaf, Droplets, ChefHat, Moon, CreditCard } from 'lucide-react';
 
 import { CLOUDINARY_UPLOAD_PRESET, CLOUDINARY_CLOUD_NAME } from '../data';
@@ -151,11 +152,10 @@ export default function PremiumMenu() {
 
   const handleGoogleLogin = async () => {
     try {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      await signInWithPopup(auth, provider);
+      await signInWithGoogleSafe(auth, googleAuthProvider);
     } catch (error) {
       console.error("Login Error:", error);
+      v8Toast.error(formatFirebaseAuthError(error));
     }
   };
 

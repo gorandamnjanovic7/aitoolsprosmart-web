@@ -5,9 +5,11 @@ import { useParams, Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, Cpu, Layers, Plus, Save, X, Trash2, UploadCloud, Loader2, ChevronDown, Copy, CheckCircle2, Lock, Maximize, ShoppingCart, Link as LinkIcon, Clock, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet'; 
-import { auth, db } from '../firebase';
-import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { auth, db, provider as googleAuthProvider } from '../firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc, setDoc, onSnapshot, serverTimestamp, deleteField } from 'firebase/firestore';
+import { signInWithGoogleSafe, formatFirebaseAuthError } from '../utils/v10Auth';
+import { v8Toast } from '../v8Utils';
 
 import V10SecureCheckout from './V10SecureCheckout';
 import V10PricingDetails from './V10PricingDetails'; 
@@ -247,11 +249,11 @@ const V10SplitScreen = () => {
     if (!currentUser) {
       sessionStorage.setItem('v10_pending_project_split', JSON.stringify(currentProjectObj));
       setPendingProject(currentProjectObj);
-      const provider = new GoogleAuthProvider();
       try {
-        await signInWithPopup(auth, provider);
+        await signInWithGoogleSafe(auth, googleAuthProvider);
       } catch (error) {
         console.error("Login failed", error);
+        v8Toast.error(formatFirebaseAuthError(error));
         sessionStorage.removeItem('v10_pending_project_split');
         setPendingProject(null);
       }

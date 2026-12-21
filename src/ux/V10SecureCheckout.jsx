@@ -4,8 +4,9 @@ import { createPortal } from 'react-dom';
 import { db, auth } from '../firebase'; 
 import { collection, addDoc, serverTimestamp, doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth'; 
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion'; 
-import { ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon, Download, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Building2, UserCircle, Folder, Check, Sparkles } from 'lucide-react';
+import { ShieldCheck, X, CheckCircle, Bitcoin, CreditCard, Link as LinkIcon, Download, Radar, Crown, Briefcase, Rocket, Package, ChevronDown, Box, Lock, Clock, Building2, UserCircle, Folder, Check, Sparkles, AlertTriangle } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js"; 
 import { isV10AdminUser } from '../dodatno/V10AdminMediaGuard';
 import V10CorporateQuoteGuideModal from '../dodatno/V10CorporateQuoteGuideModal';
@@ -23,7 +24,16 @@ const countryList = [
   "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Guatemala", "Guinea", "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Mauritania", "Mauritius", "Mexico", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "Rwanda", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Somalia", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sudan", "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Togo", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe", "Other"
 ];
 
-const getBackendUrl = () => "https://aitoolsprosmart-becend-production.up.railway.app";
+const getBackendUrl = () => {
+  const configured = (import.meta.env.VITE_BACKEND_URL || '').trim().replace(/\/+$/, '');
+  return configured || "https://aitoolsprosmart-becend-production.up.railway.app";
+};
+const parsePriceValue = (raw) => {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0;
+  const cleaned = String(raw ?? '').replace(/[^0-9.-]/g, '');
+  const parsed = parseFloat(cleaned);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
 const TIER_ICONS = [Rocket, Briefcase, Crown, Package];
 
 const V10SecureCheckout = ({ 
@@ -32,7 +42,7 @@ const V10SecureCheckout = ({
   selectedProjects = [], userEmail, onSuccess,
   isUIUX = false 
 }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null));
   
   let displayPrice = price || 0;
   let displayName = productName || packageName || "V10 License";
@@ -52,7 +62,7 @@ const V10SecureCheckout = ({
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => (auth.currentUser?.email || userEmail || '').toLowerCase());
   const [country, setCountry] = useState(''); 
   
   const [companyName, setCompanyName] = useState('');
@@ -64,6 +74,7 @@ const V10SecureCheckout = ({
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
   const [downloadUrl, setDownloadUrl] = useState(null);
   const [cryptoOrderId, setCryptoOrderId] = useState(null);
   const [isCryptoPaid, setIsCryptoPaid] = useState(false);
@@ -88,8 +99,9 @@ const V10SecureCheckout = ({
   const canShowOrderBump = !activeIsMonthly && (Number(baseActivePrice) || 0) > 0 && Boolean(smartCrossSellOffer);
 
   const safePrice = Number(
-    ((Number(baseActivePrice) || 0) + (canShowOrderBump && orderBumpSelected ? VIP_CROSS_SELL_PRICE : 0)).toFixed(2)
+    (parsePriceValue(baseActivePrice) + (canShowOrderBump && orderBumpSelected ? VIP_CROSS_SELL_PRICE : 0)).toFixed(2)
   );
+  const safePriceFormatted = safePrice.toFixed(2);
   const safeName =
     (baseActiveName || "V10 Asset") +
     (canShowOrderBump && orderBumpSelected && smartCrossSellOffer
@@ -103,8 +115,9 @@ const V10SecureCheckout = ({
     zipLink: p?.zipLink || p?.driveLink || "" 
   }));
 
+  const paypalClientId = (import.meta.env.VITE_PAYPAL_CLIENT_ID || '').trim();
   const initialOptions = {
-    "client-id": import.meta.env.VITE_PAYPAL_CLIENT_ID,
+    "client-id": paypalClientId || "sb",
     currency: "USD",
     intent: activeIsMonthly ? "subscription" : "capture",
     vault: Boolean(activeIsMonthly)
@@ -137,7 +150,7 @@ const V10SecureCheckout = ({
 
   useEffect(() => {
     if (!isOpen) {
-      setLoading(false); setSuccess(false); setShowPaymentModal(false); 
+      setLoading(false); setSuccess(false); setShowPaymentModal(false); setCheckoutError('');
       setDownloadUrl(null); setCryptoOrderId(null); setIsCryptoPaid(false);
       setAdminUnlocking(false); setAdminResolvedProjects(null);
       setOrderBumpSelected(false); setVerifiedCrossSellUrl(null); setIssuedCertificate(null);
@@ -166,6 +179,7 @@ const V10SecureCheckout = ({
       });
       return () => unsub();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cryptoOrderId, paymentMethod, safePrice, email, user]);
 
   const getCheckoutPayload = () => {
@@ -301,22 +315,22 @@ const V10SecureCheckout = ({
         const response = await fetch(`${getBackendUrl()}/api/crypto-checkout`, { 
           method: 'POST', 
           headers: { 'Content-Type': 'application/json' }, 
-          body: JSON.stringify({ orderId: docRef.id, clientEmail: normalizedEmail, productName: finalProductName, price: safePrice, ...payload }) 
+          body: JSON.stringify({ orderId: docRef.id, uid: user?.uid || null, clientEmail: normalizedEmail, productName: finalProductName, price: safePriceFormatted, ...payload }) 
         });
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         if (response.ok && data.paymentUrl) {
-          window.open(data.paymentUrl, '_blank');
+          window.open(data.paymentUrl, '_blank', 'noopener,noreferrer');
           setCryptoOrderId(docRef.id);
           setSuccess(true);
           setLoading(false);
         } else {
-          alert("Gateway connection failed.");
+          setCheckoutError(data?.error || `Crypto gateway error (HTTP ${response.status}).`);
           setLoading(false);
         }
       }
     } catch (error) {
       console.error("Error:", error);
-      alert("An error occurred.");
+      setCheckoutError(error?.message || "An error occurred while initiating payment.");
       setLoading(false);
     }
   };
@@ -353,8 +367,13 @@ const V10SecureCheckout = ({
   };
 
   const paypalCreateOrder = (data, actions) => {
+    setCheckoutError('');
     return actions.order.create({
-      purchase_units: [{ description: safeName, amount: { value: safePrice.toString() } }]
+      intent: "CAPTURE",
+      purchase_units: [{
+        description: String(safeName || 'V10 License').slice(0, 125),
+        amount: { currency_code: "USD", value: safePriceFormatted }
+      }]
     });
   };
 
@@ -366,10 +385,10 @@ const V10SecureCheckout = ({
       const response = await fetch(`${backendUrl}/api/paypal-verify`, { 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }, 
-        body: JSON.stringify({ orderId: details.id, ...payload }) 
+        body: JSON.stringify({ orderId: details.id, uid: user?.uid || null, ...payload }) 
       }); 
-      const resData = await response.json(); 
-      if (resData.success) { 
+      const resData = await response.json().catch(() => ({})); 
+      if (response.ok && resData.success) { 
         await setDoc(doc(db, "checkout_requests", payload.email), {
           ...payload,
           orderId: details.id,
@@ -384,18 +403,18 @@ const V10SecureCheckout = ({
         setDownloadUrl(url);
         triggerGoogleAnalyticsPurchase(details.id, safePrice); 
       } else {
-        alert("Payment verification failed. Contact support.");
+        setCheckoutError(resData?.error || resData?.message || "Payment verification failed. Contact support.");
       } 
     } catch (error) {
       console.error("Error:", error);
-      alert("Payment received, but verification delayed.");
+      setCheckoutError("Payment received, but verification delayed. Please contact info@aitoolsprosmart.com.");
     } 
   };
 
   if (!isOpen) return null;
 
   return createPortal(
-    <PayPalScriptProvider options={initialOptions}>
+    <PayPalScriptProvider key={activeIsMonthly ? 'v10-paypal-sub' : 'v10-paypal-cap'} options={initialOptions}>
       <AnimatePresence>
         {isOpen && (
           <div className="fixed inset-0 z-[9999999] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 sm:p-6 font-sans">
@@ -850,9 +869,17 @@ const V10SecureCheckout = ({
                           </div>
                         </div>
 
+                        {checkoutError && (
+                          <div role="alert" className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold flex items-start gap-2">
+                            <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                            <span>{checkoutError}</span>
+                          </div>
+                        )}
+
                         <button 
                           type={paymentMethod === 'card' ? 'button' : 'submit'} 
                           onClick={() => { 
+                            setCheckoutError('');
                             if (paymentMethod === 'card' && isFormValid()) {
                               setShowPaymentModal(true); 
                             } 
@@ -860,7 +887,7 @@ const V10SecureCheckout = ({
                           disabled={loading || !isFormValid()} 
                           className="mt-auto w-full disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:shadow-none bg-gradient-to-r from-blue-600 to-orange-500 hover:from-blue-700 hover:to-orange-600 text-white font-black py-5 min-h-[60px] rounded-xl text-[13px] tracking-widest uppercase transition-all shadow-lg active:scale-95 cursor-pointer"
                         >
-                          {loading ? 'PROCESSING SECURE UPLINK...' : paymentMethod === 'card' ? 'PROCEED TO CARD / PAYPAL GATEWAY' : 'REQUEST B2B SECURE LINK'}
+                          {loading ? 'PROCESSING SECURE UPLINK...' : paymentMethod === 'card' ? `PROCEED TO CARD / PAYPAL ($${safePriceFormatted})` : paymentMethod === 'crypto' ? `PAY WITH CRYPTO ($${safePriceFormatted})` : 'REQUEST B2B SECURE LINK'}
                         </button>
                       </form>
                     )}
@@ -929,10 +956,34 @@ const V10SecureCheckout = ({
                   </div>
 
                   <div className="relative z-10 w-full">
-                    {activeIsMonthly && activePlanId ? (
-                      <PayPalButtons style={{ layout: "vertical", color: "blue", shape: "rect", label: "subscribe" }} createSubscription={paypalCreateSubscription} onApprove={paypalOnApproveSubscription} />
+                    {checkoutError && (
+                      <div role="alert" className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                        <span>{checkoutError}</span>
+                      </div>
+                    )}
+                    {!paypalClientId ? (
+                      <div role="alert" className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">
+                        PayPal / Card gateway is missing `VITE_PAYPAL_CLIENT_ID`. Please configure it in Vercel Environment Variables.
+                      </div>
+                    ) : activeIsMonthly && activePlanId ? (
+                      <PayPalButtons
+                        forceReRender={[activePlanId, activeIsMonthly]}
+                        style={{ layout: "vertical", color: "blue", shape: "rect", label: "subscribe" }}
+                        createSubscription={paypalCreateSubscription}
+                        onApprove={paypalOnApproveSubscription}
+                        onCancel={() => setCheckoutError('Subscription window was closed before completing checkout.')}
+                        onError={(err) => { console.error('PayPal subscription error:', err); setCheckoutError('PayPal subscription failed. Please try again or use B2B Link / Crypto.'); }}
+                      />
                     ) : (
-                      <PayPalButtons style={{ layout: "vertical", color: "blue", shape: "rect", label: "pay" }} createOrder={paypalCreateOrder} onApprove={paypalOnApproveOrder} />
+                      <PayPalButtons
+                        forceReRender={[safePriceFormatted, safeName]}
+                        style={{ layout: "vertical", color: "blue", shape: "rect", label: "pay" }}
+                        createOrder={paypalCreateOrder}
+                        onApprove={paypalOnApproveOrder}
+                        onCancel={() => setCheckoutError('Payment popup was closed before completing checkout.')}
+                        onError={(err) => { console.error('PayPal order error:', err); setCheckoutError('Card / PayPal gateway encountered an error. Please try again or use B2B Link / Crypto.'); }}
+                      />
                     )}
                   </div>
                 </div>

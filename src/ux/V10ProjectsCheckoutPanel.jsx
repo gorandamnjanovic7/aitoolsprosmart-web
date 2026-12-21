@@ -1,6 +1,7 @@
 // FAJL: V10PricingDetails.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { CheckCircle2, Zap, Sparkles, ArrowRight, Loader2 } from 'lucide-react'; 
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 
 import { auth, db } from '../firebase'; 
@@ -17,6 +18,32 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
   const [selectedPackage, setSelectedPackage] = useState({ name: "", price: 0 });
   const [isLoading, setIsLoading] = useState(true); 
   const [hasPackage, setHasPackage] = useState(false); 
+
+  // POČETAK FUNKCIJE: saveToFirebaseAndUnlock
+  const saveToFirebaseAndUnlock = useCallback(async (currentUser, pkgName, pkgPrice) => {
+    try {
+      const email = currentUser.email.toLowerCase();
+      
+      await setDoc(doc(db, "checkout_requests", email), {
+        email: email,
+        selectedPackage: pkgName,
+        price: pkgPrice,
+        status: "pending_payment", 
+        timestamp: serverTimestamp()
+      }, { merge: true });
+
+      setSelectedPackage({ name: pkgName, price: pkgPrice });
+      setIsLocked(false);
+      setHasPackage(true); 
+      
+      if (onPackageSelect) onPackageSelect(pkgName, pkgPrice);
+      
+    } catch (error) {
+      console.error("Greška pri upisu u Firebase:", error);
+      alert("Došlo je do greške pri odabiru paketa. Molimo pokušajte ponovo.");
+    }
+  }, [onPackageSelect]);
+  // KRAJ FUNKCIJE: saveToFirebaseAndUnlock
 
   // POČETAK FUNKCIJE: useEffect (Provera autentifikacije i slušanje baze)
   useEffect(() => {
@@ -67,34 +94,8 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
       unsubscribe();
       if (unsubDoc) unsubDoc();
     };
-  }, [onPackageLoaded]);
+  }, [onPackageLoaded, saveToFirebaseAndUnlock]);
   // KRAJ FUNKCIJE: useEffect
-
-  // POČETAK FUNKCIJE: saveToFirebaseAndUnlock
-  const saveToFirebaseAndUnlock = async (currentUser, pkgName, pkgPrice) => {
-    try {
-      const email = currentUser.email.toLowerCase();
-      
-      await setDoc(doc(db, "checkout_requests", email), {
-        email: email,
-        selectedPackage: pkgName,
-        price: pkgPrice,
-        status: "pending_payment", 
-        timestamp: serverTimestamp()
-      }, { merge: true });
-
-      setSelectedPackage({ name: pkgName, price: pkgPrice });
-      setIsLocked(false);
-      setHasPackage(true); 
-      
-      if (onPackageSelect) onPackageSelect(pkgName, pkgPrice);
-      
-    } catch (error) {
-      console.error("Greška pri upisu u Firebase:", error);
-      alert("Došlo je do greške pri odabiru paketa. Molimo pokušajte ponovo.");
-    }
-  };
-  // KRAJ FUNKCIJE: saveToFirebaseAndUnlock
 
   // POČETAK FUNKCIJE: handlePackageSelect
   const handlePackageSelect = (packageName, packagePrice) => {
@@ -145,10 +146,10 @@ const V10PricingDetails = ({ onPackageLoaded, onPackageSelect }) => {
   return (
     <>
       {isLocked && (
-        <div className="fixed inset-0 z-[80000] bg-black/20 pointer-events-auto cursor-not-allowed" />
+        <div className="fixed inset-x-0 top-20 bottom-0 z-[500] bg-black/20 pointer-events-auto cursor-not-allowed" />
       )}
 
-      <div className={`relative w-full max-w-7xl mx-auto mt-8 mb-16 px-4 z-[90000]`}>
+      <div className={`relative w-full max-w-7xl mx-auto mt-8 mb-16 px-4 z-[600]`}>
         
         <motion.div 
           initial={{ opacity: 0, y: -20 }}

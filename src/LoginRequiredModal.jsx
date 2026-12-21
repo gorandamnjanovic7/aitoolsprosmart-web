@@ -1,10 +1,11 @@
 // POČETAK FAJLA: LoginRequiredModal.jsx
 import React, { useState } from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Lock, ShieldCheck, CheckCircle, AlertTriangle } from 'lucide-react';
 
-import { auth } from './firebase';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { auth, provider } from './firebase';
+import { signInWithGoogleSafe, formatFirebaseAuthError } from './utils/v10Auth';
 
 const LoginRequiredModal = ({
   isOpen,
@@ -14,34 +15,41 @@ const LoginRequiredModal = ({
   price = 0
 }) => {
   const [loading, setLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [prevOpen, setPrevOpen] = useState(isOpen);
+
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen);
+    if (!isOpen) {
+      setLoading(false);
+      setAuthError('');
+    }
+  }
 
   const handleGoogleLogin = async () => {
-    // 🔥 KLJUČNA ISPRAVKA: Uklonjeno setLoading(true) odavde! 
-    // Mobilni Safari blokira popup ako se prvo desi React State update.
-    // Zato odmah pucamo signInWithPopup!
+    if (loading) return;
+    setAuthError('');
+    // Pozivamo signInWithGoogleSafe odmah u okviru korisnickog klika (Safari popup safe)
     try {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({
-        prompt: 'select_account'
-      });
+      const { user, redirected } = await signInWithGoogleSafe(auth, provider);
+      if (redirected) {
+        setLoading(true);
+        return;
+      }
 
-      const result = await signInWithPopup(auth, provider);
-      
-      // Tek kada browser odobri popup, palimo loading
-      setLoading(true);
-
-      if (result?.user) {
-        onClose();
-
-        setTimeout(() => {
-          if (onLoginSuccess) {
-            onLoginSuccess(result.user);
-          }
-        }, 250);
+      if (user) {
+        setLoading(true);
+        if (typeof onLoginSuccess === 'function') {
+          await onLoginSuccess(user);
+        }
+        if (typeof onClose === 'function') {
+          onClose();
+        }
+        setLoading(false);
       }
     } catch (error) {
       console.error("Google login error:", error);
-      alert("Google login failed or was cancelled. Please try again.");
+      setAuthError(formatFirebaseAuthError(error));
       setLoading(false);
     }
   };
@@ -112,10 +120,22 @@ const LoginRequiredModal = ({
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-cyan-400 text-white font-black py-3.5 sm:py-4 rounded-xl text-xs sm:text-sm tracking-widest uppercase transition-all duration-300 disabled:opacity-60 shadow-[0_0_30px_rgba(37,99,235,0.35)] hover:scale-[1.01]"
+                className="w-full bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-cyan-400 text-white font-black py-3.5 sm:py-4 rounded-xl text-xs sm:text-sm tracking-widest uppercase transition-all duration-300 disabled:opacity-60 shadow-[0_0_30px_rgba(37,99,235,0.35)] hover:scale-[1.01] cursor-pointer"
               >
                 {loading ? "Connecting Google..." : "Continue with Google"}
               </button>
+
+              {authError && (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-start gap-3 bg-red-950/60 border border-red-500/60 rounded-xl p-4 text-left"
+                >
+                  <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                  <p className="text-[11px] sm:text-xs text-red-100 font-semibold leading-relaxed">
+                    {authError}
+                  </p>
+                </div>
+              )}
 
               <div className="mt-6 flex items-start gap-3 bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-4 text-left">
                 <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 flex-shrink-0 mt-0.5" />

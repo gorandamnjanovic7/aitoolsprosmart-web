@@ -1,19 +1,27 @@
 // POČETAK FAJLA: V8Navbar.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Globe, ChevronDown, Layers, Image as ImageIcon, Zap, Settings,
   ShieldAlert, Lock, LogOut, User, MonitorPlay, Grid3X3, ShieldCheck,
   LayoutGrid, Cpu, Gift, Menu, X, Sparkles, Bot, Clapperboard,
-  Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2
+  Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2,
+  AlertTriangle, Loader2
 } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { auth, provider, db } from './firebase';
-import { signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { v8Toast } from './v8Utils';
+import {
+  isAdminEmail,
+  signInWithGoogleSafe,
+  consumePendingGoogleRedirect,
+  signOutCompletely,
+  formatFirebaseAuthError
+} from './utils/v10Auth';
 import * as data from './data';
 import navBg from './navbar-bg.webp';
 
@@ -208,8 +216,12 @@ const V8Navbar = ({ handleHomeClick }) => {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null));
   const [isVIPInDB, setIsVIPInDB] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [authBusy, setAuthBusy] = useState(''); // '' | 'login' | 'logout'
+  const [authError, setAuthError] = useState('');
+  const accountMenuRef = useRef(null);
   
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileTurnkeyOpen, setIsMobileTurnkeyOpen] = useState(false);
@@ -218,10 +230,7 @@ const V8Navbar = ({ handleHomeClick }) => {
   const [userCredits, setUserCredits] = useState({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
 
   const currentUserEmail = user?.email?.toLowerCase() || "";
-  const isAdmin =
-    currentUserEmail === "damnjanovicgoran7@gmail.com" ||
-    currentUserEmail === "aitoolsprosmart@gmail.com" ||
-    currentUserEmail === "info@aitoolsprosmart.com";
+  const isAdmin = isAdminEmail(currentUserEmail);
   const isVIP = isAdmin || isVIPInDB;
   const isOnHome = location.pathname === '/';
   const isOnTurnkey =
@@ -239,27 +248,96 @@ const V8Navbar = ({ handleHomeClick }) => {
   const isOnUiUx = location.pathname.startsWith('/ui-ux');
   const isOnApps = location.pathname === '/apps' || location.pathname.startsWith('/apps/');
 
+  const ensureUserProfile = async (loggedUser) => {
+    if (!loggedUser?.uid) return;
+    try {
+      const userRef = doc(db, "v8_users", loggedUser.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (!userSnap.exists()) {
+        const newUserProfile = {
+          email: loggedUser.email,
+          displayName: loggedUser.displayName,
+          photoURL: loggedUser.photoURL,
+          credits_16mp: 0,
+          credits_33mp: 0,
+          credits_45mp: 0,
+          trialClaimed: false,
+          role: "free_trial",
+          joinedAt: serverTimestamp()
+        };
+        await setDoc(userRef, newUserProfile);
+        setUserCredits(newUserProfile);
+      } else {
+        setUserCredits(userSnap.data());
+      }
+    } catch (profileErr) {
+      console.warn("[V8 PROFILE SYNC WARNING]:", profileErr);
+    }
+  };
+
+  useEffect(() => {
+    let mounted = true;
+    consumePendingGoogleRedirect(auth).then(({ user: redirectUser, error }) => {
+      if (!mounted) return;
+      if (redirectUser) {
+        trackV8Action("login_success");
+        v8Toast.success("V8 IGNITED!");
+        void ensureUserProfile(redirectUser);
+      } else if (error) {
+        setAuthError(error);
+        v8Toast.error(error);
+      }
+    });
+    return () => { mounted = false; };
+  }, []);
+
   useEffect(() => {
     let unsubTrial = null;
     const unsubAuth = onAuthStateChanged(auth, async (currentUser) => {
       if (unsubTrial) { unsubTrial(); unsubTrial = null; }
-      if (currentUser) {
+      if (currentUser && !currentUser.isAnonymous) {
         setUser(currentUser);
-        if (!isAdmin) {
+        setAuthError('');
+        const emailLower = (currentUser.email || '').toLowerCase();
+        if (!isAdminEmail(emailLower)) {
           try {
-            const docSnap = await getDoc(doc(db, "vip_users", currentUser.email.toLowerCase()));
+            const docSnap = await getDoc(doc(db, "vip_users", emailLower));
             setIsVIPInDB(docSnap.exists());
             unsubTrial = onSnapshot(doc(db, "v8_users", currentUser.uid), (userSnap) => {
               if (userSnap.exists()) setUserCredits(userSnap.data());
             });
           } catch { setIsVIPInDB(false); }
+        } else {
+          setIsVIPInDB(true);
         }
       } else {
-        setUser(null); setIsVIPInDB(false); setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
+        setUser(null);
+        setIsVIPInDB(false);
+        setIsAccountMenuOpen(false);
+        setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
       }
     });
     return () => { unsubAuth(); if (unsubTrial) unsubTrial(); };
-  }, [isAdmin]);
+  }, []);
+
+  useEffect(() => {
+    if (!isAccountMenuOpen) return undefined;
+    const handleOutsideClick = (event) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
+        setIsAccountMenuOpen(false);
+      }
+    };
+    const handleEsc = (event) => {
+      if (event.key === 'Escape') setIsAccountMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [isAccountMenuOpen]);
 
   useEffect(() => {
     const handleScroll = () => { setScrolled(window.scrollY > 50); };
@@ -304,43 +382,57 @@ const V8Navbar = ({ handleHomeClick }) => {
   }, [isMobileMenuOpen]);
 
   const handleLogout = async () => {
+    if (authBusy === 'logout') return;
+    setAuthBusy('logout');
+    setAuthError('');
+    setIsAccountMenuOpen(false);
+    setIsMobileMenuOpen(false);
     trackV8Action("user_logout");
-    await signOut(auth);
-    if(typeof v8Toast !== 'undefined') v8Toast.success("V8 Disconnected.");
-    setIsMobileMenuOpen(false); 
-    window.location.reload(); 
+
+    try {
+      await signOutCompletely(auth);
+      setUser(null);
+      setIsVIPInDB(false);
+      setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
+      v8Toast.success("Signed out successfully.");
+    } catch (err) {
+      console.error("[V8 LOGOUT ERROR]:", err);
+      setUser(null);
+      setIsVIPInDB(false);
+      setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
+      const msg = formatFirebaseAuthError(err);
+      setAuthError(msg);
+      v8Toast.error(msg);
+    } finally {
+      setAuthBusy('');
+    }
   };
 
   const handleLogin = async () => {
+    if (authBusy === 'login') return;
+    setAuthError('');
     trackV8Action("login_initiated");
     try {
-      const result = await signInWithPopup(auth, provider);
-      const loggedUser = result.user;
-      trackV8Action("login_success");
-      if(typeof v8Toast !== 'undefined') v8Toast.success("V8 IGNITED!");
-      setIsMobileMenuOpen(false); 
-
-      const userRef = doc(db, "v8_users", loggedUser.uid);
-      const userSnap = await getDoc(userRef);
-
-      if (!userSnap.exists()) {
-        const newUserProfile = {
-          email: loggedUser.email,
-          displayName: loggedUser.displayName,
-          photoURL: loggedUser.photoURL,
-          credits_16mp: 0, 
-          credits_33mp: 0, 
-          credits_45mp: 0, 
-          trialClaimed: false, 
-          role: "free_trial",
-          joinedAt: serverTimestamp()
-        };
-        await setDoc(userRef, newUserProfile);
-        setUserCredits(newUserProfile);
-      } else {
-        setUserCredits(userSnap.data());
+      const { user: loggedUser, redirected } = await signInWithGoogleSafe(auth, provider);
+      if (redirected) {
+        setAuthBusy('login');
+        return;
       }
-    } catch (err) { console.error("[V8 AUTH ERROR]:", err); }
+      if (!loggedUser) return;
+      setAuthBusy('login');
+      setUser(loggedUser);
+      trackV8Action("login_success");
+      v8Toast.success("V8 IGNITED!");
+      setIsMobileMenuOpen(false);
+      await ensureUserProfile(loggedUser);
+    } catch (err) {
+      console.error("[V8 AUTH ERROR]:", err);
+      const msg = formatFirebaseAuthError(err);
+      setAuthError(msg);
+      v8Toast.error(msg);
+    } finally {
+      setAuthBusy('');
+    }
   };
 
   const handleClaimTrial = async () => {
@@ -709,8 +801,20 @@ const V8Navbar = ({ handleHomeClick }) => {
 
           {/* AUTH SYSTEM (Desktop >= 1024px only; inside mobile drawer on < 1024px) */}
           {user ? (
-             <div className="relative z-50 hidden lg:flex items-center gap-2 lg:border-l lg:border-white/10 lg:pl-2.5 group shrink-0">
-                 <button type="button" className="flex items-center gap-1.5 px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-[#0b0e15]/90 hover:bg-[#141925] border border-white/15 hover:border-amber-400/50 text-zinc-200 hover:text-white transition-all shadow-[0_2px_12px_rgba(0,0,0,0.45)] cursor-pointer whitespace-nowrap backdrop-blur-md">
+             <div
+               ref={accountMenuRef}
+               onMouseEnter={() => setIsAccountMenuOpen(true)}
+               onMouseLeave={() => setIsAccountMenuOpen(false)}
+               className="relative z-50 hidden lg:flex items-center gap-2 lg:border-l lg:border-white/10 lg:pl-2.5 shrink-0"
+             >
+                 <button
+                   type="button"
+                   aria-expanded={isAccountMenuOpen}
+                   aria-haspopup="menu"
+                   data-testid="v8-navbar-account-btn"
+                   onClick={() => setIsAccountMenuOpen((prev) => !prev)}
+                   className="flex items-center gap-1.5 px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-[#0b0e15]/90 hover:bg-[#141925] border border-white/15 hover:border-amber-400/50 text-zinc-200 hover:text-white transition-all shadow-[0_2px_12px_rgba(0,0,0,0.45)] cursor-pointer whitespace-nowrap backdrop-blur-md"
+                 >
                    {userCredits?.trialClaimed === false && !isAdmin ? (
                      <>
                         <Gift className="w-3.5 h-3.5 text-fuchsia-400 animate-pulse shrink-0" /> 
@@ -726,11 +830,22 @@ const V8Navbar = ({ handleHomeClick }) => {
                         <span className="font-black text-[9px] 2xl:text-[10px] tracking-widest uppercase">{isAdmin ? 'ADMIN' : 'ACCOUNT'}</span>
                      </>
                    )}
-                   <ChevronDown className="w-3 h-3 text-zinc-400 group-hover:rotate-180 transition-transform duration-300 shrink-0" />
+                   <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform duration-200 shrink-0 ${isAccountMenuOpen ? 'rotate-180' : ''}`} />
                  </button>
 
-                 <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full right-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
+                 <div
+                   role="menu"
+                   className={`absolute top-full right-0 pt-2 transition-all duration-200 z-[9999] ${
+                     isAccountMenuOpen
+                       ? 'pointer-events-auto opacity-100 translate-y-0 visible'
+                       : 'pointer-events-none opacity-0 translate-y-2 invisible'
+                   }`}
+                 >
                    <div className="bg-black/95 backdrop-blur-2xl border border-white/10 border-t-emerald-500 rounded-2xl p-4 w-64 shadow-2xl flex flex-col gap-2 relative overflow-hidden">
+                     <div className="text-left border-b border-white/10 pb-2 mb-0.5">
+                       <p className="text-[11px] font-black text-white truncate">{user.displayName || 'V10 Account'}</p>
+                       <p className="text-[10px] font-medium text-zinc-400 truncate normal-case">{user.email}</p>
+                     </div>
                      
                      {userCredits?.trialClaimed === false && !isAdmin && (
                         <div className="mb-2 border-b border-white/10 pb-3">
@@ -789,9 +904,15 @@ const V8Navbar = ({ handleHomeClick }) => {
                      )}
 
                      <div className="mt-2 pt-2 border-t border-white/10">
-                        <button type="button" onClick={handleLogout} className="w-full flex items-center justify-center gap-2 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-xl transition-all cursor-pointer">
-                           <LogOut className="w-3.5 h-3.5 shrink-0" />
-                           <span className="font-black text-[10px] uppercase tracking-widest">Sign Out</span>
+                        <button
+                          type="button"
+                          data-testid="v8-navbar-logout-btn"
+                          disabled={authBusy === 'logout'}
+                          onClick={handleLogout}
+                          className="w-full flex items-center justify-center gap-2 py-2.5 bg-red-500/15 hover:bg-red-500/30 text-red-400 hover:text-red-200 rounded-xl transition-all cursor-pointer disabled:opacity-60"
+                        >
+                           {authBusy === 'logout' ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> : <LogOut className="w-3.5 h-3.5 shrink-0" />}
+                           <span className="font-black text-[10px] uppercase tracking-widest">{authBusy === 'logout' ? 'Signing Out...' : 'Sign Out'}</span>
                         </button>
                      </div>
 
@@ -800,9 +921,19 @@ const V8Navbar = ({ handleHomeClick }) => {
                </div>
           ) : (
              <div className="relative z-50 hidden lg:block border-l border-white/10 pl-2.5 shrink-0">
-               <button type="button" onClick={handleLogin} className="flex items-center gap-1.5 bg-[#0b0e15]/90 px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full text-zinc-200 shadow-[0_2px_12px_rgba(0,0,0,0.45)] hover:bg-[#141925] hover:border-amber-400/50 hover:text-white transition-all border border-white/15 backdrop-blur-md cursor-pointer whitespace-nowrap text-[9px] 2xl:text-[10px] font-black uppercase tracking-wider 2xl:tracking-widest shrink-0">
-                 <User className="w-3.5 h-3.5 text-amber-400/90 shrink-0" />
-                 <span>LOGIN</span>
+               <button
+                 type="button"
+                 data-testid="v8-navbar-login-btn"
+                 disabled={authBusy === 'login'}
+                 onClick={handleLogin}
+                 className="flex items-center gap-1.5 bg-[#0b0e15]/90 px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full text-zinc-200 shadow-[0_2px_12px_rgba(0,0,0,0.45)] hover:bg-[#141925] hover:border-amber-400/50 hover:text-white transition-all border border-white/15 backdrop-blur-md cursor-pointer whitespace-nowrap text-[9px] 2xl:text-[10px] font-black uppercase tracking-wider 2xl:tracking-widest shrink-0 disabled:opacity-60"
+               >
+                 {authBusy === 'login' ? (
+                   <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin shrink-0" />
+                 ) : (
+                   <User className="w-3.5 h-3.5 text-amber-400/90 shrink-0" />
+                 )}
+                 <span>{authBusy === 'login' ? 'CONNECTING...' : 'LOGIN'}</span>
                </button>
              </div>
           )}
@@ -821,6 +952,30 @@ const V8Navbar = ({ handleHomeClick }) => {
 
         </div>
       </nav>
+
+      {/* VISIBLE AUTH ERROR BANNER (NEVER SILENT ON LOGIN/LOGOUT FAILURE) */}
+      {authError && (
+        <div
+          role="alert"
+          data-testid="v8-navbar-auth-error"
+          className="mx-auto max-w-4xl px-3 pt-2"
+        >
+          <div className="flex items-start justify-between gap-3 rounded-2xl bg-red-950/95 border border-red-500/70 px-4 py-3 text-red-100 shadow-[0_14px_40px_rgba(0,0,0,0.75)] backdrop-blur-xl">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <p className="text-xs font-semibold leading-relaxed text-left">{authError}</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Dismiss auth error"
+              onClick={() => setAuthError('')}
+              className="p-1 rounded-lg hover:bg-red-500/20 text-red-200 hover:text-white shrink-0 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* MOBILNI MENI — Clean Full-Screen Dark Glassmorphic Drawer */}
       <AnimatePresence>
@@ -1208,19 +1363,40 @@ const V8Navbar = ({ handleHomeClick }) => {
                       </div>
                     )}
 
-                    <button type="button" onClick={handleLogout} className="w-full min-h-[48px] bg-red-600 hover:bg-red-500 text-white font-black text-[13px] uppercase py-3 rounded-xl flex items-center justify-center gap-2 px-3 cursor-pointer">
-                      <LogOut className="w-4 h-4 shrink-0" /> Sign Out
+                    <button
+                      type="button"
+                      disabled={authBusy === 'logout'}
+                      onClick={handleLogout}
+                      className="w-full min-h-[48px] bg-red-600 hover:bg-red-500 text-white font-black text-[13px] uppercase py-3 rounded-xl flex items-center justify-center gap-2 px-3 cursor-pointer disabled:opacity-60"
+                    >
+                      {authBusy === 'logout' ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : <LogOut className="w-4 h-4 shrink-0" />}
+                      <span>{authBusy === 'logout' ? 'Signing Out...' : 'Sign Out'}</span>
                     </button>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={handleLogin}
-                    className="w-full min-h-[48px] bg-gradient-to-r from-[#1c160b] via-[#14110b] to-[#1c160b] hover:from-[#261e0f] hover:to-[#261e0f] text-amber-100 border border-amber-400/65 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(245,158,11,0.18)] cursor-pointer active:scale-[0.98] transition-all"
-                  >
-                    <User className="w-5 h-5 text-amber-300 shrink-0" />
-                    <span className="font-black text-[14px] uppercase tracking-wider">Login / Account</span>
-                  </button>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      disabled={authBusy === 'login'}
+                      onClick={handleLogin}
+                      className="w-full min-h-[48px] bg-gradient-to-r from-[#1c160b] via-[#14110b] to-[#1c160b] hover:from-[#261e0f] hover:to-[#261e0f] text-amber-100 border border-amber-400/65 rounded-2xl py-3.5 px-4 flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(245,158,11,0.18)] cursor-pointer active:scale-[0.98] transition-all disabled:opacity-60"
+                    >
+                      {authBusy === 'login' ? (
+                        <Loader2 className="w-5 h-5 text-amber-300 animate-spin shrink-0" />
+                      ) : (
+                        <User className="w-5 h-5 text-amber-300 shrink-0" />
+                      )}
+                      <span className="font-black text-[14px] uppercase tracking-wider">
+                        {authBusy === 'login' ? 'Connecting Google...' : 'Login / Account'}
+                      </span>
+                    </button>
+                    {authError && (
+                      <div role="alert" className="rounded-xl bg-red-950/90 border border-red-500/60 px-3.5 py-2.5 text-left text-[12px] font-semibold text-red-100 flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                        <span>{authError}</span>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
 
