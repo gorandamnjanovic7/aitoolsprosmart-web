@@ -165,10 +165,6 @@ const V8Footer = () => {
               60FPS Portals &amp; 10 Restaurants
             </Link>
             <span className="text-white/20">•</span>
-            <Link to="/obsidian-gold" className="text-[#F3E5AB] hover:text-white transition-colors">
-              Obsidian Gold Vault (7,200)
-            </Link>
-            <span className="text-white/20">•</span>
             <Link to="/stock" className="hover:text-orange-400 transition-colors">
               Stock Vault I
             </Link>

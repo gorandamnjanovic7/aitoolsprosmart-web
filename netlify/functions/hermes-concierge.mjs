@@ -29,18 +29,13 @@ const MANIFEST_PRO_PRICE_RANGE =
   AUTO_MANIFEST?.studios?.proPriceRange?.formatted || '$199 – $790';
 const MANIFEST_WL_PRICE_RANGE =
   AUTO_MANIFEST?.studios?.whiteLabelPriceRange?.formatted || '$690 – $2,490';
-const MANIFEST_OBSIDIAN_PROMPTS = AUTO_MANIFEST?.collections?.obsidianGoldPrompts ?? 7200;
-const MANIFEST_OBSIDIAN_PROMPTS_LABEL = MANIFEST_OBSIDIAN_PROMPTS.toLocaleString('en-US');
 const MANIFEST_RESTAURANTS_COUNT = AUTO_MANIFEST?.collections?.restaurants60fps?.portalsCount ?? 10;
 const MANIFEST_SHOWCASE_VERTICALS =
   AUTO_MANIFEST?.collections?.luxuryShowcases60fps?.verticalsCount ?? 6;
 const MANIFEST_AI_AGENTS_HEADLINE =
   AUTO_MANIFEST?.collections?.aiAgents?.displayHeadlineCount || '29+';
-const MANIFEST_ACTIVE_CORE_ROUTES = Array.isArray(AUTO_MANIFEST?.routes?.coreProductRoutes)
-  ? AUTO_MANIFEST.routes.coreProductRoutes
-  : [];
-const MANIFEST_SYNCED_AT = AUTO_MANIFEST?.lastSyncedAt || null;
-const HIDDEN_ADMIN_ROUTE_RE = /(?:https?:\/\/aitoolsprosmart\.com)?\/goran(?:-(?:exif|meta|unique|mystic))?\b/gi;
+const HIDDEN_ADMIN_ROUTE_RE =
+  /(?:https?:\/\/aitoolsprosmart\.com)?(?:\/goran(?:-(?:exif|meta|unique|mystic))?|\/(?:ui-ux\/)?obsidian-gold)\b/gi;
 
 function sanitizeHermesOutput(text) {
   if (!text) return '';
@@ -51,8 +46,13 @@ function sanitizeHermesOutput(text) {
 
 function isHiddenAdminItem(item) {
   const r = String(item?.route || item?.kitRoute || '').trim();
-  return /^\/goran(?:-(?:exif|meta|unique|mystic))?(?:$|[/?#])/i.test(r);
+  return /^(?:\/goran(?:-(?:exif|meta|unique|mystic))?|\/(?:ui-ux\/)?obsidian-gold)(?:$|[/?#])/i.test(r);
 }
+
+const MANIFEST_ACTIVE_CORE_ROUTES = Array.isArray(AUTO_MANIFEST?.routes?.coreProductRoutes)
+  ? AUTO_MANIFEST.routes.coreProductRoutes.filter((r) => !isHiddenAdminItem({ route: r }))
+  : [];
+const MANIFEST_SYNCED_AT = AUTO_MANIFEST?.lastSyncedAt || null;
 
 const BASELINE_SHOWCASES = [
   {
@@ -138,17 +138,6 @@ const BASELINE_SHOWCASES = [
     demoUrl: '/web/jewelry/index.html',
     image: '/web/jewelry/preview.webp',
     keywords: '60fps jewelry nakit dijamanti diamond emerald maison lumiere joaillerie /web/jewelry'
-  },
-  {
-    id: 'utility_obsidian_gold_vault',
-    type: `${MANIFEST_OBSIDIAN_PROMPTS_LABEL} PROMPTS • DARK LUXURY PROMPT VAULT`,
-    category: 'apps',
-    title: 'Obsidian & 24K Gold Prompt Vault (/obsidian-gold)',
-    specs: `${MANIFEST_OBSIDIAN_PROMPTS_LABEL} Composition-Locked Dark-Luxury Prompts • Live Left / Center / Right UI Negative-Space Switcher • RAW Optical Tokens & .TXT Export`,
-    price: 'B2B Vault Access',
-    route: '/obsidian-gold',
-    image: '/og/og-brand-book-engine.jpg',
-    keywords: 'obsidian gold obsidian-gold 24k gold prompt vault 7200 prompts dark luxury composition left center right ui negative space /obsidian-gold'
   },
   {
     id: 'utility_ai_agents_suite',
@@ -675,7 +664,6 @@ LIVE CATALOG COUNTS (REAL-TIME FIRESTORE SYNC, 60s TTL):
   • UPGRADED /apps/retainer-roi-studio (V10 · Executive Retainer ROI & CSV Report Studio · $449 Pro / $1,590 White-Label): Full USD/EUR/GBP/CHF multi-currency switcher across all KPIs, Spend vs. Revenue chart, Next-Month Scaling Simulator & Boardroom Vector PDF, 4 B2B Retainer Presets (Sovereign Yachts & Private Aviation, Swiss Horology & E-Commerce D2C, Ultra-Prime Real Estate & Villas, Michelin Hospitality & Luxury Resort) + Start Blank Report & Reset Demo, tolerant Meta/Google/LinkedIn/Shopify CSV parser, channel Duplicate/Remove + Prior Month Baseline / % MoM Lift control, inline-editable Top Creative Winners (per-card Upload Ad Image, Drag & Drop, Ctrl+V paste into MY UPLOADS + ${VERIFIED_CLEAN_CAMPAIGN_SCENES.toLocaleString()}+ clean luxury V10 scenes with zero blank mockups), localStorage Auto-Save, Save/Load .JSON, Copy Executive Summary (Email/Slack) & White-Label Agency Logo PDF header.
 - Private Aviation Showcases: 5 linked React aviation portals (1/5 to 5/5) starting at /aviation-charter-kit (/aviation-atelier-kit redirects cleanly to /aviation-charter-kit), plus the 4-portal 60FPS Private Aviation Fleet (/web/aviation/index.html).
 - Flagship 60FPS Luxury Portals (/ui-ux/showcases): ${MANIFEST_SHOWCASE_VERTICALS} verticals incl. ${MANIFEST_RESTAURANTS_COUNT}-in-1 Sunlit Luxury Restaurants (/web/restaurants/index.html, Portals 01–${MANIFEST_RESTAURANTS_COUNT}: $490 single / $990 Turnkey / $1,490 Master Bundle) + Aviation, Superyachts, Watches, Villas, High Jewelry.
-- Obsidian & 24K Gold Prompt Vault (/obsidian-gold): ${MANIFEST_OBSIDIAN_PROMPTS_LABEL} dark-luxury composition-locked prompts with live Left/Center/Right UI negative-space framing and uncopied .TXT export.
 - White-Label AI Agents (/ai-agents): ${MANIFEST_AI_AGENTS_HEADLINE} turnkey AI systems, Hermes White-Label agents & Enterprise Multi-Agent suites; Portfolio (/portfolio) & Prompt Engines (/prompt-factory).
 - Verified Core Public Routes (${MANIFEST_ACTIVE_CORE_ROUTES.length}): ${MANIFEST_ACTIVE_CORE_ROUTES.join(', ')}.
 

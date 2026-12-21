@@ -534,6 +534,8 @@ const PRIVATE_OR_UTILITY_EXCLUDED_FROM_SITEMAP = new Set([
   '/goran-mystic',
   '/goran-vault',
   '/unique-keywords',
+  '/obsidian-gold',
+  '/ui-ux/obsidian-gold',
 ]);
 
 // Known non-canonical alias routes pointing to a canonical primary route
@@ -920,7 +922,6 @@ function runHealthChecks(routesData, studiosData) {
     '/ui-ux',
     '/ui-ux/vault',
     '/ui-ux/showcases',
-    '/obsidian-gold',
     '/portfolio',
     '/prompt-factory',
   ];
@@ -1055,7 +1056,6 @@ function buildSitemapXml(canonicalPublicRoutes, studiosData, todayIsoDate) {
     '/ai-agents',
     '/pdf-translator',
     '/video-ads',
-    '/obsidian-gold',
   ]);
   const studioPaths = new Set(studiosData.list.map((s) => s.path));
   const legalPaths = new Set(['/terms', '/privacy', '/refund']);

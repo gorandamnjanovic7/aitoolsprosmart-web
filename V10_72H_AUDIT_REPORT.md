@@ -2,8 +2,8 @@
 
 > **Audit Status:** ✅ PASS · **Broken Internal Links:** `0` · **Missing OG Images:** `0` · **Missing Home/AI/Video Media:** `0` · **Forbidden Links:** `0` · **Stale Studio Counters:** `0`
 
-- **Last Synced (UTC):** `2026-12-20T22:55:19.773Z`
-- **Next Scheduled Sync (+72h):** `2026-12-23T22:55:19.773Z`
+- **Last Synced (UTC):** `2026-12-21T08:31:18.817Z`
+- **Next Scheduled Sync (+72h):** `2026-12-24T08:31:18.817Z`
 - **Production Origin:** `https://aitoolsprosmart.com`
 - **Safety Mode:** Strictly read-only on React `.jsx` components, `backend/server.js`, `backend/v10_dtp_translator.py`, and payment flows. **Zero automatic `git commit` / `git push`.**
 
@@ -13,8 +13,8 @@
 
 | Artifact | Role | Status |
 |---|---|---|
-| `src/data/v10AutoCatalogManifest.json` | Central live manifest consumed by Hermes Concierge (client + Netlify serverless) & Home V10 Arsenal Showcase | ✅ Synced (2026-12-20T22:55:19.773Z) |
-| `public/sitemap.xml` | Canonical public XML sitemap with fresh `lastmod` (2026-12-20) | ✅ Synced (87 canonical URLs) |
+| `src/data/v10AutoCatalogManifest.json` | Central live manifest consumed by Hermes Concierge (client + Netlify serverless) & Home V10 Arsenal Showcase | ✅ Synced (2026-12-21T08:31:18.817Z) |
+| `public/sitemap.xml` | Canonical public XML sitemap with fresh `lastmod` (2026-12-21) | ✅ Synced (86 canonical URLs) |
 | `V10_72H_AUDIT_REPORT.md` | Human-readable 72h self-audit report & route discovery checklist | ✅ Synced |
 
 ---
@@ -35,7 +35,7 @@
 | **White-Label AI Agents (`/ai-agents`)** | **29+** turnkey AI agents (**29** standard + **15** Hermes White-Label + **5** Enterprise Multi-Agent = **49** catalog items) | `src/aiagents/AIAgentsShowcase.jsx` |
 | **Turnkey Luxury JSX Kits** | **30** linked portals across **6** verticals | `src/App.jsx` |
 | **SEO Static Social Previews** | **36** pre-rendered social landing pages | `scripts/generate-seo-pages.mjs` |
-| **Public Canonical Sitemap URLs** | **87** URLs (excludes hidden `/goran*`, admin, redirects & aliases) | `public/sitemap.xml` |
+| **Public Canonical Sitemap URLs** | **86** URLs (excludes hidden `/goran*`, admin, redirects & aliases) | `public/sitemap.xml` |
 
 ---
 
@@ -62,13 +62,12 @@
 | `/standard-mockup` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `/video-ads` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `/ai-agents` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `/pdf-translator` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/pdf-translator` | — | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `/ui-ux` | ✅ | — | — | ✅ | ✅ | ✅ |
 | `/ui-ux/vault` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `/ui-ux/showcases` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `/obsidian-gold` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `/portfolio` | ✅ | — | — | ✅ | ✅ | ✅ |
-| `/prompt-factory` | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| `/portfolio` | — | — | — | ✅ | ✅ | ✅ |
+| `/prompt-factory` | — | ✅ | ✅ | — | ✅ | ✅ |
 
 ---
 
@@ -83,5 +82,6 @@ The following active public utility/legacy routes exist in `src/App.jsx` (all va
 | `/grid-system` | — | — | ✅ |
 | `/raw-reality` | — | — | ✅ |
 | `/saas-protocol` | — | — | ✅ |
+| `/portfolio` | — | ✅ | ✅ |
 | `/premium-menu` | — | — | ✅ |
 | `/ui-ux/commercial` | — | — | ✅ |

@@ -2,8 +2,8 @@
   "schemaVersion": "10.72h.1",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-20T22:55:19.773Z",
-  "nextScheduledSyncAt": "2026-12-23T22:55:19.773Z",
+  "lastSyncedAt": "2026-12-21T08:31:18.817Z",
+  "nextScheduledSyncAt": "2026-12-24T08:31:18.817Z",
   "health": {
     "status": "PASS",
     "brokenRoutesCount": 0,
@@ -514,7 +514,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-20T22:55:18.865Z",
+      "catalogGeneratedAt": "2026-12-21T08:31:17.790Z",
       "remoteSyncStatus": "live",
       "totalImages": 1621,
       "cleanCampaignScenes": 1372,
@@ -629,12 +629,11 @@
   },
   "routes": {
     "totalAppRoutes": 175,
-    "sitemapUrlsCount": 87,
+    "sitemapUrlsCount": 86,
     "canonicalPublicRoutes": [
       "/",
       "/ai-agents",
       "/apps",
-      "/obsidian-gold",
       "/pdf-translator",
       "/standard-mockup",
       "/stock",
@@ -730,7 +729,6 @@
       "/ui-ux",
       "/ui-ux/vault",
       "/ui-ux/showcases",
-      "/obsidian-gold",
       "/portfolio",
       "/prompt-factory"
     ],
@@ -847,7 +845,7 @@
         ]
       }
     },
-    "hiddenRoutesCount": 16,
+    "hiddenRoutesCount": 17,
     "redirectRoutesCount": 4,
     "aliasRoutesCount": 63,
     "newUnlistedSuggestions": [
@@ -883,6 +881,13 @@
         "route": "/saas-protocol",
         "inFooter": false,
         "inSeo": false,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/portfolio",
+        "inFooter": false,
+        "inSeo": true,
         "inHermesClient": true,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
@@ -960,7 +965,7 @@
       },
       {
         "route": "/pdf-translator",
-        "navbar": true,
+        "navbar": false,
         "footer": true,
         "home": true,
         "seo": true,
@@ -995,17 +1000,8 @@
         "hermesServer": true
       },
       {
-        "route": "/obsidian-gold",
-        "navbar": true,
-        "footer": true,
-        "home": true,
-        "seo": true,
-        "hermesClient": true,
-        "hermesServer": true
-      },
-      {
         "route": "/portfolio",
-        "navbar": true,
+        "navbar": false,
         "footer": false,
         "home": false,
         "seo": true,
@@ -1014,7 +1010,7 @@
       },
       {
         "route": "/prompt-factory",
-        "navbar": true,
+        "navbar": false,
         "footer": true,
         "home": true,
         "seo": false,

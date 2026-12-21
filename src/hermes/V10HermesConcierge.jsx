@@ -236,8 +236,6 @@ const CLEAN_MOCKUP_BREAKDOWN =
   `${V10_CLEAN_MOCKUP_COUNTS.billboards || 0} Billboards, ${V10_CLEAN_MOCKUP_COUNTS.walls || 0} Wall Mockups, ${V10_CLEAN_MOCKUP_COUNTS.glassPlaques || 0} Executive Plaques & ${V10_CLEAN_MOCKUP_COUNTS.deviceMockups || 0} Device Screens`;
 const TOTAL_CATALOG_BUNDLES =
   autoCatalogManifest?.collections?.assets?.totalBundles || V10_ASSET_CATALOG?.totalBundles || 111;
-const OBSIDIAN_GOLD_PROMPTS = autoCatalogManifest?.collections?.obsidianGoldPrompts || 7200;
-const OBSIDIAN_GOLD_PROMPTS_LABEL = OBSIDIAN_GOLD_PROMPTS.toLocaleString('en-US');
 const SHOWCASE_60FPS_VERTICALS =
   autoCatalogManifest?.collections?.luxuryShowcases60fps?.verticalsCount || 6;
 const TOTAL_60FPS_PORTALS =
@@ -247,10 +245,10 @@ const AI_AGENTS_HEADLINE =
 const AUTO_MANIFEST_CANONICAL_ROUTES_COUNT = autoCatalogManifest?.routes?.sitemapUrlsCount || 0;
 
 const HIDDEN_ADMIN_ROUTE_RE =
-  /(?:https?:\/\/aitoolsprosmart\.com)?\/goran(?:-[a-z0-9-]+)?\b/gi;
+  /(?:https?:\/\/aitoolsprosmart\.com)?(?:\/goran(?:-[a-z0-9-]+)?|\/(?:ui-ux\/)?obsidian-gold)\b/gi;
 
 function isHiddenAdminRoute(route) {
-  return /^\/goran(?:-[a-z0-9-]+)?(?:$|[/?#])/i.test(String(route || '').trim());
+  return /^(?:\/goran(?:-[a-z0-9-]+)?|\/(?:ui-ux\/)?obsidian-gold)(?:$|[/?#])/i.test(String(route || '').trim());
 }
 
 const OFFICIAL_EMAIL = 'info@aitoolsprosmart.com';
@@ -422,7 +420,6 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
       { label: '60FPS Luxury Web Portals Showcase Hub', route: '/ui-ux/showcases', price: '$490 – $1,990' },
       { label: 'UI/UX Engineering Hub', route: '/ui-ux', price: 'Enterprise' },
       { label: 'UI/UX Design Vault (.PSD + React Showcases)', route: '/ui-ux/vault', price: '$299 – $1,490' },
-      { label: `Obsidian & 24K Gold Prompt Vault (${OBSIDIAN_GOLD_PROMPTS_LABEL} Dark-Luxury Composition Prompts)`, route: '/obsidian-gold', price: `${OBSIDIAN_GOLD_PROMPTS_LABEL} Prompts` },
       { label: 'Commercial Licensing & B2B Checkout Ops', route: '/ui-ux/commercial', price: 'B2B Licensing' },
       { label: 'My Vault — Purchased .ZIP Downloads & EULA Licenses', route: '/my-vault', price: 'Client Access' },
       { label: `UPGRADED • V10 · Client Proofing Vault (PIN Rooms, ${TOTAL_CLEAN_SCENES.toLocaleString()}+ Clean Scenes, Custom Watermark, Draggable Pins & Unlocked .ZIP)`, route: '/apps/client-vault', price: '$199 Pro / $690 White-Label' },
@@ -1319,7 +1316,7 @@ function enrichCardThumbnail(asset) {
 function renderInteractiveMessageText(text, onNavigateAndClose) {
   if (!text) return null;
   const cleaned = sanitizeOfficialEmail(text);
-  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:restaurants|aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases(?:#[a-z0-9-]+)?|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|obsidian-gold|apps\/packaging-dieline-studio|packaging-dieline-studio|apps\/storyboard-animatic-studio|storyboard-animatic-studio|apps\/client-proofing-room|client-proofing-room|apps\/ip-provenance-vault|ip-provenance-vault|apps\/ad-preflight-lab|ad-preflight-lab|apps\/brand-book-engine|brand-book-engine|apps\/brand-prompt-architect|brand-prompt-architect|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/scope-gatekeeper|scope-gatekeeper|apps\/onboarding-validator|onboarding-validator|apps\/retainer-roi-studio|retainer-roi-studio|apps\/ip-clearance-dossier|ip-clearance-dossier|apps\/campaign-localizer|campaign-localizer|apps\/sow-profit-architect|sow-profit-architect|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/cleanroom-batch|cleanroom-batch|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/b2b-proposal-studio|b2b-proposal-studio|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-atelier-kit|aviation-charter-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
+  const tokenRegex = /(info@aitoolsprosmart\.com|https?:\/\/aitoolsprosmart\.com\/[a-zA-Z0-9/_#.-]+|\/(?:web\/(?:restaurants|aviation(?:\/(?:sapphire|atelier|aurum))?|superyachts|watches|villas|jewelry)\/index\.html(?:#\/[a-z0-9-]+)?|ui-ux\/showcases(?:#[a-z0-9-]+)?|ui-ux\/vault|ui-ux\/commercial|ui-ux\/my-vault|ui-ux|apps\/packaging-dieline-studio|packaging-dieline-studio|apps\/storyboard-animatic-studio|storyboard-animatic-studio|apps\/client-proofing-room|client-proofing-room|apps\/ip-provenance-vault|ip-provenance-vault|apps\/ad-preflight-lab|ad-preflight-lab|apps\/brand-book-engine|brand-book-engine|apps\/brand-prompt-architect|brand-prompt-architect|apps\/ad-campaign-engine|ad-campaign-engine|apps\/brand-book-studio|brand-book-studio|apps\/before-after-studio|before-after-studio|apps\/prepress-preflight|prepress-preflight|apps\/ux-audit-studio|ux-audit-studio|apps\/scope-gatekeeper|scope-gatekeeper|apps\/onboarding-validator|onboarding-validator|apps\/retainer-roi-studio|retainer-roi-studio|apps\/ip-clearance-dossier|ip-clearance-dossier|apps\/campaign-localizer|campaign-localizer|apps\/sow-profit-architect|sow-profit-architect|apps\/mockup-composer|mockup-composer|apps\/scroll-engine-studio|scroll-engine-studio|apps\/asset-cleanroom|asset-cleanroom|apps\/cleanroom-batch|cleanroom-batch|apps\/culinary-studio|culinary-studio|apps\/agency-pitch-deck|agency-pitch-deck|apps\/b2b-proposal-studio|b2b-proposal-studio|apps\/product-3d-studio|product-3d-studio|apps\/client-vault|apps\/pdf|apps|client-vault|my-vault|trezor|stock-2|stock|standard-mockup|standard-mocup|video-ads|motion-ads|ai-agents|pdf-translator|premium-menu|showroom|portfolio|prompt-factory|neural-forge|raw-reality|enxance|master-60mp|master-45mp|master-33mp|v8-standard-16mp|extractor|v8-debranding-extractor|grid-system|saas-protocol|seedance|kling|aviation-atelier-kit|aviation-charter-kit|aviation-cloudline-kit|aviation-midnight-kit|aviation-runway-kit|aviation-skyglass-kit|superyacht-charter-kit|aegean-yacht-kit|nautilus-yacht-kit|sapphire-yacht-kit|tideglass-yacht-kit|watch-page-1|abyss-chronograph|atelier-horology|meridian-watch-house|lumen-watch-collective|monarch-timepieces|diamonds-kit|verdant-orangerie-jewels|solenne-high-jewelry|celeste-orbital-vault|aurelia-lumina-maison|obsidian-crown-sovereign|ignis-gold-restaurant|villa-solis|kurokawa-kaiseki|maison-lumiere|sol-y-obsidiana|real-estate-kit|solis-sky-penthouses|coastal-cliff-estates|monolith-desert-villas|nordic-alpine-sanctuaries|sovereign-island-mandates)(?=[\s.,;:!?)}\]]|$))/gi;
 
   const parts = cleaned.split(tokenRegex);
 
