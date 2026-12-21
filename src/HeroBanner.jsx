@@ -46,40 +46,47 @@ export const BANNER_DATA = [
   },
   {
     video: "/videos/v10-glass-plaque.webm",
+    loopVideo: true,
     badge: "V10 KINETIC PROTOCOL",
     title: "PREMIUM GLASS PLAQUE MOCKUPS",
     subtitle: "Experience flawless 3D UI motion tracking and absolute material realism. Engineered exclusively for elite corporate branding and architectural presentations.",
-    duration: 30000,
+    duration: 14000,
   },
   {
     video: "/videos/coffe.webm",
     poster: "/videos/coffe-poster.jpg",
+    loopVideo: true,
     badge: "3D BEVERAGE & PRODUCT CINEMATOGRAPHY",
     title: "OBSIDIAN BREW — LUXURY PACKAGING",
     subtitle: "Hyper-realistic liquid splash dynamics, crystal ice refraction, and dark marble studio aesthetics engineered for high-converting commercial beverage campaigns.",
-    duration: 30000,
+    duration: 14000,
   },
   {
-    image: "/videos/v10-ai-agents-poster.webp",
-    fallbackImage: "/og/og-ad-preflight-lab.webp",
+    video: "/videos/ai_agenti_2.webm",
+    fallbackVideo: "/videos/v10-ai-agents.webm",
+    poster: "/videos/v10-ai-agents-poster.webp",
+    fallbackPoster: "/og/og-ad-preflight-lab.webp",
+    loopVideo: true,
     badge: `${AI_AGENTS_HEADLINE} WHITE-LABEL AI AGENTS`,
     title: "OMNICHANNEL AI AUTOMATION",
     subtitle: "Deploy turnkey white-label AI concierges, B2B deal-scoping agents, WhatsApp lead routing, and multi-agent workflows with full React + n8n source code.",
-    duration: 9000,
+    duration: 14000,
   },
   {
     video: "/videos/v10-food-ui.webm",
+    loopVideo: true,
     badge: "MICHELIN STAR DIGITAL ASSETS",
     title: "GOURMET UI/UX INTEGRATION",
     subtitle: "Micro-macro cinematography meets holographic UI design. Flawless digital menu integrations for luxury high-end Food & Beverage commercial assets.",
-    duration: 30000,
+    duration: 14000,
   },
   {
     video: "/videos/v10-billboard-ui.webm",
+    loopVideo: true,
     badge: "GLOBAL CAMPAIGN ARCHITECTURE",
     title: "NEXT-GEN DIGITAL BILLBOARDS",
     subtitle: "Uncompromising outdoor and indoor display aesthetics. Fluid dynamic rendering with realistic environmental reflections for luxury brand positioning.",
-    duration: 30000,
+    duration: 14000,
   }
 ];
 // ============================================================================
@@ -159,45 +166,106 @@ const HeroBanner = ({ setIsBannerHovered }) => {
     setActiveSlide(s => (s - 1 + (BANNER_DATA?.length || 1)) % (BANNER_DATA?.length || 1));
   }, []);
 
-  // Auto-advance image slides & looping hero video (Slide #1: 11500ms, pauses on hover)
+  // Auto-advance slides when not hovered (every video loops cleanly while active)
   useEffect(() => {
     if (!activeBanner || isHovered) return undefined;
-    if (activeBanner.video && !activeBanner.loopVideo) return undefined;
-    const timer = window.setTimeout(nextSlide, activeBanner.duration || 9000);
+    const timer = window.setTimeout(nextSlide, activeBanner.duration || 14000);
     return () => window.clearTimeout(timer);
   }, [activeBanner, isHovered, nextSlide]);
 
-  // Promena zvuka ne vraća video na početak.
+  const isMutedRef = useRef(isMuted);
   useEffect(() => {
+    isMutedRef.current = isMuted;
+    const vid = videoRefs.current[activeSlide];
+    if (!vid) return;
+    vid.muted = Boolean(activeBanner?.isHeroVault || isMuted);
+  }, [isMuted, activeSlide, activeBanner]);
+
+  // Explicitly pause inactive videos and load + play the newly active video slide
+  useEffect(() => {
+    videoRefs.current.forEach((v, i) => {
+      if (v && i !== activeSlide) {
+        try {
+          v.pause();
+        } catch {
+          // Ignore pause errors
+        }
+      }
+    });
+
     const vid = videoRefs.current[activeSlide];
     if (!vid) return undefined;
-    if (vid.currentTime > 0) vid.currentTime = 0;
-    return () => vid.pause();
-  }, [activeSlide]);
 
-  useEffect(() => {
-    const vid = videoRefs.current[activeSlide];
-    if (!vid) return undefined;
+    let cancelled = false;
+    const shouldMute = Boolean(activeBanner?.isHeroVault || isMutedRef.current);
+    vid.defaultMuted = true;
+    vid.muted = shouldMute;
+    vid.playsInline = true;
 
-    const controller = new AbortController();
-    const { signal } = controller;
-    const reportFailure = error => {
-      if (!signal.aborted && error.name !== 'AbortError') {
-        console.warn('HeroBanner: reprodukcija nije uspela', vid.currentSrc || vid.src, error);
+    try {
+      if (vid.currentTime > 0) vid.currentTime = 0;
+    } catch {
+      // Ignore seek errors while metadata loads
+    }
+
+    const attemptPlay = () => {
+      if (cancelled) return;
+      vid.muted = Boolean(activeBanner?.isHeroVault || isMutedRef.current);
+      const playPromise = vid.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((error) => {
+          if (cancelled || error?.name === 'AbortError') return;
+          if (error?.name === 'NotAllowedError' && !vid.muted) {
+            vid.muted = true;
+            isMutedRef.current = true;
+            setIsMuted(true);
+            vid.play().catch(() => {});
+            return;
+          }
+          console.warn('HeroBanner: reprodukcija nije uspela', vid.currentSrc || vid.src, error);
+        });
       }
     };
 
-    vid.muted = isMuted;
-    vid.play().catch(reportFailure);
-    return () => controller.abort();
-  }, [activeSlide, isMuted, retryCount]);
+    const handleReady = () => attemptPlay();
 
-  const handleVideoError = event => {
+    if (vid.readyState < 2) {
+      vid.addEventListener('loadeddata', handleReady, { once: true });
+      vid.addEventListener('canplay', handleReady, { once: true });
+      try {
+        vid.load();
+      } catch {
+        // Ignore load error
+      }
+    }
+    attemptPlay();
+
+    return () => {
+      cancelled = true;
+      vid.removeEventListener('loadeddata', handleReady);
+      vid.removeEventListener('canplay', handleReady);
+    };
+  }, [activeSlide, activeBanner, retryCount]);
+
+  const handleVideoError = (idx) => (event) => {
     const vid = event.currentTarget;
-    const active = vid === videoRefs.current[activeSlide];
+    const slideItem = BANNER_DATA[idx];
+    const active = idx === activeSlide;
     const stalled = event.type === 'stalled';
     if (stalled && (!active || vid.networkState !== vid.NETWORK_LOADING ||
         vid.readyState >= vid.HAVE_FUTURE_DATA)) return;
+
+    if (
+      event.type === 'error' &&
+      slideItem?.fallbackVideo &&
+      vid.getAttribute('data-fb-video') !== '1'
+    ) {
+      vid.setAttribute('data-fb-video', '1');
+      vid.src = slideItem.fallbackVideo;
+      vid.load();
+      if (active) setRetryCount(count => count + 1);
+      return;
+    }
 
     const { error, networkState, readyState } = vid;
     const retry = (stalled || error?.code === 2) && !retriedVideos.current.has(vid);
@@ -288,14 +356,19 @@ const HeroBanner = ({ setIsBannerHovered }) => {
                 ref={el => { videoRefs.current[idx] = el; }}
                 src={item.video}
                 poster={item.poster || item.fallbackPoster || undefined}
-                preload={idx === 0 || idx === activeSlide ? 'auto' : 'none'}
-                onError={handleVideoError}
-                onStalled={handleVideoError}
-                autoPlay={idx === 0}
-                loop={Boolean(item.loopVideo)}
+                preload={
+                  idx === 0 ||
+                  idx === activeSlide ||
+                  idx === (activeSlide + 1) % BANNER_DATA.length
+                    ? 'auto'
+                    : 'metadata'
+                }
+                onError={handleVideoError(idx)}
+                onStalled={handleVideoError(idx)}
+                autoPlay
+                loop
                 playsInline
-                muted={item.loopVideo ? true : isMuted}
-                onEnded={item.loopVideo ? undefined : nextSlide}
+                muted={item.isHeroVault ? true : isMuted}
                 className={`w-full h-full ${item.objectFit === 'cover' ? 'object-cover' : 'object-contain'} object-center`}
               />
             )}

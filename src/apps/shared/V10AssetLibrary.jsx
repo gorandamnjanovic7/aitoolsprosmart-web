@@ -1074,7 +1074,23 @@ export function V10AssetPicker({
 }) {
   const effectivePageSize = Math.max(24, Number(pageSize) || 24);
 
-  const [liveData, setLiveData] = useState(() => cachedLiveHydration);
+  const [liveData, setLiveData] = useState(() => {
+    if (cachedLiveHydration) return cachedLiveHydration;
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const raw = window.localStorage.getItem('v10_hermes_routed_assets_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return { byCategory: parsed, addedCount: Object.values(parsed).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0) };
+          }
+        }
+      } catch {
+        // Ignore storage read errors
+      }
+    }
+    return null;
+  });
   const [liveVideosData, setLiveVideosData] = useState(() => cachedLiveVideos);
   const [syncingLive, setSyncingLive] = useState(false);
 
@@ -1088,8 +1104,24 @@ export function V10AssetPicker({
         if (active && res) setLiveVideosData(res);
       });
     }
+    const handleHermesCatalogUpdated = (event) => {
+      const routed = event?.detail?.routedAssetsMap;
+      if (active && routed && typeof routed === 'object') {
+        setLiveData({
+          byCategory: routed,
+          addedCount: Object.values(routed).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0),
+          syncedAt: event?.detail?.record?.lastScanAt || new Date().toISOString(),
+        });
+      }
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('v10:hermes-catalog-updated', handleHermesCatalogUpdated);
+    }
     return () => {
       active = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('v10:hermes-catalog-updated', handleHermesCatalogUpdated);
+      }
     };
   }, [includeVideos]);
 

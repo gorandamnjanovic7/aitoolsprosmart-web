@@ -86,9 +86,9 @@ if (-not $nodeCmd) {
 }
 $nodeExe = $nodeCmd.Source
 
-# Silent PowerShell wrapper command executing ONLY `node scripts/v10-auto-audit-sync.mjs`
+# Silent PowerShell wrapper command executing Hermes 72h asset routing + site audit sync
 # (Strictly NO git commit / NO git push)
-$hiddenCommand = "Set-Location -LiteralPath '$FrontendDir'; & '$nodeExe' 'scripts/v10-auto-audit-sync.mjs' | Out-Null"
+$hiddenCommand = "Set-Location -LiteralPath '$FrontendDir'; & '$nodeExe' 'scripts/sync-v10-assets.mjs' | Out-Null; & '$nodeExe' 'scripts/v10-auto-audit-sync.mjs' | Out-Null"
 $actionArgs = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command `"$hiddenCommand`""
 
 $action = New-ScheduledTaskAction `

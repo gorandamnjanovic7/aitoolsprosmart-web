@@ -11,17 +11,17 @@ import {
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 
-import { auth, provider, db } from './firebase';
+import { auth, db } from './firebase';
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { v8Toast } from './v8Utils';
 import {
   isAdminEmail,
-  signInWithGoogleSafe,
   consumePendingGoogleRedirect,
   signOutCompletely,
   formatFirebaseAuthError
 } from './utils/v10Auth';
+import LoginRequiredModal from './LoginRequiredModal';
 import * as data from './data';
 import navBg from './navbar-bg.webp';
 
@@ -219,9 +219,12 @@ const V8Navbar = ({ handleHomeClick }) => {
   const [user, setUser] = useState(() => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null));
   const [isVIPInDB, setIsVIPInDB] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [isAccountPinned, setIsAccountPinned] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authBusy, setAuthBusy] = useState(''); // '' | 'login' | 'logout'
   const [authError, setAuthError] = useState('');
   const accountMenuRef = useRef(null);
+  const accountCloseTimerRef = useRef(null);
   
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileTurnkeyOpen, setIsMobileTurnkeyOpen] = useState(false);
@@ -304,9 +307,15 @@ const V8Navbar = ({ handleHomeClick }) => {
           try {
             const docSnap = await getDoc(doc(db, "vip_users", emailLower));
             setIsVIPInDB(docSnap.exists());
-            unsubTrial = onSnapshot(doc(db, "v8_users", currentUser.uid), (userSnap) => {
-              if (userSnap.exists()) setUserCredits(userSnap.data());
-            });
+            unsubTrial = onSnapshot(
+              doc(db, "v8_users", currentUser.uid),
+              (userSnap) => {
+                if (userSnap.exists()) setUserCredits(userSnap.data());
+              },
+              () => {
+                // Ignore permission errors during sign-out transitions
+              }
+            );
           } catch { setIsVIPInDB(false); }
         } else {
           setIsVIPInDB(true);
@@ -315,10 +324,29 @@ const V8Navbar = ({ handleHomeClick }) => {
         setUser(null);
         setIsVIPInDB(false);
         setIsAccountMenuOpen(false);
+        setIsAccountPinned(false);
         setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
       }
     });
-    return () => { unsubAuth(); if (unsubTrial) unsubTrial(); };
+    const handleExternalLogout = () => {
+      setUser(null);
+      setIsVIPInDB(false);
+      setIsAccountMenuOpen(false);
+      setIsAccountPinned(false);
+      setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
+    };
+    window.addEventListener('v10:auth-logout', handleExternalLogout);
+    return () => {
+      unsubAuth();
+      if (unsubTrial) unsubTrial();
+      window.removeEventListener('v10:auth-logout', handleExternalLogout);
+    };
+  }, []);
+
+  useEffect(() => () => {
+    if (accountCloseTimerRef.current) {
+      window.clearTimeout(accountCloseTimerRef.current);
+    }
   }, []);
 
   useEffect(() => {
@@ -326,10 +354,14 @@ const V8Navbar = ({ handleHomeClick }) => {
     const handleOutsideClick = (event) => {
       if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
         setIsAccountMenuOpen(false);
+        setIsAccountPinned(false);
       }
     };
     const handleEsc = (event) => {
-      if (event.key === 'Escape') setIsAccountMenuOpen(false);
+      if (event.key === 'Escape') {
+        setIsAccountMenuOpen(false);
+        setIsAccountPinned(false);
+      }
     };
     document.addEventListener('mousedown', handleOutsideClick);
     window.addEventListener('keydown', handleEsc);
@@ -381,25 +413,69 @@ const V8Navbar = ({ handleHomeClick }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMobileMenuOpen]);
 
-  const handleLogout = async () => {
+  const handleAccountMouseEnter = () => {
+    if (accountCloseTimerRef.current) {
+      window.clearTimeout(accountCloseTimerRef.current);
+      accountCloseTimerRef.current = null;
+    }
+    setIsAccountMenuOpen(true);
+  };
+
+  const handleAccountMouseLeave = () => {
+    if (isAccountPinned) return;
+    if (accountCloseTimerRef.current) {
+      window.clearTimeout(accountCloseTimerRef.current);
+    }
+    accountCloseTimerRef.current = window.setTimeout(() => {
+      setIsAccountMenuOpen(false);
+      accountCloseTimerRef.current = null;
+    }, 220);
+  };
+
+  const handleAccountToggleClick = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (accountCloseTimerRef.current) {
+      window.clearTimeout(accountCloseTimerRef.current);
+      accountCloseTimerRef.current = null;
+    }
+    if (isAccountPinned && isAccountMenuOpen) {
+      setIsAccountPinned(false);
+      setIsAccountMenuOpen(false);
+    } else {
+      setIsAccountPinned(true);
+      setIsAccountMenuOpen(true);
+    }
+  };
+
+  const handleLogout = async (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     if (authBusy === 'logout') return;
+    if (accountCloseTimerRef.current) {
+      window.clearTimeout(accountCloseTimerRef.current);
+      accountCloseTimerRef.current = null;
+    }
     setAuthBusy('logout');
     setAuthError('');
+    setIsAccountPinned(false);
     setIsAccountMenuOpen(false);
     setIsMobileMenuOpen(false);
+    // Immediately reset UI back to LOGIN state so click feels instantaneous
+    setUser(null);
+    setIsVIPInDB(false);
+    setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
     trackV8Action("user_logout");
 
     try {
       await signOutCompletely(auth);
-      setUser(null);
-      setIsVIPInDB(false);
-      setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
       v8Toast.success("Signed out successfully.");
     } catch (err) {
       console.error("[V8 LOGOUT ERROR]:", err);
-      setUser(null);
-      setIsVIPInDB(false);
-      setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
       const msg = formatFirebaseAuthError(err);
       setAuthError(msg);
       v8Toast.error(msg);
@@ -408,31 +484,26 @@ const V8Navbar = ({ handleHomeClick }) => {
     }
   };
 
-  const handleLogin = async () => {
-    if (authBusy === 'login') return;
-    setAuthError('');
-    trackV8Action("login_initiated");
-    try {
-      const { user: loggedUser, redirected } = await signInWithGoogleSafe(auth, provider);
-      if (redirected) {
-        setAuthBusy('login');
-        return;
-      }
-      if (!loggedUser) return;
-      setAuthBusy('login');
-      setUser(loggedUser);
-      trackV8Action("login_success");
-      v8Toast.success("V8 IGNITED!");
-      setIsMobileMenuOpen(false);
-      await ensureUserProfile(loggedUser);
-    } catch (err) {
-      console.error("[V8 AUTH ERROR]:", err);
-      const msg = formatFirebaseAuthError(err);
-      setAuthError(msg);
-      v8Toast.error(msg);
-    } finally {
-      setAuthBusy('');
+  const handleLogin = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
     }
+    setAuthError('');
+    setIsMobileMenuOpen(false);
+    trackV8Action("login_initiated");
+    setIsAuthModalOpen(true);
+  };
+
+  const handleAuthModalSuccess = async (loggedUser) => {
+    if (!loggedUser) return;
+    setUser(loggedUser);
+    setAuthError('');
+    setIsAuthModalOpen(false);
+    setIsMobileMenuOpen(false);
+    trackV8Action("login_success");
+    v8Toast.success("V8 IGNITED!");
+    await ensureUserProfile(loggedUser);
   };
 
   const handleClaimTrial = async () => {
@@ -803,8 +874,8 @@ const V8Navbar = ({ handleHomeClick }) => {
           {user ? (
              <div
                ref={accountMenuRef}
-               onMouseEnter={() => setIsAccountMenuOpen(true)}
-               onMouseLeave={() => setIsAccountMenuOpen(false)}
+               onMouseEnter={handleAccountMouseEnter}
+               onMouseLeave={handleAccountMouseLeave}
                className="relative z-50 hidden lg:flex items-center gap-2 lg:border-l lg:border-white/10 lg:pl-2.5 shrink-0"
              >
                  <button
@@ -812,7 +883,8 @@ const V8Navbar = ({ handleHomeClick }) => {
                    aria-expanded={isAccountMenuOpen}
                    aria-haspopup="menu"
                    data-testid="v8-navbar-account-btn"
-                   onClick={() => setIsAccountMenuOpen((prev) => !prev)}
+                   onMouseDown={(e) => e.stopPropagation()}
+                   onClick={handleAccountToggleClick}
                    className="flex items-center gap-1.5 px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-[#0b0e15]/90 hover:bg-[#141925] border border-white/15 hover:border-amber-400/50 text-zinc-200 hover:text-white transition-all shadow-[0_2px_12px_rgba(0,0,0,0.45)] cursor-pointer whitespace-nowrap backdrop-blur-md"
                  >
                    {userCredits?.trialClaimed === false && !isAdmin ? (
@@ -835,6 +907,8 @@ const V8Navbar = ({ handleHomeClick }) => {
 
                  <div
                    role="menu"
+                   onMouseEnter={handleAccountMouseEnter}
+                   onMouseDown={(e) => e.stopPropagation()}
                    className={`absolute top-full right-0 pt-2 transition-all duration-200 z-[9999] ${
                      isAccountMenuOpen
                        ? 'pointer-events-auto opacity-100 translate-y-0 visible'
@@ -918,6 +992,7 @@ const V8Navbar = ({ handleHomeClick }) => {
                           type="button"
                           data-testid="v8-navbar-logout-btn"
                           disabled={authBusy === 'logout'}
+                          onMouseDown={(e) => e.stopPropagation()}
                           onClick={handleLogout}
                           className="w-full flex items-center justify-center gap-2 py-2.5 bg-red-500/15 hover:bg-red-500/30 text-red-400 hover:text-red-200 rounded-xl transition-all cursor-pointer disabled:opacity-60"
                         >
@@ -1383,7 +1458,9 @@ const V8Navbar = ({ handleHomeClick }) => {
 
                     <button
                       type="button"
+                      data-testid="v8-mobile-logout-btn"
                       disabled={authBusy === 'logout'}
+                      onMouseDown={(e) => e.stopPropagation()}
                       onClick={handleLogout}
                       className="w-full min-h-[48px] bg-red-600 hover:bg-red-500 text-white font-black text-[13px] uppercase py-3 rounded-xl flex items-center justify-center gap-2 px-3 cursor-pointer disabled:opacity-60"
                     >
@@ -1432,6 +1509,13 @@ const V8Navbar = ({ handleHomeClick }) => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <LoginRequiredModal
+        isOpen={isAuthModalOpen}
+        mode="account"
+        onClose={() => setIsAuthModalOpen(false)}
+        onLoginSuccess={handleAuthModalSuccess}
+      />
 
     </div>
   );

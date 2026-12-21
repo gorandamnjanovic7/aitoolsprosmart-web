@@ -4,7 +4,12 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShieldCheck, CheckCircle, AlertTriangle, FileText } from 'lucide-react';
 import { auth, provider } from '../../firebase';
-import { signInWithGoogleSafe, formatFirebaseAuthError, isAdminEmail } from '../../utils/v10Auth';
+import {
+  signInWithGoogleSafe,
+  signInWithGoogleRedirectSafe,
+  formatFirebaseAuthError,
+  isAdminEmail
+} from '../../utils/v10Auth';
 
 const LoginRequiredModal = ({
   isOpen,
@@ -14,6 +19,7 @@ const LoginRequiredModal = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authErrorCode, setAuthErrorCode] = useState('');
   const [prevOpen, setPrevOpen] = useState(isOpen);
 
   if (isOpen !== prevOpen) {
@@ -21,23 +27,28 @@ const LoginRequiredModal = ({
     if (!isOpen) {
       setLoading(false);
       setAuthError('');
+      setAuthErrorCode('');
     }
   }
 
   const handleGoogleLogin = async () => {
     if (loading) return;
     setAuthError('');
+    setAuthErrorCode('');
+    setLoading(true);
     let signedInUser = null;
 
     try {
-      const { user, redirected } = await signInWithGoogleSafe(auth, provider);
+      const { user, redirected } = await signInWithGoogleSafe(auth, provider, {
+        allowRedirectFallback: false
+      });
       if (redirected) {
-        setLoading(true);
         return;
       }
       signedInUser = user;
     } catch (error) {
       console.error("Google login error:", error);
+      setAuthErrorCode(String(error?.code || ''));
       setAuthError(formatFirebaseAuthError(error));
       setLoading(false);
       return;
@@ -151,12 +162,33 @@ const LoginRequiredModal = ({
               {authError && (
                 <div
                   role="alert"
-                  className="mt-4 flex items-start gap-3 bg-red-950/60 border border-red-500/60 rounded-xl p-4 text-left"
+                  className="mt-4 flex flex-col gap-2.5 bg-red-950/60 border border-red-500/60 rounded-xl p-4 text-left"
                 >
-                  <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0 mt-0.5" />
-                  <p className="text-[11px] sm:text-xs text-red-100 font-semibold leading-relaxed">
-                    {authError}
-                  </p>
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                    <p className="text-[11px] sm:text-xs text-red-100 font-semibold leading-relaxed">
+                      {authError}
+                    </p>
+                  </div>
+                  {authErrorCode === 'auth/popup-blocked' && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={async () => {
+                        setLoading(true);
+                        try {
+                          await signInWithGoogleRedirectSafe(auth, provider);
+                        } catch (err) {
+                          setAuthErrorCode(String(err?.code || ''));
+                          setAuthError(formatFirebaseAuthError(err));
+                          setLoading(false);
+                        }
+                      }}
+                      className="self-start px-3 py-1.5 rounded-lg bg-red-500/25 hover:bg-red-500/40 border border-red-400/60 text-[10px] font-black uppercase tracking-wider text-white cursor-pointer"
+                    >
+                      Try Google Redirect Sign-In
+                    </button>
+                  )}
                 </div>
               )}
 

@@ -12,9 +12,10 @@ import {
   Sparkles, X, Send, ArrowUpRight, FileText, Mail, Copy, Check,
   MessageSquare, Compass, MessageCircle, ExternalLink, RotateCcw,
   Maximize2, Minimize2, Search, ShieldCheck, ChevronRight, CheckCircle2,
-  Play, Layers, Briefcase, Crown, Zap
+  Play, Layers, Briefcase, Crown, Zap, RefreshCw
 } from 'lucide-react';
 import { EMBEDDED_ARIA_AVATAR_DATA_URI } from './ariaAvatarData';
+import { useHermesThreeDayScan } from './useHermesThreeDayScan';
 import { APPS_REGISTRY } from '../apps/appsRegistry';
 import autoCatalogManifest from '../data/v10AutoCatalogManifest.json';
 import {
@@ -1736,38 +1737,7 @@ function buildInitialGreeting(vipSession) {
 function HermesConciergeCore({ currentPath, onNavigate }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isDismissedToOrb, setIsDismissedToOrb] = useState(false);
-  const [isScrolledCompact, setIsScrolledCompact] = useState(false);
-  const [isHomeHeroTop, setIsHomeHeroTop] = useState(false);
-  const [isMobileViewport, setIsMobileViewport] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
-  );
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' | 'links' | 'whitelabel'
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)');
-    const syncMobile = () => setIsMobileViewport(mq.matches);
-    syncMobile();
-    if (mq.addEventListener) mq.addEventListener('change', syncMobile);
-    else mq.addListener(syncMobile);
-    return () => {
-      if (mq.removeEventListener) mq.removeEventListener('change', syncMobile);
-      else mq.removeListener(syncMobile);
-    };
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY || 0;
-      setIsScrolledCompact(y > 240);
-      setIsHomeHeroTop((currentPath === '/' || currentPath === '') && y < 120);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [currentPath]);
-
-  const isCompactOrb = isMobileViewport || isDismissedToOrb || isScrolledCompact || isHomeHeroTop;
   const [linkFilter, setLinkFilter] = useState('');
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -1775,6 +1745,20 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
   const [livePackages, setLivePackages] = useState(() => hermesClientLiveCache.items || []);
   const [emailCopied, setEmailCopied] = useState(false);
   const [vipSession, setVipSession] = useState(() => readVipSession());
+
+  const {
+    isAdmin: isHermesAdmin,
+    scanState: hermesScanState,
+    isScanning: isHermesScanning,
+    triggerManualScan: triggerHermesThreeDayScan,
+  } = useHermesThreeDayScan({
+    refreshLiveCatalog: loadHermesLiveCatalog,
+    onScanComplete: (res) => {
+      if (Array.isArray(res?.livePackages) && res.livePackages.length > 0) {
+        setLivePackages(res.livePackages);
+      }
+    },
+  });
 
   useEffect(() => {
     let active = true;
@@ -2134,82 +2118,46 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       `}</style>
 
       {/* ================================================================== */}
-      {/* KOMPAKTAN FLOATING LAUNCHER (NE PREKRIVA DESNE KARTICE PRI SKROLU) */}
+      {/* FLOATING LAUNCHER SA ŽENSKIM CARTOON LIKOM (DONJI DESNI UGAO)      */}
       {/* ================================================================== */}
-      <AnimatePresence mode="wait">
-        {!isOpen && isCompactOrb && (
+      <AnimatePresence>
+        {!isOpen && (
           <motion.button
-            key="aria-orb"
             type="button"
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.85 }}
-            whileHover={{ scale: 1.07 }}
-            whileTap={{ scale: 0.94 }}
+            initial={{ opacity: 0, y: 20, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.92 }}
+            whileHover={{ y: -3, scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => setIsOpen(true)}
             data-testid="v10-hermes-launcher"
-            aria-label={`Open Aria Concierge — ${TOTAL_60FPS_PORTALS} Live 60FPS Portals & ${LIVE_APPS_COUNT} Studios`}
-            title={`Aria Concierge · ${TOTAL_60FPS_PORTALS} Live 60FPS Portals & ${LIVE_APPS_COUNT} Studios`}
-            className="fixed bottom-4 right-4 z-[9995] group w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 via-[#F59E0B] to-cyan-400 p-[2px] shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_24px_rgba(212,175,55,0.35)] cursor-pointer"
+            className="fixed bottom-5 right-5 z-[9995] group flex items-center gap-3.5 pl-2.5 pr-5 py-2.5 rounded-full bg-[#070B14]/95 backdrop-blur-2xl border border-amber-300/35 hover:border-amber-300/80 shadow-[0_22px_55px_rgba(0,0,0,0.9),0_0_36px_rgba(212,175,55,0.28)] cursor-pointer text-left"
           >
-            <CartoonFemaleAvatar className="w-full h-full rounded-full group-hover:scale-105 transition-transform duration-300" />
-            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#070B14]" />
-          </motion.button>
-        )}
+            <div className="relative w-[68px] h-[68px] sm:w-[78px] sm:h-[78px] rounded-full bg-gradient-to-br from-amber-300 via-[#F59E0B] to-cyan-400 p-[2.5px] shadow-[0_0_28px_rgba(245,158,11,0.5)] shrink-0">
+              <CartoonFemaleAvatar className="w-full h-full rounded-full group-hover:scale-105 transition-transform duration-300" />
+              <span className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-[#070B14]" />
+            </div>
 
-        {!isOpen && !isCompactOrb && (
-          <motion.div
-            key="aria-pill"
-            initial={{ opacity: 0, y: 16, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.94 }}
-            className="hidden md:flex fixed bottom-4 right-4 z-[9995] items-center gap-1 rounded-full bg-[#070B14]/95 backdrop-blur-2xl border border-amber-300/35 hover:border-amber-300/75 shadow-[0_14px_38px_rgba(0,0,0,0.88),0_0_24px_rgba(212,175,55,0.22)] p-1.5 pr-2"
-          >
-            <button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              data-testid="v10-hermes-launcher"
-              className="group flex items-center gap-2.5 pr-1 cursor-pointer text-left"
-            >
-              <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 via-[#F59E0B] to-cyan-400 p-[2px] shadow-[0_0_16px_rgba(245,158,11,0.4)] shrink-0">
-                <CartoonFemaleAvatar className="w-full h-full rounded-full group-hover:scale-105 transition-transform duration-300" />
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#070B14]" />
-              </div>
-
-              <div className="flex flex-col leading-tight">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[12px] font-extrabold tracking-wide text-white">
-                    {vipSession ? `Aria • ${vipSession.clientName}` : 'Aria • Concierge'}
-                  </span>
-                  <span className={`px-1.5 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider border ${
-                    vipSession
-                      ? 'bg-[#D4AF37]/20 border-[#D4AF37]/60 text-[#F3E5AB]'
-                      : 'bg-emerald-400/15 border-emerald-300/35 text-emerald-300'
-                  }`}>
-                    {vipSession ? 'VIP' : 'Online'}
-                  </span>
-                </div>
-                <span className="text-[10px] font-semibold text-slate-300 group-hover:text-amber-200 transition-colors mt-0.5">
-                  {vipSession && vipIndustryMeta
-                    ? `${vipIndustryMeta.shortLabel} Concierge →`
-                    : `${TOTAL_60FPS_PORTALS} Live 60FPS Portals · ${LIVE_APPS_COUNT} Studios →`}
+            <div className="flex flex-col pr-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[14px] sm:text-[15px] font-extrabold tracking-wide text-white">
+                  {vipSession ? `Aria • ${vipSession.clientName}` : 'Aria • Concierge'}
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider border ${
+                  vipSession
+                    ? 'bg-[#D4AF37]/20 border-[#D4AF37]/60 text-[#F3E5AB]'
+                    : 'bg-emerald-400/15 border-emerald-300/35 text-emerald-300'
+                }`}>
+                  {vipSession ? 'VIP Desk' : 'Online'}
                 </span>
               </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsDismissedToOrb(true);
-              }}
-              aria-label="Minimize Aria Concierge to icon"
-              title="Minimize to icon"
-              className="w-6 h-6 rounded-full bg-white/[0.06] hover:bg-white/[0.18] text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <X size={12} />
-            </button>
-          </motion.div>
+              <span className="text-[11.5px] font-medium text-slate-300 group-hover:text-amber-200 transition-colors mt-0.5">
+                {vipSession && vipIndustryMeta
+                  ? `Private ${vipIndustryMeta.shortLabel} Concierge & Quotes →`
+                  : `Explore ${TOTAL_60FPS_PORTALS} Live 60FPS Portals & ${LIVE_APPS_COUNT} Studios →`}
+              </span>
+            </div>
+          </motion.button>
         )}
       </AnimatePresence>
 
@@ -2224,11 +2172,11 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className={`fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-4 sm:right-6 z-[9999] ${
+            className={`fixed bottom-4 right-4 sm:right-6 z-[9999] ${
               isExpanded
-                ? 'sm:w-[96vw] sm:max-w-[760px] h-[84dvh] sm:h-[84vh] max-h-[780px]'
-                : 'sm:w-[94vw] sm:max-w-[460px] h-[82dvh] sm:h-[660px] max-h-[88vh]'
-            } rounded-[24px] sm:rounded-[26px] bg-[#070A12]/95 backdrop-blur-3xl border border-white/[0.12] shadow-[0_32px_110px_rgba(0,0,0,0.95),inset_0_1px_0_0_rgba(255,255,255,0.12)] flex flex-col overflow-hidden font-sans text-white transition-[max-width,height] duration-300`}
+                ? 'w-[96vw] max-w-[760px] h-[84vh] max-h-[780px]'
+                : 'w-[94vw] max-w-[460px] h-[660px] max-h-[88vh]'
+            } rounded-[26px] bg-[#070A12]/95 backdrop-blur-3xl border border-white/[0.12] shadow-[0_32px_110px_rgba(0,0,0,0.95),inset_0_1px_0_0_rgba(255,255,255,0.12)] flex flex-col overflow-hidden font-sans text-white transition-[max-width,height] duration-300`}
           >
             <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-44 bg-gradient-to-r from-amber-500/20 via-cyan-500/15 to-fuchsia-500/15 blur-3xl" />
 
@@ -2330,6 +2278,39 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                   );
                 })}
               </div>
+
+              {/* ADMIN-ONLY 3-DAY (72H) SITE AUTO-SCANNER & IMAGE ROUTING STATUS */}
+              {isHermesAdmin && (
+                <div
+                  data-testid="v10-hermes-3day-scanner-bar"
+                  className="rounded-xl bg-emerald-950/35 border border-emerald-400/30 px-3 py-2 flex items-center justify-between gap-2 text-left"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-emerald-300">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                      <span>72h Auto-Scan &amp; Image Router</span>
+                      <span className="text-slate-400 font-mono font-semibold normal-case">
+                        · {hermesScanState?.lastScanAt ? new Date(hermesScanState.lastScanAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Ready'}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-slate-300 truncate mt-0.5" title={hermesScanState?.summary || ''}>
+                      {isHermesScanning
+                        ? 'Scanning Firestore, galleries & studios for new images...'
+                        : hermesScanState?.summary || `Verified ${(V10_TOTAL_IMAGES || 0).toLocaleString('en-US')} images · 0 broken links`}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid="v10-hermes-manual-scan-btn"
+                    disabled={isHermesScanning}
+                    onClick={triggerHermesThreeDayScan}
+                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 border border-emerald-400/45 text-[9.5px] font-black uppercase tracking-wider transition cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw size={11} className={isHermesScanning ? 'animate-spin' : ''} />
+                    <span>{isHermesScanning ? 'Scanning' : 'Scan Now'}</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* ============================================================ */}

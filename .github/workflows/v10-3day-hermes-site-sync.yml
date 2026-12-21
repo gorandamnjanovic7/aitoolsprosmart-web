@@ -1,0 +1,42 @@
+name: Hermes 3-Day (72h) Site Inspection & Auto-Image Router
+
+on:
+  schedule:
+    # Runs every 3 days (72 hours) at 06:00 UTC to scan public/** folders and
+    # Firestore collections, validate & categorize new images into galleries,
+    # v10AssetCatalog.json, studios & manifest without duplicates or broken links.
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hermes-3day-site-scan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Hermes 3-Day Asset Scanner & Site Audit Sync
+        run: npm run hermes:scan-3d
+
+      - name: Commit & Push Newly Routed Images and Manifest
+        run: |
+          if git diff --quiet src/apps/shared/v10AssetCatalog.json src/data/v10AutoCatalogManifest.json public/sitemap.xml V10_72H_AUDIT_REPORT.md; then
+            echo "Hermes 3-day scan completed: no new unrouted images or routes detected."
+            exit 0
+          fi
+          git config user.name "Hermes V10 3-Day Auto-Scanner"
+          git config user.email "info@aitoolsprosmart.com"
+          git add src/apps/shared/v10AssetCatalog.json src/data/v10AutoCatalogManifest.json public/sitemap.xml V10_72H_AUDIT_REPORT.md
+          git commit -m "chore(hermes): 3-day auto-scan & route verified site assets"
+          git push

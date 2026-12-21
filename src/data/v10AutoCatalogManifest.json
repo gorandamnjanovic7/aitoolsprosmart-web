@@ -1,15 +1,28 @@
 {
-  "schemaVersion": "10.72h.1",
+  "schemaVersion": "10.72h.2",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-21T21:21:46.688Z",
-  "nextScheduledSyncAt": "2026-12-24T21:21:46.688Z",
+  "lastSyncedAt": "2026-12-21T21:59:44.907Z",
+  "nextScheduledSyncAt": "2026-12-24T21:59:44.907Z",
+  "hermesThreeDayScan": {
+    "intervalHours": 72,
+    "lastScanAt": "2026-12-21T21:59:43.852Z",
+    "nextScanAt": "2026-12-24T21:59:43.852Z",
+    "trigger": "scheduled-72h",
+    "newImagesFound": 0,
+    "routedImagesCount": 0,
+    "routedByCategory": {},
+    "totalVerifiedImages": 1621,
+    "brokenLinksCount": 0,
+    "status": "ok",
+    "summary": "Verified 1,621 clean images & 225 blank mockups · 0 duplicates · 0 broken links"
+  },
   "health": {
     "status": "PASS",
     "brokenRoutesCount": 0,
     "checkedOgImagesCount": 49,
     "missingOgImagesCount": 0,
-    "checkedLocalMediaCount": 69,
+    "checkedLocalMediaCount": 71,
     "missingLocalMediaCount": 0,
     "forbiddenLinksCount": 0,
     "staleStudioCountsCount": 0,
@@ -514,7 +527,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-21T21:21:45.528Z",
+      "catalogGeneratedAt": "2026-12-21T21:59:43.852Z",
       "remoteSyncStatus": "live",
       "totalImages": 1621,
       "cleanCampaignScenes": 1372,

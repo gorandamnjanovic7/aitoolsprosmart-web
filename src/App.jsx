@@ -14,6 +14,7 @@ import { db, auth } from './firebase';
 import { onAuthStateChanged } from "firebase/auth";
 import { collection, addDoc, query, orderBy, getDocs, limit, onSnapshot } from 'firebase/firestore';
 import { v8Toast as sharedV8Toast } from './v8Utils';
+import { PENDING_CHECKOUT_REDIRECT_KEY } from './utils/v10Auth';
 
 import './App.css'; 
 
@@ -530,6 +531,9 @@ function AppContent({ appsData, refreshData }) {
   const entryTime = useRef(0);
   useEffect(() => { entryTime.current = Date.now(); }, []);
   const [notification, setNotification] = useState(null);
+  const [authUser, setAuthUser] = useState(() =>
+    auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null
+  );
   const [checkoutData, setCheckoutData] = useState({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
   const [loginRequiredData, setLoginRequiredData] = useState({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
   const [isDesktop, setIsDesktop] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
@@ -591,13 +595,13 @@ function AppContent({ appsData, refreshData }) {
 
   const handleOpenCheckout = useCallback((productName, price, zipLink = '', paketId = null) => {
     const normalized = normalizeCheckoutArgs(productName, price, zipLink, paketId);
-    const userNow = auth.currentUser;
-    if (!userNow) {
+    const liveUser = auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : authUser;
+    if (!liveUser) {
       setLoginRequiredData({ isOpen: true, ...normalized });
       return;
     }
     openSecureCheckout(normalized);
-  }, [normalizeCheckoutArgs, openSecureCheckout]);
+  }, [authUser, normalizeCheckoutArgs, openSecureCheckout]);
 
   const handleCloseCheckout = useCallback(() => {
     setCheckoutData({ isOpen: false, name: '', price: '', zipLink: '', paketId: null });
@@ -609,15 +613,39 @@ function AppContent({ appsData, refreshData }) {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user && typeof window !== 'undefined' && window.gtag) {
-        window.gtag('config', 'G-86XYNNT6H8', { 'user_id': user.uid });
+      const signedInUser = user && !user.isAnonymous ? user : null;
+      setAuthUser(signedInUser);
+      if (signedInUser && typeof window !== 'undefined' && window.gtag) {
+        window.gtag('config', 'G-86XYNNT6H8', { 'user_id': signedInUser.uid });
       }
-      if (!user) {
+      if (signedInUser && typeof window !== 'undefined' && window.sessionStorage) {
+        try {
+          const rawPending = window.sessionStorage.getItem(PENDING_CHECKOUT_REDIRECT_KEY);
+          if (rawPending) {
+            window.sessionStorage.removeItem(PENDING_CHECKOUT_REDIRECT_KEY);
+            const parsedPending = JSON.parse(rawPending);
+            if (parsedPending && (parsedPending.name || parsedPending.price)) {
+              openSecureCheckout(parsedPending);
+            }
+          }
+        } catch {
+          // Ignore malformed session payload
+        }
+      }
+      if (!signedInUser) {
         setCheckoutData((prev) => (prev.isOpen ? { isOpen: false, name: '', price: '', zipLink: '', paketId: null } : prev));
       }
     });
-    return () => unsub();
-  }, []);
+    const handleForceLogout = () => {
+      setAuthUser(null);
+      setCheckoutData((prev) => (prev.isOpen ? { isOpen: false, name: '', price: '', zipLink: '', paketId: null } : prev));
+    };
+    window.addEventListener('v10:auth-logout', handleForceLogout);
+    return () => {
+      unsub();
+      window.removeEventListener('v10:auth-logout', handleForceLogout);
+    };
+  }, [openSecureCheckout]);
 
   useEffect(() => {
     const handleContextMenu = (e) => { 
@@ -864,6 +892,7 @@ function AppContent({ appsData, refreshData }) {
           onClose={handleCloseLoginRequired}
           packageName={loginRequiredData.name}
           price={loginRequiredData.price}
+          pendingCheckoutPayload={loginRequiredData}
           onLoginSuccess={() => {
             const pendingPackage = { ...loginRequiredData };
             if (pendingPackage.name || pendingPackage.price) {

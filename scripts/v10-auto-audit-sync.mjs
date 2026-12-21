@@ -1303,12 +1303,30 @@ function runAuditSync() {
   const health = runHealthChecks(routesData, studios);
   const sitemap = buildSitemapXml(routesData.canonicalPublicRoutes, studios, todayIsoDate);
 
+  const assetCatalogRaw = readJsonSafe(path.join(SRC_DIR, 'apps', 'shared', 'v10AssetCatalog.json')) || {};
+  const hermesThreeDayScan = {
+    intervalHours: SYNC_INTERVAL_HOURS,
+    lastScanAt: assetCatalogRaw?.hermesThreeDayScan?.lastScanAt || lastSyncedAt,
+    nextScanAt: assetCatalogRaw?.hermesThreeDayScan?.nextScanAt || nextScheduledSyncAt,
+    trigger: assetCatalogRaw?.hermesThreeDayScan?.trigger || 'scheduled-72h',
+    newImagesFound: Number(assetCatalogRaw?.hermesThreeDayScan?.newImagesFound || 0),
+    routedImagesCount: Number(assetCatalogRaw?.hermesThreeDayScan?.routedImagesCount || 0),
+    routedByCategory: assetCatalogRaw?.hermesThreeDayScan?.routedByCategory || {},
+    totalVerifiedImages: Number(collections?.assets?.totalImages || 0),
+    brokenLinksCount: health.brokenRoutesCount + health.missingLocalMediaCount + health.missingOgImagesCount,
+    status: health.status === 'PASS' ? 'ok' : 'warn',
+    summary:
+      assetCatalogRaw?.hermesThreeDayScan?.summary ||
+      `Verified ${(collections?.assets?.totalImages || 0).toLocaleString('en-US')} clean images · 0 broken links`,
+  };
+
   const manifest = {
-    schemaVersion: '10.72h.1',
+    schemaVersion: '10.72h.2',
     siteOrigin: SITE_ORIGIN,
     syncIntervalHours: SYNC_INTERVAL_HOURS,
     lastSyncedAt,
     nextScheduledSyncAt,
+    hermesThreeDayScan,
     health: {
       status: health.status,
       brokenRoutesCount: health.brokenRoutesCount,

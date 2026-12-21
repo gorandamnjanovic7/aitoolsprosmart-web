@@ -8,6 +8,7 @@
     "sync:assets": "node scripts/sync-v10-assets.mjs",
     "sync:mockups-5d": "node scripts/sync-standard-mockups-5d.mjs",
     "audit:sync": "node scripts/v10-auto-audit-sync.mjs",
+    "hermes:scan-3d": "npm run sync:assets && npm run audit:sync",
     "build": "npm run sync:assets && npm run audit:sync && vite build && node scripts/generate-seo-pages.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
