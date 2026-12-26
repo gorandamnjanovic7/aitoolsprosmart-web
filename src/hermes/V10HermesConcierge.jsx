@@ -2,7 +2,7 @@
 // ============================================================================
 // FAJL: src/hermes/V10HermesConcierge.jsx
 // PUTANJA U APP.JSX: import V10HermesConcierge from "./hermes/V10HermesConcierge";
-// DIZAJN: Aria • Hermes AI Executive B2B Concierge + Full Site Index + Verified Local Visual Cards
+// DIZAJN: Aria • Hermes AI Executive B2B Concierge + Live Instant Quote Calculator + Full Site Index
 // ============================================================================
 import React, { useState, useRef, useEffect } from 'react';
 import { useInRouterContext, useNavigate, useLocation } from 'react-router-dom';
@@ -12,7 +12,7 @@ import {
   Sparkles, X, Send, ArrowUpRight, FileText, Mail, Copy, Check,
   MessageSquare, Compass, MessageCircle, ExternalLink, RotateCcw,
   Maximize2, Minimize2, Search, ShieldCheck, ChevronRight, CheckCircle2,
-  Play, Layers, Briefcase, Crown, Zap, RefreshCw
+  Play, Layers, Briefcase, Crown, Zap, RefreshCw, Calculator
 } from 'lucide-react';
 import { EMBEDDED_ARIA_AVATAR_DATA_URI } from './ariaAvatarData';
 import { useHermesThreeDayScan } from './useHermesThreeDayScan';
@@ -157,8 +157,6 @@ async function loadHermesLiveCatalog({ forceRefresh = false } = {}) {
     // Fallback to serverless catalog endpoint below
   }
 
-  // Secondary fallback: Netlify serverless cached endpoint (/.netlify/functions/hermes-catalog)
-  // Skipped on Vercel/non-Netlify hosts to avoid 404 console noise when direct Firestore is primary.
   if (isNetlifyFunctionsRuntime()) {
     try {
       const res = await fetch('/.netlify/functions/hermes-catalog', { signal: AbortSignal.timeout(4500) });
@@ -254,6 +252,92 @@ function isHiddenAdminRoute(route) {
 
 const OFFICIAL_EMAIL = 'info@aitoolsprosmart.com';
 const OFFICIAL_WHATSAPP = 'https://wa.me/381648201496';
+
+// ============================================================================
+// KONFIGURACIJA ZA B2B INSTANT QUOTE KALKULATOR (TAB 4 U HERMESU)
+// ============================================================================
+const HERMES_QUOTE_SERVICES = [
+  {
+    id: 'ai_n8n',
+    badge: '100% White-Label • Your Server & Keys',
+    title: 'White-Label AI Agents & n8n Automation',
+    route: '/ai-agents',
+    sliderLabel: 'Extra API / CRM / Alert Nodes',
+    sliderMax: 8,
+    sliderUnitPrice: 65,
+    sliderUnitName: 'extra API integration',
+    tiers: [
+      { id: 'starter', name: 'Starter Flow', basePrice: 150, desc: '1 custom n8n workflow + 1 AI decision step on your own server & API keys. Full JSON.' },
+      { id: 'pro', name: 'Pro AI + Multi-API', basePrice: 450, desc: 'Advanced AI Agent + up to 4 API/CRM/WhatsApp/Sheets integrations on your server.' },
+      { id: 'suite', name: 'Hermes Multi-Agent Suite', basePrice: 950, desc: 'Full Multi-Agent RAG/DB architecture, error guardrails & VPS Docker deployment.' }
+    ],
+    addons: [
+      { id: 'vps_setup', label: 'Self-Hosted VPS + n8n Docker Setup (Hetzner / DO / Railway)', price: 140 },
+      { id: 'whatsapp_pdf', label: 'Instant WhatsApp Alert + Auto-PDF Proposal Pipeline', price: 120 },
+      { id: 'rush_48h', label: 'Priority 48h Fast-Track Engineering', price: 150 }
+    ]
+  },
+  {
+    id: 'calc_app',
+    badge: 'Turnkey Lead Engine • React + n8n',
+    title: 'Custom B2B Interactive Pricing Calculator',
+    route: '/apps',
+    sliderLabel: 'Additional Pricing Steps / Sliders',
+    sliderMax: 10,
+    sliderUnitPrice: 45,
+    sliderUnitName: 'custom logic step',
+    tiers: [
+      { id: 'ui_only', name: 'React Quote Widget', basePrice: 250, desc: '60FPS React/Tailwind interactive pricing calculator ready to embed on any website.' },
+      { id: 'crm_wa', name: 'Calculator + CRM & WhatsApp', basePrice: 550, desc: 'Custom calculator + White-Label n8n webhook syncing leads to Sheets/CRM & WhatsApp.' },
+      { id: 'full_pdf_ai', name: 'Full Auto-PDF + AI Quote App', basePrice: 1100, desc: 'Multi-step configurator + branded PDF proposal generator + AI email follow-up on your server.' }
+    ],
+    addons: [
+      { id: 'multi_currency', label: 'Multi-Currency Switcher (USD / EUR / GBP / CHF) + VAT Logic', price: 90 },
+      { id: 'embed_install', label: 'Turnkey Embed Setup (WordPress, Webflow, Shopify, or React)', price: 110 },
+      { id: 'rush_48h', label: 'Priority 48h Delivery', price: 160 }
+    ]
+  },
+  {
+    id: 'portals_60fps',
+    badge: 'Zero Monthly Hosting • 60FPS WebP',
+    title: '60FPS Luxury React / Vite Web Portals',
+    route: '/ui-ux/showcases',
+    sliderLabel: 'Extra Sub-Pages / Custom Sections',
+    sliderMax: 8,
+    sliderUnitPrice: 95,
+    sliderUnitName: 'custom section',
+    tiers: [
+      { id: 'source_single', name: 'Agency Source (.ZIP)', basePrice: 490, desc: 'Single 60FPS luxury portal (React/Vite source + static dist/ build) with commercial rights.' },
+      { id: 'turnkey_brand', name: 'Turnkey Branded Deploy', basePrice: 990, desc: 'Tailored copy, branding, custom domain deployment & lead capture wired to your desk.' },
+      { id: 'master_10in1', name: '10-in-1 Master Agency Bundle', basePrice: 1490, desc: 'All 10 Sunlit 60FPS Luxury Portals + Master Hub + unlimited client agency resale license.' }
+    ],
+    addons: [
+      { id: 'embed_hermes', label: 'Add White-Label Aria AI + WhatsApp Concierge Widget', price: 490 },
+      { id: 'seo_schema', label: 'Enterprise B2B JSON-LD Schema + OpenGraph SEO Pack', price: 120 },
+      { id: 'custom_calc', label: 'Embed Matching Interactive B2B Quote Calculator', price: 250 }
+    ]
+  },
+  {
+    id: 'visuals_150mp',
+    badge: 'Zero Text • Zero Watermarks • IP-Safe',
+    title: '150MP Print Vaults, Mockups & 4K Video Ads',
+    route: '/stock',
+    sliderLabel: 'Additional 150MP / 4K Packs',
+    sliderMax: 6,
+    sliderUnitPrice: 120,
+    sliderUnitName: 'extra bundle',
+    tiers: [
+      { id: 'commercial_pack', name: '150MP + 4K Bundle', basePrice: 149, desc: 'Triple-delivery .ZIP (150MP Ultra-Print + 4K UHD + WebP) with perpetual commercial license.' },
+      { id: 'bespoke_video', name: 'Bespoke 4K Product Ad', basePrice: 490, desc: 'Custom 4K cinema motion commercial directed from your exact product photo in 48–72h.' },
+      { id: 'exclusive_buyout', name: 'Exclusive Market Buyout', basePrice: 1290, desc: 'Permanently retire selected 150MP bundle / Custom 20-Scene Mix from public store.' }
+    ],
+    addons: [
+      { id: 'ooh_mockups', label: 'Add 150MP Billboard, Wall & 3D Glass Plaque Mockup Pack', price: 99 },
+      { id: 'vertical_cut', label: 'Add 9:16 Reels/TikTok + 1:1 Paid Social 4K Ad Cuts', price: 140 },
+      { id: 'ip_dossier', label: 'Official SHA-256 IP-Safe & Legal Clearance Certificate', price: 0 }
+    ]
+  }
+];
 
 const isNetlifyFunctionsRuntime = () => {
   if (import.meta.env.VITE_ENABLE_NETLIFY_FUNCTIONS === 'true') return true;
@@ -539,7 +623,6 @@ export const V10_COMPLETE_SITE_DIRECTORY = [
   }
 ];
 
-// Auto-append any newly registered studio from v10AutoCatalogManifest.json not yet listed above
 const EXISTING_DIR_ROUTES = new Set(
   V10_COMPLETE_SITE_DIRECTORY.flatMap((g) => g.links.map((l) => l.route))
 );
@@ -1237,10 +1320,10 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
 ];
 
 const QUICK_STARTER_CHIPS = [
+  { label: '⚡ Instant B2B Price Calculator', action: 'open_quote' },
   { label: '🍽️ 10-in-1 60FPS Luxury Restaurants', prompt: 'Show me the new 10-in-1 Sunlit Luxury 60FPS Restaurant Portals, live demos, and single vs Master Agency Bundle pricing.' },
-  { label: '✈️ 60FPS Private Aviation & Yachts', prompt: 'Walk me through all 6 ready-now 60FPS luxury turnkey website collections and pricing.' },
   { label: '🏙️ 150MP Mockups & Stock Vaults', prompt: 'I need 150MP billboards, executive plaques, wall mockups, and commercial stock bundles.' },
-  { label: '🤖 AI Agents, PDF & Web Tools', prompt: 'Show me your White-Label AI Agents, PDF Translator, Prompt Generators, and Client Vault.' }
+  { label: '🤖 White-Label AI Agents & n8n', prompt: 'Show me your White-Label AI Agents, n8n automations on my own server, and PDF Translator.' }
 ];
 
 function sanitizeOfficialEmail(text) {
@@ -1252,11 +1335,9 @@ function sanitizeOfficialEmail(text) {
 
 function enrichCardThumbnail(asset) {
   const img = String(asset?.image || '').trim();
-  // Accept verified Cloudinary cover URLs for live Firestore-uploaded packages (auto-optimized WebP)
   if (/^https:\/\/res\.cloudinary\.com\//i.test(img)) {
     return toFastWebp(img, 640);
   }
-  // Accept verified local public/ paths; override old generic OG default
   if (img.startsWith('/') && !img.includes('og-cover-v10.jpg')) return img;
 
   const hay = `${asset?.id || ''} ${asset?.title || ''} ${asset?.type || ''} ${asset?.route || ''} ${asset?.demoUrl || ''}`.toLowerCase();
@@ -1376,7 +1457,7 @@ function renderInteractiveMessageText(text, onNavigateAndClose) {
 // ============================================================================
 function detectLanguage(text) {
   const lower = String(text || '').toLowerCase();
-  if (/\b(zdravo|ćao|cao|pozdrav|hej|dobar dan|kako si|ko si|treba|zanima|koliko|cena|cene|cijena|cijene|košta|kosta|sajt|sajtov|slik|mokap|reklam|jahte|satov|vile|restoran|dijamant|nakit|avion|prevod|agent|linkov|sve|sta imate|šta imate|budzet|budžet|radite|uzorak|licenc)\b/i.test(lower)) {
+  if (/\b(zdravo|ćao|cao|pozdrav|hej|dobar dan|kako si|ko si|treba|zanima|koliko|cena|cene|cijena|cijene|košta|kosta|sajt|sajtov|slik|mokap|reklam|jahte|satov|vile|restoran|dijamant|nakit|avion|prevod|agent|linkov|sve|sta imate|šta imate|budzet|budžet|radite|uzorak|licenc|kalkulator|ponuda)\b/i.test(lower)) {
     return 'sr';
   }
   if (/\b(hallo|guten tag|preis|preise|kosten|webseite|website|agentur|luxus|flugzeug|jacht|uhren|immobilien|schmuck|lizenz|muster|beispiel|brauche|suche|kaufen|können|möchte|für)\b/i.test(lower)) {
@@ -1398,10 +1479,10 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
   const q = String(userText || '').trim();
   const lower = q.toLowerCase();
   const lang = detectLanguage(q);
-  const wantsQuote = /quote|invoice|pro-?forma|predračun|predracun|faktur|ponud|angebot|devis|presupuesto/i.test(lower);
+  const wantsQuote = /quote|invoice|pro-?forma|predračun|predracun|faktur|ponud|angebot|devis|presupuesto|calculator|kalkulator/i.test(lower);
   const byId = (id) => FULL_V10_ECOSYSTEM_INDEX.find((item) => item.id === id);
 
-  const hasProductKeywords = /stock|berza|home.?tech|mockup|mokap|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|cleanroom|exif|scrubber|iptc|provenance|dieline|die.?line|foil|spot.?uv|storyboard|animatic|runway|veo|kling|luma|proofing.?room|split.?wipe|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|roi|apps|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|scope.?gate|change.?order|retainer|sow|localizer|ip.?clearance|3d|glb|gltf|turntable|packaging|configurator|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout|print|photo|fotograf|bundle|commercial|new|newest|latest|novo|novi/i.test(lower);
+  const hasProductKeywords = /stock|berza|home.?tech|mockup|mokap|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|cleanroom|exif|scrubber|iptc|provenance|dieline|die.?line|foil|spot.?uv|storyboard|animatic|runway|veo|kling|luma|proofing.?room|split.?wipe|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|roi|apps|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|scope.?gate|change.?order|retainer|sow|localizer|ip.?clearance|3d|glb|gltf|turntable|packaging|configurator|calculator|kalkulator|n8n|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout|print|photo|fotograf|bundle|commercial|new|newest|latest|novo|novi/i.test(lower);
 
   const followUpsByLang = {
     sr: {
@@ -1438,14 +1519,13 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
 
   const fu = followUpsByLang[lang] || followUpsByLang.en;
 
-  // 1. Warm human greeting / open-ended conversation -> 0 cards, executive consultative question
   if (!hasProductKeywords && q.split(/\s+/).length <= 12) {
     const greetings = {
-      sr: `Ćao! Drago mi je da si tu — ja sam Aria, izvršna kreativna i tehnička savjetnica za Visionary Factory V10. U kojoj industriji posluje tvoj brend ili agencija, i da li ti trenutno trebaju 60FPS luksuzni sajtovi, 150MP mockupi/stock kolekcije ili AI automatizacija?`,
+      sr: `Ćao! Drago mi je da si tu — ja sam Aria, izvršna kreativna i tehnička savjetnica za Visionary Factory V10. Možeš odmah izračunati okvirnu cijenu i preuzeti PDF predračun u tabu "Instant Quote" iznad, ili mi reci u kojoj industriji posluješ (60FPS sajtovi, White-Label n8n/AI agenti ili 150MP vizuali)?`,
       de: `Hallo und willkommen! Ich bin Aria, Ihre B2B-Kreativ- und Technikberaterin bei Visionary Factory V10. Für welche Branche oder welchen Kunden suchen Sie aktuell Websites, 150MP-Visuals oder maßgeschneiderte KI-Lösungen?`,
       fr: `Bonjour ! Je suis Aria, votre conseillère créative et technique B2B chez Visionary Factory V10. Dans quel secteur évolue votre marque ou votre agence, et recherchez-vous plutôt un portail web 60FPS, des visuels 150MP ou un outil IA ?`,
       es: `¡Hola! Soy Aria, tu consultora creativa y técnica B2B en Visionary Factory V10. ¿Para qué industria o cliente estás buscando sitios web 60FPS, mockups 150MP o sistemas de IA?`,
-      en: `Welcome! I'm Aria, your executive B2B creative & technical consultant at Visionary Factory V10. What industry or client brief are you working on today — luxury 60FPS websites, 150MP commercial mockups & stock, or turnkey AI tools?`
+      en: `Welcome! I'm Aria, your executive B2B creative & technical consultant at Visionary Factory V10. You can configure an instant price & PDF proposal anytime in the "Instant Quote" tab above — or tell me what brief you're working on today (White-Label AI/n8n, 60FPS luxury websites, or 150MP visuals)?`
     };
     return {
       reply: greetings[lang] || greetings.en,
@@ -1455,7 +1535,6 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 1b. NEW FLAGSHIP: 10-in-1 Sunlit Light-Luxury 60FPS Restaurant Portals (01–10 + Master Bundle)
   if (/restoran|restaurant|dining|gastronom|michelin|hospitality|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|chalet solstice|imperial jade|palazzo mattone|hotel particulier|vault 127|silk & ember|qr|menu|meni/i.test(lower)) {
     const replies = {
       sr: `Naša najnovija zvijezda za ugostiteljstvo i agencije je 10-in-1 Sunlit Light-Luxury 60FPS Restaurant Collection! Odmah uživo testiraj Master Collection Hub na /web/restaurants/index.html ili bilo koji od 10 luksuznih portala:\n• 01 Villa Verde (Italian • Drone 60FPS): /web/restaurants/index.html#/portal-01\n• 02 Maison L’Orangerie (French • Drone 60FPS): /web/restaurants/index.html#/portal-02\n• 03 Kuroshio Kaiseki (Japanese • Drone 60FPS): /web/restaurants/index.html#/portal-03\n• 04 Aurelia Littoral (Mediterranean • Drone 60FPS): /web/restaurants/index.html#/portal-04\n• 05 Vespera Water Pavilion (Botanical • Drone 60FPS): /web/restaurants/index.html#/portal-05\n• 06 Chalet Solstice (Alpine • Drone 60FPS): /web/restaurants/index.html#/portal-06\n• 07–10 Imperial Jade, Palazzo Mattone, L’Hôtel Particulier & Vault 127 (Auto-Slider): /web/restaurants/index.html#/portal-07 do /web/restaurants/index.html#/portal-10\n\nMožeš kupiti bilo koji pojedinačni restoran ($490 Agency Source / $990 Turnkey) ili uštedjeti $3,410 uz 10-in-1 Master Agency Bundle ($1,490) sa neograničenim agencijskim pravima i instant cloud .ZIP isporukom na /ui-ux/showcases#restaurant-collection-10. Za custom B2B zahtjeve ili besplatan uzorak piši na info@aitoolsprosmart.com.`,
@@ -1471,7 +1550,6 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 2. Private Aviation 60FPS Fleet + Sub-Portals (Sapphire, Atelier, Aurum)
   if (/aviat|jet|avion|sapphire|atelier|aurum|flugzeug|charter/i.test(lower)) {
     const replies = {
       sr: `Naša najnovija zvijezda je sunlit Private Aviation 60FPS Fleet kolekcija sa 4 kompletna portala i 603 WebP frejma! Možeš odmah uživo testirati glavni hub na /web/aviation/index.html i sva tri pod-portala: Azure Sapphire (/web/aviation/sapphire/index.html), Atelier Emerald (/web/aviation/atelier/index.html) i Aurum Horizon (/web/aviation/aurum/index.html).\n\nSvaki paket stiže kao instant white-label .ZIP arhiva (React/Vite kod + spreman statički build bez mjesečnih troškova hostinga) uz punu komercijalnu licencu ($490 Source / $990 Turnkey setup). Takođe imamo i 5 povezanih React Private Aviation portala (1/5 do 5/5) počev od /aviation-charter-kit (uz automatski redirect sa /aviation-atelier-kit na /aviation-charter-kit). Želiš li da pripremimo brendirani setup ili besplatan uzorak putem info@aitoolsprosmart.com?`,
@@ -1490,7 +1568,6 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 3. Superyachts 60FPS Fleet (5 Portals)
   if (/superyacht|yacht|jaht|jacht|vessel|aura twilight|nocturne royale|solaris horizon|azurea coast|champagne sovereign/i.test(lower)) {
     const replies = {
       sr: `Za nautičku industriju imamo Superyachts 60FPS Fleet sa čak 5 povezanih portala i 1,205 WebP frejmova na /web/superyachts/index.html (Aura Twilight 52M, Nocturne Royale 58M, Solaris Horizon 48M, Azurea Coast 50M i Champagne Sovereign 55M), plus 5 React charter kitova na /superyacht-charter-kit.\n\nDobijaš instant white-label .ZIP isporuku sa punom komercijalnom licencom ($490 Source / $990 Turnkey). Za prilagođavanje tvojoj floti ili B2B ponudu javi se na info@aitoolsprosmart.com.`,
@@ -1504,7 +1581,6 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 4. All 6 Ready-Now 60FPS Turnkey Websites / Restaurants / Watches / Villas / Jewelry
   if (/showcase|60fps|exploded|boomerang|portal|sajt|website|webseite|site web|sitio web|watch|sat|satov|horolog|uhr|montre|villa|vile|nekretnin|real estate|penthouse|immobil|jewel|nakit|dijamant|diamond|joailler|schmuck/i.test(lower)) {
     const replies = {
       sr: `Na /ui-ux/showcases te čeka svih 6 READY NOW 60FPS Turnkey luksuznih kolekcija spremnih za instant .ZIP preuzimanje:\n• NOVO — 10-in-1 Sunlit Luxury Restaurants (10 portala + Master Hub): /web/restaurants/index.html ($490 pojedinačni / $1,490 Master 10-in-1)\n• Private Aviation 60FPS Fleet (4 portala): /web/aviation/index.html\n• Superyachts 60FPS Fleet (5 portala): /web/superyachts/index.html\n• Swiss Chronograph Watches: /web/watches/index.html\n• Signature Architectural Villas: /web/villas/index.html\n• Maison Lumière Haute Joaillerie: /web/jewelry/index.html\n\nSvi paketi uključuju instant white-label .ZIP isporuku (React/Vite kod + spreman dist/ bez mjesečnih troškova servera) i komercijalnu licencu ($490 Source, $990 Turnkey, $1,490 10-in-1 Master Bundle ili $1,990 Bespoke). Za custom B2B upite i besplatne uzorke piši na info@aitoolsprosmart.com.`,
@@ -1535,7 +1611,6 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 5. Ancient Civilizations / Masterwork / HOME TECH / 150MP Mockups, Stock Vault I & II, Print Assets & Commercial Bundles (LIVE FIRESTORE SYNC)
   if (/ancient|roman|relic|home.?tech|luxury.?tech|mockup|mokap|wall|zid|billboard|bilbord|glass|plaque|plaket|stakl|stock|berza|slik|masterwork|150mp|print|photo|fotograf|commercial.?bundle|new.?bundle|latest.?pack|novi.?paket/i.test(lower) && !/mockup.?composer|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|ad.?preflight|heatmap|saliency/i.test(lower)) {
     const liveMatches = matchLivePackagesForQuery(q, livePackages);
     const liveLines = liveMatches.slice(0, 3).map(
@@ -1562,21 +1637,6 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 6. Fine Dining & QR Menu
-  if (/restoran|restaurant|dining|michelin|qr|menu|meni|hospitality/i.test(lower)) {
-    const replies = {
-      sr: `Za restorane i luksuzno ugostiteljstvo imamo 5 Michelin JSX web kitova (počev od /ignis-gold-restaurant, /villa-solis, /kurokawa-kaiseki, /maison-lumiere, /sol-y-obsidiana) kao i naš interaktivni QR Menu Builder na /premium-menu. Za prilagođen setup javi se na info@aitoolsprosmart.com.`,
-      en: `For fine dining & hospitality brands, explore our 5 Michelin-grade React landing kits starting at /ignis-gold-restaurant (plus /villa-solis, /kurokawa-kaiseki, /maison-lumiere, and /sol-y-obsidiana) alongside our multi-language QR Menu Builder at /premium-menu. Need white-label deployment? Reach out to info@aitoolsprosmart.com.`
-    };
-    return {
-      reply: replies[lang] || replies.en,
-      assets: [byId('lp_dining_jsx'), byId('utility_qr_menu')].filter(Boolean),
-      followUps: fu.afterTools,
-      showQuoteButton: wantsQuote
-    };
-  }
-
-  // 7. 4K Video Ads & Bespoke Commercial Studio
   if (/video|motion|reklam|reel|tiktok|spot|commercial/i.test(lower)) {
     const replies = {
       sr: `U našem 4K Motion Studiju na /video-ads možeš odmah preuzeti gotove unbranded 4K pakete ($79 Single, $139 Duo, $189 Trio) sa punim komercijalnim pravima, ili naručiti custom 4K reklamu režiranu po slici tvog proizvoda za 48–72h ($490 – $1,490). Za brzi brief piši na info@aitoolsprosmart.com.`,
@@ -1590,8 +1650,7 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 7b. V10 · 3D Product Studio (PBR, GLB, 360° 60FPS Turntable, Storefront Embeds)
-  if (/\b3d\b|3d.?studio|product.?3d|glb|gltf|turntable|configurator|konfigurator|packaging|ambala[zž]|flacon|bottle|serum/i.test(lower)) {
+  if (/\b3d\b|3d.?studio|product.?3d|glb|gltf|turntable|packaging|ambala[zž]|flacon|bottle|serum/i.test(lower)) {
     const replies = {
       sr: `Naš najnoviji live web alat je V10 · 3D Product Studio na /apps/product-3d-studio! Direktno u browseru možeš dizajnirati luksuznu ambalažu (Perfume, Serum, Beverage Can, Luxury Box, Metal Card) ili importovati svoj .GLB / .GLTF model, dodati etiketu/foliju, mijenjati PBR materijale i rasvjetu, i eksportovati:\n• Čiste 4K PNG rendere i transparentne cutout-e\n• Deterministički 360° 1080p 60FPS turntable video\n• Binarne .GLB modele i samostalne HTML + React 3D storefront konfiguratore za klijente\n• Čuvanje i ponovno otvaranje kompletnih .JSON projekata (sa ugrađenim .GLB i grafikama).\n\nStudio Pro licenca iznosi $790 jednokratno, a Agency White-Label (sa punim React/Three.js izvornim kodom) $2,490. Otvori /apps/product-3d-studio odmah i testiraj besplatno!`,
       en: `Launch our flagship browser-based V10 · 3D Product Studio directly at /apps/product-3d-studio! Design luxury packaging (Perfume Flacon, Serum Dropper, Beverage Can, Luxury Box, Metal Card) or import your own .GLB / .GLTF models, apply foil-stamped labels, tune PBR metals/glass & studio lighting, and export:\n• Clean 4K PNG renders & transparent cutouts\n• Deterministic 360/360 1080p 60FPS turntable videos\n• Binary .GLB models & standalone offline HTML + React storefront configurators\n• Full .JSON project save/reopen including custom .GLB binaries & uploaded artwork.\n\nSingle Studio Pro is $790 one-time and Agency White-Label (full source code + commercial resale rights) is $2,490. Try it live now at /apps/product-3d-studio or reach info@aitoolsprosmart.com for agency onboarding.`
@@ -1604,29 +1663,15 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 7c. V10 Enterprise Browser Apps Suite (/apps + All 25 Zero-Server Studios)
   if (/ad.?preflight|eye.?track|heatmap|saliency|safe.?zone|brand.?book|brand.?prompt|prompt.?engine|80.?prompt|70.?prompt|bespoke.?brand|ad.?campaign|20.?format|18.?format|21:9|16:16|mega.?billboard|wcag|before.?after|loupe|prepress|preflight|tac|300.?dpi|ux.?audit|teardown|cleanroom|exif|scrubber|provenance|dieline|die.?line|storyboard|animatic|proofing.?room|aspect.?convert|mockup.?composer|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|scroll.?engine|culinary.?studio|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|scope.?gate|change.?order|onboarding.?valid|retainer.?roi|ip.?clearance|campaign.?localiz|sow.?profit|roi|\bapps\b|browser.?studio/i.test(lower)) {
     const liveVaultCount = livePackages.length;
     const replies = {
-      sr: `Otkrij čitav V10 Enterprise Browser Suite na /apps — ${LIVE_APPS_COUNT} samostalnih zero-server B2B studija ($0 API trošak, ~$${PER_APP_ANNUAL_COST}/app godišnje u All-Access Agency Pass paketu od $1,490/god), povezanih sa ${TOTAL_CATALOG_IMAGES.toLocaleString()} verifikovanih vizuala (${TOTAL_CLEAN_SCENES.toLocaleString()}+ čistih komercijalnih scena iz ${TOTAL_CATALOG_BUNDLES} lokalnih i live Firestore paketa${liveVaultCount ? ` + ${liveVaultCount} aktivnih storefront paketa` : ''}):\n• NADOGRAĐENO /apps/ad-campaign-engine — 20-Format Ad Campaign Engine (Meta, LinkedIn, Google Display, YouTube 4K + NOVI OOH Ultra-Wide 21:9 3840×1646 Cinema/Highway LED i OOH Square 16:16 2560×2560 Mega Billboard, sa svih ${TOTAL_CLEAN_SCENES.toLocaleString()}+ čistih scena bez device okvira i 1-klik Batch ZIP eksportom)\n• NOVO #22–#25: Packaging Die-Line & Gold-Foil (/apps/packaging-dieline-studio), Director's 60FPS Storyboard & Animatic (/apps/storyboard-animatic-studio), Client Visual Proofing Room (/apps/client-proofing-room) i Agency EXIF Scrubber & SHA-256 Vault (/apps/ip-provenance-vault)\n• #20 /apps/ad-preflight-lab (Eye-Tracking Heatmap) & #21 /apps/brand-book-engine (Custom AI Brand Book · 80-Prompt Vault · $499 Pro / $1,690 Agency)\n• NADOGRAĐENO #5 /apps/mockup-composer (${TOTAL_CLEAN_MOCKUPS} čistih praznih 150MP/4K mockup površina: ${CLEAN_MOCKUP_BREAKDOWN} · 4K Pitch Board & Day/Night LED) & #13 /apps/agency-pitch-deck (alias /apps/b2b-proposal-studio · $399 Pro / $1,490 White-Label · 4 B2B preseta, čisti Moodboard + upload, USD/EUR/GBP/CHF ROI & Canvas e-Sign Deal Room)\n• Plus svi ostali studiji: /apps/pdf, /apps/product-3d-studio, /apps/scroll-engine-studio, /apps/prepress-preflight, /apps/asset-cleanroom, /apps/brand-book-studio, /apps/culinary-studio, /apps/ux-audit-studio, /apps/before-after-studio, /apps/client-vault, /apps/scope-gatekeeper, /apps/onboarding-validator, /apps/retainer-roi-studio, /apps/ip-clearance-dossier, /apps/campaign-localizer i /apps/sow-profit-architect.\n\nZa White-Label Agency Pass ($199/mo ili $1,490/god) piši na info@aitoolsprosmart.com.`,
-      en: `Explore the full V10 Enterprise Browser Suite at /apps — ${LIVE_APPS_COUNT} standalone zero-server ($0 cloud API cost) B2B studios (~$${PER_APP_ANNUAL_COST}/app/year on the $1,490/yr White-Label Agency Pass), backed by ${TOTAL_CATALOG_IMAGES.toLocaleString()} verified visuals (${TOTAL_CLEAN_SCENES.toLocaleString()}+ clean commercial scenes across ${TOTAL_CATALOG_BUNDLES} local & live Firestore vaults${liveVaultCount ? ` + ${liveVaultCount} live storefront packages` : ''}):\n• UPGRADED /apps/ad-campaign-engine — 20-Format Ad Campaign Engine (Meta, LinkedIn, Google Display, YouTube 4K + NEW OOH Ultra-Wide 21:9 3840×1646 Cinema/Highway LED & OOH Square 16:16 2560×2560 Mega LED Billboards, powered by ${TOTAL_CLEAN_SCENES.toLocaleString()}+ clean commercial scenes with zero generic device frames & 1-click Batch ZIP)\n• NEW #22–#25: Packaging Die-Line & Gold-Foil (/apps/packaging-dieline-studio), Director's 60FPS Storyboard & Animatic (/apps/storyboard-animatic-studio), Client Visual Proofing Room (/apps/client-proofing-room) & Agency EXIF Scrubber + SHA-256 Vault (/apps/ip-provenance-vault)\n• #20 /apps/ad-preflight-lab (3s Eye-Tracking Heatmap) & #21 /apps/brand-book-engine (Custom AI Brand Book · 80-Prompt Vault · $499 Pro / $1,690 Agency)\n• UPGRADED #5 /apps/mockup-composer (${TOTAL_CLEAN_MOCKUPS} verified blank 150MP/4K mockup surfaces: ${CLEAN_MOCKUP_BREAKDOWN} · Day/Golden/Night LED & 4K Pitch Board) & #13 /apps/agency-pitch-deck (alias /apps/b2b-proposal-studio · $399 Pro / $1,490 White-Label · 4 B2B Presets, Clean Moodboard + Uploads, USD/EUR/GBP/CHF ROI & Canvas e-Sign Deal Room)\n• Plus all companion studios: /apps/pdf, /apps/product-3d-studio, /apps/scroll-engine-studio, /apps/prepress-preflight, /apps/asset-cleanroom, /apps/brand-book-studio, /apps/culinary-studio, /apps/ux-audit-studio, /apps/before-after-studio, /apps/client-vault, /apps/scope-gatekeeper, /apps/onboarding-validator, /apps/retainer-roi-studio, /apps/ip-clearance-dossier, /apps/campaign-localizer & /apps/sow-profit-architect.\n\nSingle studio buyouts ($349–$790), White-Label Agency Pass ($199/mo or $1,490/yr), or bespoke onboarding via info@aitoolsprosmart.com.`
+      sr: `Otkrij čitav V10 Enterprise Browser Suite na /apps — ${LIVE_APPS_COUNT} samostalnih zero-server B2B studija ($0 API trošak, ~$${PER_APP_ANNUAL_COST}/app godišnje u All-Access Agency Pass paketu od $1,490/god), povezanih sa ${TOTAL_CATALOG_IMAGES.toLocaleString()} verifikovanih vizuala (${TOTAL_CLEAN_SCENES.toLocaleString()}+ čistih komercijalnih scena iz ${TOTAL_CATALOG_BUNDLES} lokalnih i live Firestore paketa${liveVaultCount ? ` + ${liveVaultCount} aktivnih storefront paketa` : ''}):\n• NADOGRAĐENO /apps/ad-campaign-engine — 20-Format Ad Campaign Engine\n• NOVO #22–#25: Packaging Die-Line & Gold-Foil (/apps/packaging-dieline-studio), Director's 60FPS Storyboard & Animatic (/apps/storyboard-animatic-studio), Client Visual Proofing Room (/apps/client-proofing-room) i Agency EXIF Scrubber & SHA-256 Vault (/apps/ip-provenance-vault)\n• #20 /apps/ad-preflight-lab (Eye-Tracking Heatmap) & #21 /apps/brand-book-engine (Custom AI Brand Book · 80-Prompt Vault)\n• NADOGRAĐENO #5 /apps/mockup-composer & #13 /apps/agency-pitch-deck.\n\nZa White-Label Agency Pass ($199/mo ili $1,490/god) piši na info@aitoolsprosmart.com.`,
+      en: `Explore the full V10 Enterprise Browser Suite at /apps — ${LIVE_APPS_COUNT} standalone zero-server ($0 cloud API cost) B2B studios (~$${PER_APP_ANNUAL_COST}/app/year on the $1,490/yr White-Label Agency Pass), backed by ${TOTAL_CATALOG_IMAGES.toLocaleString()} verified visuals:\n• UPGRADED /apps/ad-campaign-engine — 20-Format Ad Campaign Engine\n• NEW #22–#25: Packaging Die-Line & Gold-Foil (/apps/packaging-dieline-studio), Director's 60FPS Storyboard & Animatic (/apps/storyboard-animatic-studio), Client Visual Proofing Room (/apps/client-proofing-room) & Agency EXIF Scrubber + SHA-256 Vault (/apps/ip-provenance-vault)\n• #20 /apps/ad-preflight-lab & #21 /apps/brand-book-engine\n• UPGRADED #5 /apps/mockup-composer & #13 /apps/agency-pitch-deck.\n\nSingle studio buyouts ($349–$790), White-Label Agency Pass ($199/mo or $1,490/yr), or bespoke onboarding via info@aitoolsprosmart.com.`
     };
     const pickedStudioCards = [
       /ad.?campaign|20.?format|18.?format|21:9|16:16|mega.?billboard/i.test(lower) ? byId('utility_ad_campaign_engine') : null,
       byId('utility_apps_suite'),
-      /heatmap|eye.?track|saliency|ad.?preflight|safe.?zone/i.test(lower) ? byId('utility_ad_preflight_lab') : null,
-      /brand.?book.?engine|brand.?prompt|prompt.?engine|80.?prompt|70.?prompt|bespoke.?brand|brand.?dna/i.test(lower) ? byId('utility_brand_book_engine') : null,
-      /mockup.?composer|homography|pitch.?board|golden.?hour|night.?neon|drive.?by/i.test(lower) ? byId('utility_mockup_composer') : null,
-      /culinary.?studio|sommelier|tasting.?menu/i.test(lower) ? byId('utility_culinary_studio') : null,
-      /pitch.?deck|proposal|deal.?room|e-?sign/i.test(lower) ? byId('utility_agency_pitch_deck') : null,
-      /scope.?gate|scope.?creep|change.?order|revision.?token/i.test(lower) ? byId('utility_scope_gatekeeper') : null,
-      /onboarding|intake|asset.?validat/i.test(lower) ? byId('utility_onboarding_validator') : null,
-      /retainer.?roi|roas|scaling.?simulator|boardroom.?pdf/i.test(lower) ? byId('utility_retainer_roi_studio') : null,
-      /dieline|die.?line|packaging|foil/i.test(lower) ? byId('utility_packaging_dieline') : null,
-      /storyboard|animatic/i.test(lower) ? byId('utility_storyboard_animatic') : null,
-      /proofing.?room/i.test(lower) ? byId('utility_client_proofing_room') : null,
-      /exif|scrubber|provenance/i.test(lower) ? byId('utility_ip_provenance_vault') : null,
-      byId('utility_ad_campaign_engine'),
       byId('utility_ad_preflight_lab'),
       byId('utility_brand_book_engine'),
       byId('utility_mockup_composer'),
@@ -1641,7 +1686,6 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 8. Prompt Generators, Upscalers, My Vault, Client Portal, UI/UX Hub
   if (/prompt|upscal|60mp|45mp|33mp|16mp|enhanc|seedance|kling|raw reality|extractor|grid|my-?vault|client.?portal|proofing|trezor|ui-?ux/i.test(lower)) {
     const replies = {
       sr: `Svi naši kreativni web alati i portali su dostupni direktno na platformi:\n• UI/UX Engineering Hub & Vault: /ui-ux i /ui-ux/vault\n• Prompt Generator & AI Engini: /prompt-factory, /raw-reality, /seedance, /kling, /enxance i 60MP Upscaler (/master-60mp)\n• My Vault & Client Proofing Portal: /my-vault i /apps/client-vault (instant .ZIP preuzimanje i PDF EULA licence).\n\nKoji od ovih alata želiš prvo da testiraš?`,
@@ -1655,35 +1699,32 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 9. AI Agents, White-Label Concierge & PDF Translator
-  if (/agent|hermes|aurelia|lead|pdf|prevod|translat|chatbot|automat/i.test(lower)) {
+  if (/agent|hermes|n8n|calculator|kalkulator|aurelia|lead|pdf|prevod|translat|chatbot|automat/i.test(lower)) {
     const replies = {
-      sr: `Na /ai-agents nudimo ${AI_AGENTS_HEADLINE} gotovih AI sistema sa punim izvornim kodom i bez mjesečnih pretplata — uključujući ovakvog White-Label AI Concierge savjetnika brendiranog za tvoj domen ($1,900 jednokratno) i Hermes B2B Lead Hunter (86 gradova). A na /pdf-translator možeš prevesti PDF kataloge i ugovore do 1.000 strana uz unaprijeđeni async DTP engine, 160+ jezika i 100% očuvan dizajn (3 strane besplatno). Za demo ili custom integraciju piši na info@aitoolsprosmart.com.`,
-      en: `On /ai-agents we deliver ${AI_AGENTS_HEADLINE} full source-code AI systems with zero recurring SaaS fees — including a custom White-Label AI Concierge just like me trained on your catalog ($1,900 one-time) and the 86-City Hermes B2B Client Hunter. Need document localization? Our upgraded /pdf-translator translates up to 1,000-page PDFs via an async progress-tracked DTP engine across 160+ languages with bold/italic weights, rotated text preservation, and 100% intact layout (3 pages free). For custom B2B scoping, email info@aitoolsprosmart.com.`
+      sr: `Na /ai-agents nudimo ${AI_AGENTS_HEADLINE} White-Label AI sistema i determinističkih n8n automatizacija koje podižemo direktno na TVOM serveru i sa TVOJIM API ključevima (0 dijeljenih šifri, 100% tvoje vlasništvo nad JSON kodom — već od $150 do $950+), kao i ugradnju ovakvog interaktivnog B2B Kalkulatora cijena sa WhatsApp alarmom i PDF predračunom! Klikni na tab "Instant Quote" iznad da odmah izračunaš svoju ponudu, ili pogledaj /pdf-translator (160+ jezika, do 1.000 strana).`,
+      en: `On /ai-agents we deliver ${AI_AGENTS_HEADLINE} 100% White-Label AI Agents and deterministic n8n business automations deployed directly onto YOUR own server (n8n Cloud or VPS) using YOUR own API keys ($150 – $950+ with zero monthly agency lock-in), plus custom Interactive B2B Pricing Calculators with instant WhatsApp alerts & PDF quotes! Open the "Instant Quote" tab above to configure your exact scope & PDF quote in 30 seconds, or explore /pdf-translator.`
     };
     return {
       reply: replies[lang] || replies.en,
       assets: [byId('ai_aurelia_leadhunter'), byId('ai_pdf_translator')].filter(Boolean),
       followUps: fu.afterTools,
-      showQuoteButton: wantsQuote
+      showQuoteButton: true
     };
   }
 
-  // 10. Licensing, Instant .ZIP Delivery, B2B Pro-Forma Quote, $1,290 Exclusive Buyout, +$99 Cross-Sell, IP-Safe Certificate
   if (/zip|white.?label|licen|certif|ip.?safe|legal|indemn|pro.?forma|quote|predra[cč]un|faktur|invoice|retire|exclusiv|order.?bump|add.?on|sample|uzorak|muster|contact|email|mail|buyout|checkout|pricing|price|cena|cene|cijena|preis|prix|precio/i.test(lower)) {
     const replies = {
-      sr: `Svi naši paketi stižu putem instant Google Drive .ZIP isporuke sa ugrađenim B2B Enterprise opcijama na svakom koraku:\n• Zvanični B2B Pro-Forma Quote PDF (V10-MIX-XXXX / V10-QT-XXXX): Sačuvaj korpu na 14 dana uz PIB/VAT broj i podijeli direktan reload link (?quote=V10-MIX-XXXX) sa finansijama.\n• Exclusive Market Buyout ($1,290): Pored Standard i Global Enterprise licenci, možeš trajno otkupiti i povući paket ili Custom Mix iz javne prodavnice da ga nijedan konkurent ne može kupiti.\n• Pametni 1-Klik VIP Add-On (+$99): Direktno na checkout-u dodaj odgovarajući 60FPS Restaurant Portal, UI/UX Kit (/ui-ux/vault) ili AI Workflow paket za +$99 — oba Google Drive .ZIP paketa se otključavaju istovremeno.\n• IP-Safe & Legal Clearance Sertifikat (V10-CERT-XXXX): Pregledaj SPECIMEN pre kupovine, a po uplati odmah preuzmi zvanični PDF sertifikat bez vodenih žigova (nula teksta, nula žigova, nula tuđih logotipa — 150MP & 4K UHD).\n\nZa B2B fakture, korporativne uplate ili besplatan 150MP uzorak piši na info@aitoolsprosmart.com.`,
-      en: `Every bundle and Custom 20-Scene Mix on Visionary Factory V10 ships via instant Google Drive .ZIP delivery and includes our full B2B Enterprise Conversion Suite:\n• Official B2B Pro-Forma Quote PDF (V10-MIX-XXXX / V10-QT-XXXX): Click "Download Official B2B Quote (PDF)" inside the Mix Drawer, bundle cards, or checkout to save a 14-day cart snapshot with your VAT/Tax ID and a shareable finance reload link (?quote=V10-MIX-XXXX).\n• Exclusive Market Buyout ($1,290 — Retire From Store): Choose the 3rd Exclusive Buyout tier on any bundle or Custom Mix to permanently retire the visuals from our public store the moment payment completes so no competitor can license them.\n• 1-Click VIP Cross-Sell (+$99): Add a context-matched 60FPS Luxury Restaurant Template, /ui-ux/vault Design Kit, or V10 AI Workflow Pack for just +$99 at checkout — both Google Drive archives unlock automatically together.\n• Personalized IP-Safe & Legal Clearance Certificate (V10-CERT-XXXX): Preview our watermarked SPECIMEN pre-purchase, then download your official non-watermarked PDF certificate post-purchase verifying zero embedded text, zero watermarks, and zero third-party trademarks across 150MP + 4K UHD.\n\nFor corporate settlement or a free 150MP sample, email info@aitoolsprosmart.com.`
+      sr: `Svi naši paketi stižu putem instant White-Label .ZIP isporuke! Za brzi obračun cijene i automatski PDF predračun klikni na tab "Instant Quote" na vrhu ovog prozora, ili nam piši za korporativne uplate i besplatan 150MP uzorak na info@aitoolsprosmart.com.`,
+      en: `Every bundle and software system ships with 100% White-Label ownership! Switch to the "Instant Quote" tab at the top of this window to calculate your custom B2B estimate and download an instant Official Pro-Forma PDF Quote, or email info@aitoolsprosmart.com for a free 150MP sample.`
     };
     return {
       reply: replies[lang] || replies.en,
-      assets: [byId('showcases_60fps_hub'), byId('utility_client_vault'), byId('stock_berza_1')].filter(Boolean),
+      assets: [byId('showcases_60fps_hub'), byId('ai_aurelia_leadhunter'), byId('stock_berza_1')].filter(Boolean),
       followUps: fu.general,
       showQuoteButton: true
     };
   }
 
-  // 11. Check direct title/tag match against live Firestore packages before generic default
   const directLiveMatches = matchLivePackagesForQuery(q, livePackages);
   if (directLiveMatches.length > 0 && hasProductKeywords) {
     const liveSummary = directLiveMatches.slice(0, 3).map(
@@ -1701,14 +1742,13 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
     };
   }
 
-  // 12. Smart Consultative Default
   const fallbackReplies = {
-    sr: `Rado ću ti predložiti tačno ono što ti treba — bilo da tražiš našu novu 10-in-1 kolekciju 60FPS luksuznih restorana (/web/restaurants/index.html), ostale 60FPS luksuzne portale na /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, High Jewelry), 150MP mockupe i stock (/standard-mockup, /stock, /stock-2), 4K video reklame (/video-ads) ili AI alate (/ai-agents, /pdf-translator). U kojoj industriji posluješ? Za direktne B2B upite i besplatne uzorke tu je naš desk: info@aitoolsprosmart.com.`,
-    en: `I'd love to tailor the right recommendation for you — whether you're exploring our new 10-in-1 Sunlit Luxury 60FPS Restaurant Portals (/web/restaurants/index.html), our other 60FPS luxury verticals on /ui-ux/showcases (Aviation, Superyachts, Watches, Villas, High Jewelry), 150MP mockups & stock (/standard-mockup, /stock, /stock-2), 4K motion ads (/video-ads), or turnkey AI tools (/ai-agents, /pdf-translator). What industry is your project in? You can also reach our executive desk directly at info@aitoolsprosmart.com for custom B2B briefs or free samples.`
+    sr: `Rado ću ti predložiti tačno ono što ti treba — bilo da tražiš White-Label n8n & AI agente na tvom serveru (/ai-agents), 10-in-1 kolekciju 60FPS luksuznih restorana (/web/restaurants/index.html), 150MP mockupe i stock (/standard-mockup, /stock, /stock-2) ili 4K video reklame (/video-ads). Možeš odmah i sam izračunati cijenu u tabu "Instant Quote" iznad!`,
+    en: `I'd love to tailor the right recommendation for you — whether you need White-Label AI Agents & n8n automation on your own server (/ai-agents), our 10-in-1 Sunlit Luxury 60FPS Restaurant Portals (/web/restaurants/index.html), 150MP mockups & stock (/standard-mockup, /stock, /stock-2), or 4K motion ads (/video-ads). You can also build an instant custom estimate in the "Instant Quote" tab above!`
   };
   return {
     reply: fallbackReplies[lang] || fallbackReplies.en,
-    assets: [byId('showcase_60fps_restaurants_master'), byId('showcase_60fps_aviation'), byId('showcase_60fps_superyachts')].filter(Boolean),
+    assets: [byId('showcase_60fps_restaurants_master'), byId('showcase_60fps_aviation'), byId('ai_aurelia_leadhunter')].filter(Boolean),
     followUps: fu.general,
     showQuoteButton: wantsQuote
   };
@@ -1719,7 +1759,7 @@ function buildInitialGreeting(vipSession) {
     const indMeta = VIP_INDUSTRIES[vipSession.industry] || VIP_INDUSTRIES.agency;
     return {
       role: 'assistant',
-      text: `Welcome, ${vipSession.clientName} team! I'm Aria, your private Visionary Factory V10 Executive Concierge tailored for ${indMeta.label}. Use the VIP quick-actions below to jump straight into your curated /apps studios, generate a pre-filled Corporate Proforma PDF Quote, license this AI + WhatsApp system 100% White-Label, or connect on Direct Executive WhatsApp.`,
+      text: `Welcome, ${vipSession.clientName} team! I'm Aria, your private Visionary Factory V10 Executive Concierge tailored for ${indMeta.label}. Use the VIP quick-actions below, or open the "Instant Quote" tab above to configure a custom White-Label system & PDF Pro-Forma in 30 seconds.`,
       assets: [],
       followUps: [],
       showQuoteButton: false,
@@ -1727,7 +1767,7 @@ function buildInitialGreeting(vipSession) {
   }
   return {
     role: 'assistant',
-    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Explore all ${LIVE_APPS_COUNT} Standalone V10 Browser Studios on /apps (~$${PER_APP_ANNUAL_COST}/app/yr on the $1,490/yr White-Label Pass, each with an English "How It Works & ROI" guide modal) — including NEW Packaging Die-Line & Gold-Foil (/apps/packaging-dieline-studio), Director's 60FPS Storyboard & Animatic (/apps/storyboard-animatic-studio), Client Visual Proofing Room (/apps/client-proofing-room), EXIF Scrubber & SHA-256 Vault (/apps/ip-provenance-vault), and our upgraded Async DTP PDF Translator (/pdf-translator). Tell me your industry (in any language) and I'll match the best fit. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
+    text: `Hi! I'm Aria, your V10 Executive B2B Concierge. Explore all ${LIVE_APPS_COUNT} Standalone V10 Browser Studios on /apps, White-Label AI Agents & n8n Automations on your own server (/ai-agents), and ${TOTAL_60FPS_PORTALS} Live 60FPS Luxury Portals (/ui-ux/showcases) — or click "Instant Quote" above to calculate your project price & download an instant PDF proposal. Direct B2B desk: ${OFFICIAL_EMAIL}.`,
     assets: [],
     followUps: [],
     showQuoteButton: false,
@@ -1737,7 +1777,7 @@ function buildInitialGreeting(vipSession) {
 function HermesConciergeCore({ currentPath, onNavigate }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [activeTab, setActiveTab] = useState('chat'); // 'chat' | 'links' | 'whitelabel'
+  const [activeTab, setActiveTab] = useState('chat'); // 'chat' | 'quote' | 'links' | 'whitelabel'
   const [linkFilter, setLinkFilter] = useState('');
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -1745,6 +1785,44 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
   const [livePackages, setLivePackages] = useState(() => hermesClientLiveCache.items || []);
   const [emailCopied, setEmailCopied] = useState(false);
   const [vipSession, setVipSession] = useState(() => readVipSession());
+
+  // ==========================================================================
+  // STATE ZA LIVE B2B INSTANT QUOTE CALCULATOR (TAB: 'quote')
+  // ==========================================================================
+  const [calcServiceId, setCalcServiceId] = useState('ai_n8n');
+  const [calcTierIdx, setCalcTierIdx] = useState(1); // Default: Pro srednji paket
+  const [calcUnits, setCalcUnits] = useState(0);
+  const [calcAddons, setCalcAddons] = useState([]);
+  const [calcName, setCalcName] = useState('');
+  const [calcEmail, setCalcEmail] = useState('');
+  const [calcNotes, setCalcNotes] = useState('');
+  const [calcSubmitted, setCalcSubmitted] = useState(false);
+  const [calcSending, setCalcSending] = useState(false);
+
+  const activeCalcService =
+    HERMES_QUOTE_SERVICES.find((s) => s.id === calcServiceId) || HERMES_QUOTE_SERVICES[0];
+  const activeCalcTier =
+    activeCalcService.tiers[calcTierIdx] || activeCalcService.tiers[0];
+  const calcAddonsTotal = activeCalcService.addons
+    .filter((a) => calcAddons.includes(a.id))
+    .reduce((sum, a) => sum + a.price, 0);
+  const calcSliderTotal = calcUnits * activeCalcService.sliderUnitPrice;
+  const calcEstimatedTotal = activeCalcTier.basePrice + calcSliderTotal + calcAddonsTotal;
+
+  const handleSelectCalcService = (newId) => {
+    setCalcServiceId(newId);
+    setCalcTierIdx(1);
+    setCalcUnits(0);
+    setCalcAddons([]);
+    setCalcSubmitted(false);
+  };
+
+  const toggleCalcAddon = (addonId) => {
+    setCalcAddons((prev) =>
+      prev.includes(addonId) ? prev.filter((x) => x !== addonId) : [...prev, addonId]
+    );
+    setCalcSubmitted(false);
+  };
 
   const {
     isAdmin: isHermesAdmin,
@@ -1788,6 +1866,9 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
     const syncVip = () => {
       const next = readVipSession();
       setVipSession(next);
+      if (next?.clientName && !calcName) {
+        setCalcName(next.clientName);
+      }
       setMessages((prev) => {
         if (prev.length === 1 && prev[0]?.role === 'assistant') {
           return [buildInitialGreeting(next)];
@@ -1804,14 +1885,24 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       setIsOpen(true);
     };
 
+    const handleOpenCalculator = (e) => {
+      if (e?.detail?.serviceId) {
+        handleSelectCalcService(e.detail.serviceId);
+      }
+      setActiveTab('quote');
+      setIsOpen(true);
+    };
+
     syncVip();
     window.addEventListener('v10-vip-session-updated', syncVip);
     window.addEventListener('v10-open-hermes-demo', handleOpenDemo);
+    window.addEventListener('v10-open-hermes-calculator', handleOpenCalculator);
     return () => {
       window.removeEventListener('v10-vip-session-updated', syncVip);
       window.removeEventListener('v10-open-hermes-demo', handleOpenDemo);
+      window.removeEventListener('v10-open-hermes-calculator', handleOpenCalculator);
     };
-  }, [currentPath]);
+  }, [currentPath, calcName]);
 
   useEffect(() => {
     if (scrollRef.current && activeTab === 'chat') {
@@ -1829,7 +1920,6 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
     }
   };
 
-  // Pametna navigacija: statične 60fps portale (/web/.../index.html) otvara u novom tabu, a SPA rute unutar sajta
   const handleNavigateAndClose = (route) => {
     const target = route || '/';
     if (
@@ -1853,6 +1943,177 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
     }
   };
 
+  // ==========================================================================
+  // GENERISANJE PDF PREDRAČUNA + INSTANT HERMES WHATSAPP ALARM GAZDI
+  // ==========================================================================
+  const handleGenerateInstantQuote = async (e) => {
+    e.preventDefault();
+    if (!calcEmail.trim() || calcSending) return;
+
+    setCalcSending(true);
+    const quoteNo = `V10-QT-${Date.now().toString().slice(-6)}`;
+    const today = new Date().toISOString().slice(0, 10);
+    const chosenAddonObjs = activeCalcService.addons.filter((a) => calcAddons.includes(a.id));
+
+    const summaryText = [
+      `Quote ${quoteNo} — $${calcEstimatedTotal} USD`,
+      `Service: ${activeCalcService.title}`,
+      `Package: ${activeCalcTier.name} ($${activeCalcTier.basePrice})`,
+      calcUnits > 0
+        ? `Extra Scope: ${calcUnits}x ${activeCalcService.sliderUnitName} (+$${calcSliderTotal})`
+        : null,
+      chosenAddonObjs.length > 0
+        ? `Add-Ons: ${chosenAddonObjs.map((a) => `${a.label} (+$${a.price})`).join(', ')}`
+        : null,
+      `Client: ${calcName.trim() || 'B2B Lead'} (${calcEmail.trim()})`,
+      calcNotes.trim() ? `Brief: ${calcNotes.trim()}` : null
+    ]
+      .filter(Boolean)
+      .join(' | ');
+
+    // 1. Odmah okini tvoj postojeći V10 WhatsApp / Hermes alarm!
+    const activeVip = readVipSession();
+    void sendV10WhatsappAlert({
+      event: 'hermes_instant_quote',
+      vipCompany: calcName.trim() || activeVip?.clientName || 'Website Calculator Lead',
+      industry: activeCalcService.title,
+      page: typeof window !== 'undefined' ? `${window.location.pathname}` : currentPath,
+      userMessage: summaryText,
+      hermesReply: `OFFICIAL PDF QUOTE GENERATED: ${quoteNo} ($${calcEstimatedTotal} USD)`,
+      tier: `${activeCalcTier.name} ($${calcEstimatedTotal})`,
+      email: calcEmail.trim(),
+    });
+
+    // 2. Opcioni tihi webhook poziv ka tvom Railway backendu / n8n-u (ako ruta postoji)
+    try {
+      const base = resolveBackendBaseUrl();
+      if (base) {
+        fetch(`${base}/api/hermes-quote`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            quoteNo,
+            date: today,
+            clientName: calcName.trim() || 'Executive Client',
+            clientEmail: calcEmail.trim(),
+            notes: calcNotes.trim(),
+            service: activeCalcService.title,
+            tier: activeCalcTier.name,
+            basePrice: activeCalcTier.basePrice,
+            extraUnits: calcUnits,
+            extraUnitsTotal: calcSliderTotal,
+            addons: chosenAddonObjs,
+            estimatedTotalUsd: calcEstimatedTotal
+          })
+        }).catch(() => {});
+      }
+    } catch {
+      // Ignore optional webhook errors
+    }
+
+    // 3. Otvori klijentu čist, brendiran B2B Pro-Forma PDF predračun za štampu / Save as PDF
+    const win = window.open('', '_blank', 'width=920,height=880');
+    if (win) {
+      const addonRowsHtml = chosenAddonObjs
+        .map(
+          (a) => `
+          <tr>
+            <td>Add-On: ${a.label}</td>
+            <td>Optional Module</td>
+            <td style="text-align:right;"><strong>$${a.price}</strong></td>
+          </tr>`
+        )
+        .join('');
+
+      const sliderRowHtml =
+        calcUnits > 0
+          ? `
+          <tr>
+            <td>${activeCalcService.sliderLabel} (${calcUnits} × $${activeCalcService.sliderUnitPrice})</td>
+            <td>Scaled Capacity</td>
+            <td style="text-align:right;"><strong>$${calcSliderTotal}</strong></td>
+          </tr>`
+          : '';
+
+      win.document.write(`
+        <html>
+          <head>
+            <title>Official B2B Pro-Forma Quote ${quoteNo}</title>
+            <style>
+              body { font-family: Inter, -apple-system, Arial, sans-serif; padding: 40px; color: #0f172a; background: #f8fafc; }
+              .box { background: #ffffff; border: 2px solid #0f172a; padding: 36px; border-radius: 16px; max-width: 800px; margin: 0 auto; }
+              .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; }
+              .badge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.06em; }
+              h1 { margin: 8px 0 4px 0; font-size: 22px; text-transform: uppercase; letter-spacing: -0.02em; }
+              table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+              th { background: #0f172a; color: #ffffff; padding: 11px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+              td { border-bottom: 1px solid #e2e8f0; padding: 13px 12px; font-size: 13px; vertical-align: top; }
+              .total-row td { border-top: 2px solid #0f172a; border-bottom: none; font-size: 16px; font-weight: 800; background: #f8fafc; }
+              .meta { margin-top: 20px; padding: 14px 16px; background: #f1f5f9; border-radius: 10px; font-size: 12px; line-height: 1.6; }
+            </style>
+          </head>
+          <body>
+            <div class="box">
+              <div class="top">
+                <div>
+                  <span class="badge">100% White-Label • Full Ownership</span>
+                  <h1>Visionary Factory V10 — AI Tools Pro Smart</h1>
+                  <div style="font-size:12px;color:#475569;">https://aitoolsprosmart.com &nbsp;|&nbsp; ${OFFICIAL_EMAIL}</div>
+                </div>
+                <div style="text-align:right;font-size:12px;">
+                  <div style="font-weight:800;font-size:14px;">QUOTE #${quoteNo}</div>
+                  <div>Date: ${today}</div>
+                  <div>Valid for: 14 Days</div>
+                </div>
+              </div>
+
+              <div class="meta">
+                <strong>Prepared For:</strong> ${calcName.trim() || 'Executive B2B Client'} (${calcEmail.trim()})<br/>
+                <strong>Deployment Model:</strong> 100% White-Label Delivery (Client-hosted infrastructure & private API keys — $0 recurring agency lock-in)
+                ${calcNotes.trim() ? `<br/><strong>Project Brief:</strong> ${calcNotes.trim()}` : ''}
+              </div>
+
+              <table>
+                <thead>
+                  <tr>
+                    <th>Deliverable / Architecture</th>
+                    <th>Tier / Scope</th>
+                    <th style="text-align:right;">Amount (USD)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <strong>${activeCalcService.title}</strong><br/>
+                      <span style="font-size:11.5px;color:#475569;">${activeCalcTier.desc}</span>
+                    </td>
+                    <td><strong>${activeCalcTier.name}</strong></td>
+                    <td style="text-align:right;"><strong>$${activeCalcTier.basePrice}</strong></td>
+                  </tr>
+                  ${sliderRowHtml}
+                  ${addonRowsHtml}
+                  <tr class="total-row">
+                    <td colspan="2">ESTIMATED ONE-TIME PROJECT TOTAL (USD)</td>
+                    <td style="text-align:right;">$${calcEstimatedTotal} USD</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <p style="margin-top:24px;font-size:12px;color:#334155;line-height:1.6;">
+                <strong>Next Step to Kick Off:</strong> Reply directly to <strong>${OFFICIAL_EMAIL}</strong> or message our Executive WhatsApp Desk (<strong>+381 64 820 1496</strong>) referencing Quote <strong>#${quoteNo}</strong> to lock your delivery slot.
+              </p>
+            </div>
+            <script>window.onload = () => window.print();</script>
+          </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    setCalcSending(false);
+    setCalcSubmitted(true);
+  };
+
   const sendMessageToHermes = async (customText) => {
     const text = (customText !== undefined ? customText : input).trim();
     if (!text || isLoading) return;
@@ -1863,7 +2124,6 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
     if (customText === undefined) setInput('');
     setIsLoading(true);
 
-    // Refresh live Firestore catalog (60s TTL cache) before crafting or enriching Hermes response
     const freshLivePackages = await loadHermesLiveCatalog().catch(() => livePackages);
     if (Array.isArray(freshLivePackages) && freshLivePackages.length > 0) {
       setLivePackages(freshLivePackages);
@@ -1905,12 +2165,10 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       const base = resolveBackendBaseUrl();
       let data = null;
 
-      // 1. Primary Railway backend (when configured)
       if (base) {
         data = await callEndpoint(`${base}/api/hermes-concierge`, 6500);
       }
 
-      // 2. Netlify serverless Hermes function (only when running on Netlify; Vercel uses Railway + local/Firestore fallback)
       if ((!data || !data.reply) && isNetlifyFunctionsRuntime()) {
         data = await callEndpoint('/.netlify/functions/hermes-concierge', 7000);
       }
@@ -1924,8 +2182,6 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       const backendHasLiveVisualCards = Array.isArray(data?.recommendedAssets) &&
         data.recommendedAssets.some((a) => a?.isLiveUpload || String(a?.id || '').startsWith('live_'));
 
-      // If user asked about mockups/stock/print/new bundles and primary backend returned stale non-live cards,
-      // prefer Netlify live-catalog function (when on Netlify) or fresh Firestore live-catalog reply so newest ZIP uploads are ALWAYS pitched
       if (asksAboutVisualCatalog && !backendHasLiveVisualCards && freshLivePackages.length > 0 && isNetlifyFunctionsRuntime()) {
         const netlifyLiveData = await callEndpoint('/.netlify/functions/hermes-concierge', 6500);
         if (netlifyLiveData?.reply) {
@@ -2148,13 +2404,13 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                     ? 'bg-[#D4AF37]/20 border-[#D4AF37]/60 text-[#F3E5AB]'
                     : 'bg-emerald-400/15 border-emerald-300/35 text-emerald-300'
                 }`}>
-                  {vipSession ? 'VIP Desk' : 'Online'}
+                  {vipSession ? 'VIP Desk' : 'Instant Quote'}
                 </span>
               </div>
               <span className="text-[11.5px] font-medium text-slate-300 group-hover:text-amber-200 transition-colors mt-0.5">
                 {vipSession && vipIndustryMeta
                   ? `Private ${vipIndustryMeta.shortLabel} Concierge & Quotes →`
-                  : `Explore ${TOTAL_60FPS_PORTALS} Live 60FPS Portals & ${LIVE_APPS_COUNT} Studios →`}
+                  : `AI Concierge • Live B2B Price Calculator & ${LIVE_APPS_COUNT} Studios →`}
               </span>
             </div>
           </motion.button>
@@ -2162,7 +2418,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       </AnimatePresence>
 
       {/* ================================================================== */}
-      {/* GLASSMORPHIC CHAT WINDOW                                           */}
+      {/* GLASSMORPHIC CHAT & INSTANT QUOTE WINDOW                           */}
       {/* ================================================================== */}
       <AnimatePresence>
         {isOpen && (
@@ -2174,8 +2430,8 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             className={`fixed bottom-4 right-4 sm:right-6 z-[9999] ${
               isExpanded
-                ? 'w-[96vw] max-w-[760px] h-[84vh] max-h-[780px]'
-                : 'w-[94vw] max-w-[460px] h-[660px] max-h-[88vh]'
+                ? 'w-[96vw] max-w-[760px] h-[86vh] max-h-[800px]'
+                : 'w-[94vw] max-w-[475px] h-[680px] max-h-[89vh]'
             } rounded-[26px] bg-[#070A12]/95 backdrop-blur-3xl border border-white/[0.12] shadow-[0_32px_110px_rgba(0,0,0,0.95),inset_0_1px_0_0_rgba(255,255,255,0.12)] flex flex-col overflow-hidden font-sans text-white transition-[max-width,height] duration-300`}
           >
             <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-44 bg-gradient-to-r from-amber-500/20 via-cyan-500/15 to-fuchsia-500/15 blur-3xl" />
@@ -2184,7 +2440,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             <div className="relative z-10 px-4 pt-3.5 pb-3 border-b border-white/[0.08] space-y-2.5 bg-gradient-to-b from-white/[0.03] to-transparent">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-cyan-400 p-[2px] shadow-[0_0_24px_rgba(245,158,11,0.4)] shrink-0">
+                  <div className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-cyan-400 p-[2px] shadow-[0_0_24px_rgba(245,158,11,0.4)] shrink-0">
                     <CartoonFemaleAvatar className="w-full h-full rounded-full" />
                     <span className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#070A12]" />
                   </div>
@@ -2247,12 +2503,13 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                 </div>
               </div>
 
-              {/* SEGMENTED TABS */}
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/50 border border-white/[0.07]">
+              {/* 4 SEGMENTED TABS (CHAT | INSTANT QUOTE | ALL PAGES | WHITE-LABEL) */}
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/50 border border-white/[0.07]">
                 {[
-                  { id: 'chat', label: 'Chat with Aria', icon: MessageCircle },
-                  { id: 'links', label: `All Pages (${totalDynamicPages})`, icon: Compass },
-                  { id: 'whitelabel', label: 'B2B & White-Label', icon: Sparkles }
+                  { id: 'chat', label: 'Ask Aria', icon: MessageCircle },
+                  { id: 'quote', label: 'Instant Quote', icon: Calculator },
+                  { id: 'links', label: `Pages (${totalDynamicPages})`, icon: Compass },
+                  { id: 'whitelabel', label: 'White-Label', icon: Sparkles }
                 ].map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
@@ -2260,8 +2517,9 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                     <button
                       key={tab.id}
                       type="button"
+                      data-testid={`v10-hermes-tab-${tab.id}`}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`relative py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`relative py-1.5 px-1.5 rounded-lg text-[10.5px] font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
                         active ? 'text-slate-950' : 'text-slate-400 hover:text-white'
                       }`}
                     >
@@ -2272,7 +2530,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                           className="absolute inset-0 rounded-lg bg-gradient-to-r from-amber-200 via-amber-300 to-amber-400 shadow-sm"
                         />
                       )}
-                      <Icon size={12} className="relative z-10 shrink-0" />
+                      <Icon size={11} className="relative z-10 shrink-0" />
                       <span className="relative z-10 truncate">{tab.label}</span>
                     </button>
                   );
@@ -2347,13 +2605,11 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                       <button
                         type="button"
                         data-testid="v10-vip-chip-quote"
-                        onClick={() =>
-                          handleNavigateAndClose(`/apps?vipIndustry=${encodeURIComponent(vipIndustryMeta.id)}&openQuote=1#corporate-quote`)
-                        }
+                        onClick={() => setActiveTab('quote')}
                         className="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-cyan-500/20 border border-cyan-400/35 text-left text-[10.5px] font-bold text-cyan-200 transition cursor-pointer flex items-center justify-between gap-1"
                       >
-                        <span className="truncate">Pre-Filled PDF Quote</span>
-                        <FileText size={11} className="shrink-0" />
+                        <span className="truncate">Instant PDF Quote</span>
+                        <Calculator size={11} className="shrink-0" />
                       </button>
                       <button
                         type="button"
@@ -2384,8 +2640,16 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                       <button
                         key={chip.label}
                         type="button"
-                        onClick={() => sendMessageToHermes(chip.prompt)}
-                        className="p-2.5 rounded-xl bg-white/[0.035] hover:bg-white/[0.08] border border-white/[0.08] hover:border-amber-300/45 text-left transition-all cursor-pointer group"
+                        onClick={() =>
+                          chip.action === 'open_quote'
+                            ? setActiveTab('quote')
+                            : sendMessageToHermes(chip.prompt)
+                        }
+                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer group ${
+                          chip.action === 'open_quote'
+                            ? 'bg-amber-400/12 hover:bg-amber-400/20 border-amber-300/40'
+                            : 'bg-white/[0.035] hover:bg-white/[0.08] border-white/[0.08] hover:border-amber-300/45'
+                        }`}
                       >
                         <div className="text-[11px] font-bold text-slate-200 group-hover:text-amber-200 flex items-center justify-between gap-1">
                           <span className="truncate">{chip.label}</span>
@@ -2436,7 +2700,6 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                                 key={asset.id}
                                 className="rounded-2xl bg-[#0D1322]/90 hover:bg-[#11192D] border border-white/[0.1] hover:border-amber-300/50 overflow-hidden transition-all shadow-lg group flex flex-col"
                               >
-                                {/* Verified Local Preview Banner */}
                                 <div
                                   onClick={() => handleNavigateAndClose(asset.demoUrl || asset.route || '/ui-ux/showcases')}
                                   className="relative h-28 w-full overflow-hidden bg-slate-950 cursor-pointer"
@@ -2464,7 +2727,6 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                                   </div>
                                 </div>
 
-                                {/* Card Body + Direct Action Buttons */}
                                 <div className="p-3 flex flex-col gap-2 flex-1">
                                   <div>
                                     <h4 className="text-[12.5px] font-extrabold text-white leading-snug">
@@ -2477,7 +2739,6 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                                     )}
                                   </div>
 
-                                  {/* Optional Sub-Portals (Aviation 4 Portals / Superyachts 5 Portals) */}
                                   {Array.isArray(asset.subPortals) && asset.subPortals.length > 0 && (
                                     <div className="flex flex-wrap gap-1 pt-0.5">
                                       {asset.subPortals.map((sp) => (
@@ -2494,7 +2755,6 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                                     </div>
                                   )}
 
-                                  {/* Direct Clickable Action Buttons */}
                                   <div className="flex flex-wrap items-center gap-1.5 pt-1 mt-auto">
                                     {asset.demoUrl && (
                                       <button
@@ -2516,10 +2776,10 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                                     </button>
                                     <button
                                       type="button"
-                                      onClick={() => handleNavigateAndClose(asset.kitRoute || asset.route || '/ui-ux/showcases')}
+                                      onClick={() => setActiveTab('quote')}
                                       className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-400 text-emerald-300 hover:text-slate-950 border border-emerald-400/35 text-[10px] font-black uppercase tracking-wider transition cursor-pointer"
                                     >
-                                      <span>Get Turnkey Kit</span>
+                                      <span>Instant Quote</span>
                                     </button>
                                   </div>
                                 </div>
@@ -2528,7 +2788,6 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                           })}
                         </div>
 
-                        {/* Executive B2B Contact Strip under Cards */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                           {m.showQuoteButton && (
                             <button
@@ -2560,7 +2819,6 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                       </div>
                     )}
 
-                    {/* SMART FOLLOW-UP CHIPS (on latest assistant reply) */}
                     {m.role === 'assistant' && idx === messages.length - 1 && Array.isArray(m.followUps) && m.followUps.length > 0 && !isLoading && (
                       <div className="pl-11 flex flex-wrap gap-1.5 pt-0.5">
                         {m.followUps.map((chip) => (
@@ -2594,7 +2852,251 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             )}
 
             {/* ============================================================ */}
-            {/* TAB 2: COMPLETE DIRECTORY OF ALL INDEXED PAGES & SUB-PORTALS */}
+            {/* TAB 2: LIVE B2B INSTANT QUOTE CALCULATOR + PDF + WHATSAPP    */}
+            {/* ============================================================ */}
+            {activeTab === 'quote' && (
+              <div className="flex-1 min-h-0 flex flex-col overflow-hidden text-left">
+                {/* Pinned / Sticky Top Estimate Banner */}
+                <div className="shrink-0 px-3.5 pt-3 pb-2.5 border-b border-white/[0.08] bg-[#070A12]/95">
+                  <div className="rounded-2xl bg-gradient-to-br from-amber-500/20 via-[#0E1526] to-emerald-500/15 border border-amber-300/45 px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+                    <div className="min-w-0">
+                      <div className="text-[9.5px] font-black uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                        <ShieldCheck size={11} className="shrink-0" />
+                        <span className="truncate">{activeCalcService.badge}</span>
+                      </div>
+                      <div className="text-[11.5px] font-bold text-slate-200 mt-0.5">
+                        Estimated One-Time B2B Total
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-xl sm:text-2xl font-black text-emerald-300 tracking-tight leading-none">
+                        ${calcEstimatedTotal.toLocaleString('en-US')}
+                      </div>
+                      <div className="text-[9px] font-mono text-slate-400 mt-0.5">
+                        $0/mo Agency Lock-In
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Scrollable Steps 1–4 Container */}
+                <div className="hermes-scroll flex-1 min-h-0 px-3.5 py-2.5 overflow-y-auto space-y-2.5">
+                  {/* Step 1: Choose B2B Category */}
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                      1. Select System or Visual Architecture
+                    </label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {HERMES_QUOTE_SERVICES.map((srv) => {
+                        const selected = srv.id === calcServiceId;
+                        return (
+                          <button
+                            key={srv.id}
+                            type="button"
+                            onClick={() => handleSelectCalcService(srv.id)}
+                            className={`p-2 rounded-xl border text-left transition cursor-pointer ${
+                              selected
+                                ? 'bg-amber-400/15 border-amber-300/70 text-white shadow-sm'
+                                : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/[0.08] text-slate-300'
+                            }`}
+                          >
+                            <div className="text-[10.5px] font-extrabold leading-snug line-clamp-2">
+                              {srv.title}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Step 2: Choose Tier */}
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                      2. Choose Delivery Tier
+                    </label>
+                    <div className="space-y-1.5">
+                      {activeCalcService.tiers.map((tr, i) => {
+                        const active = i === calcTierIdx;
+                        return (
+                          <button
+                            key={tr.id}
+                            type="button"
+                            onClick={() => {
+                              setCalcTierIdx(i);
+                              setCalcSubmitted(false);
+                            }}
+                            className={`w-full p-2 rounded-xl border text-left transition cursor-pointer flex items-start justify-between gap-2 ${
+                              active
+                                ? 'bg-emerald-500/15 border-emerald-400/60 text-white'
+                                : 'bg-white/[0.025] hover:bg-white/[0.06] border-white/[0.08] text-slate-300'
+                            }`}
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[11px] font-extrabold text-white flex items-center gap-1.5">
+                                <span>{tr.name}</span>
+                              </div>
+                              <p className="text-[9.5px] text-slate-400 mt-0.5 leading-snug">
+                                {tr.desc}
+                              </p>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-lg bg-black/50 border border-white/10 text-[10.5px] font-black text-emerald-300 shrink-0">
+                              ${tr.basePrice}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Step 3: Interactive Scope Slider */}
+                  <div className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-2.5 space-y-1.5">
+                    <div className="flex items-center justify-between text-[10.5px]">
+                      <span className="font-bold text-slate-200">
+                        3. {activeCalcService.sliderLabel}
+                      </span>
+                      <span className="font-mono font-black text-amber-300">
+                        +{calcUnits} (${calcSliderTotal})
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={activeCalcService.sliderMax}
+                      value={calcUnits}
+                      onChange={(e) => {
+                        setCalcUnits(Number(e.target.value));
+                        setCalcSubmitted(false);
+                      }}
+                      className="w-full accent-amber-400 cursor-pointer"
+                    />
+                    <div className="flex justify-between text-[9px] text-slate-500 font-mono">
+                      <span>Base Included</span>
+                      <span>+${activeCalcService.sliderUnitPrice} / {activeCalcService.sliderUnitName}</span>
+                      <span>Max +{activeCalcService.sliderMax}</span>
+                    </div>
+                  </div>
+
+                  {/* Step 4: Optional White-Label Add-Ons */}
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                      4. Optional Power Add-Ons
+                    </label>
+                    <div className="space-y-1.5">
+                      {activeCalcService.addons.map((ad) => {
+                        const checked = calcAddons.includes(ad.id);
+                        return (
+                          <button
+                            key={ad.id}
+                            type="button"
+                            onClick={() => toggleCalcAddon(ad.id)}
+                            className={`w-full px-2.5 py-2 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-2 ${
+                              checked
+                                ? 'bg-cyan-500/15 border-cyan-400/55 text-white'
+                                : 'bg-black/30 hover:bg-white/[0.05] border-white/[0.07] text-slate-300'
+                            }`}
+                          >
+                            <span className="text-[10.5px] font-semibold leading-snug">
+                              {checked ? '✓ ' : '+ '}
+                              {ad.label}
+                            </span>
+                            <span className="text-[10px] font-mono font-bold text-cyan-300 shrink-0">
+                              {ad.price === 0 ? 'FREE' : `+$${ad.price}`}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Pitch: Buy this exact calculator White-Label */}
+                  <div className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-2.5 flex items-center justify-between gap-2">
+                    <span className="text-[10px] text-slate-300">
+                      Want this exact Live Calculator + WhatsApp engine on your own website?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCalcService('calc_app')}
+                      className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-300 text-amber-200 hover:text-slate-950 border border-amber-300/35 text-[9.5px] font-black uppercase transition cursor-pointer"
+                    >
+                      Price It ($250+)
+                    </button>
+                  </div>
+                </div>
+
+                {/* Pinned Bottom Action Bar — Step 5: Lead Capture + Instant PDF Pro-Forma & WhatsApp Dispatch */}
+                <form
+                  onSubmit={handleGenerateInstantQuote}
+                  className="shrink-0 border-t border-amber-300/30 bg-[#070A12]/95 p-3 space-y-1.5"
+                >
+                  <div className="text-[9.5px] font-black uppercase tracking-wider text-amber-200 flex items-center gap-1.5">
+                    <FileText size={11} className="shrink-0" />
+                    <span>5. Instant Official PDF Quote &amp; Executive Alert</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input
+                      type="text"
+                      value={calcName}
+                      onChange={(e) => setCalcName(e.target.value)}
+                      placeholder="Your Name / Company"
+                      className="w-full bg-white/[0.05] border border-white/10 focus:border-amber-300/60 rounded-xl px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 outline-none"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={calcEmail}
+                      onChange={(e) => setCalcEmail(e.target.value)}
+                      placeholder="Work Email *"
+                      className="w-full bg-white/[0.05] border border-white/10 focus:border-amber-300/60 rounded-xl px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 outline-none"
+                    />
+                  </div>
+
+                  <input
+                    type="text"
+                    value={calcNotes}
+                    onChange={(e) => setCalcNotes(e.target.value)}
+                    placeholder="Optional brief (e.g., Hetzner VPS, HubSpot + WhatsApp, deadline...)"
+                    className="w-full bg-white/[0.05] border border-white/10 focus:border-amber-300/60 rounded-xl px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 outline-none"
+                  />
+
+                  <button
+                    type="submit"
+                    disabled={calcSending || !calcEmail.trim()}
+                    className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-200 via-amber-300 to-amber-400 hover:brightness-105 text-slate-950 font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg cursor-pointer disabled:opacity-40"
+                  >
+                    <FileText size={12} />
+                    <span>
+                      {calcSending
+                        ? 'Generating Quote...'
+                        : `Download Official PDF Quote ($${calcEstimatedTotal})`}
+                    </span>
+                  </button>
+
+                  {calcSubmitted && (
+                    <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-2.5 py-2 text-[10.5px] text-emerald-200 space-y-1">
+                      <div className="font-bold flex items-center gap-1.5">
+                        <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
+                        <span>PDF Quote opened &amp; our Executive Desk has been notified!</span>
+                      </div>
+                      <a
+                        href={`${OFFICIAL_WHATSAPP}?text=${encodeURIComponent(
+                          `Hi Goran, I just generated an Instant Quote ($${calcEstimatedTotal} USD) for ${activeCalcService.title} — ${activeCalcTier.name} (${calcEmail}). Let's lock in the scope.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[10px] font-black text-amber-200 hover:underline"
+                      >
+                        <span>→ Fast-track directly on WhatsApp now</span>
+                        <ArrowUpRight size={10} />
+                      </a>
+                    </div>
+                  )}
+                </form>
+              </div>
+            )}
+
+            {/* ============================================================ */}
+            {/* TAB 3: COMPLETE DIRECTORY OF ALL INDEXED PAGES & SUB-PORTALS */}
             {/* ============================================================ */}
             {activeTab === 'links' && (
               <div className="hermes-scroll flex-1 p-4 overflow-y-auto space-y-3 text-left">
@@ -2655,7 +3157,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
             )}
 
             {/* ============================================================ */}
-            {/* TAB 3: B2B WHITE-LABEL DESK & DIRECT EMAIL                   */}
+            {/* TAB 4: B2B WHITE-LABEL DESK & DIRECT EMAIL                   */}
             {/* ============================================================ */}
             {activeTab === 'whitelabel' && (
               <div className="hermes-scroll flex-1 p-5 overflow-y-auto space-y-4 text-left">
@@ -2664,14 +3166,13 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                     <ShieldCheck size={12} /> White-Label .ZIP Delivery &amp; B2B Desk
                   </span>
                   <h4 className="text-base font-black text-white leading-snug">
-                    Deploy Turnkey 60FPS Portals, 150MP Vaults or Your Own AI Concierge
+                    Deploy Turnkey 60FPS Portals, White-Label n8n Agents or Your Own AI Concierge
                   </h4>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    Every digital purchase unlocks instant white-label .ZIP archives with perpetual worldwide commercial rights and zero recurring SaaS fees. Want a free 150MP sample or bespoke agency build? Contact our desk directly.
+                    Every digital purchase unlocks instant white-label .ZIP / JSON archives deployed on your own infrastructure and private API keys with zero recurring SaaS fees.
                   </p>
                 </div>
 
-                {/* Direct Email Card with Copy Button */}
                 <div className="rounded-2xl bg-cyan-950/30 border border-cyan-400/35 p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
@@ -2697,11 +3198,11 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
 
                 <div className="space-y-2">
                   {[
+                    '100% White-Label n8n & AI Agents on your own VPS/Cloud & private API keys ($150–$950+)',
+                    'Custom B2B Interactive Pricing Calculators with WhatsApp & Auto-PDF Quotes ($250–$1,100)',
                     'Instant white-label .ZIP delivery (clean React/Vite source + static dist/ build)',
-                    'Perpetual worldwide IP-safe commercial & agency client resale licensing',
-                    '100% White-Label VIP AI Concierge + 24/7 WhatsApp Lead Engine ($490 / $990 / $1,990 one-time)',
-                    'Free 150MP master quality sample sent on request via info@aitoolsprosmart.com',
-                    'Zero monthly SaaS fees — host static 60FPS portals at $0/month'
+                    '100% White-Label VIP AI Concierge + 24/7 WhatsApp Lead Engine ($490 / $990 / $1,990)',
+                    'Free 150MP master quality sample sent on request via info@aitoolsprosmart.com'
                   ].map((feat) => (
                     <div
                       key={feat}
@@ -2716,19 +3217,20 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                 <div className="pt-1 space-y-2">
                   <button
                     type="button"
-                    onClick={() => handleNavigateAndClose('/ui-ux/showcases')}
+                    onClick={() => setActiveTab('quote')}
                     className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-200 via-amber-300 to-amber-400 hover:brightness-105 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                   >
-                    <Layers size={14} />
-                    <span>Explore All {TOTAL_60FPS_PORTALS} Live 60FPS Portals ({SHOWCASE_60FPS_VERTICALS} Verticals)</span>
+                    <Calculator size={14} />
+                    <span>Launch Live B2B Price Calculator &amp; PDF Quote</span>
                     <ArrowUpRight size={15} />
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleNavigateAndClose('/ai-agents#white-label-concierge')}
+                    onClick={() => handleNavigateAndClose('/ui-ux/showcases')}
                     className="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-[#D4AF37]/40 text-[#F3E5AB] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
                   >
-                    <span>⚡ License 100% White-Label AI + WhatsApp ($490–$1,990)</span>
+                    <Layers size={14} />
+                    <span>Explore All {TOTAL_60FPS_PORTALS} Live 60FPS Portals</span>
                     <ArrowUpRight size={14} />
                   </button>
                   <a
@@ -2744,41 +3246,43 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
               </div>
             )}
 
-            {/* COMPOSER BAR */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                sendMessageToHermes();
-              }}
-              className="p-3 bg-black/50 border-t border-white/[0.08]"
-            >
-              <div className="flex items-center gap-2 bg-white/[0.05] focus-within:bg-white/[0.08] border border-white/[0.1] focus-within:border-amber-300/60 rounded-2xl pl-3.5 pr-1.5 py-1.5 transition-all">
-                <input
-                  type="text"
-                  data-testid="v10-hermes-chat-input"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask Aria about 60FPS sites, mockups, pricing (any language)..."
-                  className="flex-1 bg-transparent text-[12.5px] text-white placeholder-slate-500 outline-none"
-                />
-                <button
-                  type="submit"
-                  data-testid="v10-hermes-chat-send"
-                  disabled={isLoading || !input.trim()}
-                  className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 text-slate-950 flex items-center justify-center shadow-md hover:brightness-110 transition cursor-pointer disabled:opacity-35"
-                >
-                  <Send size={14} />
-                </button>
-              </div>
-              <button
-                type="button"
-                data-testid="v10-hermes-footer-whitelabel-link"
-                onClick={() => handleNavigateAndClose('/ai-agents#white-label-concierge')}
-                className="mt-2 w-full py-1.5 px-2.5 rounded-xl bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 border border-[#D4AF37]/30 text-[10.5px] font-bold text-[#F3E5AB] hover:text-white text-center transition cursor-pointer truncate"
+            {/* COMPOSER BAR (HIDDEN ON QUOTE TAB) */}
+            {activeTab !== 'quote' && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendMessageToHermes();
+                }}
+                className="p-3 bg-black/50 border-t border-white/[0.08]"
               >
-                ⚡ License this AI + WhatsApp Concierge 100% White-Label for your brand or agency →
-              </button>
-            </form>
+                <div className="flex items-center gap-2 bg-white/[0.05] focus-within:bg-white/[0.08] border border-white/[0.1] focus-within:border-amber-300/60 rounded-2xl pl-3.5 pr-1.5 py-1.5 transition-all">
+                  <input
+                    type="text"
+                    data-testid="v10-hermes-chat-input"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask Aria about White-Label AI, 60FPS sites, pricing..."
+                    className="flex-1 bg-transparent text-[12.5px] text-white placeholder-slate-500 outline-none"
+                  />
+                  <button
+                    type="submit"
+                    data-testid="v10-hermes-chat-send"
+                    disabled={isLoading || !input.trim()}
+                    className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 text-slate-950 flex items-center justify-center shadow-md hover:brightness-110 transition cursor-pointer disabled:opacity-35"
+                  >
+                    <Send size={14} />
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  data-testid="v10-hermes-footer-whitelabel-link"
+                  onClick={() => setActiveTab('quote')}
+                  className="mt-2 w-full py-1.5 px-2.5 rounded-xl bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 border border-[#D4AF37]/30 text-[10.5px] font-bold text-[#F3E5AB] hover:text-white text-center transition cursor-pointer truncate"
+                >
+                  ⚡ Configure Instant B2B Price &amp; PDF Quote — or license this White-Label Calculator →
+                </button>
+              </form>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
