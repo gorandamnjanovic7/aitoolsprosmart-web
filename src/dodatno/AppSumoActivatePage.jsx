@@ -3,19 +3,16 @@
 // ROUTE: /appsumo-activate
 // PURPOSE: Bind AppSumo OAuth / manual license keys to a Firebase Auth account,
 //          persist entitlements in Firestore (v8_appsumo_licenses & v8_kupci),
-//          and unlock all 58 AI Agents + V10 Studios for $0 direct access.
+//          and unlock all 24 Zero-Server B2B Browser Studios with zero paywall.
 // ============================================================================
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
-  Bot,
   Check,
   CheckCircle2,
   Copy,
   Crown,
-  FileText,
-  FolderOpen,
   Grid3X3,
   KeyRound,
   Loader2,
@@ -30,9 +27,7 @@ import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import LoginRequiredModal from '../LoginRequiredModal';
 import { V10SeoHelmet } from '../seo/V10SeoHelmet';
-import { APPS_REGISTRY } from '../apps/appsRegistry';
 
-const LIVE_STUDIO_COUNT = APPS_REGISTRY.length;
 const LICENSE_STORAGE_KEY = 'v10_appsumo_license';
 const ACTIVE_FLAG_KEY = 'v10_appsumo_active';
 const UNLOCKED_AGENTS_KEY = 'v10_unlocked_agents';
@@ -309,7 +304,7 @@ export default function AppSumoActivatePage() {
 
       if (writeFailures.length > 0) {
         setCloudSyncWarning(
-          'Local session & all 58 AI Agents unlocked immediately. Cloud ledger sync notice: ' +
+          'Local session & all 24 V10 Browser Studios unlocked immediately. Cloud ledger sync notice: ' +
             writeFailures.join(' | ')
         );
       }
@@ -392,7 +387,7 @@ export default function AppSumoActivatePage() {
     <div className="min-h-screen bg-gradient-to-b from-[#04070e] via-[#070c18] to-[#04070e] text-white pt-10 pb-28 px-4 sm:px-6 relative overflow-hidden">
       <V10SeoHelmet
         titleOverride="AppSumo License Activation | Visionary Factory V10"
-        descriptionOverride="Bind your AppSumo Lifetime License to your Visionary Factory V10 account to unlock all 58 AI Agents and Browser Studios."
+        descriptionOverride="Bind your AppSumo Lifetime License to your Visionary Factory V10 account to unlock all 24 Zero-Server B2B Browser Studios."
       />
 
       {/* Ambient Glow */}
@@ -425,8 +420,8 @@ export default function AppSumoActivatePage() {
           </h1>
           <p className="text-sm sm:text-base text-zinc-300 mt-3 max-w-2xl mx-auto leading-relaxed">
             {isActivated
-              ? 'Your Lifetime entitlement is permanently linked to your Visionary Factory V10 account. All 58 AI Agents (.ZIP & .JSON) and V10 Studios are unlocked at $0 with zero paywall.'
-              : 'Sign in with Google or Email/Password to link your AppSumo License Key to your V10 account and unlock instant $0 access to all 58 AI Agents, My Vault, and Browser Studios.'}
+              ? 'Your Lifetime entitlement is permanently linked to your Visionary Factory V10 account. All 24 Zero-Server B2B Browser Studios are unlocked with zero paywall and full commercial source export.'
+              : 'Sign in with Google or Email/Password to link your AppSumo License Key to your V10 account and unlock instant zero-paywall access to all 24 Zero-Server B2B Browser Studios.'}
           </p>
         </div>
 
@@ -465,7 +460,7 @@ export default function AppSumoActivatePage() {
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-black uppercase tracking-wider self-start sm:self-center">
                   <Sparkles className="w-4 h-4 text-amber-300" />
-                  <span>All 58 AI Agents Unlocked</span>
+                  <span>ALL 24 BROWSER STUDIOS UNLOCKED</span>
                 </span>
               </div>
 
@@ -523,94 +518,29 @@ export default function AppSumoActivatePage() {
                 </div>
               )}
 
-              {/* Direct Launch Buttons */}
-              <div className="mt-8">
-                <p className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-3">
-                  Launch Your Unlocked V10 Workspaces
+              {/* Direct Launch CTA */}
+              <div className="mt-8 text-center">
+                <p className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-4">
+                  LAUNCH YOUR UNLOCKED V10 SUITE
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <Link
-                    to="/ai-agents"
-                    data-testid="v10-appsumo-launch-agents"
-                    className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 text-black font-black shadow-[0_0_30px_rgba(16,185,129,0.35)] hover:brightness-110 transition-all"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="p-2.5 rounded-xl bg-black/15 shrink-0">
-                        <Bot className="w-5 h-5" />
-                      </span>
-                      <div className="text-left min-w-0">
-                        <div className="text-sm uppercase tracking-wider truncate">
-                          AI Agents (58 Unlocked)
-                        </div>
-                        <div className="text-[11px] font-bold text-black/75 truncate">
-                          $0 Direct .ZIP &amp; .JSON Downloads
-                        </div>
-                      </div>
+                <Link
+                  to="/apps"
+                  data-testid="v10-appsumo-launch-apps"
+                  className="group w-full flex items-center justify-center gap-4 px-6 py-5 sm:py-6 rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-300 to-teal-300 text-black font-black shadow-[0_0_40px_rgba(16,185,129,0.4)] hover:brightness-110 transition-all"
+                >
+                  <span className="p-3 rounded-xl bg-black/15 shrink-0">
+                    <Grid3X3 className="w-6 h-6" />
+                  </span>
+                  <div className="text-center min-w-0">
+                    <div className="text-base sm:text-lg font-black uppercase tracking-wider">
+                      LAUNCH V10 BROWSER STUDIOS (24)
                     </div>
-                    <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-
-                  <Link
-                    to="/my-vault"
-                    data-testid="v10-appsumo-launch-vault"
-                    className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-black font-black shadow-[0_0_25px_rgba(245,158,11,0.28)] hover:brightness-110 transition-all"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="p-2.5 rounded-xl bg-black/15 shrink-0">
-                        <FolderOpen className="w-5 h-5" />
-                      </span>
-                      <div className="text-left min-w-0">
-                        <div className="text-sm uppercase tracking-wider truncate">My Vault</div>
-                        <div className="text-[11px] font-bold text-black/75 truncate">
-                          Your Entitlements &amp; Downloads
-                        </div>
-                      </div>
+                    <div className="text-xs sm:text-sm font-bold text-black/75 mt-0.5">
+                      Zero-Server Agency &amp; Design Suite — Full Commercial Access
                     </div>
-                    <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-
-                  <Link
-                    to="/apps"
-                    data-testid="v10-appsumo-launch-apps"
-                    className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#111827] hover:bg-[#172136] border border-emerald-400/45 text-white font-black transition-all"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 shrink-0">
-                        <Grid3X3 className="w-5 h-5" />
-                      </span>
-                      <div className="text-left min-w-0">
-                        <div className="text-sm uppercase tracking-wider truncate">
-                          V10 Browser Studios ({LIVE_STUDIO_COUNT})
-                        </div>
-                        <div className="text-[11px] font-semibold text-zinc-400 truncate">
-                          Zero-Server Agency &amp; Design Suite
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-5 h-5 text-emerald-300 shrink-0 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-
-                  <Link
-                    to="/pdf-translator"
-                    data-testid="v10-appsumo-launch-pdf"
-                    className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#111827] hover:bg-[#172136] border border-teal-400/45 text-white font-black transition-all"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="p-2.5 rounded-xl bg-teal-500/20 text-teal-300 shrink-0">
-                        <FileText className="w-5 h-5" />
-                      </span>
-                      <div className="text-left min-w-0">
-                        <div className="text-sm uppercase tracking-wider truncate">
-                          Neural PDF Translator
-                        </div>
-                        <div className="text-[11px] font-semibold text-zinc-400 truncate">
-                          160+ Languages · Layout-Locked DTP
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-5 h-5 text-teal-300 shrink-0 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </div>
+                  </div>
+                  <ArrowRight className="w-6 h-6 shrink-0 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
             </div>
           </div>
@@ -664,7 +594,7 @@ export default function AppSumoActivatePage() {
                         Sign In to Bind Your AppSumo License
                       </h2>
                       <p className="text-xs sm:text-sm text-zinc-300 mt-1 leading-relaxed">
-                        Sign in with Google or Email/Password so we can bind your AppSumo license to your V10 profile and unlock instant $0 downloads across all 58 AI Agents.
+                        Sign in with Google or Email/Password so we can bind your AppSumo license to your V10 profile and unlock instant zero-paywall commercial access to all 24 V10 Browser Studios.
                       </p>
                     </div>
                   </div>
@@ -756,7 +686,7 @@ export default function AppSumoActivatePage() {
                   {bindingState === 'binding'
                     ? 'Activating License...'
                     : user
-                    ? 'Activate & Unlock All 58 AI Agents'
+                    ? 'Activate & Unlock All 24 Browser Studios'
                     : 'Continue & Sign In to Bind License'}
                 </button>
               </form>
