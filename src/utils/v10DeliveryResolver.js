@@ -5,7 +5,7 @@
 //          V8SecureCheckout.jsx, V10MyVault.jsx, and Starter Packs.
 // ============================================================================
 import { doc, getDoc } from 'firebase/firestore';
-import { APPS_REGISTRY } from '../apps/appsRegistry';
+import { APPS_REGISTRY, PDF_TRANSLATOR_STUDIO } from '../apps/appsRegistry';
 import { resolveVaultDownloadUrl } from './v10CatalogUtils';
 
 export const AURELIA_PULSE_KIT_ZIP_PATH =
@@ -149,7 +149,7 @@ export function findStudioForPaketId(paketId = '', productName = '') {
 
   if (pname) {
     if (pname.includes('pdf translator')) {
-      return APPS_REGISTRY.find((s) => s.id === 'pdf-translator') || null;
+      return PDF_TRANSLATOR_STUDIO;
     }
     for (const studio of APPS_REGISTRY) {
       if (

@@ -130,6 +130,7 @@ import { HIDDEN_LOADER_VAULT_ROUTE } from "./hide/v10PromptLoaderData";
 
 import V10ClientPitchPage from './dodatno/V10ClientPitchPage';
 import V10QuoteReloadHandler from './dodatno/V10QuoteReloadHandler';
+import AppSumoActivatePage from './dodatno/AppSumoActivatePage';
 
 //VIDEO
 import V10MotionAdStudio from './video/V10MotionAdStudio';
@@ -849,6 +850,7 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/stock" element={<V8PageWrapper><V8StockBerza /></V8PageWrapper>} />
               <Route path="/stock-2" element={<V8PageWrapper><V8Stock2 /></V8PageWrapper>} />
               <Route path="/pitch/:pitchId" element={<V8PageWrapper><V10ClientPitchPage /></V8PageWrapper>} />
+              <Route path="/appsumo-activate" element={<V8PageWrapper><AppSumoActivatePage /></V8PageWrapper>} />
 
               {/* 🔥 COMMERCIAL MOTION VAULTS & BESPOKE VIDEO ADS STUDIO 🔥 */}
               <Route path="/video-ads" element={<V8PageWrapper><V10MotionAdStudio /></V8PageWrapper>} />

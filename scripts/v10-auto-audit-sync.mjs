@@ -540,6 +540,7 @@ const PRIVATE_OR_UTILITY_EXCLUDED_FROM_SITEMAP = new Set([
   '/unique-keywords',
   '/obsidian-gold',
   '/ui-ux/obsidian-gold',
+  '/appsumo-activate',
 ]);
 
 // Known non-canonical alias routes pointing to a canonical primary route

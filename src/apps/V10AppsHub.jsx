@@ -190,7 +190,7 @@ export default function V10AppsHub() {
       appSubtitle={`${LIVE_STUDIO_COUNT} ZERO-SERVER CLIENT-SIDE B2B PRODUCTION & AGENCY OPS STUDIOS`}
       appPath="/apps"
       metaTitle={`V10 Enterprise Browser Applications Suite | ${LIVE_STUDIO_COUNT} Zero-Server B2B Studios`}
-      metaDescription={`Launch ${LIVE_STUDIO_COUNT} zero-server client-side B2B production & agency operations studios: Packaging Die-Line & Gold-Foil Pre-Press Studio, Director's Storyboard & 60FPS Animatic Studio, Client Visual Proofing & Revision Sign-Off Room, Agency EXIF Scrubber & SHA-256 Provenance Vault, Ad Pre-Flight & Eye-Tracking Heatmap Lab, Custom AI Brand Book & 80-Prompt Engine, Neural PDF Translator (160+ languages), 3D Product Studio, 60FPS Scroll Builder & more.`}
+      metaDescription={`Launch ${LIVE_STUDIO_COUNT} zero-server client-side B2B production & agency operations studios: Packaging Die-Line & Gold-Foil Pre-Press Studio, Director's Storyboard & 60FPS Animatic Studio, Client Visual Proofing & Revision Sign-Off Room, Agency EXIF Scrubber & SHA-256 Provenance Vault, Ad Pre-Flight & Eye-Tracking Heatmap Lab, Custom AI Brand Book & 80-Prompt Engine, 3D Product Studio, 60FPS Scroll Builder & more.`}
       ogImage="/og/og-apps-suite.jpg"
       accentClass="from-emerald-400 to-amber-400"
       products={SUITE_PRODUCTS}
@@ -375,7 +375,7 @@ export default function V10AppsHub() {
                       setActiveIntentId('');
                       setSearchQuery(e.target.value);
                     }}
-                    placeholder={`Quick Problem-Finder: search all ${LIVE_STUDIO_COUNT} studios (e.g. "PDF", "20 ads", "billboard", "300 DPI", "packaging", "revisions", "CSV")...`}
+                    placeholder={`Quick Problem-Finder: search all ${LIVE_STUDIO_COUNT} studios (e.g. "3D", "20 ads", "billboard", "300 DPI", "packaging", "revisions", "CSV")...`}
                     className="w-full pl-10 pr-10 py-3 rounded-xl bg-black/60 border border-white/15 focus:border-emerald-400/70 text-xs sm:text-sm text-white placeholder:text-zinc-500 outline-none"
                   />
                   {(searchQuery || activeIntentId) && (

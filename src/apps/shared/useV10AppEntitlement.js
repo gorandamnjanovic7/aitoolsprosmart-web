@@ -28,11 +28,19 @@ function isLicenseDocActive(data) {
   );
 }
 
+function isLocalAppSumoActive() {
+  try {
+    return typeof window !== 'undefined' && localStorage.getItem('v10_appsumo_active') === 'true';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Shared entitlement hook for V10 browser studio applications.
  * Automatically unlocks full Pro + White-Label access for isV10AdminUser accounts,
- * verifies Firestore purchases/licenses for authenticated clients, and keeps
- * interactive Demo access open for everyone else.
+ * verifies Firestore purchases/licenses (including AppSumo) for authenticated clients,
+ * and keeps interactive Demo access open for everyone else.
  */
 export function useV10AppEntitlement(appSlug, packageIds = []) {
   const [user, setUser] = useState(() => (auth.currentUser?.isAnonymous ? null : auth.currentUser));
@@ -65,7 +73,7 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
         'v10-agency-whitelabel-annual',
       ]),
     ];
-    const sources = ['license', ...ORDER_COLLECTIONS];
+    const sources = ['license', 'appsumo', ...ORDER_COLLECTIONS];
     const grants = new Map();
     let disposed = false;
 
@@ -90,6 +98,8 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
       const ref =
         source === 'license'
           ? doc(db, `v10_${appSlug.replace(/-/g, '_')}_licenses`, activeUid)
+          : source === 'appsumo'
+          ? doc(db, 'v8_kupci', activeUid)
           : query(collection(db, source), where('uid', '==', activeUid), where('paketId', 'in', allIds.slice(0, 10)));
 
       return onSnapshot(
@@ -100,6 +110,17 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
           if (source === 'license') {
             const valid = !snapshot.metadata.hasPendingWrites && isLicenseDocActive(snapshot.data());
             publish(source, valid ? { orderId: '' } : null);
+            return;
+          }
+          if (source === 'appsumo') {
+            const data = snapshot.data();
+            const valid =
+              !snapshot.metadata.hasPendingWrites &&
+              isLicenseDocActive(data) &&
+              (data?.approved === true ||
+                data?.allAgentsUnlocked === true ||
+                String(data?.source || '').toLowerCase() === 'appsumo');
+            publish(source, valid ? { orderId: data?.licenseKey || '' } : null);
             return;
           }
           const match = snapshot.docs.find((order) => {
@@ -133,6 +154,9 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
   const access = useMemo(() => {
     if (isAdmin) {
       return { pro: true, isAdmin: true, checking: false, source: 'admin', orderId: '' };
+    }
+    if (isLocalAppSumoActive()) {
+      return { pro: true, isAdmin: false, checking: false, source: 'appsumo', orderId: '' };
     }
     if (!uid) {
       return { pro: false, isAdmin: false, checking: false, source: 'demo', orderId: '' };

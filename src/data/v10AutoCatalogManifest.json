@@ -2,12 +2,12 @@
   "schemaVersion": "10.72h.2",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-27T16:48:30.017Z",
-  "nextScheduledSyncAt": "2026-12-30T16:48:30.017Z",
+  "lastSyncedAt": "2026-12-27T17:21:39.694Z",
+  "nextScheduledSyncAt": "2026-12-30T17:21:39.694Z",
   "hermesThreeDayScan": {
     "intervalHours": 72,
-    "lastScanAt": "2026-12-27T16:48:29.040Z",
-    "nextScanAt": "2026-12-30T16:48:29.040Z",
+    "lastScanAt": "2026-12-27T17:21:38.793Z",
+    "nextScanAt": "2026-12-30T17:21:38.793Z",
     "trigger": "scheduled-72h",
     "newImagesFound": 0,
     "routedImagesCount": 0,
@@ -37,16 +37,16 @@
     "hiddenRouteLeaks": []
   },
   "studios": {
-    "total": 25,
-    "audited": 25,
+    "total": 24,
+    "audited": 24,
     "unaudited": 0,
-    "perAppAnnualUsd": 60,
+    "perAppAnnualUsd": 62,
     "suitePricing": {
       "monthlyRetainerUsd": 199,
       "annualAgencyPassUsd": 1490,
       "proLifetimeUsd": 2490,
       "whiteLabelSourceUsd": 7900,
-      "perAppAnnualUsd": 60,
+      "perAppAnnualUsd": 62,
       "annualSavingsVsMonthlyUsd": 898
     },
     "proPriceRange": {
@@ -63,7 +63,7 @@
       {
         "id": "Flagship AI & 3D",
         "shortLabel": "AI & 3D",
-        "count": 4
+        "count": 3
       },
       {
         "id": "Ad Campaigns, Mockups & Print",
@@ -87,23 +87,6 @@
       }
     ],
     "list": [
-      {
-        "id": "pdf-translator",
-        "completedAudit": true,
-        "title": "V10 · Neural PDF Translator",
-        "shortTitle": "Neural PDF Translator",
-        "subtitle": "160+ Languages · Any-to-Any Neural AI",
-        "category": "Flagship AI & 3D",
-        "path": "/apps/pdf",
-        "aliases": [
-          "/pdf-translator"
-        ],
-        "image": "/og/og-pdf-translator.webp?v=v10prism",
-        "badge": "160+ AI",
-        "price": "$399 (3 Pages Free)",
-        "proPriceUsd": 399,
-        "whiteLabelPriceUsd": null
-      },
       {
         "id": "product-3d-studio",
         "completedAudit": true,
@@ -527,7 +510,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-27T16:48:29.040Z",
+      "catalogGeneratedAt": "2026-12-27T17:21:38.793Z",
       "remoteSyncStatus": "live",
       "totalImages": 1653,
       "cleanCampaignScenes": 1404,
@@ -641,7 +624,7 @@
     }
   },
   "routes": {
-    "totalAppRoutes": 175,
+    "totalAppRoutes": 176,
     "sitemapUrlsCount": 95,
     "canonicalPublicRoutes": [
       "/",
@@ -670,7 +653,6 @@
       "/apps/mockup-composer",
       "/apps/onboarding-validator",
       "/apps/packaging-dieline-studio",
-      "/apps/pdf",
       "/apps/prepress-preflight",
       "/apps/product-3d-studio",
       "/apps/retainer-roi-studio",
@@ -681,6 +663,7 @@
       "/apps/ux-audit-studio",
       "/abyss-chronograph",
       "/aegean-yacht-kit",
+      "/apps/pdf",
       "/atelier-horology",
       "/aurelia-lumina-maison",
       "/aviation-charter-kit",
@@ -755,7 +738,6 @@
       "/prompt-factory"
     ],
     "studioRoutes": [
-      "/apps/pdf",
       "/apps/product-3d-studio",
       "/apps/scroll-engine-studio",
       "/apps/ad-preflight-lab",
@@ -917,7 +899,7 @@
         ]
       }
     },
-    "hiddenRoutesCount": 17,
+    "hiddenRoutesCount": 18,
     "redirectRoutesCount": 4,
     "aliasRoutesCount": 63,
     "newUnlistedSuggestions": [
@@ -968,6 +950,13 @@
         "inFooter": false,
         "inSeo": true,
         "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/apps/pdf",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": false,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
       {
@@ -1037,7 +1026,7 @@
       },
       {
         "route": "/pdf-translator",
-        "navbar": false,
+        "navbar": true,
         "footer": true,
         "home": true,
         "seo": true,
@@ -1091,15 +1080,6 @@
       }
     ],
     "studios": [
-      {
-        "id": "pdf-translator",
-        "route": "/apps/pdf",
-        "inAppJsx": true,
-        "inHomeDynamic": true,
-        "inSeo": true,
-        "inHermesClient": true,
-        "inHermesServer": true
-      },
       {
         "id": "product-3d-studio",
         "route": "/apps/product-3d-studio",

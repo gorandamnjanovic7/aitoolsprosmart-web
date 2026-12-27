@@ -24,7 +24,7 @@ export const ROBOTS_GOOGLEBOT =
   'index, follow, max-image-preview:large, max-snippet:-1';
 export const ROBOTS_NOINDEX = 'noindex, nofollow, noarchive';
 
-const STUDIO_SEO_ENTRIES = [
+const STANDALONE_TOOL_SEO_ENTRIES = [
   {
     path: '/apps/pdf',
     title: 'Neural PDF Translator Studio | 160+ Languages | V10',
@@ -41,6 +41,9 @@ const STUDIO_SEO_ENTRIES = [
       applicationCategory: 'BusinessApplication',
     },
   },
+];
+
+const STUDIO_SEO_ENTRIES = [
   {
     path: '/apps/product-3d-studio',
     title: '3D Product Studio | 4K PBR Renders & 360 Turntables',
@@ -1363,6 +1366,7 @@ export const V10_STANDALONE_WEB_PORTALS = [
 
 export const V10_PUBLIC_SEO_ROUTES = [
   ...CORE_PUBLIC_SEO_ENTRIES,
+  ...STANDALONE_TOOL_SEO_ENTRIES,
   ...STUDIO_SEO_ENTRIES,
   ...TURNKEY_KITS_SEO_ENTRIES,
   ...COMMERCIAL_ENGINES_SEO_ENTRIES,

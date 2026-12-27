@@ -18,7 +18,7 @@ import {
 
 import { auth, db } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection, query, where, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, query, where, getDoc, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
 import {
   isV10AdminUser,
   useV10AntiTheftShield,
@@ -791,6 +791,14 @@ const MASTER_58_AGENTS_CHECKOUT_PAYLOAD = {
   disableExclusiveBuyout: true
 };
 
+const isLocalAppSumoActive = () => {
+  try {
+    return typeof window !== 'undefined' && localStorage.getItem('v10_appsumo_active') === 'true';
+  } catch {
+    return false;
+  }
+};
+
 export default function AIAgentsShowcase() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -800,9 +808,13 @@ export default function AIAgentsShowcase() {
   const [unlockedAgentIds, setUnlockedAgentIds] = useState(() => {
     try {
       const parsed = JSON.parse(localStorage.getItem('v10_unlocked_agents') || '[]');
-      return Array.isArray(parsed) ? parsed : [];
+      const base = Array.isArray(parsed) ? parsed : [];
+      if (isLocalAppSumoActive()) {
+        return Array.from(new Set([...base, 'ALL_V10_AGENTS', 'v10-agent-all-58-master-json']));
+      }
+      return base;
     } catch {
-      return [];
+      return isLocalAppSumoActive() ? ['ALL_V10_AGENTS', 'v10-agent-all-58-master-json'] : [];
     }
   });
 
@@ -816,39 +828,102 @@ export default function AIAgentsShowcase() {
     } catch {
       localIds = [];
     }
-    if (!user?.email || user.isAnonymous) {
+    if (isLocalAppSumoActive()) {
+      localIds = Array.from(
+        new Set([...localIds, 'ALL_V10_AGENTS', 'v10-agent-all-58-master-json'])
+      );
+    }
+    if (!user?.uid || user.isAnonymous) {
       setUnlockedAgentIds(localIds);
       return localIds;
     }
-    try {
-      const q = query(
-        collection(db, 'v8_kupci'),
-        where('email', '==', user.email.toLowerCase())
-      );
-      const snap = await getDocs(q);
-      const cloudIds = [];
-      snap.forEach((docSnap) => {
-        const data = docSnap.data() || {};
-        const statusUpper = String(data.status || '').toUpperCase();
-        const isConfirmed =
-          data.approved === true ||
-          data.isPaid === true ||
-          statusUpper === 'PAID' ||
-          statusUpper === 'COMPLETED' ||
-          statusUpper === 'ACTIVE' ||
-          statusUpper === 'PLACENO' ||
-          statusUpper === 'PLAĆENO';
-        if (!isConfirmed) return;
-        if (data.agentId) cloudIds.push(data.agentId);
-        if (data.paketId) {
-          cloudIds.push(data.paketId);
-          if (String(data.paketId).startsWith('v10-agent-')) {
-            cloudIds.push(String(data.paketId).replace(/^v10-agent-/, ''));
-          }
+
+    const cloudIds = [];
+    const INACTIVE_STATUSES = ['REVOKED', 'DEACTIVATED', 'CANCELED', 'CANCELLED', 'REFUNDED'];
+
+    const collectFromKupacDoc = (data, isUidDirectDoc = false) => {
+      if (!data || typeof data !== 'object') return;
+      const statusUpper = String(data.status || '').toUpperCase();
+      if (INACTIVE_STATUSES.includes(statusUpper)) return;
+
+      const isAppSumoOrFullUnlock =
+        data.allAgentsUnlocked === true ||
+        String(data.source || '').toLowerCase() === 'appsumo' ||
+        (isUidDirectDoc && data.approved === true) ||
+        (data.approved === true && !data.agentId && !data.paketId);
+
+      if (isAppSumoOrFullUnlock) {
+        cloudIds.push('ALL_V10_AGENTS', 'v10-agent-all-58-master-json');
+      }
+
+      const isConfirmed =
+        data.approved === true ||
+        data.isPaid === true ||
+        data.allAgentsUnlocked === true ||
+        String(data.source || '').toLowerCase() === 'appsumo' ||
+        statusUpper === 'PAID' ||
+        statusUpper === 'COMPLETED' ||
+        statusUpper === 'ACTIVE' ||
+        statusUpper === 'PLACENO' ||
+        statusUpper === 'PLAĆENO';
+      if (!isConfirmed) return;
+
+      if (data.agentId) cloudIds.push(data.agentId);
+      if (data.paketId) {
+        cloudIds.push(data.paketId);
+        if (String(data.paketId).startsWith('v10-agent-')) {
+          cloudIds.push(String(data.paketId).replace(/^v10-agent-/, ''));
         }
-        if (Array.isArray(data.agentIds)) cloudIds.push(...data.agentIds);
-      });
+      }
+      if (Array.isArray(data.agentIds)) cloudIds.push(...data.agentIds);
+    };
+
+    try {
+      // 1. Direct lookup on v8_kupci/{user.uid} (AppSumo / full entitlement record)
+      try {
+        const directSnap = await getDoc(doc(db, 'v8_kupci', user.uid));
+        if (directSnap.exists()) {
+          collectFromKupacDoc(directSnap.data(), true);
+        }
+      } catch {
+        // Ignore single-doc read failure
+      }
+
+      // 2. Query v8_kupci by email
+      if (user.email) {
+        try {
+          const emailQ = query(
+            collection(db, 'v8_kupci'),
+            where('email', '==', user.email.toLowerCase())
+          );
+          const emailSnap = await getDocs(emailQ);
+          emailSnap.forEach((docSnap) => {
+            collectFromKupacDoc(docSnap.data(), docSnap.id === user.uid);
+          });
+        } catch {
+          // Ignore email query failure
+        }
+      }
+
+      // 3. Query v8_kupci by uid
+      try {
+        const uidQ = query(collection(db, 'v8_kupci'), where('uid', '==', user.uid));
+        const uidSnap = await getDocs(uidQ);
+        uidSnap.forEach((docSnap) => {
+          collectFromKupacDoc(docSnap.data(), docSnap.id === user.uid);
+        });
+      } catch {
+        // Ignore uid query failure
+      }
+
       const merged = Array.from(new Set([...localIds, ...cloudIds]));
+      if (merged.includes('ALL_V10_AGENTS')) {
+        try {
+          localStorage.setItem('v10_unlocked_agents', JSON.stringify(merged));
+        } catch {
+          // Ignore storage quota issues
+        }
+      }
       setUnlockedAgentIds(merged);
       return merged;
     } catch {
@@ -903,6 +978,7 @@ export default function AIAgentsShowcase() {
 
   const isAgentEntitled = useCallback(
     (agentIdOrSlug) => {
+      if (isLocalAppSumoActive()) return true;
       if (!currentUser || currentUser.isAnonymous) return false;
       const slug = String(agentIdOrSlug || '').trim();
       if (!slug) return false;
@@ -948,8 +1024,8 @@ export default function AIAgentsShowcase() {
           ? currentUser
           : null;
 
-      // 1. If already entitled/paid in Firestore (v8_kupci / unlockedAgentIds) -> instant download
-      if (liveUser && isAgentEntitled(cleanSlug)) {
+      // 1. If AppSumo active locally OR already entitled/paid in Firestore (v8_kupci / unlockedAgentIds) -> instant $0 download
+      if (isLocalAppSumoActive() || (liveUser && isAgentEntitled(cleanSlug))) {
         const filename = format === 'json' ? `V10_${cleanSlug}.json` : `V10_${cleanSlug}.zip`;
         let downloadUrl = payload.zipLink;
         if (format === 'zip') {
@@ -994,7 +1070,7 @@ export default function AIAgentsShowcase() {
         ? currentUser
         : null;
 
-    if (liveUser && isAgentEntitled('ALL_V10_AGENTS')) {
+    if (isLocalAppSumoActive() || (liveUser && isAgentEntitled('ALL_V10_AGENTS'))) {
       let downloadUrl = payload.zipLink;
       try {
         const resolved = await lookupProtectedVaultUrl(db, {
@@ -1763,12 +1839,40 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
         onLoginSuccess={async (loggedInUser) => {
           const nextPayload = pendingLoginPayload;
           setPendingLoginPayload(null);
+          let refreshedIds = [];
           if (loggedInUser) {
             setCurrentUser(loggedInUser);
             setIsAdmin(isV10AdminUser(loggedInUser));
-            await loadUnlockedAgents(loggedInUser);
+            refreshedIds = await loadUnlockedAgents(loggedInUser);
           }
           if (nextPayload) {
+            const isNowEntitled =
+              isLocalAppSumoActive() ||
+              refreshedIds.includes('ALL_V10_AGENTS') ||
+              refreshedIds.includes(nextPayload.agentId) ||
+              refreshedIds.includes(nextPayload.paketId);
+            if (isNowEntitled) {
+              const filename =
+                nextPayload.downloadFormat === 'master-json'
+                  ? 'V10_ALL_58_AI_AGENTS_MASTER.json'
+                  : nextPayload.downloadFormat === 'json'
+                  ? `V10_${nextPayload.agentId}.json`
+                  : `V10_${nextPayload.agentId}.zip`;
+              let downloadUrl = nextPayload.zipLink;
+              if (nextPayload.downloadFormat !== 'json') {
+                try {
+                  const resolved = await lookupProtectedVaultUrl(db, {
+                    paketId: nextPayload.paketId,
+                    fallbackZipLink: nextPayload.zipLink
+                  });
+                  if (resolved) downloadUrl = resolved;
+                } catch {
+                  // Keep local fallback
+                }
+              }
+              triggerDirectFileDownload(downloadUrl, filename);
+              return;
+            }
             await openCheckoutWithResolvedVaultUrl(nextPayload);
           }
         }}

@@ -2,8 +2,8 @@
 
 > **Audit Status:** ✅ PASS · **Broken Internal Links:** `0` · **Missing OG Images:** `0` · **Missing Home/AI/Video Media:** `0` · **Forbidden Links:** `0` · **Stale Studio Counters:** `0`
 
-- **Last Synced (UTC):** `2026-12-27T16:48:30.017Z`
-- **Next Scheduled Sync (+72h):** `2026-12-30T16:48:30.017Z`
+- **Last Synced (UTC):** `2026-12-27T17:21:39.694Z`
+- **Next Scheduled Sync (+72h):** `2026-12-30T17:21:39.694Z`
 - **Production Origin:** `https://aitoolsprosmart.com`
 - **Safety Mode:** Strictly read-only on React `.jsx` components, `backend/server.js`, `backend/v10_dtp_translator.py`, and payment flows. **Zero automatic `git commit` / `git push`.**
 
@@ -13,7 +13,7 @@
 
 | Artifact | Role | Status |
 |---|---|---|
-| `src/data/v10AutoCatalogManifest.json` | Central live manifest consumed by Hermes Concierge (client + Netlify serverless) & Home V10 Arsenal Showcase | ✅ Synced (2026-12-27T16:48:30.017Z) |
+| `src/data/v10AutoCatalogManifest.json` | Central live manifest consumed by Hermes Concierge (client + Netlify serverless) & Home V10 Arsenal Showcase | ✅ Synced (2026-12-27T17:21:39.694Z) |
 | `public/sitemap.xml` | Canonical public XML sitemap with fresh `lastmod` (2026-12-27) | ✅ Synced (95 canonical URLs) |
 | `V10_72H_AUDIT_REPORT.md` | Human-readable 72h self-audit report & route discovery checklist | ✅ Synced |
 
@@ -23,10 +23,10 @@
 
 | Metric | Verified Live Value | Source of Truth |
 |---|---|---|
-| **V10 Browser Studios (`/apps`)** | **25** total · **25 / 25** audited (`*`) | `src/apps/appsRegistry.js` |
+| **V10 Browser Studios (`/apps`)** | **24** total · **24 / 24** audited (`*`) | `src/apps/appsRegistry.js` |
 | **Single Studio Pro Price Range** | **$199 – $790** | `src/apps/appsRegistry.js` |
 | **Single Studio White-Label Range** | **$690 – $2,490** | `src/apps/appsRegistry.js` |
-| **Agency Annual All-Access Pass** | **$1,490/yr** (~$60/app/yr) · **$199/mo** | Dynamic `1490 / 25` |
+| **Agency Annual All-Access Pass** | **$1,490/yr** (~$62/app/yr) · **$199/mo** | Dynamic `1490 / 24` |
 | **V10 Verified Image Archive** | **1,653** images · **1,404+** clean campaign scenes · **142** videos · **113** bundles | `src/apps/shared/v10AssetCatalog.json` |
 | **Verified Clean Blank Mockups (`/standard-mockup`)** | **225** (57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 57 Device Screens) | `src/apps/shared/v10AssetCatalog.json` |
 | **Storefront Synced Bundles** | Stock I: **20** · Stock II: **5** · Mockups: **30** · UI/UX: **54** | `src/apps/shared/v10AssetCatalog.json` |
@@ -45,10 +45,10 @@
 - [x] **OG Social Preview Images (`/og/*`):** Verified `49` referenced preview files on disk (`0` missing).
 - [x] **Home, AI Agents & Video Ads Local Media:** Verified `71` referenced image/poster/video files on disk (`0` missing).
 - [x] **Forbidden External Links (e.g. `behance.net`):** `0` found in `src/`.
-- [x] **Stale Hardcoded Studio Counts:** `0` mismatches against live `APPS_REGISTRY.length === 25`.
+- [x] **Stale Hardcoded Studio Counts:** `0` mismatches against live `APPS_REGISTRY.length === 24`.
 - [x] **Hidden Admin Route Privacy (`/goran*`):** `0` leaks in public navigation / SEO / sitemap.
-- [x] **All 25 Registry Studios Mounted in `App.jsx`:** 100% mounted.
-- [x] **All 25 Registry Studios Covered in `generate-seo-pages.mjs`:** 100% covered.
+- [x] **All 24 Registry Studios Mounted in `App.jsx`:** 100% mounted.
+- [x] **All 24 Registry Studios Covered in `generate-seo-pages.mjs`:** 100% covered.
 
 ---
 
@@ -62,7 +62,7 @@
 | `/standard-mockup` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `/video-ads` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `/ai-agents` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `/pdf-translator` | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/pdf-translator` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `/ui-ux` | ✅ | — | — | ✅ | ✅ | ✅ |
 | `/ui-ux/vault` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `/ui-ux/showcases` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -84,4 +84,5 @@ The following active public utility/legacy routes exist in `src/App.jsx` (all va
 | `/saas-protocol` | — | ✅ | ✅ |
 | `/portfolio` | — | ✅ | ✅ |
 | `/premium-menu` | — | ✅ | ✅ |
+| `/apps/pdf` | — | ✅ | — |
 | `/ui-ux/commercial` | — | ✅ | ✅ |

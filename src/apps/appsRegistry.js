@@ -10,7 +10,7 @@ export const APPS_CATEGORIES = [
     id: 'Flagship AI & 3D',
     label: 'Flagship AI & 3D',
     shortLabel: 'AI & 3D',
-    tagline: 'Neural PDF translation, browser PBR 3D renders & 60FPS scroll portals',
+    tagline: 'Browser PBR 3D renders, 60FPS scroll portals & director animatic storyboards',
     accent: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/15',
   },
   {
@@ -44,7 +44,7 @@ export const APPS_CATEGORIES = [
 ];
 
 export const APPS_INTENT_CHIPS = [
-  { label: 'Translate a Large PDF', studioId: 'pdf-translator', query: 'Translate PDF 160+ languages' },
+  { label: 'Build Packaging Die-Lines', studioId: 'packaging-dieline-studio', query: 'packaging dieline gold foil' },
   { label: 'Generate 20 Ad Sizes', studioId: 'ad-campaign-engine', query: '20 ad formats 21:9 16:16 billboard' },
   { label: 'Place Art on Billboards', studioId: 'mockup-composer', query: 'billboard mockup perspective' },
   { label: 'Turn 2D Photo to 3D', studioId: 'product-3d-studio', query: '2D photo to 3D' },
@@ -54,50 +54,52 @@ export const APPS_INTENT_CHIPS = [
   { label: 'Turn CSV into Client Report', studioId: 'retainer-roi-studio', query: 'CSV retainer ROI report' },
 ];
 
+// Standalone flagship app promoted to main Navbar (/pdf-translator); kept out of /apps grid
+export const PDF_TRANSLATOR_STUDIO = {
+  id: 'pdf-translator',
+  completedAudit: true,
+  title: 'V10 · Neural PDF Translator',
+  shortTitle: 'Neural PDF Translator',
+  subtitle: '160+ Languages · Any-to-Any Neural AI',
+  category: 'Flagship AI & 3D',
+  path: '/pdf-translator',
+  aliases: ['/apps/pdf', '/pdf-translator'],
+  image: '/og/og-pdf-translator.webp?v=v10prism',
+  icon: FileText,
+  badge: '160+ AI',
+  price: '$399 (3 Pages Free)',
+  problemSolved: 'Eliminates weeks of manual DTP rebuilding when translating large manuals, books, or luxury catalogs across global markets.',
+  summary: 'Translate technical manuals, books, and luxury catalogs up to 1,000 pages while preserving exact page geometry, tables, typography, and illustrations.',
+  summaryEmphasis: ' Not Google Translate — True Neural AI Translation across 160+ languages, from any language to any language.',
+  ioFlow: {
+    input: 'Upload any PDF (up to 1,000 pages)',
+    action: 'Neural AI translates across 160+ languages with 100% intact layout',
+    output: 'Download print-ready translated PDF',
+  },
+  steps3: [
+    {
+      step: 1,
+      title: 'Upload Your PDF Document',
+      detail: 'Drag & drop any catalog, technical manual, contract, or book — first 3 pages translate free for instant quality inspection.',
+    },
+    {
+      step: 2,
+      title: 'Pick Source & Target Language (160+)',
+      detail: 'Select any-to-any Neural AI language pair (including RTL, Cyrillic, CJK & European dialects) while locking original tables & artwork.',
+    },
+    {
+      step: 3,
+      title: 'Run Translation & Download Clean PDF',
+      detail: 'Track live page-by-page progress and download the finished PDF with typography, margins, and visuals 100% intact.',
+    },
+  ],
+  deliverables: ['Layout-Locked PDF', '160+ Language Pairs', 'Up to 1,000 Pages'],
+  idealFor: ['Publishers', 'Export Brands', 'Legal & Technical Teams'],
+  keywords: 'pdf translator translate large document manual book catalog 160 languages neural ai any-to-any ocr layout',
+};
+
 export const APPS_REGISTRY = [
   // ── 1. Flagship AI & 3D (3) ───────────────────────────────────────────────
-  {
-    id: 'pdf-translator',
-    completedAudit: true,
-    title: 'V10 · Neural PDF Translator',
-    shortTitle: 'Neural PDF Translator',
-    subtitle: '160+ Languages · Any-to-Any Neural AI',
-    category: 'Flagship AI & 3D',
-    path: '/apps/pdf',
-    aliases: ['/pdf-translator'],
-    image: '/og/og-pdf-translator.webp?v=v10prism',
-    icon: FileText,
-    badge: '160+ AI',
-    price: '$399 (3 Pages Free)',
-    problemSolved: 'Eliminates weeks of manual DTP rebuilding when translating large manuals, books, or luxury catalogs across global markets.',
-    summary: 'Translate technical manuals, books, and luxury catalogs up to 1,000 pages while preserving exact page geometry, tables, typography, and illustrations.',
-    summaryEmphasis: ' Not Google Translate — True Neural AI Translation across 160+ languages, from any language to any language.',
-    ioFlow: {
-      input: 'Upload any PDF (up to 1,000 pages)',
-      action: 'Neural AI translates across 160+ languages with 100% intact layout',
-      output: 'Download print-ready translated PDF',
-    },
-    steps3: [
-      {
-        step: 1,
-        title: 'Upload Your PDF Document',
-        detail: 'Drag & drop any catalog, technical manual, contract, or book — first 3 pages translate free for instant quality inspection.',
-      },
-      {
-        step: 2,
-        title: 'Pick Source & Target Language (160+)',
-        detail: 'Select any-to-any Neural AI language pair (including RTL, Cyrillic, CJK & European dialects) while locking original tables & artwork.',
-      },
-      {
-        step: 3,
-        title: 'Run Translation & Download Clean PDF',
-        detail: 'Track live page-by-page progress and download the finished PDF with typography, margins, and visuals 100% intact.',
-      },
-    ],
-    deliverables: ['Layout-Locked PDF', '160+ Language Pairs', 'Up to 1,000 Pages'],
-    idealFor: ['Publishers', 'Export Brands', 'Legal & Technical Teams'],
-    keywords: 'pdf translator translate large document manual book catalog 160 languages neural ai any-to-any ocr layout',
-  },
   {
     id: 'product-3d-studio',
     completedAudit: true,
@@ -1119,8 +1121,9 @@ export const APPS_MENU_ITEMS = [
 export function getStudioByPath(pathname) {
   if (!pathname) return null;
   const clean = pathname.replace(/\/+$/, '');
+  const allStudios = [...APPS_REGISTRY, PDF_TRANSLATOR_STUDIO];
   return (
-    APPS_REGISTRY.find(
+    allStudios.find(
       (app) => app.path === clean || (Array.isArray(app.aliases) && app.aliases.includes(clean))
     ) || null
   );

@@ -6,7 +6,7 @@ import {
   ShieldAlert, Lock, LogOut, User, MonitorPlay, Grid3X3, ShieldCheck,
   LayoutGrid, Cpu, Gift, Menu, X, Sparkles, Bot, Clapperboard,
   Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2,
-  AlertTriangle, Loader2, FolderOpen
+  AlertTriangle, Loader2, FolderOpen, FileText
 } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
@@ -249,7 +249,8 @@ const V8Navbar = ({ handleHomeClick }) => {
     location.pathname === '/showroom';
   const isOnMockups = location.pathname === '/standard-mockup';
   const isOnUiUx = location.pathname.startsWith('/ui-ux');
-  const isOnApps = location.pathname === '/apps' || location.pathname.startsWith('/apps/');
+  const isOnPdfTranslator = location.pathname === '/pdf-translator' || location.pathname === '/apps/pdf';
+  const isOnApps = location.pathname === '/apps' || (location.pathname.startsWith('/apps/') && location.pathname !== '/apps/pdf');
 
   const ensureUserProfile = async (loggedUser) => {
     if (!loggedUser?.uid) return;
@@ -565,7 +566,7 @@ const V8Navbar = ({ handleHomeClick }) => {
           </Link>
 
           {/* Desktop navigacija — 100% HIDDEN on < 1024px (hidden lg:flex), original vibrant pills evenly spaced on >= 1024px */}
-          <div className="relative z-50 hidden lg:flex flex-1 max-w-[1180px] mx-auto items-center justify-evenly gap-1 xl:gap-1.5 2xl:gap-2 px-1 2xl:px-3 min-w-0 font-black uppercase tracking-wide xl:tracking-wider 2xl:tracking-widest">
+          <div className="relative z-50 hidden lg:flex flex-1 max-w-[1320px] mx-auto items-center justify-evenly gap-1 xl:gap-1.5 2xl:gap-2 px-1 2xl:px-2 min-w-0 font-black uppercase tracking-wide xl:tracking-wider 2xl:tracking-widest">
             
             {/* HOME DUGME — Clean Direct Link to / (NO dropdown) */}
             <Link
@@ -868,6 +869,21 @@ const V8Navbar = ({ handleHomeClick }) => {
             </div>
 
             <AppsDirectNavLink active={isOnApps} onNavigate={() => window.scrollTo(0, 0)} />
+
+            {/* PDF TRANSLATOR DUGME — Top-level direct route to /pdf-translator */}
+            <Link
+              to="/pdf-translator"
+              data-v8-pdf-translator-link="desktop"
+              onClick={() => window.scrollTo(0, 0)}
+              className={`shrink-0 min-w-max flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full border-2 font-black text-[8.5px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                isOnPdfTranslator
+                  ? 'bg-teal-400 border-teal-200 text-black shadow-[0_0_24px_rgba(45,212,191,0.75)] scale-105'
+                  : 'bg-teal-600 border-teal-400 text-white hover:bg-teal-500 hover:scale-105 shadow-[0_0_20px_rgba(20,184,166,0.55)] hover:shadow-[0_0_26px_rgba(45,212,191,0.75)]'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.7)]" />
+              <span className="shrink-0 whitespace-nowrap tracking-wide xl:tracking-wider 2xl:tracking-widest">PDF TRANSLATOR</span>
+            </Link>
           </div>
 
           {/* AUTH SYSTEM (Desktop >= 1024px only; inside mobile drawer on < 1024px) */}
@@ -1385,6 +1401,35 @@ const V8Navbar = ({ handleHomeClick }) => {
 
                 {/* 8. APPS STUDIO HUB */}
                 <AppsDirectNavLink mobile active={isOnApps} onNavigate={handleMobileLinkClick} />
+
+                {/* 9. PDF TRANSLATOR */}
+                <Link
+                  to="/pdf-translator"
+                  data-v8-pdf-translator-link="mobile"
+                  onClick={handleMobileLinkClick}
+                  className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 ${
+                    isOnPdfTranslator
+                      ? 'bg-teal-400 border-teal-200 text-black shadow-[0_0_24px_rgba(45,212,191,0.55)]'
+                      : 'bg-teal-600/90 border-teal-400/80 text-white shadow-[0_0_18px_rgba(20,184,166,0.35)]'
+                  }`}
+                >
+                  <div className={`p-2 rounded-xl shrink-0 ${isOnPdfTranslator ? 'bg-black/15 text-black' : 'bg-white/20 text-white'}`}>
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col min-w-0 flex-1 text-left">
+                    <span className={`text-[14px] font-black uppercase tracking-wider truncate ${isOnPdfTranslator ? 'text-black' : 'text-white'}`}>
+                      PDF Translator
+                    </span>
+                    <span className={`text-[12px] font-medium truncate ${isOnPdfTranslator ? 'text-black/80' : 'text-teal-100'}`}>
+                      160+ Languages · Layout-Locked Neural AI
+                    </span>
+                  </div>
+                  <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider ${
+                    isOnPdfTranslator ? 'bg-black text-teal-300' : 'bg-teal-300 text-black'
+                  }`}>
+                    160+ AI
+                  </span>
+                </Link>
               </div>
 
               {/* ACCOUNT / LOGIN SECTION */}
