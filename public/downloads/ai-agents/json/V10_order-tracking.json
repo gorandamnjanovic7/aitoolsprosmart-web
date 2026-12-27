@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "V10-AI-AGENT-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "paketId": "v10-agent-order-tracking",
+  "id": "order-tracking",
+  "tierGroup": "catalog-29",
+  "name": "Order & Return Tracking Agent",
+  "shortDesc": "Order Management",
+  "longDesc": "Checks order statuses and guides customers through returns or exchanges with full system integration.",
+  "whiteLabelPrice": "$4,000 - $6,500",
+  "hermesNodeRouteIncluded": false,
+  "zipFilename": "V10_order-tracking.zip",
+  "jsonFilename": "V10_order-tracking.json",
+  "sanitizationAudit": "ZERO_SECRETS_VERIFIED",
+  "workflow": {
+    "name": "V10 White-Label — Order & Return Tracking Agent",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "order-tracking",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "id": "wh-order-tracki",
+        "name": "1. Incoming Client Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -380,
+          0
+        ],
+        "webhookId": "order-tracking"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.groq.com/openai/v1/chat/completions",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_GROQ_OR_OPENAI_API_KEY"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"temperature\": 0.25,\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"You are 'Order & Return Tracking Agent', an enterprise White-Label AI Agent (Order Management). Mission: Checks order statuses and guides customers through returns or exchanges with full system integration. Detect the user's language automatically and return a crisp, authoritative, structured JSON-ready response.\"},\n    {\"role\": \"user\", \"content\": {{ JSON.stringify($json.body?.message || $json.message || 'Execute task') }}}\n  ]\n}"
+        },
+        "id": "llm-order-tracki",
+        "name": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -80,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"ok\": true,\n  \"agent\": \"Order & Return Tracking Agent\",\n  \"reply\": {{ JSON.stringify($json.choices?.[0]?.message?.content || 'Processed successfully.') }}\n}"
+        },
+        "id": "resp-order-tracki",
+        "name": "3. Respond to Frontend UI",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          240,
+          0
+        ]
+      }
+    ],
+    "connections": {
+      "1. Incoming Client Webhook": {
+        "main": [
+          [
+            {
+              "node": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)": {
+        "main": [
+          [
+            {
+              "node": "3. Respond to Frontend UI",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "meta": {
+      "instanceId": "SELF_HOSTED_CLIENT_INSTANCE"
+    }
+  }
+}

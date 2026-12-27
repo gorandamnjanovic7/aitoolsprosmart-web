@@ -1,0 +1,1068 @@
+{
+  "schemaVersion": "V10-GDRIVE-VAULT-MANIFEST-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "googleDriveFolder": "G:\\Мој диск\\V10_COMMERCIAL_VAULT_READY\\04_AI_Agents_Turnkey_ZIPs",
+  "totalAgents": 58,
+  "masterDeliverables": {
+    "masterJson": {
+      "paketId": "v10-agent-all-58-master-json",
+      "filename": "V10_ALL_58_AI_AGENTS_MASTER.json",
+      "bytes": 462095,
+      "sha256": "f627faac46875f1568ce4b4f626da1cfdc2da59c8adc40e76c1b099110383fa2"
+    },
+    "masterVaultZip": {
+      "paketId": "v10-agent-all-58-master-vault-zip",
+      "filename": "V10_ALL_58_AI_AGENTS_MASTER_VAULT.zip",
+      "bytes": 486067,
+      "sha256": "669f3c2396114be3ee622463176ca9ff1803d61a3ef38c2af866309f756c01b9"
+    }
+  },
+  "agentZips": [
+    {
+      "index": 1,
+      "paketId": "v10-agent-priority-hermes-hunter",
+      "agentId": "priority-hermes-hunter",
+      "name": "Hermes Autonomous B2B Client Hunter (NA + Tier-1 EU)",
+      "tierGroup": "priority-flagship",
+      "filename": "V10_priority-hermes-hunter.zip",
+      "bytes": 9911,
+      "sha256": "4ca852c2f60747bf0a05a1cf0a8d31acb07b760ab4fa73e5f97842d0ba5d80bf"
+    },
+    {
+      "index": 2,
+      "paketId": "v10-agent-priority-aurelia-pulse",
+      "agentId": "priority-aurelia-pulse",
+      "name": "Aurelia Pulse - 24/7 AI Concierge & Booking Bar",
+      "tierGroup": "priority-flagship",
+      "filename": "V10_priority-aurelia-pulse.zip",
+      "bytes": 5270,
+      "sha256": "383d25eb9b054f28269ad5f417b9f2846c0e0dacd8aa8c85b3b2474aae66b8d2"
+    },
+    {
+      "index": 3,
+      "paketId": "v10-agent-priority-project-scoper",
+      "agentId": "priority-project-scoper",
+      "name": "B2B Project Scoper & AI Quote Calculator",
+      "tierGroup": "priority-flagship",
+      "filename": "V10_priority-project-scoper.zip",
+      "bytes": 7414,
+      "sha256": "809770b20249acea26ffac0b1ba9e8facc662b66ac23d98c38dda56efd5d1843"
+    },
+    {
+      "index": 4,
+      "paketId": "v10-agent-priority-lead-harvester",
+      "agentId": "priority-lead-harvester",
+      "name": "V10 Autonomous B2B Lead Hunter & 20:00h Closer",
+      "tierGroup": "priority-flagship",
+      "filename": "V10_priority-lead-harvester.zip",
+      "bytes": 8135,
+      "sha256": "c0087fb66a8f0679274ce35d4daf1f94908c0115597067a7aefb3f5a8250f3b9"
+    },
+    {
+      "index": 5,
+      "paketId": "v10-agent-priority-saas-launch-kit",
+      "agentId": "priority-saas-launch-kit",
+      "name": "Executive SaaS Launch & 150MP Rebranding Kit",
+      "tierGroup": "priority-flagship",
+      "filename": "V10_priority-saas-launch-kit.zip",
+      "bytes": 7403,
+      "sha256": "600f6b93818dd1784de542f88b37786a152c30c99b993e1c6196418942646482"
+    },
+    {
+      "index": 6,
+      "paketId": "v10-agent-priority-micro-saas-box",
+      "agentId": "priority-micro-saas-box",
+      "name": "Micro-SaaS in a Box - Turnkey AI Business",
+      "tierGroup": "priority-flagship",
+      "filename": "V10_priority-micro-saas-box.zip",
+      "bytes": 7402,
+      "sha256": "ec098321a4f78fe710be89bdca38516d94ec0669125567897fe50113a4ff82c8"
+    },
+    {
+      "index": 7,
+      "paketId": "v10-agent-visual-concierge-main",
+      "agentId": "visual-concierge-main",
+      "name": "Visual Concierge (Floating Chat + Studio)",
+      "tierGroup": "main-grid",
+      "filename": "V10_visual-concierge-main.zip",
+      "bytes": 7382,
+      "sha256": "520594f11ada2a4a524d3da8847097c85f7381d1ca5603eb8e2d8a933d851fd0"
+    },
+    {
+      "index": 8,
+      "paketId": "v10-agent-b2b-sales-scoper-main",
+      "agentId": "b2b-sales-scoper-main",
+      "name": "B2B Sales Scoper (V10 B2B Webhook)",
+      "tierGroup": "main-grid",
+      "filename": "V10_b2b-sales-scoper-main.zip",
+      "bytes": 7391,
+      "sha256": "aa625691c7e678612a8d2b39718b2b0d52cb1caecfec87e64eea2e4a5f8880b3"
+    },
+    {
+      "index": 9,
+      "paketId": "v10-agent-tech-24-7-engineer-main",
+      "agentId": "tech-24-7-engineer-main",
+      "name": "Tech 24/7 Engineer",
+      "tierGroup": "main-grid",
+      "filename": "V10_tech-24-7-engineer-main.zip",
+      "bytes": 3545,
+      "sha256": "62f951d0881bb79bcfeb2bdf3a04fecd3779d23110ce1a3dd3b67cf6b7d9f21b"
+    },
+    {
+      "index": 10,
+      "paketId": "v10-agent-aurelia-pulse-booking-bar",
+      "agentId": "aurelia-pulse-booking-bar",
+      "name": "Aurelia Pulse - 24/7 AI Concierge & Booking Bar",
+      "tierGroup": "catalog-29",
+      "filename": "V10_aurelia-pulse-booking-bar.zip",
+      "bytes": 5371,
+      "sha256": "085af980ee14d3d41d5f4970cdc4514f4e49dbddea142dc245e5ef8f745ec36d"
+    },
+    {
+      "index": 11,
+      "paketId": "v10-agent-v10-autonomous-b2b-lead-hunter-20h",
+      "agentId": "v10-autonomous-b2b-lead-hunter-20h",
+      "name": "V10 Autonomous B2B Lead Hunter & 20:00h Partnership Closer",
+      "tierGroup": "catalog-29",
+      "filename": "V10_v10-autonomous-b2b-lead-hunter-20h.zip",
+      "bytes": 8362,
+      "sha256": "ad86918df4b8787ebb1cb73c50aff809a4f825aec2bc80d1f5a5ca3afc3cc53a"
+    },
+    {
+      "index": 12,
+      "paketId": "v10-agent-viber-sales-alert-agent",
+      "agentId": "viber-sales-alert-agent",
+      "name": "Instant Sale & Lead Alert Agent (Viber / Telegram / WhatsApp)",
+      "tierGroup": "catalog-29",
+      "filename": "V10_viber-sales-alert-agent.zip",
+      "bytes": 5201,
+      "sha256": "c4c61228d6ee34cd56e20ce6bec6862b5baae0dc7c94bee3320855fb0990b987"
+    },
+    {
+      "index": 13,
+      "paketId": "v10-agent-appointment-booking-agent",
+      "agentId": "appointment-booking-agent",
+      "name": "Autonomous Calendar & Appointment Setter",
+      "tierGroup": "catalog-29",
+      "filename": "V10_appointment-booking-agent.zip",
+      "bytes": 3721,
+      "sha256": "fd2d9fc8e21f84a3bd221f240146a99fd9f9d3404f3f46ed20e374cb02e7d801"
+    },
+    {
+      "index": 14,
+      "paketId": "v10-agent-campaign-agent",
+      "agentId": "campaign-agent",
+      "name": "Omnichannel Campaign & Content Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_campaign-agent.zip",
+      "bytes": 3661,
+      "sha256": "38bc0cac583f1194da0566835628dc3a7bd104ef41c6efba57dd6cad7a97149d"
+    },
+    {
+      "index": 15,
+      "paketId": "v10-agent-b2b-lead-agent",
+      "agentId": "b2b-lead-agent",
+      "name": "Smart B2B Lead Generator & Chatbot",
+      "tierGroup": "catalog-29",
+      "filename": "V10_b2b-lead-agent.zip",
+      "bytes": 7437,
+      "sha256": "12022d7363684df6602162dc7a15c98e42be619cad2a33848cc58a682e0ac6ab"
+    },
+    {
+      "index": 16,
+      "paketId": "v10-agent-mockup-agent",
+      "agentId": "mockup-agent",
+      "name": "AI Mockup & Visual Asset Generator",
+      "tierGroup": "catalog-29",
+      "filename": "V10_mockup-agent.zip",
+      "bytes": 3668,
+      "sha256": "43df0ce65c7d6c6480df2d2b4d60cbb98b7ab2464c04f0910ea225ba5dc1b1e3"
+    },
+    {
+      "index": 17,
+      "paketId": "v10-agent-seo-auditor-agent",
+      "agentId": "seo-auditor-agent",
+      "name": "SEO & CRO Website Auditor",
+      "tierGroup": "catalog-29",
+      "filename": "V10_seo-auditor-agent.zip",
+      "bytes": 3648,
+      "sha256": "5f8b500aa85cdecdfb58539d4db524397e3551635a9b8d3cb157156ccef26867"
+    },
+    {
+      "index": 18,
+      "paketId": "v10-agent-website-support-agent",
+      "agentId": "website-support-agent",
+      "name": "AI Website Knowledge & Support Concierge",
+      "tierGroup": "catalog-29",
+      "filename": "V10_website-support-agent.zip",
+      "bytes": 7455,
+      "sha256": "dae7a7d45bed921081eeff272ebd2e5153f122c211f915059b8252c474ee47d9"
+    },
+    {
+      "index": 19,
+      "paketId": "v10-agent-pdf-translator-agent",
+      "agentId": "pdf-translator-agent",
+      "name": "Enterprise PDF & Document Translator",
+      "tierGroup": "catalog-29",
+      "filename": "V10_pdf-translator-agent.zip",
+      "bytes": 3655,
+      "sha256": "dc1b6ceb7079df3c96ca9734c18e5235d6765b342de5144ffee2de9a7d0e7ba4"
+    },
+    {
+      "index": 20,
+      "paketId": "v10-agent-rag-doc-assistant",
+      "agentId": "rag-doc-assistant",
+      "name": "RAG Document Q&A & Knowledge Base Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_rag-doc-assistant.zip",
+      "bytes": 3700,
+      "sha256": "92057b96f82625de17040c5c26691b715a77b881a90047091211b74a7cd82683"
+    },
+    {
+      "index": 21,
+      "paketId": "v10-agent-email-triage-agent",
+      "agentId": "email-triage-agent",
+      "name": "AI Email & CRM Triage Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_email-triage-agent.zip",
+      "bytes": 3598,
+      "sha256": "6b8c0a42eff47c8eaf87630b33d91e8de3156d51218d8b8f704855e3baadae8c"
+    },
+    {
+      "index": 22,
+      "paketId": "v10-agent-video-script-agent",
+      "agentId": "video-script-agent",
+      "name": "AI Video & Film Script Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_video-script-agent.zip",
+      "bytes": 3575,
+      "sha256": "8c4a791db730418bbafea4f5a1f00dbbe7af31880aa5078bbcfe1ac6ae930748"
+    },
+    {
+      "index": 23,
+      "paketId": "v10-agent-localization-agent",
+      "agentId": "localization-agent",
+      "name": "Multilingual Localization AI Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_localization-agent.zip",
+      "bytes": 3573,
+      "sha256": "5b68584bc553e40df3cb891930318b1487041d3a193c4e843d35912aed1301d1"
+    },
+    {
+      "index": 24,
+      "paketId": "v10-agent-market-analysis-agent",
+      "agentId": "market-analysis-agent",
+      "name": "AI Competitor & Market Analysis Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_market-analysis-agent.zip",
+      "bytes": 3609,
+      "sha256": "f330ca6fa26602d4cb1d8bf325f02e43ade03ce7b76cad9630a31d6835d93d21"
+    },
+    {
+      "index": 25,
+      "paketId": "v10-agent-social-manager-agent",
+      "agentId": "social-manager-agent",
+      "name": "AI Social Media & Community Manager",
+      "tierGroup": "catalog-29",
+      "filename": "V10_social-manager-agent.zip",
+      "bytes": 3605,
+      "sha256": "90a589217283e014aeff09533dd420aae7ba14e861dc9b41e5b0b8176b67f0f3"
+    },
+    {
+      "index": 26,
+      "paketId": "v10-agent-voice-assistant-agent",
+      "agentId": "voice-assistant-agent",
+      "name": "AI Voice & Call Assistant",
+      "tierGroup": "catalog-29",
+      "filename": "V10_voice-assistant-agent.zip",
+      "bytes": 3574,
+      "sha256": "b2373b5c81815c865ea118fc787c3224d0fc820ff0f79692a2bdbd623fd2c16e"
+    },
+    {
+      "index": 27,
+      "paketId": "v10-agent-legal-contract-agent",
+      "agentId": "legal-contract-agent",
+      "name": "AI Legal Contract Generator",
+      "tierGroup": "catalog-29",
+      "filename": "V10_legal-contract-agent.zip",
+      "bytes": 3578,
+      "sha256": "ec9e6d6f6637c794c283b7b1108c62c7e5f7174d696d7022c5e1d0975e4b913d"
+    },
+    {
+      "index": 28,
+      "paketId": "v10-agent-brand-inspector-agent",
+      "agentId": "brand-inspector-agent",
+      "name": "AI Multimodal Brand Inspector",
+      "tierGroup": "catalog-29",
+      "filename": "V10_brand-inspector-agent.zip",
+      "bytes": 3608,
+      "sha256": "236bf20cb761345cf62814e95aa0878151ec70961f4c833613d08f409b477822"
+    },
+    {
+      "index": 29,
+      "paketId": "v10-agent-ecommerce-advisor",
+      "agentId": "ecommerce-advisor",
+      "name": "E-commerce Sales Advisor",
+      "tierGroup": "catalog-29",
+      "filename": "V10_ecommerce-advisor.zip",
+      "bytes": 3561,
+      "sha256": "c66c3d59da47162598ada42836bfab68f4dafc26fd28b9419d83af8ec149a48c"
+    },
+    {
+      "index": 30,
+      "paketId": "v10-agent-order-tracking",
+      "agentId": "order-tracking",
+      "name": "Order & Return Tracking Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_order-tracking.zip",
+      "bytes": 3553,
+      "sha256": "0e7564f77170e99286b62afb6383fa39bcf3081ab18c39d93b42d885417f552a"
+    },
+    {
+      "index": 31,
+      "paketId": "v10-agent-whatsapp-agent",
+      "agentId": "whatsapp-agent",
+      "name": "WhatsApp AI Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_whatsapp-agent.zip",
+      "bytes": 7347,
+      "sha256": "f10a52799cec23ac3817765cca43284bb229df7134e757ee740a09a0d685d647"
+    },
+    {
+      "index": 32,
+      "paketId": "v10-agent-social-dm-agent",
+      "agentId": "social-dm-agent",
+      "name": "Social Media DM Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_social-dm-agent.zip",
+      "bytes": 3528,
+      "sha256": "35b591bfe958f6ad4732a2577b762a2f70249eabec1b77e9173755808d8bd2f8"
+    },
+    {
+      "index": 33,
+      "paketId": "v10-agent-invoice-agent",
+      "agentId": "invoice-agent",
+      "name": "Invoice & Billing Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_invoice-agent.zip",
+      "bytes": 3540,
+      "sha256": "c716c3da21630e0171732ccf77b321b6b2a8425318e49cccdad9caeaca952faa"
+    },
+    {
+      "index": 34,
+      "paketId": "v10-agent-product-desc-agent",
+      "agentId": "product-desc-agent",
+      "name": "Product Content Generator",
+      "tierGroup": "catalog-29",
+      "filename": "V10_product-desc-agent.zip",
+      "bytes": 3544,
+      "sha256": "2fb96bfb46db4174c7653c72faba2c9bb8c14dfa03634e82bbddab6b920c8a91"
+    },
+    {
+      "index": 35,
+      "paketId": "v10-agent-b2b-crm-assistant",
+      "agentId": "b2b-crm-assistant",
+      "name": "B2B CRM Sales Assistant",
+      "tierGroup": "catalog-29",
+      "filename": "V10_b2b-crm-assistant.zip",
+      "bytes": 3553,
+      "sha256": "1b4c72e4c4ccfce321e7b8f9849917257930ebd72df504ff700dc0a9e8921bde"
+    },
+    {
+      "index": 36,
+      "paketId": "v10-agent-phone-receptionist",
+      "agentId": "phone-receptionist",
+      "name": "AI Voice Receptionist",
+      "tierGroup": "catalog-29",
+      "filename": "V10_phone-receptionist.zip",
+      "bytes": 3534,
+      "sha256": "ed74880313e7db040bc1c390db57cae538e817aba3de68277f8d1908dfb18643"
+    },
+    {
+      "index": 37,
+      "paketId": "v10-agent-lead-followup-voice",
+      "agentId": "lead-followup-voice",
+      "name": "Voice Lead Follow-up Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_lead-followup-voice.zip",
+      "bytes": 3554,
+      "sha256": "e134fdc092f87834ed59eb1aa0d13d79bee3e21f578196bd6574512864688811"
+    },
+    {
+      "index": 38,
+      "paketId": "v10-agent-real-estate-hospitality",
+      "agentId": "real-estate-hospitality",
+      "name": "Real Estate & Hospitality Agent",
+      "tierGroup": "catalog-29",
+      "filename": "V10_real-estate-hospitality.zip",
+      "bytes": 3567,
+      "sha256": "9167e86f00cb6ff01b9b84d60b58f9a63daa937cc9ab40c58c5e1203cee9b034"
+    },
+    {
+      "index": 39,
+      "paketId": "v10-agent-hermes-01-campaign-visual-concierge",
+      "agentId": "hermes-01-campaign-visual-concierge",
+      "name": "Campaign & Visual Concierge Agent",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-01-campaign-visual-concierge.zip",
+      "bytes": 4876,
+      "sha256": "735dd15cbc37610df8eb73f10bc74bd2e72eca3b439919bbf2b115bb2678878f"
+    },
+    {
+      "index": 40,
+      "paketId": "v10-agent-hermes-02-autonomous-b2b-sdr-outreach",
+      "agentId": "hermes-02-autonomous-b2b-sdr-outreach",
+      "name": "Autonomous B2B SDR & Outreach Agent",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-02-autonomous-b2b-sdr-outreach.zip",
+      "bytes": 4828,
+      "sha256": "ca9087bb954238991ec77acb0fbb2353bb8fbd10c1a65dbd3764cb34d23ac693"
+    },
+    {
+      "index": 41,
+      "paketId": "v10-agent-hermes-03-instant-b2b-quote-proforma",
+      "agentId": "hermes-03-instant-b2b-quote-proforma",
+      "name": "Instant B2B Quote & Pro-Forma Architect",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-03-instant-b2b-quote-proforma.zip",
+      "bytes": 4895,
+      "sha256": "23c19d3e8505d9ffce273c2694fea6a1218d014ebba22464c04e9df22eca45f3"
+    },
+    {
+      "index": 42,
+      "paketId": "v10-agent-hermes-04-luxury-real-estate-broker",
+      "agentId": "hermes-04-luxury-real-estate-broker",
+      "name": "Luxury Real Estate & Villa Broker Agent",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-04-luxury-real-estate-broker.zip",
+      "bytes": 4871,
+      "sha256": "a2cee2b1b34ae98255385fc34876cccdce0a6711a02bcad50b9ba20cdb2abea9"
+    },
+    {
+      "index": 43,
+      "paketId": "v10-agent-hermes-05-vip-charter-desk",
+      "agentId": "hermes-05-vip-charter-desk",
+      "name": "VIP Charter Desk (Superyachts & Private Jets)",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-05-vip-charter-desk.zip",
+      "bytes": 4841,
+      "sha256": "48a5e298601d300dd87c564aff8db87962fb0972599815d77fa8d4648c827ae5"
+    },
+    {
+      "index": 44,
+      "paketId": "v10-agent-hermes-06-pdf-invoice-erp-extractor",
+      "agentId": "hermes-06-pdf-invoice-erp-extractor",
+      "name": "PDF Invoice & ERP Data Extractor",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-06-pdf-invoice-erp-extractor.zip",
+      "bytes": 4840,
+      "sha256": "936f079ee9bf97364dea58ce15eb33805a5fad34073de23c91e3753b609eb535"
+    },
+    {
+      "index": 45,
+      "paketId": "v10-agent-hermes-07-contract-nda-risk-auditor",
+      "agentId": "hermes-07-contract-nda-risk-auditor",
+      "name": "Contract & NDA Risk Auditor Agent",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-07-contract-nda-risk-auditor.zip",
+      "bytes": 4802,
+      "sha256": "a134df4872b3eeb052cd89e6149ce9ee64889e5f0f322b366e3204a4d657c4bd"
+    },
+    {
+      "index": 46,
+      "paketId": "v10-agent-hermes-08-rfp-public-tender-writer",
+      "agentId": "hermes-08-rfp-public-tender-writer",
+      "name": "RFP & Public Tender Response Writer",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-08-rfp-public-tender-writer.zip",
+      "bytes": 4804,
+      "sha256": "12534fd767b1032c432429efcf4854a30b7bbb83892d015852ca3ef863bcedef"
+    },
+    {
+      "index": 47,
+      "paketId": "v10-agent-hermes-09-tier2-tech-support-resolver",
+      "agentId": "hermes-09-tier2-tech-support-resolver",
+      "name": "Tier-2 Technical Support & API Resolver",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-09-tier2-tech-support-resolver.zip",
+      "bytes": 4848,
+      "sha256": "3e655190eb510c7850692388ded5dd710950b49c2105a1be770e13a9dbe1a983"
+    },
+    {
+      "index": 48,
+      "paketId": "v10-agent-hermes-10-executive-sql-analytics-copilot",
+      "agentId": "hermes-10-executive-sql-analytics-copilot",
+      "name": "Executive SQL & Analytics Copilot",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-10-executive-sql-analytics-copilot.zip",
+      "bytes": 4854,
+      "sha256": "a88db54ce0c8454d67f8edc08c2a5c00ecd1381f333f6ea4d406f50a080e7825"
+    },
+    {
+      "index": 49,
+      "paketId": "v10-agent-hermes-11-ad-creative-video-script-director",
+      "agentId": "hermes-11-ad-creative-video-script-director",
+      "name": "Ad Creative & Video Script Director",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-11-ad-creative-video-script-director.zip",
+      "bytes": 4813,
+      "sha256": "edc738f3d6f32492d1c08879838178b8777f274ebfbbeb52f70293dd0a659bd4"
+    },
+    {
+      "index": 50,
+      "paketId": "v10-agent-hermes-12-ecommerce-catalog-multilingual-seo",
+      "agentId": "hermes-12-ecommerce-catalog-multilingual-seo",
+      "name": "E-Commerce Catalog & Multilingual SEO Engine",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-12-ecommerce-catalog-multilingual-seo.zip",
+      "bytes": 4820,
+      "sha256": "a7a7adce06a07e35be480149831c52f6dcf0109768a211d6f7285490eb69adee"
+    },
+    {
+      "index": 51,
+      "paketId": "v10-agent-hermes-13-hr-talent-screener-interviewer",
+      "agentId": "hermes-13-hr-talent-screener-interviewer",
+      "name": "HR Talent Screener & Technical Interviewer",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-13-hr-talent-screener-interviewer.zip",
+      "bytes": 4785,
+      "sha256": "f8516fe7e88ee1786fcfc486b688e8cccfc099ef86ab5c0a883957a8de5b8569"
+    },
+    {
+      "index": 52,
+      "paketId": "v10-agent-hermes-14-private-clinic-aesthetic-concierge",
+      "agentId": "hermes-14-private-clinic-aesthetic-concierge",
+      "name": "Private Clinic & Aesthetic Concierge Agent",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-14-private-clinic-aesthetic-concierge.zip",
+      "bytes": 4835,
+      "sha256": "bf2f839236d10d64346d92e6f9394df44832ffaa61dafc5553a68dcc4499fb43"
+    },
+    {
+      "index": 53,
+      "paketId": "v10-agent-hermes-15-competitor-price-offer-watchdog",
+      "agentId": "hermes-15-competitor-price-offer-watchdog",
+      "name": "Competitor Price & Offer Watchdog Agent",
+      "tierGroup": "hermes-white-label",
+      "filename": "V10_hermes-15-competitor-price-offer-watchdog.zip",
+      "bytes": 4810,
+      "sha256": "c693b8ca5e46e38431cc8a65f74f58f6d8a54a8e66d1fd374977519d1650a3d2"
+    },
+    {
+      "index": 54,
+      "paketId": "v10-agent-enterprise-hermes-01-deal-desk",
+      "agentId": "enterprise-hermes-01-deal-desk",
+      "name": "Hermes Autonomous Deal Desk & Contract OS",
+      "tierGroup": "enterprise-hermes",
+      "filename": "V10_enterprise-hermes-01-deal-desk.zip",
+      "bytes": 4988,
+      "sha256": "9d0b3996915581f07a65193fb3722ebff32844f6795b892515f5636e72544192"
+    },
+    {
+      "index": 55,
+      "paketId": "v10-agent-enterprise-hermes-02-rag-vault",
+      "agentId": "enterprise-hermes-02-rag-vault",
+      "name": "Hermes RAG Corporate Vault Intelligence",
+      "tierGroup": "enterprise-hermes",
+      "filename": "V10_enterprise-hermes-02-rag-vault.zip",
+      "bytes": 4942,
+      "sha256": "ec342ea64ce5c5083e8e11c3cb7696d97639db98241f8a4643565126bd1a9cce"
+    },
+    {
+      "index": 56,
+      "paketId": "v10-agent-enterprise-hermes-03-vip-charter-quoting",
+      "agentId": "enterprise-hermes-03-vip-charter-quoting",
+      "name": "Hermes VIP Charter & Real Estate Quoting Engine",
+      "tierGroup": "enterprise-hermes",
+      "filename": "V10_enterprise-hermes-03-vip-charter-quoting.zip",
+      "bytes": 5031,
+      "sha256": "3ca01226c2e5b726b6ff597e651953b08cf80145f933fa19d70b8c31cfbdabd6"
+    },
+    {
+      "index": 57,
+      "paketId": "v10-agent-enterprise-hermes-04-multi-agent-outbound",
+      "agentId": "enterprise-hermes-04-multi-agent-outbound",
+      "name": "Hermes Multi-Agent Outbound & n8n Closer",
+      "tierGroup": "enterprise-hermes",
+      "filename": "V10_enterprise-hermes-04-multi-agent-outbound.zip",
+      "bytes": 4977,
+      "sha256": "be893f44500dc6cb45c5077cc4d8a88d158ff6a7cce3ef9f286bd661a86a0495"
+    },
+    {
+      "index": 58,
+      "paketId": "v10-agent-enterprise-hermes-05-omnichannel-command",
+      "agentId": "enterprise-hermes-05-omnichannel-command",
+      "name": "Hermes Omnichannel Command Center (Web + Voice + Telegram /handoff + WA)",
+      "tierGroup": "enterprise-hermes",
+      "filename": "V10_enterprise-hermes-05-omnichannel-command.zip",
+      "bytes": 5347,
+      "sha256": "4f1af91ca623babafd0b3136e5bef7c2485e566396f865d4564914d1a4c1a4b6"
+    }
+  ],
+  "agentJsons": [
+    {
+      "index": 1,
+      "paketId": "v10-agent-priority-hermes-hunter",
+      "agentId": "priority-hermes-hunter",
+      "filename": "json/V10_priority-hermes-hunter.json",
+      "bytes": 33846,
+      "sha256": "5770060aecc517dadc19b4a64167eac754765419af2f79ee0328f431a2a97b68"
+    },
+    {
+      "index": 2,
+      "paketId": "v10-agent-priority-aurelia-pulse",
+      "agentId": "priority-aurelia-pulse",
+      "filename": "json/V10_priority-aurelia-pulse.json",
+      "bytes": 9737,
+      "sha256": "4b729866d9ea9b44f9d298fe19a3998f1fc95f140d96594feff86966c29b474e"
+    },
+    {
+      "index": 3,
+      "paketId": "v10-agent-priority-project-scoper",
+      "agentId": "priority-project-scoper",
+      "filename": "json/V10_priority-project-scoper.json",
+      "bytes": 15711,
+      "sha256": "4cf66c597e0d714b2110a9c4533226bf4e51bad766dd6249846b9c3278ff12fc"
+    },
+    {
+      "index": 4,
+      "paketId": "v10-agent-priority-lead-harvester",
+      "agentId": "priority-lead-harvester",
+      "filename": "json/V10_priority-lead-harvester.json",
+      "bytes": 27411,
+      "sha256": "6df2ccca3d3df346e432e4801faf1ed47ad2573a17bf3e1c69494f1a82444ec7"
+    },
+    {
+      "index": 5,
+      "paketId": "v10-agent-priority-saas-launch-kit",
+      "agentId": "priority-saas-launch-kit",
+      "filename": "json/V10_priority-saas-launch-kit.json",
+      "bytes": 15671,
+      "sha256": "f77601054aeb56faf6c0237ed857d07faad0a8f80507befb66d0d04b3081ac08"
+    },
+    {
+      "index": 6,
+      "paketId": "v10-agent-priority-micro-saas-box",
+      "agentId": "priority-micro-saas-box",
+      "filename": "json/V10_priority-micro-saas-box.json",
+      "bytes": 15690,
+      "sha256": "f385ca3d1ac4bcd7fc514fa8027097dae8e07aa27565a16ca2d77992c5c3cc36"
+    },
+    {
+      "index": 7,
+      "paketId": "v10-agent-visual-concierge-main",
+      "agentId": "visual-concierge-main",
+      "filename": "json/V10_visual-concierge-main.json",
+      "bytes": 15659,
+      "sha256": "35ead7bb92e3f012b70d38c5b3ef3a34ac4eb8144884fe05870b4ea0bcbb2902"
+    },
+    {
+      "index": 8,
+      "paketId": "v10-agent-b2b-sales-scoper-main",
+      "agentId": "b2b-sales-scoper-main",
+      "filename": "json/V10_b2b-sales-scoper-main.json",
+      "bytes": 15670,
+      "sha256": "082d6d62d64080dba19f0856099cd42692919ba518698a08cf4275c71f78c5db"
+    },
+    {
+      "index": 9,
+      "paketId": "v10-agent-tech-24-7-engineer-main",
+      "agentId": "tech-24-7-engineer-main",
+      "filename": "json/V10_tech-24-7-engineer-main.json",
+      "bytes": 3892,
+      "sha256": "1e4c09027218dd326a8275ce225339b28dc0ba58bd41a110c22fc40a4907c235"
+    },
+    {
+      "index": 10,
+      "paketId": "v10-agent-aurelia-pulse-booking-bar",
+      "agentId": "aurelia-pulse-booking-bar",
+      "filename": "json/V10_aurelia-pulse-booking-bar.json",
+      "bytes": 9935,
+      "sha256": "5b2031c0bae08a726c5f3723e0d76407a6bb99f011044d31571b66370f5bdd9c"
+    },
+    {
+      "index": 11,
+      "paketId": "v10-agent-v10-autonomous-b2b-lead-hunter-20h",
+      "agentId": "v10-autonomous-b2b-lead-hunter-20h",
+      "filename": "json/V10_v10-autonomous-b2b-lead-hunter-20h.json",
+      "bytes": 27773,
+      "sha256": "29bf17af44d006d31321f527cb3dad4ed2433941e7e88f8fe151a6c648fc9f9d"
+    },
+    {
+      "index": 12,
+      "paketId": "v10-agent-viber-sales-alert-agent",
+      "agentId": "viber-sales-alert-agent",
+      "filename": "json/V10_viber-sales-alert-agent.json",
+      "bytes": 8558,
+      "sha256": "53ed0c662ec6b00d4909f84da38363f94d1c290c1297022e39fbb48aaddd5feb"
+    },
+    {
+      "index": 13,
+      "paketId": "v10-agent-appointment-booking-agent",
+      "agentId": "appointment-booking-agent",
+      "filename": "json/V10_appointment-booking-agent.json",
+      "bytes": 4238,
+      "sha256": "97c72b9d77beb8deda094e577d38646a485ed1bb8ffa361547dff8c04062da30"
+    },
+    {
+      "index": 14,
+      "paketId": "v10-agent-campaign-agent",
+      "agentId": "campaign-agent",
+      "filename": "json/V10_campaign-agent.json",
+      "bytes": 4062,
+      "sha256": "f7af7fed152f29d41df4b60b7f7259549642530ee69f1b9fc3b2861364281e37"
+    },
+    {
+      "index": 15,
+      "paketId": "v10-agent-b2b-lead-agent",
+      "agentId": "b2b-lead-agent",
+      "filename": "json/V10_b2b-lead-agent.json",
+      "bytes": 15739,
+      "sha256": "b4b43c02efbc50f43d0619a2739d126a4df559f6953b3183f6b3bce845c18701"
+    },
+    {
+      "index": 16,
+      "paketId": "v10-agent-mockup-agent",
+      "agentId": "mockup-agent",
+      "filename": "json/V10_mockup-agent.json",
+      "bytes": 4056,
+      "sha256": "c7473ad94db1bb083dd8239ddd7001960a12ecb1f10c8a1f3677bc3390d1f6bf"
+    },
+    {
+      "index": 17,
+      "paketId": "v10-agent-seo-auditor-agent",
+      "agentId": "seo-auditor-agent",
+      "filename": "json/V10_seo-auditor-agent.json",
+      "bytes": 4076,
+      "sha256": "ee5a30ba3827d2401ebcf785979b7fe0ec9bbc432fc2c2a36306d64525cdb4cd"
+    },
+    {
+      "index": 18,
+      "paketId": "v10-agent-website-support-agent",
+      "agentId": "website-support-agent",
+      "filename": "json/V10_website-support-agent.json",
+      "bytes": 15768,
+      "sha256": "2e1c747ca4bed5e2163f9f7bd8cb8033f178d25f6474205fe6185bd78b6b5245"
+    },
+    {
+      "index": 19,
+      "paketId": "v10-agent-pdf-translator-agent",
+      "agentId": "pdf-translator-agent",
+      "filename": "json/V10_pdf-translator-agent.json",
+      "bytes": 4138,
+      "sha256": "a9e24206e38a02c41aa24787bbe9585b1d1e7b9a760a907f82e3cf9c6fde8d87"
+    },
+    {
+      "index": 20,
+      "paketId": "v10-agent-rag-doc-assistant",
+      "agentId": "rag-doc-assistant",
+      "filename": "json/V10_rag-doc-assistant.json",
+      "bytes": 4134,
+      "sha256": "254baee2605bb96a542e958dff0cb136bf537802ff6e9c45af90cdd1102bce8a"
+    },
+    {
+      "index": 21,
+      "paketId": "v10-agent-email-triage-agent",
+      "agentId": "email-triage-agent",
+      "filename": "json/V10_email-triage-agent.json",
+      "bytes": 3976,
+      "sha256": "a05880e11156583d7579e7188057e06adc74d21e172b7530e5cef29ff88712ac"
+    },
+    {
+      "index": 22,
+      "paketId": "v10-agent-video-script-agent",
+      "agentId": "video-script-agent",
+      "filename": "json/V10_video-script-agent.json",
+      "bytes": 3952,
+      "sha256": "361e51ec57585f14c44ddae77e66a8d9709b16b28bc534567ca616b9c79bc15f"
+    },
+    {
+      "index": 23,
+      "paketId": "v10-agent-localization-agent",
+      "agentId": "localization-agent",
+      "filename": "json/V10_localization-agent.json",
+      "bytes": 3988,
+      "sha256": "546f548111c9a6c8416cd50d057fd91755931067d824541a495409a8adc5871f"
+    },
+    {
+      "index": 24,
+      "paketId": "v10-agent-market-analysis-agent",
+      "agentId": "market-analysis-agent",
+      "filename": "json/V10_market-analysis-agent.json",
+      "bytes": 4030,
+      "sha256": "b504d8205ca6db5f5303d9828c4c8efcf074b28b9fc9109736bcab47c17f7d72"
+    },
+    {
+      "index": 25,
+      "paketId": "v10-agent-social-manager-agent",
+      "agentId": "social-manager-agent",
+      "filename": "json/V10_social-manager-agent.json",
+      "bytes": 4000,
+      "sha256": "ec687e6eb3a1e9fd8d947d3ef245ffda4cc36c8a6abd91929a4725438d01f846"
+    },
+    {
+      "index": 26,
+      "paketId": "v10-agent-voice-assistant-agent",
+      "agentId": "voice-assistant-agent",
+      "filename": "json/V10_voice-assistant-agent.json",
+      "bytes": 3960,
+      "sha256": "7242f780f4c958ddc5d24514e33bca63cf755509bd4bcff8ac0d863a7c24470a"
+    },
+    {
+      "index": 27,
+      "paketId": "v10-agent-legal-contract-agent",
+      "agentId": "legal-contract-agent",
+      "filename": "json/V10_legal-contract-agent.json",
+      "bytes": 3960,
+      "sha256": "f7a5a67660ae55659f76713210ca8e6dc4a61fee2b1653338d09c0352a3b0fc8"
+    },
+    {
+      "index": 28,
+      "paketId": "v10-agent-brand-inspector-agent",
+      "agentId": "brand-inspector-agent",
+      "filename": "json/V10_brand-inspector-agent.json",
+      "bytes": 3986,
+      "sha256": "41597d53396d14a512c45bf628aa36163a1df930fe3a166b3c20732652ebda86"
+    },
+    {
+      "index": 29,
+      "paketId": "v10-agent-ecommerce-advisor",
+      "agentId": "ecommerce-advisor",
+      "filename": "json/V10_ecommerce-advisor.json",
+      "bytes": 3922,
+      "sha256": "745845fbf822452a93603186fe02368018d498923f184dd1f8504096078d426b"
+    },
+    {
+      "index": 30,
+      "paketId": "v10-agent-order-tracking",
+      "agentId": "order-tracking",
+      "filename": "json/V10_order-tracking.json",
+      "bytes": 3912,
+      "sha256": "92f6416ea5363890ffd6879998d38e8ab8ab0939c51121fab40e791071bea78c"
+    },
+    {
+      "index": 31,
+      "paketId": "v10-agent-whatsapp-agent",
+      "agentId": "whatsapp-agent",
+      "filename": "json/V10_whatsapp-agent.json",
+      "bytes": 15619,
+      "sha256": "b6b93995f8290124f085e6f80d2d69535464e6ebbe1b7fc5cb7ce3580782ad18"
+    },
+    {
+      "index": 32,
+      "paketId": "v10-agent-social-dm-agent",
+      "agentId": "social-dm-agent",
+      "filename": "json/V10_social-dm-agent.json",
+      "bytes": 3888,
+      "sha256": "cfaecd61357af9aa5e03a18a71a30187b96cac903946e71973cfe01986619171"
+    },
+    {
+      "index": 33,
+      "paketId": "v10-agent-invoice-agent",
+      "agentId": "invoice-agent",
+      "filename": "json/V10_invoice-agent.json",
+      "bytes": 3890,
+      "sha256": "36e7545489f347043c89c5c86e83b0b3e0a9d3b8ed4ed0e47a76b1acdbefba8a"
+    },
+    {
+      "index": 34,
+      "paketId": "v10-agent-product-desc-agent",
+      "agentId": "product-desc-agent",
+      "filename": "json/V10_product-desc-agent.json",
+      "bytes": 3908,
+      "sha256": "ca1a3f33b9d598b881280565ba10394b5e444186a6396bd6f6ce724b822fcf1f"
+    },
+    {
+      "index": 35,
+      "paketId": "v10-agent-b2b-crm-assistant",
+      "agentId": "b2b-crm-assistant",
+      "filename": "json/V10_b2b-crm-assistant.json",
+      "bytes": 3892,
+      "sha256": "004246bd7905191d65f75edfef744b230c1fbd1615d0bb458687d60a7e311c0a"
+    },
+    {
+      "index": 36,
+      "paketId": "v10-agent-phone-receptionist",
+      "agentId": "phone-receptionist",
+      "filename": "json/V10_phone-receptionist.json",
+      "bytes": 3904,
+      "sha256": "3655d24246050714296e906867305daa1f8a2704cbabf0d1ca91a1c780f8914e"
+    },
+    {
+      "index": 37,
+      "paketId": "v10-agent-lead-followup-voice",
+      "agentId": "lead-followup-voice",
+      "filename": "json/V10_lead-followup-voice.json",
+      "bytes": 3945,
+      "sha256": "ad1684e8012d9bbadbd1909eff7114d01a3e1cb0b90df6468791d0af189ba48c"
+    },
+    {
+      "index": 38,
+      "paketId": "v10-agent-real-estate-hospitality",
+      "agentId": "real-estate-hospitality",
+      "filename": "json/V10_real-estate-hospitality.json",
+      "bytes": 3970,
+      "sha256": "440165c736b9c1b55a454fc31ae7dd60d8541fa45b926809d65a70f6b2afeeb6"
+    },
+    {
+      "index": 39,
+      "paketId": "v10-agent-hermes-01-campaign-visual-concierge",
+      "agentId": "hermes-01-campaign-visual-concierge",
+      "filename": "json/V10_hermes-01-campaign-visual-concierge.json",
+      "bytes": 4438,
+      "sha256": "f9b26377bc0e2492a496a97339a27a0e2f5edaaafd5503ba1e32ef0cb168f5b8"
+    },
+    {
+      "index": 40,
+      "paketId": "v10-agent-hermes-02-autonomous-b2b-sdr-outreach",
+      "agentId": "hermes-02-autonomous-b2b-sdr-outreach",
+      "filename": "json/V10_hermes-02-autonomous-b2b-sdr-outreach.json",
+      "bytes": 4374,
+      "sha256": "439539349c16b399dd938e2b1d1140dbd7b0e91765d7fa9df118798f5d2d93be"
+    },
+    {
+      "index": 41,
+      "paketId": "v10-agent-hermes-03-instant-b2b-quote-proforma",
+      "agentId": "hermes-03-instant-b2b-quote-proforma",
+      "filename": "json/V10_hermes-03-instant-b2b-quote-proforma.json",
+      "bytes": 4430,
+      "sha256": "7b7a40f59a9fba02c93e73cbe26f3c5e3ff961b48f38a72d898e64bfacf4af88"
+    },
+    {
+      "index": 42,
+      "paketId": "v10-agent-hermes-04-luxury-real-estate-broker",
+      "agentId": "hermes-04-luxury-real-estate-broker",
+      "filename": "json/V10_hermes-04-luxury-real-estate-broker.json",
+      "bytes": 4436,
+      "sha256": "5248606130a73b3280173c9ddc526698cef8228ce0cb559743f71734dd142e6a"
+    },
+    {
+      "index": 43,
+      "paketId": "v10-agent-hermes-05-vip-charter-desk",
+      "agentId": "hermes-05-vip-charter-desk",
+      "filename": "json/V10_hermes-05-vip-charter-desk.json",
+      "bytes": 4380,
+      "sha256": "03187fe84ed975e6f3ccff4835f6917bda55fe0ab0d20624d29e498dd015430c"
+    },
+    {
+      "index": 44,
+      "paketId": "v10-agent-hermes-06-pdf-invoice-erp-extractor",
+      "agentId": "hermes-06-pdf-invoice-erp-extractor",
+      "filename": "json/V10_hermes-06-pdf-invoice-erp-extractor.json",
+      "bytes": 4406,
+      "sha256": "824424753a53ddf565310417ae838f184a642fa12419e893afd69ac13ddc9491"
+    },
+    {
+      "index": 45,
+      "paketId": "v10-agent-hermes-07-contract-nda-risk-auditor",
+      "agentId": "hermes-07-contract-nda-risk-auditor",
+      "filename": "json/V10_hermes-07-contract-nda-risk-auditor.json",
+      "bytes": 4332,
+      "sha256": "5da56f920afe3f52192f9465b8f8066001497fe5e4abe54eed31f3ac6335eba6"
+    },
+    {
+      "index": 46,
+      "paketId": "v10-agent-hermes-08-rfp-public-tender-writer",
+      "agentId": "hermes-08-rfp-public-tender-writer",
+      "filename": "json/V10_hermes-08-rfp-public-tender-writer.json",
+      "bytes": 4358,
+      "sha256": "229468db613399ba92ce2a86e62df6a47535ff10f6cce2492ba8dd6f5ec8692e"
+    },
+    {
+      "index": 47,
+      "paketId": "v10-agent-hermes-09-tier2-tech-support-resolver",
+      "agentId": "hermes-09-tier2-tech-support-resolver",
+      "filename": "json/V10_hermes-09-tier2-tech-support-resolver.json",
+      "bytes": 4404,
+      "sha256": "37e867414a475a6053e53955987e1cf553b66a9d692eda05f00741c05da7087f"
+    },
+    {
+      "index": 48,
+      "paketId": "v10-agent-hermes-10-executive-sql-analytics-copilot",
+      "agentId": "hermes-10-executive-sql-analytics-copilot",
+      "filename": "json/V10_hermes-10-executive-sql-analytics-copilot.json",
+      "bytes": 4456,
+      "sha256": "ed3f96d223433397dfdc798ca273d659ea92cc46687bc74e107403deb0b433c9"
+    },
+    {
+      "index": 49,
+      "paketId": "v10-agent-hermes-11-ad-creative-video-script-director",
+      "agentId": "hermes-11-ad-creative-video-script-director",
+      "filename": "json/V10_hermes-11-ad-creative-video-script-director.json",
+      "bytes": 4392,
+      "sha256": "fafc0790aef3a1c3a5ae070a8e405c6e89c592c760450f68ce0941256a4d6f75"
+    },
+    {
+      "index": 50,
+      "paketId": "v10-agent-hermes-12-ecommerce-catalog-multilingual-seo",
+      "agentId": "hermes-12-ecommerce-catalog-multilingual-seo",
+      "filename": "json/V10_hermes-12-ecommerce-catalog-multilingual-seo.json",
+      "bytes": 4428,
+      "sha256": "2ba112177bb8f8dc55a6d5773fb6f2512c0f4318b0fc02489d50f43718941da2"
+    },
+    {
+      "index": 51,
+      "paketId": "v10-agent-hermes-13-hr-talent-screener-interviewer",
+      "agentId": "hermes-13-hr-talent-screener-interviewer",
+      "filename": "json/V10_hermes-13-hr-talent-screener-interviewer.json",
+      "bytes": 4418,
+      "sha256": "3cd112cbce255ff303242042cec1a83f16a619813599dfaab0eca0a02eeaf094"
+    },
+    {
+      "index": 52,
+      "paketId": "v10-agent-hermes-14-private-clinic-aesthetic-concierge",
+      "agentId": "hermes-14-private-clinic-aesthetic-concierge",
+      "filename": "json/V10_hermes-14-private-clinic-aesthetic-concierge.json",
+      "bytes": 4466,
+      "sha256": "823ca9c71b58553c88b25dd2efe554e674252317322ac0d2d8cafcd2107bedff"
+    },
+    {
+      "index": 53,
+      "paketId": "v10-agent-hermes-15-competitor-price-offer-watchdog",
+      "agentId": "hermes-15-competitor-price-offer-watchdog",
+      "filename": "json/V10_hermes-15-competitor-price-offer-watchdog.json",
+      "bytes": 4408,
+      "sha256": "852cff3562c6b0982f22b1af6107098b7d24b42853d17aca926dfff7817ac02e"
+    },
+    {
+      "index": 54,
+      "paketId": "v10-agent-enterprise-hermes-01-deal-desk",
+      "agentId": "enterprise-hermes-01-deal-desk",
+      "filename": "json/V10_enterprise-hermes-01-deal-desk.json",
+      "bytes": 4573,
+      "sha256": "9fdaf500f98d6304ce2bb208f014b01bbda42d8d72b08a8fb78a0907680f0a8f"
+    },
+    {
+      "index": 55,
+      "paketId": "v10-agent-enterprise-hermes-02-rag-vault",
+      "agentId": "enterprise-hermes-02-rag-vault",
+      "filename": "json/V10_enterprise-hermes-02-rag-vault.json",
+      "bytes": 4547,
+      "sha256": "1c563d22af36961e0e84eb187103cc010d9ecc3d3306b1374e4c626582a3d33b"
+    },
+    {
+      "index": 56,
+      "paketId": "v10-agent-enterprise-hermes-03-vip-charter-quoting",
+      "agentId": "enterprise-hermes-03-vip-charter-quoting",
+      "filename": "json/V10_enterprise-hermes-03-vip-charter-quoting.json",
+      "bytes": 4695,
+      "sha256": "ddbed0fc05340a465da5c016088e5d50e689f6d82bbaa905b5ec2a7c58541a24"
+    },
+    {
+      "index": 57,
+      "paketId": "v10-agent-enterprise-hermes-04-multi-agent-outbound",
+      "agentId": "enterprise-hermes-04-multi-agent-outbound",
+      "filename": "json/V10_enterprise-hermes-04-multi-agent-outbound.json",
+      "bytes": 4601,
+      "sha256": "83e4b297bc0ab7b1254d89225471552e9abf31f3ba2bd6c8f54f875966743437"
+    },
+    {
+      "index": 58,
+      "paketId": "v10-agent-enterprise-hermes-05-omnichannel-command",
+      "agentId": "enterprise-hermes-05-omnichannel-command",
+      "filename": "json/V10_enterprise-hermes-05-omnichannel-command.json",
+      "bytes": 5158,
+      "sha256": "fe8c34955329e12891e2fe912c4e5c87fd9900d07093c5073785e4b86f7de2f6"
+    }
+  ]
+}

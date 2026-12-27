@@ -87,7 +87,7 @@
       "dest": "/$1/index.html"
     },
     {
-      "src": "^/(?!assets/|videos/|og/|web/|.*\\.(?:js|mjs|cjs|css|map|webp|png|jpe?g|gif|svg|ico|avif|mp4|webm|mov|woff2?|ttf|otf|eot|pdf|zip|json|xml|txt|wasm|glb|gltf)$).*$",
+      "src": "^/(?!api/|assets/|videos/|og/|web/|.*\\.(?:js|mjs|cjs|css|map|webp|png|jpe?g|gif|svg|ico|avif|mp4|webm|mov|woff2?|ttf|otf|eot|pdf|zip|json|xml|txt|wasm|glb|gltf)$).*$",
       "dest": "/index.html"
     }
   ]

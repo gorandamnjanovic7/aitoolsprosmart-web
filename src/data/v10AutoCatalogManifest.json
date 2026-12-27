@@ -2,22 +2,20 @@
   "schemaVersion": "10.72h.2",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-25T13:26:58.947Z",
-  "nextScheduledSyncAt": "2026-12-28T13:26:58.947Z",
+  "lastSyncedAt": "2026-12-27T16:48:30.017Z",
+  "nextScheduledSyncAt": "2026-12-30T16:48:30.017Z",
   "hermesThreeDayScan": {
     "intervalHours": 72,
-    "lastScanAt": "2026-12-25T13:26:58.748Z",
-    "nextScanAt": "2026-12-28T13:26:58.748Z",
+    "lastScanAt": "2026-12-27T16:48:29.040Z",
+    "nextScanAt": "2026-12-30T16:48:29.040Z",
     "trigger": "scheduled-72h",
-    "newImagesFound": 21,
-    "routedImagesCount": 21,
-    "routedByCategory": {
-      "culinary": 21
-    },
+    "newImagesFound": 0,
+    "routedImagesCount": 0,
+    "routedByCategory": {},
     "totalVerifiedImages": 1653,
     "brokenLinksCount": 0,
     "status": "ok",
-    "summary": "Routed 21 new verified images into v10AssetCatalog (culinary) · 0 broken links"
+    "summary": "Verified 1,653 clean images & 225 blank mockups · 0 duplicates · 0 broken links"
   },
   "health": {
     "status": "PASS",
@@ -529,7 +527,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-25T13:26:58.748Z",
+      "catalogGeneratedAt": "2026-12-27T16:48:29.040Z",
       "remoteSyncStatus": "live",
       "totalImages": 1653,
       "cleanCampaignScenes": 1404,

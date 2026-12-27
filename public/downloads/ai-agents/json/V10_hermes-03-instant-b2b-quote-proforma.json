@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "V10-AI-AGENT-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "paketId": "v10-agent-hermes-03-instant-b2b-quote-proforma",
+  "id": "hermes-03-instant-b2b-quote-proforma",
+  "tierGroup": "hermes-white-label",
+  "name": "Instant B2B Quote & Pro-Forma Architect",
+  "shortDesc": "Manufacturing, Construction & B2B Services",
+  "longDesc": "Collects technical buyer requirements through 3-4 precise qualifying questions, calculates volume discounts, taxes, and delivery timelines directly from your company price list, and issues a branded PDF pro-forma quote ready for payment on the spot.",
+  "whiteLabelPrice": "$1,800",
+  "hermesNodeRouteIncluded": true,
+  "zipFilename": "V10_hermes-03-instant-b2b-quote-proforma.zip",
+  "jsonFilename": "V10_hermes-03-instant-b2b-quote-proforma.json",
+  "sanitizationAudit": "ZERO_SECRETS_VERIFIED",
+  "workflow": {
+    "name": "V10 White-Label — Instant B2B Quote & Pro-Forma Architect",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "hermes-03-instant-b2b-quote-proforma",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "id": "wh-hermes-03-in",
+        "name": "1. Incoming Client Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -380,
+          0
+        ],
+        "webhookId": "hermes-03-instant-b2b-quote-proforma"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.groq.com/openai/v1/chat/completions",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_GROQ_OR_OPENAI_API_KEY"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"temperature\": 0.25,\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"You are 'Instant B2B Quote & Pro-Forma Architect', an enterprise White-Label AI Agent (Manufacturing, Construction & B2B Services). Mission: Collects technical buyer requirements through 3-4 precise qualifying questions, calculates volume discounts, taxes, and delivery timelines directly from your company price list, and issues a branded PDF pro-forma quote ready for payment on the spot. Detect the user's language automatically and return a crisp, authoritative, structured JSON-ready response.\"},\n    {\"role\": \"user\", \"content\": {{ JSON.stringify($json.body?.message || $json.message || 'Execute task') }}}\n  ]\n}"
+        },
+        "id": "llm-hermes-03-in",
+        "name": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -80,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"ok\": true,\n  \"agent\": \"Instant B2B Quote & Pro-Forma Architect\",\n  \"reply\": {{ JSON.stringify($json.choices?.[0]?.message?.content || 'Processed successfully.') }}\n}"
+        },
+        "id": "resp-hermes-03-in",
+        "name": "3. Respond to Frontend UI",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          240,
+          0
+        ]
+      }
+    ],
+    "connections": {
+      "1. Incoming Client Webhook": {
+        "main": [
+          [
+            {
+              "node": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)": {
+        "main": [
+          [
+            {
+              "node": "3. Respond to Frontend UI",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "meta": {
+      "instanceId": "SELF_HOSTED_CLIENT_INSTANCE"
+    }
+  }
+}

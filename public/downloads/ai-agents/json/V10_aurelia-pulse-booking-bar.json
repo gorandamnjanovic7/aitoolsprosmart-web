@@ -1,0 +1,235 @@
+{
+  "schemaVersion": "V10-AI-AGENT-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "paketId": "v10-agent-aurelia-pulse-booking-bar",
+  "id": "aurelia-pulse-booking-bar",
+  "tierGroup": "catalog-29",
+  "name": "Aurelia Pulse - 24/7 AI Concierge & Booking Bar",
+  "shortDesc": "Standalone Universal Booking Bar + Groq AI + Instant Phone Alarm",
+  "longDesc": "Drop-in floating booking bar and 24/7 multilingual AI concierge desk connected directly to a 6-node Railway n8n workflow (`/webhook/aurelia-pulse`). Clients choose a service, date, and time slot on any website, ask questions in their native language, and trigger an instant mobile push alert to your phone.",
+  "whiteLabelPrice": "$199 Kit / $2,900 Buyout",
+  "hermesNodeRouteIncluded": false,
+  "zipFilename": "V10_aurelia-pulse-booking-bar.zip",
+  "jsonFilename": "V10_aurelia-pulse-booking-bar.json",
+  "sanitizationAudit": "ZERO_SECRETS_VERIFIED",
+  "workflow": {
+    "name": "Aurelia Pulse — 24/7 Booking Bar",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "aurelia-pulse",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "id": "307ef4fb-97b9-49d4-9110-902988851154",
+        "name": "Pulse Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -512,
+          16
+        ],
+        "webhookId": "aurelia-pulse"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst brandName = (body.brandName || 'Aurelia Pulse VIP Desk').toString().trim();\nconst name = (body.name || 'VIP Guest').toString().trim();\nconst email = (body.email || 'not-provided@client.com').toString().trim();\nconst phone = (body.phone || 'N/A').toString().trim();\nconst category = (body.category || 'Direct Website Booking').toString().trim();\nconst item = (body.item || 'Private Consultation').toString().trim();\nconst budget = (body.budget || 'VIP Priority').toString().trim();\nconst date = (body.date || 'Flexible Slot').toString().trim();\nconst pageUrl = (body.pageUrl || 'Client Website').toString().trim();\nconst message = (body.message || 'Hello, I would like to book this slot.').toString().trim();\n\nconst systemPrompt = `You are \"Aurelia Pulse\", an elite 24/7 AI Concierge & Booking Specialist for \"${brandName}\".\nCRITICAL MULTILINGUAL RULE: Detect the exact language of the user's message and reply 100% in that same language (Serbian, English, German, French, Italian, Spanish, Arabic, etc.).\nKeep your reply crisp, warm, executive, and helpful (3 to 4 sentences max).\nBooking Details:\n- Client: ${name}\n- Contact: ${email} (${phone})\n- Service: ${item} (${category})\n- Preferred Slot: ${date}\n\nInstructions:\n1. Answer the client's specific question directly and politely.\n2. Explicitly confirm that their slot request (${date}) for \"${item}\" has been prioritized and an instant mobile alert has just been sent to the manager.\n3. Ask if they have any special preferences.`;\n\nreturn [{\n  json: {\n    brandName,\n    name,\n    email,\n    phone,\n    category,\n    item,\n    budget,\n    date,\n    pageUrl,\n    message,\n    systemPrompt,\n    timestamp: new Date().toISOString()\n  }\n}];"
+        },
+        "id": "73b03f52-e162-4ca8-a581-25d484d52387",
+        "name": "Parse Booking & Prompt",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -272,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.groq.com/openai/v1/chat/completions",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "=Bearer YOUR_GROQ_API_KEY"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"llama-3.1-8b-instant\",\n  \"temperature\": 0.3,\n  \"max_tokens\": 350,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": {{ JSON.stringify($json.systemPrompt) }}\n    },\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify($json.message) }}\n    }\n  ]\n}",
+          "options": {
+            "timeout": 12000
+          }
+        },
+        "id": "78851dd4-e810-4401-83d0-e026b17ba5ad",
+        "name": "Groq Llama 3.3 (<2s Reply)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -16,
+          16
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $('Parse Booking & Prompt').first().json;\nconst groqResp = $input.first().json;\n\nlet reply = groqResp?.choices?.[0]?.message?.content;\nif (!reply) {\n  reply = `Thank you, ${lead.name}. Your booking inquiry for \"${lead.item}\" on ${lead.date} has been logged and an instant alert has been sent to our manager. We will confirm via ${lead.email} shortly.`;\n}\n\nconst mobileAlarmText = [\n  `🚨 AURELIA PULSE — NEW LIVE BOOKING`,\n  `🏢 Brand: ${lead.brandName}`,\n  `👤 Client: ${lead.name}`,\n  `📧 Email: ${lead.email}`,\n  `📱 Phone: ${lead.phone}`,\n  `🏷️ Service: ${lead.item}`,\n  `📅 Slot: ${lead.date}`,\n  `💬 Message: ${lead.message}`,\n  `🤖 AI Replied: ${reply}`,\n  `🌐 Page: ${lead.pageUrl}`\n].join('\\n');\n\nreturn [{\n  json: {\n    ok: true,\n    agent_reply: reply,\n    reply: reply,\n    booking_slot: lead.date,\n    lead,\n    mobileAlarmText\n  }\n}];"
+        },
+        "id": "67d1a796-80b0-4f78-8cad-d77fe476b697",
+        "name": "Format Reply & Alarm",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          256,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"ok\": true,\n  \"agent_reply\": {{ JSON.stringify($json.agent_reply) }},\n  \"reply\": {{ JSON.stringify($json.reply) }},\n  \"booking_slot\": {{ JSON.stringify($json.booking_slot) }}\n}",
+          "options": {
+            "responseHeaders": {
+              "entries": [
+                {
+                  "name": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "name": "Access-Control-Allow-Headers",
+                  "value": "Content-Type, Authorization"
+                },
+                {
+                  "name": "Access-Control-Allow-Methods",
+                  "value": "POST, OPTIONS"
+                }
+              ]
+            }
+          }
+        },
+        "id": "81a6d1f7-cdb2-4a71-8961-9b6a34b204f1",
+        "name": "Instant Reply to Website",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          528,
+          -112
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.MOBILE_PUSH_WEBHOOK_URL || 'https://ntfy.sh/YOUR_NTFY_TOPIC' }}",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Title",
+                "value": "=New Booking: {{ $json.lead.name }}"
+              },
+              {
+                "name": "Priority",
+                "value": "high"
+              },
+              {
+                "name": "Tags",
+                "value": "bell,calendar"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "raw",
+          "rawContentType": "text/plain",
+          "body": "={{ $json.mobileAlarmText }}",
+          "options": {
+            "timeout": 6000
+          }
+        },
+        "id": "f3b1a94c-d581-4fcb-a420-13f65ce2f8c5",
+        "name": "Instant Phone Alarm (Push)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          528,
+          128
+        ],
+        "onError": "continueRegularOutput"
+      }
+    ],
+    "pinData": {},
+    "connections": {
+      "Pulse Webhook": {
+        "main": [
+          [
+            {
+              "node": "Parse Booking & Prompt",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Parse Booking & Prompt": {
+        "main": [
+          [
+            {
+              "node": "Groq Llama 3.3 (<2s Reply)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Llama 3.3 (<2s Reply)": {
+        "main": [
+          [
+            {
+              "node": "Format Reply & Alarm",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Format Reply & Alarm": {
+        "main": [
+          [
+            {
+              "node": "Instant Reply to Website",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Instant Phone Alarm (Push)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "versionId": "c8ca797b-6b0f-4df5-8856-335c853e3c53",
+    "meta": {
+      "instanceId": "SELF_HOSTED_CLIENT_INSTANCE"
+    },
+    "nodeGroups": [],
+    "id": "V4F7rtv0GskIzYd7",
+    "tags": []
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "V10-AI-AGENT-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "paketId": "v10-agent-enterprise-hermes-01-deal-desk",
+  "id": "enterprise-hermes-01-deal-desk",
+  "tierGroup": "enterprise-hermes",
+  "name": "Hermes Autonomous Deal Desk & Contract OS",
+  "shortDesc": "Margin-Guardrail Negotiation + Dynamic Pricing + Instant PDF Contract & CRM Sync",
+  "longDesc": "Multi-agent B2B negotiation and deal-closing operating system. Enforces your strict profit-margin floors, calculates volume tiered discounts and tax rules in real time, compiles a custom-branded PDF commercial contract + Pro-Forma invoice, and syncs deal stages directly into your CRM or Airtable.",
+  "whiteLabelPrice": "$5,900",
+  "hermesNodeRouteIncluded": true,
+  "zipFilename": "V10_enterprise-hermes-01-deal-desk.zip",
+  "jsonFilename": "V10_enterprise-hermes-01-deal-desk.json",
+  "sanitizationAudit": "ZERO_SECRETS_VERIFIED",
+  "workflow": {
+    "name": "V10 White-Label — Hermes Autonomous Deal Desk & Contract OS",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "enterprise-hermes-01-deal-desk",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "id": "wh-enterprise-h",
+        "name": "1. Incoming Client Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -380,
+          0
+        ],
+        "webhookId": "enterprise-hermes-01-deal-desk"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.groq.com/openai/v1/chat/completions",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_GROQ_OR_OPENAI_API_KEY"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"temperature\": 0.25,\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"You are 'Hermes Autonomous Deal Desk & Contract OS', an enterprise White-Label AI Agent (Margin-Guardrail Negotiation + Dynamic Pricing + Instant PDF Contract & CRM Sync). Mission: Multi-agent B2B negotiation and deal-closing operating system. Enforces your strict profit-margin floors, calculates volume tiered discounts and tax rules in real time, compiles a custom-branded PDF commercial contract + Pro-Forma invoice, and syncs deal stages directly into your CRM or Airtable. Detect the user's language automatically and return a crisp, authoritative, structured JSON-ready response.\"},\n    {\"role\": \"user\", \"content\": {{ JSON.stringify($json.body?.message || $json.message || 'Execute task') }}}\n  ]\n}"
+        },
+        "id": "llm-enterprise-h",
+        "name": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -80,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"ok\": true,\n  \"agent\": \"Hermes Autonomous Deal Desk & Contract OS\",\n  \"reply\": {{ JSON.stringify($json.choices?.[0]?.message?.content || 'Processed successfully.') }}\n}"
+        },
+        "id": "resp-enterprise-h",
+        "name": "3. Respond to Frontend UI",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          240,
+          0
+        ]
+      }
+    ],
+    "connections": {
+      "1. Incoming Client Webhook": {
+        "main": [
+          [
+            {
+              "node": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)": {
+        "main": [
+          [
+            {
+              "node": "3. Respond to Frontend UI",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "meta": {
+      "instanceId": "SELF_HOSTED_CLIENT_INSTANCE"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "V10-AI-AGENT-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "paketId": "v10-agent-seo-auditor-agent",
+  "id": "seo-auditor-agent",
+  "tierGroup": "catalog-29",
+  "name": "SEO & CRO Website Auditor",
+  "shortDesc": "Live Technical & Conversion Scanner",
+  "longDesc": "Scans live client URLs for technical SEO bottlenecks, meta structure, and conversion barriers, generating an executive B2B report with 0-100 scores and PDF export.",
+  "whiteLabelPrice": "$3,500 - $5,000",
+  "hermesNodeRouteIncluded": false,
+  "zipFilename": "V10_seo-auditor-agent.zip",
+  "jsonFilename": "V10_seo-auditor-agent.json",
+  "sanitizationAudit": "ZERO_SECRETS_VERIFIED",
+  "workflow": {
+    "name": "V10 White-Label — SEO & CRO Website Auditor",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "seo-auditor-agent",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "id": "wh-seo-auditor-",
+        "name": "1. Incoming Client Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -380,
+          0
+        ],
+        "webhookId": "seo-auditor-agent"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.groq.com/openai/v1/chat/completions",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_GROQ_OR_OPENAI_API_KEY"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"temperature\": 0.25,\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"You are 'SEO & CRO Website Auditor', an enterprise White-Label AI Agent (Live Technical & Conversion Scanner). Mission: Scans live client URLs for technical SEO bottlenecks, meta structure, and conversion barriers, generating an executive B2B report with 0-100 scores and PDF export. Detect the user's language automatically and return a crisp, authoritative, structured JSON-ready response.\"},\n    {\"role\": \"user\", \"content\": {{ JSON.stringify($json.body?.message || $json.message || 'Execute task') }}}\n  ]\n}"
+        },
+        "id": "llm-seo-auditor-",
+        "name": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -80,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"ok\": true,\n  \"agent\": \"SEO & CRO Website Auditor\",\n  \"reply\": {{ JSON.stringify($json.choices?.[0]?.message?.content || 'Processed successfully.') }}\n}"
+        },
+        "id": "resp-seo-auditor-",
+        "name": "3. Respond to Frontend UI",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          240,
+          0
+        ]
+      }
+    ],
+    "connections": {
+      "1. Incoming Client Webhook": {
+        "main": [
+          [
+            {
+              "node": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)": {
+        "main": [
+          [
+            {
+              "node": "3. Respond to Frontend UI",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "meta": {
+      "instanceId": "SELF_HOSTED_CLIENT_INSTANCE"
+    }
+  }
+}

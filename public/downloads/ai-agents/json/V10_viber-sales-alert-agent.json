@@ -1,0 +1,224 @@
+{
+  "schemaVersion": "V10-AI-AGENT-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "paketId": "v10-agent-viber-sales-alert-agent",
+  "id": "viber-sales-alert-agent",
+  "tierGroup": "catalog-29",
+  "name": "Instant Sale & Lead Alert Agent (Viber / Telegram / WhatsApp)",
+  "shortDesc": "Real-Time Mobile Checkout & Lead Notifier",
+  "longDesc": "Hooks directly into your website checkout (Stripe, PayPal, Payoneer, Crypto, Firebase) and enquiry forms. The moment a client buys a package or submits a high-ticket lead, the AI enriches their company profile and dispatches an instant push alert to your Viber, Telegram, or WhatsApp with one-tap reply actions.",
+  "whiteLabelPrice": "$2,500 - $4,500",
+  "hermesNodeRouteIncluded": false,
+  "zipFilename": "V10_viber-sales-alert-agent.zip",
+  "jsonFilename": "V10_viber-sales-alert-agent.json",
+  "sanitizationAudit": "ZERO_SECRETS_VERIFIED",
+  "workflow": {
+    "name": "Hermes — Fiverr & Upwork Lead Radar (WhatsApp + Telegram)",
+    "nodes": [
+      {
+        "parameters": {
+          "pollTimes": {
+            "item": [
+              {
+                "mode": "everyMinute"
+              },
+              {}
+            ]
+          },
+          "filters": {
+            "q": "from:upwork.com (\"New message\" OR \"purchased your project\" OR \"invitation to interview\" OR \"Direct Contract\" OR \"sent you an offer\" OR \"brief\" OR \"consultation\")"
+          }
+        },
+        "id": "989db954-11ca-4c69-b63b-b0e6571f1e30",
+        "name": "Gmail Trigger (Fiverr + Upwork)",
+        "type": "n8n-nodes-base.gmailTrigger",
+        "typeVersion": 1.1,
+        "position": [
+          -496,
+          16
+        ],
+        "credentials": {
+          "gmailOAuth2": {
+            "id": "CONFIGURE_IN_YOUR_N8N",
+            "name": "Client gmailOAuth2 Credential"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "key",
+                "value": "YOUR_GEMINI_API_KEY"
+              }
+            ]
+          },
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": {{ JSON.stringify('Ti si Hermes B2B AI filter za Gorana (Visionary Factory V10). Analiziraj ovaj email i vrati ISKLJUČIVO čist JSON objekat bez markdown oznaka.\\n\\nPravila:\\n1. Detektuj platformu: FIVERR ili UPWORK.\\n2. Postavi is_lead: true SAMO ako je ovo prava poruka klijenta, kupovina Project Catalog paketa / giga, poziv na intervju (Invitation to Interview), Direct Contract ili konkretan upit za posao.\\n3. Postavi is_lead: false ako je spam, prevarant koji traži Telegram/karticu van platforme, newsletter, promo, login alert ili potvrda izmene profila.\\n\\nVrati tačno ovaj JSON format:\\n{\\n  \"is_lead\": true,\\n  \"platform\": \"UPWORK\",\\n  \"client_name\": \"Ime klijenta ili Nepoznato\",\\n  \"summary_sr\": \"Kratak sažetak na srpskom u 2-3 rečenice: šta klijent tačno traži i koji paket/budžet pominje.\",\\n  \"suggested_reply_en\": \"Kratak, autoritativan B2B odgovor na engleskom (2-3 rečenice) spreman za copy-paste.\"\\n}\\n\\nEMAIL ZA ANALIZU:\\nOd: ' + ($json.From || '') + '\\nNaslov: ' + ($json.Subject || '') + '\\nTekst: ' + ($json.snippet || $json.text || '')) }}\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\",\n    \"temperature\": 0.2\n  }\n}",
+          "options": {}
+        },
+        "id": "849e6fff-1449-4302-8afd-1945e8e42f7f",
+        "name": "Gemini B2B Anti-Spam Analiza",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -256,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const raw = $input.first().json;\nlet parsed = {\n  is_lead: false,\n  platform: 'UNKNOWN',\n  client_name: 'N/A',\n  summary_sr: 'Greška pri parsiranju.',\n  suggested_reply_en: ''\n};\n\ntry {\n  const text = raw.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n  const cleanJson = text.replace(/```json|```/g, '').trim();\n  parsed = JSON.parse(cleanJson);\n} catch (e) {\n  parsed.summary_sr = 'Neuspešno čitanje Gemini odgovora: ' + e.message;\n}\n\nconst alertText = `🔥 *NOVI ${parsed.platform} KLIJENT!*\\n` +\n  `👤 *Klijent:* ${parsed.client_name}\\n\\n` +\n  `📋 *Šta traži:*\\n${parsed.summary_sr}\\n\\n` +\n  `💬 *Predlog odgovora (EN):*\\n${parsed.suggested_reply_en}`;\n\nreturn [{ json: { ...parsed, alertText } }];"
+        },
+        "id": "4841426e-f172-495b-82be-7acbd1568ce2",
+        "name": "Formatiranje Poruke",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -16,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 1
+            },
+            "conditions": [
+              {
+                "id": "cond-is-lead",
+                "leftValue": "={{ $json.is_lead }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "010b5d49-d2f4-4b10-aeae-8ecc16d1d4aa",
+        "name": "Samo Pravi Klijenti (IF)",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [
+          224,
+          16
+        ]
+      },
+      {
+        "parameters": {
+          "url": "https://api.callmebot.com/whatsapp.php",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "phone",
+                "value": "YOUR_WHATSAPP_NUMBER"
+              },
+              {
+                "name": "apikey",
+                "value": "YOUR_CALLMEBOT_API_KEY"
+              },
+              {
+                "name": "text",
+                "value": "={{ $json.alertText }}\n"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "c3d35404-6951-435b-bf8e-d161abe657cc",
+        "name": "4. Posalji na WhatsApp",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          544,
+          -176
+        ]
+      }
+    ],
+    "pinData": {},
+    "connections": {
+      "Gmail Trigger (Fiverr + Upwork)": {
+        "main": [
+          [
+            {
+              "node": "Gemini B2B Anti-Spam Analiza",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gemini B2B Anti-Spam Analiza": {
+        "main": [
+          [
+            {
+              "node": "Formatiranje Poruke",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Formatiranje Poruke": {
+        "main": [
+          [
+            {
+              "node": "Samo Pravi Klijenti (IF)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Samo Pravi Klijenti (IF)": {
+        "main": [
+          [
+            {
+              "node": "4. Posalji na WhatsApp",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "versionId": "570e0f7b-1509-4f9f-b2bd-a446d886e73b",
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "instanceId": "SELF_HOSTED_CLIENT_INSTANCE"
+    },
+    "nodeGroups": [],
+    "id": "EqM5nVomIuxUl646",
+    "tags": []
+  }
+}

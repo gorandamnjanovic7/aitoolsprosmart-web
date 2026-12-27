@@ -2,22 +2,23 @@
 // FILE: src/aiagents/AIAgentsShowcase.jsx (DEO 1 OD 7)
 // ROUTE: /ai-agents
 // ============================================================================
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { V10SeoHelmet } from '../seo/V10SeoHelmet';
-import { 
-  Bot, Briefcase, Cpu, Maximize, Zap, ScanLine, Sparkles, Award, 
-  Terminal, Aperture, Clapperboard, Code, ShieldCheck, MonitorPlay, 
-  Video, Image as ImageIcon, LayoutGrid, X, Megaphone, Users, 
+import {
+  Bot, Briefcase, Cpu, Maximize, Zap, ScanLine, Sparkles, Award,
+  Terminal, Aperture, Clapperboard, Code, ShieldCheck, MonitorPlay,
+  Video, Image as ImageIcon, LayoutGrid, X, Megaphone, Users,
   Mail, Search, Globe, LineChart, MessageCircle, Phone, FileText, CheckCircle,
-  ShoppingCart, RefreshCw, MessageSquare, Instagram, Receipt, PenTool, 
-  Database, PhoneCall, Headphones, Building, Lock, KeyRound, Copy,
+  ShoppingCart, RefreshCw, MessageSquare, Instagram, Receipt, PenTool,
+  Database, PhoneCall, Headphones, Building, Lock, KeyRound, Copy, Download,
   Flame, Rocket, Calculator, Crosshair, Calendar, BookOpen, Languages, HelpCircle,
   BellRing, Send, Smartphone, Wrench, Sliders, Clock, Plane, Anchor, Watch, ArrowRight, Layers
 } from 'lucide-react';
 
-import { auth } from '../firebase';
+import { auth, db } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
+import { collection, query, where, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
 import {
   isV10AdminUser,
   useV10AntiTheftShield,
@@ -26,6 +27,10 @@ import {
 import V10HermesHunterModal from '../dodatno/V10HermesHunterModal';
 import { APPS_REGISTRY } from '../apps/appsRegistry';
 import V10WhiteLabelConciergeShowcase from './V10WhiteLabelConciergeShowcase';
+import LoginRequiredModal from '../LoginRequiredModal';
+import V8SecureCheckout from '../V8SecureCheckout';
+import { PENDING_CHECKOUT_REDIRECT_KEY } from '../utils/v10Auth';
+import { lookupProtectedVaultUrl } from '../utils/v10DeliveryResolver';
 
 const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 
@@ -663,25 +668,430 @@ const b2bCaseStudies = [
 // ============================================================================
 // FILE: src/aiagents/AIAgentsShowcase.jsx (DEO 3 OD 7)
 // ============================================================================
+const normalizeAgentSlug = (agent) =>
+  String(agent?.id || agent?.title || agent?.name || 'v10-ai-agent')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const parsePositivePriceNumber = (rawValue, fallback = 1900) => {
+  const num = Number(String(rawValue ?? '').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(num) && num > 0 ? Math.round(num * 100) / 100 : fallback;
+};
+
+const parseAgentCheckoutPricing = (agent) => {
+  const slug = normalizeAgentSlug(agent);
+  const title = agent?.title || agent?.name || 'V10 AI Agent';
+  const raw = String(agent?.whiteLabelPrice || '$1,900');
+  const rawMatches = raw.match(/\d[\d,]*(?:\.\d+)?/g) || [];
+  const parsedNums = rawMatches
+    .map((m) => parsePositivePriceNumber(m, 0))
+    .filter((n) => n > 0);
+  const firstNum = parsedNums[0] || 1900;
+  const secondNum = parsedNums[1] || 0;
+
+  if (slug.includes('aurelia-pulse')) {
+    return {
+      price: 199,
+      availableTiers: [
+        {
+          id: `${slug}-kit`,
+          name: `${title} — Commercial Drop-In Kit (.ZIP + n8n JSON)`,
+          desc: 'Standalone Booking Bar + Sanitized 6-Node n8n Workflow',
+          price: 199
+        },
+        {
+          id: `${slug}-buyout`,
+          name: `${title} — White-Label Agency Buyout (.ZIP + n8n JSON)`,
+          desc: 'Unlimited Client Deployments + Full Source Ownership',
+          price: 2900
+        }
+      ]
+    };
+  }
+
+  if (agent?.isEnterpriseHermesTier) {
+    const base = firstNum >= 1000 ? firstNum : 5900;
+    const deposit = Math.max(1, Math.round(base / 2));
+    return {
+      price: deposit,
+      availableTiers: [
+        {
+          id: `${slug}-sla-deposit`,
+          name: `${title} — 50% SLA Deposit & Starter Architecture (.ZIP + n8n JSON)`,
+          desc: '5-10 Business Days SLA Milestone 1 + Sanitized Architecture',
+          price: deposit
+        },
+        {
+          id: `${slug}-enterprise-full`,
+          name: `${title} — Full Turnkey Enterprise Buyout (.ZIP + Deployment)`,
+          desc: '100% Turnkey Multi-Agent Build + Live Domain Handover',
+          price: base
+        }
+      ]
+    };
+  }
+
+  if (secondNum > firstNum) {
+    return {
+      price: firstNum,
+      availableTiers: [
+        {
+          id: `${slug}-standard`,
+          name: `${title} — Turnkey White-Label License (.ZIP + n8n JSON)`,
+          desc: '1 Company Domain + Sanitized n8n Workflow + HTML/React UI',
+          price: firstNum
+        },
+        {
+          id: `${slug}-agency`,
+          name: `${title} — Agency White-Label Buyout (.ZIP + Source)`,
+          desc: 'Multi-Client Agency White-Label + Deployment Support',
+          price: secondNum
+        }
+      ]
+    };
+  }
+
+  return {
+    price: firstNum,
+    availableTiers: [
+      {
+        id: `${slug}-whitelabel`,
+        name: `${title} — Turnkey White-Label AI Agent (.ZIP + n8n JSON)`,
+        desc: '100% Sanitized White-Label Package + n8n Workflow JSON',
+        price: firstNum
+      }
+    ]
+  };
+};
+
+const MASTER_58_AGENTS_CHECKOUT_PAYLOAD = {
+  source: 'v10-ai-agents',
+  agentId: 'ALL_V10_AGENTS',
+  downloadFormat: 'master-json',
+  paketId: 'v10-agent-all-58-master-json',
+  productName: 'All 58 V10 AI Agents — Complete Master Catalog & n8n Workflows (.JSON)',
+  price: 4990,
+  availableTiers: [
+    {
+      id: 'v10-all-58-master-json',
+      name: 'All 58 AI Agents — Complete Master Catalog & n8n Workflows (.JSON)',
+      desc: 'Single sanitized master JSON containing all 58 agents & n8n workflows',
+      price: 4990
+    },
+    {
+      id: 'v10-all-58-master-vault-zip',
+      name: 'All 58 AI Agents — Complete Master Turnkey Vault (.ZIP + All JSONs)',
+      desc: 'All 58 turnkey .ZIP bundles + 58 individual JSONs + Master JSON',
+      price: 9900
+    }
+  ],
+  zipLink: '/downloads/ai-agents/V10_ALL_58_AI_AGENTS_MASTER.json',
+  productCategory: 'software_studio',
+  disableExclusiveBuyout: true
+};
+
 export default function AIAgentsShowcase() {
+  const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [activeModalAgent, setActiveModalAgent] = useState(null);
+  const [pendingLoginPayload, setPendingLoginPayload] = useState(null);
+  const [activeCheckoutPayload, setActiveCheckoutPayload] = useState(null);
+  const [unlockedAgentIds, setUnlockedAgentIds] = useState(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('v10_unlocked_agents') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
 
   useV10AntiTheftShield(isAdmin);
 
+  const loadUnlockedAgents = useCallback(async (user) => {
+    let localIds = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem('v10_unlocked_agents') || '[]');
+      if (Array.isArray(parsed)) localIds = parsed;
+    } catch {
+      localIds = [];
+    }
+    if (!user?.email || user.isAnonymous) {
+      setUnlockedAgentIds(localIds);
+      return localIds;
+    }
+    try {
+      const q = query(
+        collection(db, 'v8_kupci'),
+        where('email', '==', user.email.toLowerCase())
+      );
+      const snap = await getDocs(q);
+      const cloudIds = [];
+      snap.forEach((docSnap) => {
+        const data = docSnap.data() || {};
+        const statusUpper = String(data.status || '').toUpperCase();
+        const isConfirmed =
+          data.approved === true ||
+          data.isPaid === true ||
+          statusUpper === 'PAID' ||
+          statusUpper === 'COMPLETED' ||
+          statusUpper === 'ACTIVE' ||
+          statusUpper === 'PLACENO' ||
+          statusUpper === 'PLAĆENO';
+        if (!isConfirmed) return;
+        if (data.agentId) cloudIds.push(data.agentId);
+        if (data.paketId) {
+          cloudIds.push(data.paketId);
+          if (String(data.paketId).startsWith('v10-agent-')) {
+            cloudIds.push(String(data.paketId).replace(/^v10-agent-/, ''));
+          }
+        }
+        if (Array.isArray(data.agentIds)) cloudIds.push(...data.agentIds);
+      });
+      const merged = Array.from(new Set([...localIds, ...cloudIds]));
+      setUnlockedAgentIds(merged);
+      return merged;
+    } catch {
+      setUnlockedAgentIds(localIds);
+      return localIds;
+    }
+  }, []);
+
+  const triggerDirectFileDownload = useCallback((url, filename) => {
+    if (!url || typeof document === 'undefined') return;
+    const isExternal = /^https?:\/\//i.test(url);
+    const link = document.createElement('a');
+    link.href = url;
+    if (isExternal) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    } else if (filename) {
+      link.download = filename;
+    }
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }, []);
+
+  const buildAgentCheckoutPayload = useCallback((agent, format = 'zip') => {
+    const cleanSlug = normalizeAgentSlug(agent);
+    const agentTitle = agent?.title || agent?.name || 'V10 AI Agent';
+    const { price, availableTiers } = parseAgentCheckoutPricing(agent);
+    const isJson = format === 'json';
+    const fallbackZipLink = isJson
+      ? `/downloads/ai-agents/json/V10_${cleanSlug}.json`
+      : `/downloads/ai-agents/V10_${cleanSlug}.zip`;
+    const initialZipLink = isJson
+      ? agent?.driveJsonUrl || fallbackZipLink
+      : agent?.driveZipUrl || fallbackZipLink;
+
+    return {
+      source: 'v10-ai-agents',
+      agentId: cleanSlug,
+      downloadFormat: format,
+      paketId: `v10-agent-${cleanSlug}`,
+      productName: isJson
+        ? `${agentTitle} — Turnkey White-Label AI Agent (n8n JSON + Manifest)`
+        : `${agentTitle} — Turnkey White-Label AI Agent (.ZIP + n8n JSON)`,
+      price,
+      availableTiers,
+      zipLink: initialZipLink,
+      productCategory: 'software_studio',
+      disableExclusiveBuyout: true
+    };
+  }, []);
+
+  const isAgentEntitled = useCallback(
+    (agentIdOrSlug) => {
+      if (!currentUser || currentUser.isAnonymous) return false;
+      const slug = String(agentIdOrSlug || '').trim();
+      if (!slug) return false;
+      return Boolean(
+        unlockedAgentIds.includes('ALL_V10_AGENTS') ||
+          unlockedAgentIds.includes(slug) ||
+          unlockedAgentIds.includes(`v10-agent-${slug}`)
+      );
+    },
+    [currentUser, unlockedAgentIds]
+  );
+
+  const openCheckoutWithResolvedVaultUrl = useCallback(async (payload) => {
+    if (!payload) return;
+    setActiveCheckoutPayload(payload);
+    if (payload.downloadFormat !== 'json') {
+      try {
+        const resolvedUrl = await lookupProtectedVaultUrl(db, {
+          paketId: payload.paketId,
+          fallbackZipLink: payload.zipLink
+        });
+        if (resolvedUrl && resolvedUrl !== payload.zipLink) {
+          setActiveCheckoutPayload((prev) =>
+            prev && prev.paketId === payload.paketId && prev.downloadFormat === payload.downloadFormat
+              ? { ...prev, zipLink: resolvedUrl }
+              : prev
+          );
+        }
+      } catch {
+        // Keep clean local fallback zipLink
+      }
+    }
+  }, []);
+
+  const handleAgentDownloadClick = useCallback(
+    async (agent, format = 'zip') => {
+      const payload = buildAgentCheckoutPayload(agent, format);
+      const cleanSlug = payload.agentId;
+      const liveUser =
+        auth.currentUser && !auth.currentUser.isAnonymous
+          ? auth.currentUser
+          : currentUser && !currentUser.isAnonymous
+          ? currentUser
+          : null;
+
+      // 1. If already entitled/paid in Firestore (v8_kupci / unlockedAgentIds) -> instant download
+      if (liveUser && isAgentEntitled(cleanSlug)) {
+        const filename = format === 'json' ? `V10_${cleanSlug}.json` : `V10_${cleanSlug}.zip`;
+        let downloadUrl = payload.zipLink;
+        if (format === 'zip') {
+          try {
+            const resolved = await lookupProtectedVaultUrl(db, {
+              paketId: payload.paketId,
+              fallbackZipLink: payload.zipLink
+            });
+            if (resolved) downloadUrl = resolved;
+          } catch {
+            // Fall back to local deliverable
+          }
+        }
+        triggerDirectFileDownload(downloadUrl, filename);
+        return;
+      }
+
+      // 2. If NOT signed in -> open official LoginRequiredModal
+      if (!liveUser) {
+        setPendingLoginPayload(payload);
+        return;
+      }
+
+      // 3. If signed in (including Admin) -> open official V8SecureCheckout
+      await openCheckoutWithResolvedVaultUrl(payload);
+    },
+    [
+      buildAgentCheckoutPayload,
+      currentUser,
+      isAgentEntitled,
+      openCheckoutWithResolvedVaultUrl,
+      triggerDirectFileDownload
+    ]
+  );
+
+  const handleMasterAll58JsonClick = useCallback(async () => {
+    const payload = { ...MASTER_58_AGENTS_CHECKOUT_PAYLOAD };
+    const liveUser =
+      auth.currentUser && !auth.currentUser.isAnonymous
+        ? auth.currentUser
+        : currentUser && !currentUser.isAnonymous
+        ? currentUser
+        : null;
+
+    if (liveUser && isAgentEntitled('ALL_V10_AGENTS')) {
+      let downloadUrl = payload.zipLink;
+      try {
+        const resolved = await lookupProtectedVaultUrl(db, {
+          paketId: payload.paketId,
+          fallbackZipLink: payload.zipLink
+        });
+        if (resolved) downloadUrl = resolved;
+      } catch {
+        // Fall back to local master JSON
+      }
+      triggerDirectFileDownload(downloadUrl, 'V10_ALL_58_AI_AGENTS_MASTER.json');
+      return;
+    }
+
+    if (!liveUser) {
+      setPendingLoginPayload(payload);
+      return;
+    }
+
+    await openCheckoutWithResolvedVaultUrl(payload);
+  }, [currentUser, isAgentEntitled, openCheckoutWithResolvedVaultUrl, triggerDirectFileDownload]);
+
+  const handleCheckoutPaymentSuccess = useCallback(
+    async ({ orderId } = {}) => {
+      const targetPayload = activeCheckoutPayload;
+      if (!targetPayload) return;
+
+      const unlockedTokens = [targetPayload.agentId, targetPayload.paketId].filter(Boolean);
+      setUnlockedAgentIds((prev) => {
+        const next = Array.from(new Set([...prev, ...unlockedTokens]));
+        try {
+          localStorage.setItem('v10_unlocked_agents', JSON.stringify(next));
+        } catch {
+          // Ignore storage quota issues
+        }
+        return next;
+      });
+
+      const signedInUser = auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : currentUser;
+      if (signedInUser?.email) {
+        try {
+          await addDoc(collection(db, 'v8_kupci'), {
+            uid: signedInUser.uid,
+            email: signedInUser.email.toLowerCase(),
+            agentId: targetPayload.agentId,
+            paketId: targetPayload.paketId,
+            productName: targetPayload.productName,
+            zipLink: targetPayload.zipLink,
+            orderId: orderId || '',
+            approved: true,
+            isPaid: true,
+            status: 'PAID',
+            unlockedAt: serverTimestamp()
+          });
+        } catch {
+          // Local storage + V8SecureCheckout ledger still unlock the user
+        }
+        void loadUnlockedAgents(signedInUser);
+      }
+    },
+    [activeCheckoutPayload, currentUser, loadUnlockedAgents]
+  );
+
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, (user) => {
-      setIsAdmin(isV10AdminUser(user));
+      const signedIn = user && !user.isAnonymous ? user : null;
+      setCurrentUser(signedIn);
+      setIsAdmin(isV10AdminUser(signedIn));
+      void loadUnlockedAgents(signedIn);
+
+      if (signedIn && typeof window !== 'undefined' && window.sessionStorage) {
+        try {
+          const rawPending = window.sessionStorage.getItem(PENDING_CHECKOUT_REDIRECT_KEY);
+          if (rawPending) {
+            const parsed = JSON.parse(rawPending);
+            const isAgentCheckout =
+              parsed?.source === 'v10-ai-agents' ||
+              String(parsed?.paketId || '').startsWith('v10-agent-');
+            if (isAgentCheckout) {
+              window.sessionStorage.removeItem(PENDING_CHECKOUT_REDIRECT_KEY);
+              void openCheckoutWithResolvedVaultUrl(parsed);
+            }
+          }
+        } catch {
+          // Ignore malformed sessionStorage entry
+        }
+      }
     });
     return () => unsubAuth();
-  }, []);
+  }, [loadUnlockedAgents, openCheckoutWithResolvedVaultUrl]);
 
   const N8N_AURELIA_PULSE_WEBHOOK = 'https://n8n-production-720dcf20.up.railway.app/webhook/aurelia-pulse';
   const N8N_B2B_CONCIERGE_WEBHOOK = 'https://n8n-production-720dcf20.up.railway.app/webhook/v10-concierge-webhook';
   const N8N_LEAD_HUNTER_INTAKE_WEBHOOK = 'https://n8n-production-720dcf20.up.railway.app/webhook/v10-b2b-intake';
-  const N8N_MOCKUP_WEBHOOK = 'http://Railway Cloud/webhook/mockup-engine';
-  const N8N_SEO_WEBHOOK = 'http://Railway Cloud/webhook/seo-auditor';
-  const N8N_CAMPAIGN_WEBHOOK = 'http://Railway Cloud/webhook/campaign-engine';
+  const N8N_MOCKUP_WEBHOOK = 'https://n8n-production-720dcf20.up.railway.app/webhook/mockup-engine';
+  const N8N_SEO_WEBHOOK = 'https://n8n-production-720dcf20.up.railway.app/webhook/seo-auditor';
+  const N8N_CAMPAIGN_WEBHOOK = 'https://n8n-production-720dcf20.up.railway.app/webhook/campaign-engine';
 
   const [selectedChainIdx, setSelectedChainIdx] = useState(0);
   const [chainCustomPrompt, setChainCustomPrompt] = useState(ENTERPRISE_CHAIN_SCENARIOS[0].defaultPrompt);
@@ -698,6 +1108,7 @@ export default function AIAgentsShowcase() {
   const [isRendering, setIsRendering] = useState(false);
   const [renderedImageUrl, setRenderedImageUrl] = useState(null);
   const [studioStatus, setStudioStatus] = useState('Viewport Standby');
+  const [studioErrorMsg, setStudioErrorMsg] = useState('');
   const [showLockedNotice, setShowLockedNotice] = useState(false);
 
   const [isSeoStudioOpen, setIsSeoStudioOpen] = useState(false);
@@ -707,6 +1118,7 @@ export default function AIAgentsShowcase() {
   const [isAuditing, setIsAuditing] = useState(false);
   const [auditResult, setAuditResult] = useState(null);
   const [auditStatus, setAuditStatus] = useState('Scanner Standby');
+  const [seoErrorMsg, setSeoErrorMsg] = useState('');
   const [showSeoLockedNotice, setShowSeoLockedNotice] = useState(false);
 
   const [isCampaignStudioOpen, setIsCampaignStudioOpen] = useState(false);
@@ -718,6 +1130,7 @@ export default function AIAgentsShowcase() {
   const [isSynthesizingCamp, setIsSynthesizingCamp] = useState(false);
   const [campResult, setCampResult] = useState(null);
   const [campStatus, setCampStatus] = useState('Synthesizer Standby');
+  const [campErrorMsg, setCampErrorMsg] = useState('');
   const [showCampLockedNotice, setShowCampLockedNotice] = useState(false);
 
   const [isAlertStudioOpen, setIsAlertStudioOpen] = useState(false);
@@ -812,6 +1225,8 @@ export default function AIAgentsShowcase() {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setActiveModalAgent(null);
+        setPendingLoginPayload(null);
+        setActiveCheckoutPayload(null);
         setIsHermesHunterOpen(false);
         setIsMockupStudioOpen(false);
         setIsSeoStudioOpen(false);
@@ -892,6 +1307,7 @@ export default function AIAgentsShowcase() {
   const handleStudioRender = async (e) => {
     e.preventDefault();
     setShowLockedNotice(false);
+    setStudioErrorMsg('');
     if (!isAdmin && vipKey.trim().toUpperCase() !== 'V10VIP') {
       setShowLockedNotice(true);
       setStudioStatus('Public Preview Mode (Locked)');
@@ -915,8 +1331,8 @@ export default function AIAgentsShowcase() {
       setRenderedImageUrl(URL.createObjectURL(blob));
       setStudioStatus('Render Complete');
     } catch {
-      alert('Connection error: Verify that the n8n workflow is Published.');
-      setStudioStatus('Engine Error');
+      setStudioErrorMsg('Preview Mode Notice: The live Railway Cloud Mockup Engine webhook is currently offline or unpublished. Verify the workflow is active in n8n or request a live VIP demo.');
+      setStudioStatus('Preview Fallback Active');
     } finally {
       setIsRendering(false);
     }
@@ -925,6 +1341,7 @@ export default function AIAgentsShowcase() {
   const handleSeoAudit = async (e) => {
     e.preventDefault();
     setShowSeoLockedNotice(false);
+    setSeoErrorMsg('');
     if (!isAdmin && seoVipKey.trim().toUpperCase() !== 'V10VIP') {
       setShowSeoLockedNotice(true);
       setAuditStatus('Public Preview Mode (Locked)');
@@ -945,8 +1362,8 @@ export default function AIAgentsShowcase() {
       setAuditResult(JSON.parse(cleanedJson));
       setAuditStatus('Audit Complete');
     } catch {
-      alert('Connection error: Ensure the SEO & CRO Website Auditor workflow is Published in n8n.');
-      setAuditStatus('Audit Failed');
+      setSeoErrorMsg('Preview Mode Notice: The live Railway Cloud SEO & CRO Auditor webhook is currently offline or unpublished. Verify the workflow is active in n8n or request a live VIP audit.');
+      setAuditStatus('Preview Fallback Active');
     } finally {
       setIsAuditing(false);
     }
@@ -955,6 +1372,7 @@ export default function AIAgentsShowcase() {
   const handleCampaignSynthesis = async (e) => {
     e.preventDefault();
     setShowCampLockedNotice(false);
+    setCampErrorMsg('');
     if (!isAdmin && campVipKey.trim().toUpperCase() !== 'V10VIP') {
       setShowCampLockedNotice(true);
       setCampStatus('Public Preview Mode (Locked)');
@@ -980,8 +1398,8 @@ export default function AIAgentsShowcase() {
       setCampResult(JSON.parse(cleanedJson));
       setCampStatus('Campaign Ready');
     } catch {
-      alert('Connection error: Ensure the Omnichannel Campaign workflow is Published in n8n.');
-      setCampStatus('Synthesis Failed');
+      setCampErrorMsg('Preview Mode Notice: The live Railway Cloud Omnichannel Campaign webhook is currently offline or unpublished. Verify the workflow is active in n8n or request a live VIP synthesis.');
+      setCampStatus('Preview Fallback Active');
     } finally {
       setIsSynthesizingCamp(false);
     }
@@ -1245,6 +1663,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
   };
 
   const visualConcierge = {
+    id: 'visual-concierge-main',
     name: "Visual Concierge (Floating Chat + Studio)",
     shortDesc: "24/7 Floating Chat Widget & Mockup Routing",
     longDesc: "Includes both the live Visual Concierge Floating Chat Widget (powered by n8n & Groq openai/gpt-oss-120b) trained on the entire V10 ecosystem and the 8K Commercial Mockup Studio.",
@@ -1257,6 +1676,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
   };
 
   const salesScoper = {
+    id: 'b2b-sales-scoper-main',
     name: "B2B Sales Scoper (V10 B2B Webhook)",
     shortDesc: "Automated Multilingual Project Quotes & WhatsApp Routing",
     longDesc: "Powered by our live V10 B2B Webhook - NEW (Groq) workflow. Receives B2B form inquiries, detects any client language automatically, calculates accurate package quotes across all 8 Turnkey Niches and 30+ AI Agents, and returns a structured JSON response with direct WhatsApp VIP escalation.",
@@ -1268,6 +1688,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
   };
 
   const techEngineer = {
+    id: 'tech-24-7-engineer-main',
     name: "Tech 24/7 Engineer",
     shortDesc: "Dev & Infrastructure Support",
     longDesc: "Provides round-the-clock autonomous infrastructure support, resolving technical queries, diagnosing errors, and assisting with React, Vite, and self-hosted n8n deployments seamlessly.",
@@ -1278,6 +1699,43 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
   };
 
   const activeChainScenario = ENTERPRISE_CHAIN_SCENARIOS[selectedChainIdx] || ENTERPRISE_CHAIN_SCENARIOS[0];
+
+  const renderAgentDownloadActions = (agent, { closeModalFirst = false } = {}) => {
+    const cleanSlug = normalizeAgentSlug(agent);
+    const unlocked = isAgentEntitled(cleanSlug);
+    return (
+      <div className="flex items-stretch gap-2 w-full">
+        <button
+          type="button"
+          onClick={() => {
+            if (closeModalFirst) setActiveModalAgent(null);
+            void handleAgentDownloadClick(agent, 'zip');
+          }}
+          className={`flex-1 py-3.5 px-4 rounded-xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg transition transform hover:brightness-110 cursor-pointer ${
+            unlocked
+              ? 'bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 text-black shadow-emerald-500/30'
+              : 'bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 text-black shadow-amber-500/25 border border-amber-200/70'
+          }`}
+        >
+          <span>⬇ DOWNLOAD ZIP</span>
+          {unlocked && (
+            <span className="px-1.5 py-0.5 rounded bg-black/20 text-[9px] font-black">UNLOCKED</span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (closeModalFirst) setActiveModalAgent(null);
+            void handleAgentDownloadClick(agent, 'json');
+          }}
+          title="Download sanitized n8n workflow & manifest (.JSON)"
+          className="px-3.5 py-3.5 rounded-xl bg-[#0b152a] hover:bg-[#132344] border-2 border-cyan-400/70 hover:border-cyan-300 text-cyan-200 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1 shrink-0 shadow-md transition cursor-pointer"
+        >
+          <span>⬇ JSON</span>
+        </button>
+      </div>
+    );
+  };
 // === KRAJ DELA 3 OD 7 — ODMAH ISPOD NALEPI DEO 4 ===
 // ============================================================================
   // FILE: src/aiagents/AIAgentsShowcase.jsx (DEO 4 OD 7)
@@ -1293,6 +1751,40 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
       <V10HermesHunterModal
         isOpen={isHermesHunterOpen}
         onClose={() => setIsHermesHunterOpen(false)}
+      />
+
+      <LoginRequiredModal
+        isOpen={Boolean(pendingLoginPayload)}
+        onClose={() => setPendingLoginPayload(null)}
+        mode="checkout"
+        packageName={pendingLoginPayload?.productName || 'V10 AI Agent Package'}
+        price={pendingLoginPayload?.price || 0}
+        pendingCheckoutPayload={pendingLoginPayload}
+        onLoginSuccess={async (loggedInUser) => {
+          const nextPayload = pendingLoginPayload;
+          setPendingLoginPayload(null);
+          if (loggedInUser) {
+            setCurrentUser(loggedInUser);
+            setIsAdmin(isV10AdminUser(loggedInUser));
+            await loadUnlockedAgents(loggedInUser);
+          }
+          if (nextPayload) {
+            await openCheckoutWithResolvedVaultUrl(nextPayload);
+          }
+        }}
+      />
+
+      <V8SecureCheckout
+        isOpen={Boolean(activeCheckoutPayload)}
+        onClose={() => setActiveCheckoutPayload(null)}
+        paketId={activeCheckoutPayload?.paketId || null}
+        productName={activeCheckoutPayload?.productName || ''}
+        price={activeCheckoutPayload?.price || 0}
+        availableTiers={activeCheckoutPayload?.availableTiers || []}
+        zipLink={activeCheckoutPayload?.zipLink || ''}
+        productCategory={activeCheckoutPayload?.productCategory || 'software_studio'}
+        disableExclusiveBuyout={activeCheckoutPayload?.disableExclusiveBuyout ?? true}
+        onPaymentSuccess={handleCheckoutPaymentSuccess}
       />
 
       {/* ========================================================= */}
@@ -2390,7 +2882,15 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   </div>
                 )}
 
-                {!showLockedNotice && !isRendering && !renderedImageUrl && (
+                {studioErrorMsg && !isRendering && (
+                  <div className="my-auto py-8 px-6 text-center max-w-md mx-auto bg-amber-950/30 border border-amber-400/40 rounded-2xl">
+                    <ShieldCheck className="w-9 h-9 text-amber-400 mx-auto mb-2.5" />
+                    <h4 className="text-sm font-black uppercase tracking-wider text-amber-300">Railway Webhook Standby</h4>
+                    <p className="text-xs text-slate-200 mt-2 leading-relaxed">{studioErrorMsg}</p>
+                  </div>
+                )}
+
+                {!showLockedNotice && !studioErrorMsg && !isRendering && !renderedImageUrl && (
                   <div className="my-auto py-16 text-center max-w-sm mx-auto">
                     <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3 text-cyan-400"><ImageIcon size={28} /></div>
                     <h3 className="text-sm font-bold uppercase tracking-wider text-white">Ready for Production Render</h3>
@@ -2467,7 +2967,14 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     <p className="text-xs text-slate-300 mt-2">Request a VIP Demo Key or acquire full White-Label Buyout ($3,500 - $5,000) via WhatsApp.</p>
                   </div>
                 )}
-                {!showSeoLockedNotice && !isAuditing && !auditResult && (
+                {seoErrorMsg && !isAuditing && (
+                  <div className="my-auto py-8 px-6 text-center max-w-md mx-auto bg-amber-950/30 border border-amber-400/40 rounded-2xl">
+                    <ShieldCheck className="w-9 h-9 text-amber-400 mx-auto mb-2.5" />
+                    <h4 className="text-sm font-black uppercase tracking-wider text-amber-300">Railway Webhook Standby</h4>
+                    <p className="text-xs text-slate-200 mt-2 leading-relaxed">{seoErrorMsg}</p>
+                  </div>
+                )}
+                {!showSeoLockedNotice && !seoErrorMsg && !isAuditing && !auditResult && (
                   <div className="my-auto py-16 text-center max-w-sm mx-auto">
                     <Search className="w-10 h-10 text-emerald-400 mx-auto mb-3" />
                     <h3 className="text-sm font-bold uppercase text-white">Ready for Live URL Inspection</h3>
@@ -2517,7 +3024,14 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     <p className="text-xs text-slate-300 mt-2">Acquire full White-Label Buyout ($3,000 - $5,000) via WhatsApp for unlimited usage.</p>
                   </div>
                 )}
-                {!showCampLockedNotice && !isSynthesizingCamp && !campResult && (
+                {campErrorMsg && !isSynthesizingCamp && (
+                  <div className="my-auto py-8 px-6 text-center max-w-md mx-auto bg-amber-950/30 border border-amber-400/40 rounded-2xl">
+                    <ShieldCheck className="w-9 h-9 text-amber-400 mx-auto mb-2.5" />
+                    <h4 className="text-sm font-black uppercase tracking-wider text-amber-300">Railway Webhook Standby</h4>
+                    <p className="text-xs text-slate-200 mt-2 leading-relaxed">{campErrorMsg}</p>
+                  </div>
+                )}
+                {!showCampLockedNotice && !campErrorMsg && !isSynthesizingCamp && !campResult && (
                   <div className="my-auto py-12 text-center max-w-sm mx-auto">
                     <Megaphone className="w-10 h-10 text-cyan-400 mx-auto mb-3" />
                     <h3 className="text-sm font-bold uppercase text-white">Ready for Campaign Brief</h3>
@@ -2631,7 +3145,11 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col sm:flex-row flex-wrap gap-3">
+            <div className="mt-5">
+              {renderAgentDownloadActions(activeModalAgent, { closeModalFirst: true })}
+            </div>
+
+            <div className="mt-4 flex flex-col sm:flex-row flex-wrap gap-3">
               {activeModalAgent.isEnterpriseHermesTier && (
                 <button type="button" onClick={() => handlePrintEnterpriseSlaQuote(activeModalAgent)} className="flex-1 bg-white/10 hover:bg-white/20 border border-amber-400/50 text-amber-300 text-xs font-black uppercase tracking-wider py-3.5 md:py-4 px-4 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
                   <FileText size={15} /> Print 50/50 SLA Pro-Forma PDF
@@ -2752,6 +3270,14 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </p>
 
             <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => void handleMasterAll58JsonClick()}
+                className="px-5 py-3.5 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:brightness-110 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_32px_rgba(16,185,129,0.5)] border border-emerald-200/80 transition transform hover:scale-105 cursor-pointer flex items-center gap-2"
+              >
+                <Download size={15} />
+                <span>⬇ DOWNLOAD ALL 58 AGENTS (.JSON)</span>
+              </button>
               <a href="#white-label-concierge" className="px-5 py-3.5 bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-emerald-300 hover:brightness-110 text-black font-black text-xs uppercase tracking-widest rounded-xl shadow-[0_0_32px_rgba(212,175,55,0.55)] transition transform hover:scale-105 cursor-pointer">
                 ⚡ 100% White-Label AI + WhatsApp ($490 – $1,990)
               </a>
@@ -2849,40 +3375,43 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 const theme = getColorClasses(item.colorTheme);
                 const Icon = item.icon;
                 return (
-                  <div key={item.id} className={`bg-[#040812]/90 border-2 ${theme.border} rounded-3xl p-6 sm:p-7 flex flex-col justify-between ${theme.shadow} hover:scale-[1.01] transition-all relative overflow-hidden`}>
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-                        <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${theme.bg} ${theme.text} border ${theme.border}`}>{item.badge}</span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 bg-white/5 text-emerald-400 border border-emerald-500/30 rounded-lg">ROI: {item.roiTag}</span>
-                      </div>
-                      <div className="flex items-start gap-4 mb-4">
-                        <div className={`w-14 h-14 rounded-2xl ${theme.bg} border ${theme.border} flex items-center justify-center ${theme.text} shrink-0`}><Icon size={28} /></div>
-                        <div>
-                          <h3 className="text-lg sm:text-xl font-black uppercase text-white leading-snug">{item.name}</h3>
-                          <p className={`text-xs font-bold uppercase tracking-wider ${theme.text} mt-0.5`}>{item.shortDesc}</p>
+                  <div key={item.id} className="flex flex-col gap-3">
+                    <div className={`bg-[#040812]/90 border-2 ${theme.border} rounded-3xl p-6 sm:p-7 flex flex-col justify-between h-full ${theme.shadow} hover:scale-[1.01] transition-all relative overflow-hidden`}>
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                          <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${theme.bg} ${theme.text} border ${theme.border}`}>{item.badge}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 bg-white/5 text-emerald-400 border border-emerald-500/30 rounded-lg">ROI: {item.roiTag}</span>
+                        </div>
+                        <div className="flex items-start gap-4 mb-4">
+                          <div className={`w-14 h-14 rounded-2xl ${theme.bg} border ${theme.border} flex items-center justify-center ${theme.text} shrink-0`}><Icon size={28} /></div>
+                          <div>
+                            <h3 className="text-lg sm:text-xl font-black uppercase text-white leading-snug">{item.name}</h3>
+                            <p className={`text-xs font-bold uppercase tracking-wider ${theme.text} mt-0.5`}>{item.shortDesc}</p>
+                          </div>
+                        </div>
+                        <p className="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">{item.longDesc}</p>
+                        <div className="bg-black/60 border border-white/10 rounded-xl p-3.5 mb-6 text-xs text-slate-300 flex items-center gap-2.5">
+                          <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                          <span><strong>Turnkey Package:</strong> {item.deliverables}</span>
                         </div>
                       </div>
-                      <p className="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">{item.longDesc}</p>
-                      <div className="bg-black/60 border border-white/10 rounded-xl p-3.5 mb-6 text-xs text-slate-300 flex items-center gap-2.5">
-                        <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <span><strong>Turnkey Package:</strong> {item.deliverables}</span>
+                      <div className="border-t border-white/10 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">One-Time Turnkey Pricing</span>
+                          <span className={`text-xl sm:text-2xl font-black ${theme.text}`}>{item.whiteLabelPrice}</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {item.hasHermesHunterStudio && <button type="button" onClick={() => setIsHermesHunterOpen(true)} className="px-4 py-3 bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-400 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">⚡ Live Hermes Hunter</button>}
+                          {item.hasAureliaPulseStudio && <button type="button" onClick={() => setIsAureliaStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">✦ Live Booking Bar</button>}
+                          {item.hasLeadHunterStudio && <button type="button" onClick={() => setIsLeadHunterStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-cyan-300 text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">🎯 Live Hunter</button>}
+                          {item.hasB2BWebhookStudio && <button type="button" onClick={() => setIsB2BWebhookStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">🤖 Live Webhook</button>}
+                          {item.hasLiveStudio && <button type="button" onClick={() => setIsMockupStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-white text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">⚡ Test Studio</button>}
+                          {item.hasSeoStudio && <button type="button" onClick={() => setIsSeoStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-white text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">🔍 Test Auditor</button>}
+                          <button type="button" onClick={() => setActiveModalAgent(item)} className={`px-5 py-3 ${theme.button} text-xs font-black uppercase tracking-wider rounded-xl transition shadow-lg cursor-pointer`}>Acquire System →</button>
+                        </div>
                       </div>
                     </div>
-                    <div className="border-t border-white/10 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">One-Time Turnkey Pricing</span>
-                        <span className={`text-xl sm:text-2xl font-black ${theme.text}`}>{item.whiteLabelPrice}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {item.hasHermesHunterStudio && <button type="button" onClick={() => setIsHermesHunterOpen(true)} className="px-4 py-3 bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-400 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">⚡ Live Hermes Hunter</button>}
-                        {item.hasAureliaPulseStudio && <button type="button" onClick={() => setIsAureliaStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">✦ Live Booking Bar</button>}
-                        {item.hasLeadHunterStudio && <button type="button" onClick={() => setIsLeadHunterStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-cyan-300 text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">🎯 Live Hunter</button>}
-                        {item.hasB2BWebhookStudio && <button type="button" onClick={() => setIsB2BWebhookStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">🤖 Live Webhook</button>}
-                        {item.hasLiveStudio && <button type="button" onClick={() => setIsMockupStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-white text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">⚡ Test Studio</button>}
-                        {item.hasSeoStudio && <button type="button" onClick={() => setIsSeoStudioOpen(true)} className="px-4 py-3 bg-white/10 hover:bg-white/20 text-white text-xs font-black uppercase tracking-wider rounded-xl transition cursor-pointer">🔍 Test Auditor</button>}
-                        <button type="button" onClick={() => setActiveModalAgent(item)} className={`px-5 py-3 ${theme.button} text-xs font-black uppercase tracking-wider rounded-xl transition shadow-lg cursor-pointer`}>Acquire System →</button>
-                      </div>
-                    </div>
+                    {renderAgentDownloadActions(item)}
                   </div>
                 );
               })}
@@ -2901,9 +3430,12 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   Active site-wide floating chat concierge (<code className="text-cyan-300">Visual Concierge - Floating Chat Widget.json</code>) powered by Groq 120B + 8K Commercial Mockup Studio.
                 </p>
               </div>
-              <div className="flex gap-2 mt-auto">
-                <button type="button" onClick={() => setIsMockupStudioOpen(true)} className="flex-1 text-center bg-cyan-400 hover:bg-cyan-300 text-black text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg shadow-cyan-500/25 cursor-pointer">⚡ Launch Studio</button>
-                <button type="button" onClick={() => setActiveModalAgent(visualConcierge)} className="flex-1 text-center bg-blue-600 hover:bg-blue-500 text-white text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg shadow-blue-600/30 cursor-pointer">Buyout ($4k-$7k)</button>
+              <div className="mt-auto flex flex-col gap-2">
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setIsMockupStudioOpen(true)} className="flex-1 text-center bg-cyan-400 hover:bg-cyan-300 text-black text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg shadow-cyan-500/25 cursor-pointer">⚡ Launch Studio</button>
+                  <button type="button" onClick={() => setActiveModalAgent(visualConcierge)} className="flex-1 text-center bg-blue-600 hover:bg-blue-500 text-white text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg shadow-blue-600/30 cursor-pointer">Buyout ($4k-$7k)</button>
+                </div>
+                {renderAgentDownloadActions(visualConcierge)}
               </div>
             </div>
 
@@ -2917,9 +3449,12 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   Autonomous POST webhook agent (<code className="text-emerald-300">/webhook/v10-concierge-webhook</code>) that replies in the client&apos;s exact language, quotes all V10 packages, and routes VIPs to WhatsApp.
                 </p>
               </div>
-              <div className="flex gap-2 mt-auto">
-                <button type="button" onClick={() => setIsB2BWebhookStudioOpen(true)} className="flex-1 text-center bg-emerald-400 hover:bg-emerald-300 text-black text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg shadow-emerald-500/25 cursor-pointer">🤖 Test Live Webhook</button>
-                <button type="button" onClick={() => setActiveModalAgent(salesScoper)} className="flex-1 text-center bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg cursor-pointer">Buyout ($4k-$8k)</button>
+              <div className="mt-auto flex flex-col gap-2">
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setIsB2BWebhookStudioOpen(true)} className="flex-1 text-center bg-emerald-400 hover:bg-emerald-300 text-black text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg shadow-emerald-500/25 cursor-pointer">🤖 Test Live Webhook</button>
+                  <button type="button" onClick={() => setActiveModalAgent(salesScoper)} className="flex-1 text-center bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] sm:text-xs font-black uppercase py-4 rounded-xl transition shadow-lg cursor-pointer">Buyout ($4k-$8k)</button>
+                </div>
+                {renderAgentDownloadActions(salesScoper)}
               </div>
             </div>
 
@@ -2932,10 +3467,11 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                   Provides round-the-clock autonomous infrastructure support, resolving technical queries, diagnosing errors, and assisting with development workflows seamlessly.
                 </p>
               </div>
-              <div className="mt-auto">
+              <div className="mt-auto flex flex-col gap-2">
                 <button type="button" onClick={() => setActiveModalAgent(techEngineer)} className="w-full text-center bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black uppercase tracking-widest py-4 rounded-xl transition shadow-lg shadow-indigo-500/30 cursor-pointer">
                   Acquire White-Label ($5k - $10k)
                 </button>
+                {renderAgentDownloadActions(techEngineer)}
               </div>
             </div>
           </div>
@@ -3016,6 +3552,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     <button type="button" onClick={() => setActiveModalAgent(agent)} className={`w-full text-center ${themeClasses.button} text-white text-xs font-black uppercase tracking-widest py-4 rounded-xl transition shadow-lg cursor-pointer`}>
                       White-Label Buyout ({agent.whiteLabelPrice})
                     </button>
+                    {renderAgentDownloadActions(agent)}
                   </div>
                 </div>
               );
@@ -3118,6 +3655,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                     <button type="button" onClick={() => setActiveModalAgent(agent)} className={`w-full text-center ${themeClasses.button} text-xs font-black uppercase tracking-widest py-4 rounded-xl transition shadow-lg cursor-pointer`}>
                       White-Label License ({agent.whiteLabelPrice})
                     </button>
+                    {renderAgentDownloadActions(agent)}
                   </div>
                 </div>
               );
@@ -3271,53 +3809,56 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               const Icon = sys.icon;
               const isFlagshipLast = idx === enterpriseHermesSystemsList.length - 1;
               return (
-                <div key={sys.id} className={`${isFlagshipLast ? 'lg:col-span-2' : ''} rounded-3xl bg-[#050914] border-2 ${theme.border} p-6 sm:p-8 flex flex-col justify-between gap-6 ${theme.shadow} hover:scale-[1.005] transition-all text-left`}>
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${theme.bg} ${theme.text} border ${theme.border}`}>{sys.hermesCode}</span>
-                      <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-white/5 text-emerald-300 border border-emerald-500/35">{sys.slaBadge}</span>
-                    </div>
-                    <div className="flex items-start gap-4">
-                      <div className={`w-14 h-14 rounded-2xl ${theme.bg} border ${theme.border} flex items-center justify-center ${theme.text} shrink-0`}><Icon size={28} /></div>
-                      <div>
-                        <h3 className="text-xl sm:text-2xl font-black uppercase text-white leading-tight">{sys.name}</h3>
-                        <p className={`text-xs font-bold uppercase tracking-wider ${theme.text} mt-1`}>{sys.shortDesc}</p>
+                <div key={sys.id} className={`${isFlagshipLast ? 'lg:col-span-2' : ''} flex flex-col gap-3`}>
+                  <div className={`h-full rounded-3xl bg-[#050914] border-2 ${theme.border} p-6 sm:p-8 flex flex-col justify-between gap-6 ${theme.shadow} hover:scale-[1.005] transition-all text-left`}>
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${theme.bg} ${theme.text} border ${theme.border}`}>{sys.hermesCode}</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-white/5 text-emerald-300 border border-emerald-500/35">{sys.slaBadge}</span>
+                      </div>
+                      <div className="flex items-start gap-4">
+                        <div className={`w-14 h-14 rounded-2xl ${theme.bg} border ${theme.border} flex items-center justify-center ${theme.text} shrink-0`}><Icon size={28} /></div>
+                        <div>
+                          <h3 className="text-xl sm:text-2xl font-black uppercase text-white leading-tight">{sys.name}</h3>
+                          <p className={`text-xs font-bold uppercase tracking-wider ${theme.text} mt-1`}>{sys.shortDesc}</p>
+                        </div>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{sys.longDesc}</p>
+                      <div className="bg-[#091122] border border-white/10 rounded-2xl p-4 space-y-2 text-xs">
+                        <div className="text-[10px] font-black uppercase tracking-widest text-amber-300">3-Agent Execution Architecture:</div>
+                        <div className="font-bold text-white">{sys.architectureChain}</div>
+                        <div className="text-[11px] text-slate-400 pt-1 border-t border-white/10"><strong className="text-slate-200">Ideal B2B Buyers:</strong> {sys.targetBuyers}</div>
+                      </div>
+                      <div className="bg-black/50 border border-white/10 rounded-xl p-3.5 text-xs text-slate-300 flex items-start gap-2.5">
+                        <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                        <span><strong>Turnkey Enterprise Deliverables:</strong> {sys.deliverables}</span>
                       </div>
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{sys.longDesc}</p>
-                    <div className="bg-[#091122] border border-white/10 rounded-2xl p-4 space-y-2 text-xs">
-                      <div className="text-[10px] font-black uppercase tracking-widest text-amber-300">3-Agent Execution Architecture:</div>
-                      <div className="font-bold text-white">{sys.architectureChain}</div>
-                      <div className="text-[11px] text-slate-400 pt-1 border-t border-white/10"><strong className="text-slate-200">Ideal B2B Buyers:</strong> {sys.targetBuyers}</div>
-                    </div>
-                    <div className="bg-black/50 border border-white/10 rounded-xl p-3.5 text-xs text-slate-300 flex items-start gap-2.5">
-                      <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                      <span><strong>Turnkey Enterprise Deliverables:</strong> {sys.deliverables}</span>
-                    </div>
-                  </div>
-                  <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Custom Enterprise Turnkey Fee (50% / 50% SLA)</span>
-                      <span className={`text-2xl sm:text-3xl font-black ${theme.text}`}>{sys.whiteLabelPrice}</span>
-                    </div>
-                    <div className="flex flex-wrap gap-2.5">
-                      {sys.id === 'enterprise-hermes-04-multi-agent-outbound' && (
-                        <button
-                          type="button"
-                          onClick={() => setIsHermesHunterOpen(true)}
-                          className="px-4 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-400 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider transition shadow-lg cursor-pointer"
-                        >
-                          ⚡ Live Hermes Hunter
+                    <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Custom Enterprise Turnkey Fee (50% / 50% SLA)</span>
+                        <span className={`text-2xl sm:text-3xl font-black ${theme.text}`}>{sys.whiteLabelPrice}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-2.5">
+                        {sys.id === 'enterprise-hermes-04-multi-agent-outbound' && (
+                          <button
+                            type="button"
+                            onClick={() => setIsHermesHunterOpen(true)}
+                            className="px-4 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-400 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider transition shadow-lg cursor-pointer"
+                          >
+                            ⚡ Live Hermes Hunter
+                          </button>
+                        )}
+                        <button type="button" onClick={() => handlePrintEnterpriseSlaQuote(sys)} className="px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer">
+                          <FileText size={14} /> 50/50 Quote PDF
                         </button>
-                      )}
-                      <button type="button" onClick={() => handlePrintEnterpriseSlaQuote(sys)} className="px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer">
-                        <FileText size={14} /> 50/50 Quote PDF
-                      </button>
-                      <button type="button" onClick={() => setActiveModalAgent(sys)} className={`px-6 py-3.5 rounded-xl ${theme.button} text-xs font-black uppercase tracking-widest shadow-lg transition cursor-pointer`}>
-                        Commission System →
-                      </button>
+                        <button type="button" onClick={() => setActiveModalAgent(sys)} className={`px-6 py-3.5 rounded-xl ${theme.button} text-xs font-black uppercase tracking-widest shadow-lg transition cursor-pointer`}>
+                          Commission System →
+                        </button>
+                      </div>
                     </div>
                   </div>
+                  {renderAgentDownloadActions(sys)}
                 </div>
               );
             })}

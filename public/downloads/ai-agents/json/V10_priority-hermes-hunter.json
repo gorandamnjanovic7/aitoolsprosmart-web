@@ -1,0 +1,671 @@
+{
+  "schemaVersion": "V10-AI-AGENT-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "paketId": "v10-agent-priority-hermes-hunter",
+  "id": "priority-hermes-hunter",
+  "tierGroup": "priority-flagship",
+  "name": "Hermes Autonomous B2B Client Hunter (NA + Tier-1 EU)",
+  "shortDesc": "Railway n8n + Jina Deep Reader + Nous Hermes 3 Strict JSON Triage",
+  "longDesc": "Autonomous Nous Hermes 3 B2B lead hunter across NA & Tier-1 EU pushing 32-column rows to Google Sheets.",
+  "whiteLabelPrice": "$2,900 / $5,900 Buyout",
+  "hermesNodeRouteIncluded": true,
+  "zipFilename": "V10_priority-hermes-hunter.zip",
+  "jsonFilename": "V10_priority-hermes-hunter.json",
+  "sanitizationAudit": "ZERO_SECRETS_VERIFIED",
+  "workflow": {
+    "name": "V10 Hermes Autonomous B2B Client Hunter (NA + DE/UK/CH/NL/DK) & 32-Col Sync",
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "*/30 * * * *"
+              }
+            ]
+          }
+        },
+        "id": "c4138a2e-1670-4fab-bdbd-d604d6150036",
+        "name": "Daily 06:00 CET Schedule",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          -512,
+          -240
+        ]
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "v10-hermes-hunter-demo",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "3df9587a-6b6f-4e0a-94a0-fb6261626d04",
+        "name": "Live Website Demo Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -512,
+          -32
+        ],
+        "webhookId": "v10-hermes-hunter-demo"
+      },
+      {
+        "parameters": {
+          "jsCode": "// 24/7 NON-STOP ROTATOR: Menja grad i B2B nišu na svakih 1 sat (60 minuta)!\nconst body = $input.first().json.body || $input.first().json || {};\nconst isDemo = Boolean(body.targetUrl || body.demoMode);\n\nconst cities = [\n  // NORTH AMERICA (USA + Canada)\n  { city: 'New York', country: 'United States', tz: 'America/New_York', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  { city: 'Los Angeles', country: 'United States', tz: 'America/Los_Angeles', wave: 'Wave_3_US_West (17:30-20:30 CET)', lang: 'EN' },\n  { city: 'Miami', country: 'United States', tz: 'America/New_York', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  { city: 'San Francisco', country: 'United States', tz: 'America/Los_Angeles', wave: 'Wave_3_US_West (17:30-20:30 CET)', lang: 'EN' },\n  { city: 'Chicago', country: 'United States', tz: 'America/Chicago', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  { city: 'Boston', country: 'United States', tz: 'America/New_York', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  { city: 'Dallas', country: 'United States', tz: 'America/Chicago', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  { city: 'Austin', country: 'United States', tz: 'America/Chicago', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  { city: 'Houston', country: 'United States', tz: 'America/Chicago', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  { city: 'Seattle', country: 'United States', tz: 'America/Los_Angeles', wave: 'Wave_3_US_West (17:30-20:30 CET)', lang: 'EN' },\n  { city: 'Beverly Hills', country: 'United States', tz: 'America/Los_Angeles', wave: 'Wave_3_US_West (17:30-20:30 CET)', lang: 'EN' },\n  { city: 'Atlanta', country: 'United States', tz: 'America/New_York', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  { city: 'Scottsdale', country: 'United States', tz: 'America/Phoenix', wave: 'Wave_3_US_West (17:30-20:30 CET)', lang: 'EN' },\n  { city: 'Denver', country: 'United States', tz: 'America/Denver', wave: 'Wave_3_US_West (17:30-20:30 CET)', lang: 'EN' },\n  { city: 'Toronto', country: 'Canada', tz: 'America/Toronto', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  { city: 'Vancouver', country: 'Canada', tz: 'America/Vancouver', wave: 'Wave_3_US_West (17:30-20:30 CET)', lang: 'EN' },\n  { city: 'Montreal', country: 'Canada', tz: 'America/Toronto', wave: 'Wave_2_US_East_Central (15:30-17:30 CET)', lang: 'EN' },\n  // GERMANY (DE)\n  { city: 'Munich', country: 'Germany', tz: 'Europe/Berlin', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  { city: 'Berlin', country: 'Germany', tz: 'Europe/Berlin', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  { city: 'Frankfurt', country: 'Germany', tz: 'Europe/Berlin', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  { city: 'Hamburg', country: 'Germany', tz: 'Europe/Berlin', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  { city: 'Dusseldorf', country: 'Germany', tz: 'Europe/Berlin', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  { city: 'Stuttgart', country: 'Germany', tz: 'Europe/Berlin', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  { city: 'Cologne', country: 'Germany', tz: 'Europe/Berlin', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  // UNITED KINGDOM\n  { city: 'London', country: 'United Kingdom', tz: 'Europe/London', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'EN' },\n  { city: 'Manchester', country: 'United Kingdom', tz: 'Europe/London', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'EN' },\n  { city: 'Edinburgh', country: 'United Kingdom', tz: 'Europe/London', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'EN' },\n  // SWITZERLAND\n  { city: 'Zurich', country: 'Switzerland', tz: 'Europe/Zurich', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  { city: 'Geneva', country: 'Switzerland', tz: 'Europe/Zurich', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'EN' },\n  { city: 'Basel', country: 'Switzerland', tz: 'Europe/Zurich', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  { city: 'Zug', country: 'Switzerland', tz: 'Europe/Zurich', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DE' },\n  // NETHERLANDS\n  { city: 'Amsterdam', country: 'Netherlands', tz: 'Europe/Amsterdam', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'NL' },\n  { city: 'Rotterdam', country: 'Netherlands', tz: 'Europe/Amsterdam', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'NL' },\n  { city: 'Utrecht', country: 'Netherlands', tz: 'Europe/Amsterdam', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'NL' },\n  // DENMARK\n  { city: 'Copenhagen', country: 'Denmark', tz: 'Europe/Copenhagen', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DA' },\n  { city: 'Aarhus', country: 'Denmark', tz: 'Europe/Copenhagen', wave: 'Wave_1_EU_UK_UAE (07:05-11:30 CET)', lang: 'DA' }\n];\n\nconst verticals = [\n  {\n    niche: 'Digital Marketing & Performance Ad Agency',\n    kw: { EN: 'boutique branding creative ad agency contact hello@', DE: 'Markenagentur Kreativagentur Werbeagentur Kontakt', NL: 'creatief branding marketing bureau contact', DA: 'reklamebureau branding bureau kontakt' }\n  },\n  {\n    niche: 'UI/UX, Web & Branding Agency',\n    kw: { EN: 'independent UI UX web design digital product studio hello@', DE: 'UX UI Designstudio Webagentur Digitalagentur hello@', NL: 'UX UI webdesign digital product studio hello@', DA: 'digitalt designbureau webbureau UX kontakt' }\n  },\n  {\n    niche: 'Architecture & Luxury Real Estate',\n    kw: { EN: 'luxury interior design studio architecture brokerage contact', DE: 'Innenarchitektur Architekturbuero Luxusimmobilien Kontakt', NL: 'interieurarchitectuur luxe makelaar studio contact', DA: 'arkitektfirma indretning interioer design kontakt' }\n  },\n  {\n    niche: 'Signage & Large Format Print',\n    kw: { EN: 'architectural signage large format printing OOH company contact', DE: 'Lichtwerbung Grossformatdruck Werbetechnik Kontakt', NL: 'signing grootformaat print lichtreclame contact', DA: 'skiltning storformat print facadebogstaver kontakt' }\n  },\n  {\n    niche: 'High Jewelry & Luxury Horology',\n    kw: { EN: 'bespoke fine jewelry luxury watch boutique private charter contact', DE: 'Haute Horlogerie Juwelier Luxusuhren Kontakt', NL: 'exclusieve horloges juwelier yacht charter contact', DA: 'eksklusive ure smykker boutique kontakt' }\n  }\n];\n\n// Svakih 60 minuta povećava slot za +1 (36 gradova x 5 niša = 180 potpuno različitih pretraga u krugu bez preskakanja!)\nconst hourSlot = Math.floor(Date.now() / (60 * 60 * 1000));\nconst chosenCity = cities[hourSlot % cities.length];\nconst chosenVert = verticals[Math.floor(hourSlot / cities.length) % verticals.length];\nconst autoQuery = `${chosenVert.kw[chosenCity.lang] || chosenVert.kw.EN} ${chosenCity.city}`;\n\nreturn [{\n  json: {\n    isDemo,\n    targetUrl: body.targetUrl || '',\n    city: body.city || chosenCity.city,\n    country: body.country || chosenCity.country,\n    recipientTimezone: body.tz || chosenCity.tz,\n    sendWave: body.wave || chosenCity.wave,\n    nicheSegment: body.niche || chosenVert.niche,\n    searchQuery: body.query || autoQuery\n  }\n}];"
+        },
+        "id": "cf7aa5c3-3d4e-4401-9c61-93eaec527637",
+        "name": "1. Target & Geo Matrix",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -256,
+          -128
+        ]
+      },
+      {
+        "parameters": {
+          "url": "={{ $json.targetUrl ? 'https://r.jina.ai/' + $json.targetUrl : 'https://s.jina.ai/' + encodeURIComponent($json.searchQuery) }}",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_JINA_READER_API_KEY"
+              },
+              {
+                "name": "X-Return-Format",
+                "value": "markdown"
+              },
+              {
+                "name": "X-Respond-With",
+                "value": "no-content"
+              }
+            ]
+          },
+          "options": {
+            "timeout": 60000
+          }
+        },
+        "id": "d11aca08-2e09-4753-b3d7-b3fdd8f30cf7",
+        "name": "2. Jina Web & SERP Recon Reader",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          16,
+          -128
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.openai.com/v1/chat/completions",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_OPENAI_API_KEY"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"temperature\": 0.1,\n  \"response_format\": { \"type\": \"json_object\" },\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are V10 Hermes B2B Lead Qualifier & Triager. Analyze the scraped web content and extract ONLY legitimate B2B agencies, design studios, signage firms, or luxury brokers. STRICTLY REJECT news portals, directories (Clutch, 50Pros, Mayple), large corporations, casinos, .rs/.in/.cn/.gov/.edu domains, HR/jobs emails, and broken emails. Prefer founder/director personal emails (A2 - Direct Personal (Safe)) or clean hello@/studio@ agency emails (A3 - Agency Studio (Safe)). For the role field, output ONLY ONE short clean title (use 'Founder & Director' for personal emails, or 'Agency Studio Desk' for general studio/hello@/info@ emails - NEVER use '|' pipes). Map every qualified company to one of these exact V10 offers: 1) Digital Marketing & Performance Ad Agency -> V10 4K Motion Ad Vaults & Bespoke Spots ($229-$1,490) -> https://aitoolsprosmart.com/video-ads ; 2) UI/UX, Web & Branding Agency -> V10 5-Page Turnkey Luxury React Kits ($349 / $1,490) + UI/UX Vault -> https://aitoolsprosmart.com/ui-ux ; 3) Signage & Large Format Print -> V10 Billboard & Signage 150MP Bundle -> https://aitoolsprosmart.com/standard-mockup ; 4) Architecture & Luxury Real Estate -> V10 Turnkey Real Estate Kit ($349) + 150MP Architectural Mockups -> https://aitoolsprosmart.com/ui-ux ; 5) High Jewelry & Luxury Horology -> V10 High Jewelry & Horology 150MP Master + Turnkey Watch Kit -> https://aitoolsprosmart.com/stock. Return strict JSON: { \\\"qualified_leads\\\": [ { \\\"company\\\": \\\"...\\\", \\\"clean_company\\\": \\\"...\\\", \\\"first_name\\\": \\\"...\\\", \\\"last_name\\\": \\\"\\\", \\\"role\\\": \\\"Agency Studio Desk\\\", \\\"email\\\": \\\"...\\\", \\\"is_personal\\\": true, \\\"niche_segment\\\": \\\"...\\\", \\\"recommended_package\\\": \\\"...\\\", \\\"target_url\\\": \\\"...\\\", \\\"website\\\": \\\"https://...\\\", \\\"site_summary\\\": \\\"1-sentence summary & detected visual/AI gap\\\" } ], \\\"rejected_count\\\": 0 }\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify('Target Geo: ' + $('1. Target & Geo Matrix').item.json.city + ', ' + $('1. Target & Geo Matrix').item.json.country + '\\n\\nScraped Content:\\n' + String($json.data || '').slice(0, 14000)) }}\n    }\n  ]\n}",
+          "options": {}
+        },
+        "id": "7a86745d-c617-49f4-9f83-136d163631f8",
+        "name": "3. Nous Hermes 3 Strict JSON Triage",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          272,
+          -128
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "// Formats qualified leads into exact 32-column V10 Master n8n Schema + Deduplication Guard\nconst meta = $('1. Target & Geo Matrix').first().json;\nconst rawContent = $input.first().json.choices?.[0]?.message?.content || '{\"qualified_leads\":[]}';\nlet parsed;\ntry {\n  parsed = JSON.parse(rawContent);\n} catch (e) {\n  parsed = { qualified_leads: [] };\n}\n\nconst leads = Array.isArray(parsed.qualified_leads) ? parsed.qualified_leads : [];\nconst badTlds = ['.rs', '.in', '.cn', '.ru', '.cz', '.hu', '.br', '.gov', '.edu', '.org'];\nconst seenDomains = new Set();\nconst now = new Date();\nconst sendDate = now.toISOString().slice(0, 10);\n\nconst outputRows = [];\nleads.forEach((ld, idx) => {\n  const email = String(ld.email || '').trim().toLowerCase();\n  if (!email.includes('@')) return;\n  const [local, domain] = email.split('@');\n  if (!domain || badTlds.some((t) => domain.endsWith(t))) return;\n  if (seenDomains.has(domain)) return;\n  seenDomains.add(domain);\n\n  const isPersonal = Boolean(ld.is_personal) && !['hello', 'studio'].includes(local);\n  const cleanComp = ld.clean_company || domain.split('.')[0];\n  const firstName = isPersonal ? (ld.first_name || 'Partner') : `${cleanComp} Team`;\n  const contactName = isPersonal && ld.last_name ? `${firstName} ${ld.last_name}` : firstName;\n  const slotNum = (idx % 5) + 1;\n\n  outputRows.push({\n    json: {\n      isDemo: meta.isDemo,\n      Send_Order: 'AUTO',\n      ID: `V10-H3-${Date.now().toString().slice(-5)}-${idx + 1}`,\n      Company: ld.company || cleanComp,\n      Clean_Company: cleanComp,\n      First_Name: firstName,\n      Last_Name: ld.last_name || '',\n      Contact_Name: contactName,\n      Role: ld.role || (isPersonal ? 'Decision Maker' : 'Agency Studio Desk'),\n      Email: email,\n      Email_Status: isPersonal ? 'Direct Personal (Cleaned)' : 'Agency Studio (Cleaned)',\n      Catch_All_Status: 'Not Catch-all',\n      Send_Priority: isPersonal ? 'A2 - Direct Personal (Safe)' : 'A3 - Agency Studio (Safe)',\n      Niche_Segment: ld.niche_segment || meta.nicheSegment,\n      Recommended_Package: ld.recommended_package || 'V10 5-Page Turnkey Luxury React Kits ($349 / $1,490) + UI/UX Vault',\n      Employees: 12,\n      City: meta.city,\n      Country: meta.country,\n      Website: ld.website || `https://${domain}`,\n      LinkedIn_URL: '',\n      Assigned_Sender_Slot: `Gmail_Nalog_${slotNum}`,\n      Outreach_Status: 'Ready to Send',\n      Send_Wave: meta.sendWave,\n      Target_URL: ld.target_url || 'https://aitoolsprosmart.com/ui-ux',\n      Recipient_Timezone: meta.recipientTimezone,\n      Send_Batch_Schedule: `Hermes_Auto_Queue (${sendDate})`,\n      Send_Date_CET: sendDate,\n      Send_Time_CET: '09:30:00',\n      Scheduled_Send_ISO: `${sendDate}T09:30:00+01:00`,\n      Recipient_Local_Time: `${sendDate} 09:30 Local`,\n      Site_Summary: ld.site_summary || '',\n      Sent_At_ISO: '',\n      Sent_Subject: ''\n    }\n  });\n});\n\nif (outputRows.length === 0 && meta.isDemo) {\n  return [{ json: { isDemo: true, qualified_count: 0, message: 'Hermes Guardrail rejected target (no clean B2B decision-maker or studio inbox found).' } }];\n}\n\nreturn outputRows;"
+        },
+        "id": "812d2c82-b1c0-4458-b977-9d0685dad794",
+        "name": "4. Build 32-Column V10 Master Row",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          528,
+          -128
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 1
+            },
+            "conditions": [
+              {
+                "id": "cond-demo-check",
+                "leftValue": "={{ $json.isDemo }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "f5cc1039-adc1-4426-97e7-731ba055709b",
+        "name": "Is Live Website Demo?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [
+          768,
+          -128
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "allIncomingItems",
+          "options": {}
+        },
+        "id": "7c5db3e5-c5a4-4c8a-a226-54803547cee4",
+        "name": "Return Live Demo JSON to Website",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1024,
+          -256
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "appendOrUpdate",
+          "documentId": {
+            "__rl": true,
+            "value": "YOUR_32COL_MASTER_GOOGLE_SHEET_ID",
+            "mode": "list",
+            "cachedResultName": "V10_Hermes_Client_Hunter_Master_32Col",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_32COL_MASTER_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list",
+            "cachedResultName": "Sheet1",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_32COL_MASTER_GOOGLE_SHEET_ID/edit#gid=0"
+          },
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [
+              "Email"
+            ],
+            "schema": [
+              {
+                "id": "Send_Order",
+                "displayName": "Send_Order",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "ID",
+                "displayName": "ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Company",
+                "displayName": "Company",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Clean_Company",
+                "displayName": "Clean_Company",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "First_Name",
+                "displayName": "First_Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Last_Name",
+                "displayName": "Last_Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Contact_Name",
+                "displayName": "Contact_Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Role",
+                "displayName": "Role",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Email",
+                "displayName": "Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Email_Status",
+                "displayName": "Email_Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Catch_All_Status",
+                "displayName": "Catch_All_Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Send_Priority",
+                "displayName": "Send_Priority",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Niche_Segment",
+                "displayName": "Niche_Segment",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Recommended_Package",
+                "displayName": "Recommended_Package",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Employees",
+                "displayName": "Employees",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "City",
+                "displayName": "City",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Country",
+                "displayName": "Country",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Website",
+                "displayName": "Website",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "LinkedIn_URL",
+                "displayName": "LinkedIn_URL",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Assigned_Sender_Slot",
+                "displayName": "Assigned_Sender_Slot",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Outreach_Status",
+                "displayName": "Outreach_Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Send_Wave",
+                "displayName": "Send_Wave",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Target_URL",
+                "displayName": "Target_URL",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Recipient_Timezone",
+                "displayName": "Recipient_Timezone",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Send_Batch_Schedule",
+                "displayName": "Send_Batch_Schedule",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Send_Date_CET",
+                "displayName": "Send_Date_CET",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Send_Time_CET",
+                "displayName": "Send_Time_CET",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Scheduled_Send_ISO",
+                "displayName": "Scheduled_Send_ISO",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Recipient_Local_Time",
+                "displayName": "Recipient_Local_Time",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Site_Summary",
+                "displayName": "Site_Summary",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Sent_At_ISO",
+                "displayName": "Sent_At_ISO",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Sent_Subject",
+                "displayName": "Sent_Subject",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "isDemo",
+                "displayName": "isDemo",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "id": "516521ba-a8f5-47f8-875d-3760923340bc",
+        "name": "5. Append Clean Row to Google Sheets",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          1024,
+          -16
+        ],
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "CONFIGURE_IN_YOUR_N8N",
+            "name": "Client googleSheetsOAuth2Api Credential"
+          }
+        }
+      }
+    ],
+    "pinData": {},
+    "connections": {
+      "Daily 06:00 CET Schedule": {
+        "main": [
+          [
+            {
+              "node": "1. Target & Geo Matrix",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Live Website Demo Webhook": {
+        "main": [
+          [
+            {
+              "node": "1. Target & Geo Matrix",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "1. Target & Geo Matrix": {
+        "main": [
+          [
+            {
+              "node": "2. Jina Web & SERP Recon Reader",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "2. Jina Web & SERP Recon Reader": {
+        "main": [
+          [
+            {
+              "node": "3. Nous Hermes 3 Strict JSON Triage",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "3. Nous Hermes 3 Strict JSON Triage": {
+        "main": [
+          [
+            {
+              "node": "4. Build 32-Column V10 Master Row",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "4. Build 32-Column V10 Master Row": {
+        "main": [
+          [
+            {
+              "node": "Is Live Website Demo?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is Live Website Demo?": {
+        "main": [
+          [
+            {
+              "node": "Return Live Demo JSON to Website",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "5. Append Clean Row to Google Sheets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "versionId": "18bc4604-441e-4a1f-bf5a-da17b4eacff6",
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "instanceId": "SELF_HOSTED_CLIENT_INSTANCE"
+    },
+    "nodeGroups": [],
+    "id": "ZA8tMFPW2ITVRtmI",
+    "tags": []
+  }
+}

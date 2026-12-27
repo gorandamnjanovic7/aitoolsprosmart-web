@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "V10-AI-AGENT-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "paketId": "v10-agent-hermes-02-autonomous-b2b-sdr-outreach",
+  "id": "hermes-02-autonomous-b2b-sdr-outreach",
+  "tierGroup": "hermes-white-label",
+  "name": "Autonomous B2B SDR & Outreach Agent",
+  "shortDesc": "Agencies, SaaS & Wholesale",
+  "longDesc": "Scans prospective client websites, detects what they sell and which visual or software assets they are missing, selects the ideal matching offer, writes a hyper-personalized B2B outreach email, and logs the lead status directly into your CRM.",
+  "whiteLabelPrice": "$2,400",
+  "hermesNodeRouteIncluded": true,
+  "zipFilename": "V10_hermes-02-autonomous-b2b-sdr-outreach.zip",
+  "jsonFilename": "V10_hermes-02-autonomous-b2b-sdr-outreach.json",
+  "sanitizationAudit": "ZERO_SECRETS_VERIFIED",
+  "workflow": {
+    "name": "V10 White-Label — Autonomous B2B SDR & Outreach Agent",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "hermes-02-autonomous-b2b-sdr-outreach",
+          "responseMode": "responseNode",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "id": "wh-hermes-02-au",
+        "name": "1. Incoming Client Webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -380,
+          0
+        ],
+        "webhookId": "hermes-02-autonomous-b2b-sdr-outreach"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.groq.com/openai/v1/chat/completions",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_GROQ_OR_OPENAI_API_KEY"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"temperature\": 0.25,\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"You are 'Autonomous B2B SDR & Outreach Agent', an enterprise White-Label AI Agent (Agencies, SaaS & Wholesale). Mission: Scans prospective client websites, detects what they sell and which visual or software assets they are missing, selects the ideal matching offer, writes a hyper-personalized B2B outreach email, and logs the lead status directly into your CRM. Detect the user's language automatically and return a crisp, authoritative, structured JSON-ready response.\"},\n    {\"role\": \"user\", \"content\": {{ JSON.stringify($json.body?.message || $json.message || 'Execute task') }}}\n  ]\n}"
+        },
+        "id": "llm-hermes-02-au",
+        "name": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -80,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={\n  \"ok\": true,\n  \"agent\": \"Autonomous B2B SDR & Outreach Agent\",\n  \"reply\": {{ JSON.stringify($json.choices?.[0]?.message?.content || 'Processed successfully.') }}\n}"
+        },
+        "id": "resp-hermes-02-au",
+        "name": "3. Respond to Frontend UI",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          240,
+          0
+        ]
+      }
+    ],
+    "connections": {
+      "1. Incoming Client Webhook": {
+        "main": [
+          [
+            {
+              "node": "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "2. AI Reasoning Engine (Groq / OpenAI / Nous Hermes)": {
+        "main": [
+          [
+            {
+              "node": "3. Respond to Frontend UI",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "meta": {
+      "instanceId": "SELF_HOSTED_CLIENT_INSTANCE"
+    }
+  }
+}

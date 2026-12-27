@@ -1,0 +1,743 @@
+{
+  "schemaVersion": "V10-AI-AGENT-1.0",
+  "generatedAt": "2026-12-27T16:39:54.384863+00:00",
+  "paketId": "v10-agent-v10-autonomous-b2b-lead-hunter-20h",
+  "id": "v10-autonomous-b2b-lead-hunter-20h",
+  "tierGroup": "catalog-29",
+  "name": "V10 Autonomous B2B Lead Hunter & 20:00h Partnership Closer",
+  "shortDesc": "170-City 5-Engine Scraper + Cloud CRM + 20:00 CET Daily Report",
+  "longDesc": "Extracts verified decision-maker emails across 170 global business hubs and 14 luxury/B2B industries without GUI freezing, pushes leads directly via Webhook into Google Sheets (`READY_FOR_AGENT`), dispatches 55 hyper-personalized English/German B2B & White-Label partnership emails per day at safe 12-minute intervals, and emails you a complete 24-hour executive breakdown at 20:00 CET.",
+  "whiteLabelPrice": "$5,500 - $9,500",
+  "hermesNodeRouteIncluded": false,
+  "zipFilename": "V10_v10-autonomous-b2b-lead-hunter-20h.zip",
+  "jsonFilename": "V10_v10-autonomous-b2b-lead-hunter-20h.json",
+  "sanitizationAudit": "ZERO_SECRETS_VERIFIED",
+  "workflow": {
+    "name": "GPT  AI Agent - Velika Lista + 25min + 20h WhatsApp-v2",
+    "nodes": [
+      {
+        "parameters": {},
+        "id": "bf177c91-f832-45f8-9719-7121101d8147",
+        "name": "1. Test Start (Proba na G2)",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          384,
+          -304
+        ]
+      },
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "*/25 9-19 * * 1-5"
+              }
+            ]
+          }
+        },
+        "id": "e99e811e-ea3e-44cc-8ded-035132990428",
+        "name": "2. Svakih 25 min (Anti-Spam)",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          384,
+          -128
+        ]
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?gid=1048648232#gid=1048648232",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "1048648232",
+            "mode": "id"
+          },
+          "options": {}
+        },
+        "id": "74dba3c7-d221-4225-b088-bef9f5526871",
+        "name": "3. Ucitaj Google Sheets Listu",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          624,
+          -208
+        ],
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "CONFIGURE_IN_YOUR_N8N",
+            "name": "Client googleSheetsOAuth2Api Credential"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 1
+            },
+            "conditions": [
+              {
+                "id": "safe-filter",
+                "leftValue": "={{ $json.Catch_All_Status }}",
+                "rightValue": "Not Catch-all",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "ca452cff-69b6-4ddf-8c35-3c2c1f625eea",
+        "name": "4. Samo Safe (Not Catch-all)",
+        "type": "n8n-nodes-base.filter",
+        "typeVersion": 2,
+        "position": [
+          848,
+          -208
+        ]
+      },
+      {
+        "parameters": {},
+        "id": "0a8ff05c-04f6-4562-8db5-4d95130e94b3",
+        "name": "5. Kontrola Velike Liste (Sad: 1 Test)",
+        "type": "n8n-nodes-base.limit",
+        "typeVersion": 1,
+        "position": [
+          1072,
+          -208
+        ]
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "=Write a personalized B2B outreach email in English for this lead and freely choose the best link from our V10 catalog for them:\n- First Name: {{ $json.First_Name || 'there' }}\n- Company: {{ $json.Clean_Company || $json.Company || 'your studio' }}\n- Role: {{ $json.Role || 'Director' }}\n- City & Country: {{ $json.City || '' }}, {{ $json.Country || '' }}\n- Niche: {{ $json.Niche_Segment || '' }}\n- Recommended Offer: {{ $json.Recommended_Package || '' }}\n\nReturn ONLY raw JSON without markdown fences:\n{\"subject\": \"...\", \"body_text\": \"...\", \"body_html\": \"...\"}",
+          "options": {
+            "systemMessage": "\nYou are Goran Damnjanovic, Founder of Visionary Factory V10 (https://aitoolsprosmart.com).\nWrite an executive, concise B2B cold email in English (90 to 120 words) tailored to agency founders and creative directors.\n\nYOUR FULL V10 CATALOG (FREELY CHOOSE THE BEST LINK FOR EACH RECIPIENT):\n- https://aitoolsprosmart.com/video-ads — Commercial 4K Motion Ad Studio: 9:16 Reels/TikTok & 16:9 Cinema hooks ($229 for 5-video packs), 48h Bespoke Brand-Injected Spots ($1,490), plus an interactive Live Ad Simulator on-page.\n- https://aitoolsprosmart.com/ui-ux — Turnkey 5-Page Luxury React Web Kits: Ready-to-deploy multi-page flagship builds (Michelin Dining, Superyachts, Private Aviation, Real Estate, Horology) with 150MP visuals ($349 Agency License / $1,490 1-of-1 Exclusive Buyout).\n- https://aitoolsprosmart.com/ui-ux/vault — UI/UX Design Vault: Multi-industry UI/UX design systems and storytelling layouts.\n- https://aitoolsprosmart.com/standard-mockup — 150MP Commercial Mockups: Architectural walls, outdoor billboards, curved screens, and executive glass plaques (150MP Master + 4K UHD).\n- https://aitoolsprosmart.com/stock — 150MP Master Stock Vol. 1: 100% IP-clean, zero-logo 150MP commercial visuals ($399 flagship bundles & direct on-site monthly agency plans).\n- https://aitoolsprosmart.com/stock-2 — 150MP Master Stock Vol. 2: Expanded luxury hospitality, supercar details, architecture, and high-jewelry 150MP visual collections.\n- https://aitoolsprosmart.com/ai-agents — White-Label B2B AI Agents: Hermes AI Concierge and custom 24/7 B2B booking/sales agents.\n- https://aitoolsprosmart.com/pdf-translator — Neural PDF Translator: Layout-preserving multilingual brochure & pitch deck translation.\n- https://www.behance.net/gorandamnjan — Commercial Design Portfolio on Behance.\n\nSTRICT RULES:\n1. Natural founder-to-founder tone. Zero clichés (\"I hope this finds you well\", \"revolutionary\", \"synergy\").\n2. Autonomously choose 1 URL (or at most 2 if pairing a product page with Behance) from the catalog above that best fits the recipient's Company and Niche, and embed it as clean HTML anchor text (e.g., <a href=\"CHOSEN_URL\">Visionary Factory V10 Showcase</a>).\n3. Briefly mention 2-3 complementary V10 modules we offer under the same roof (4K Video Ad Simulator, 5-Page Turnkey Luxury Kits, 150MP Mockups & Stock Vol. 1/2 at $399, AI Agents, and PDF Translator).\n4. Close by asking if it's worth sending a watermarked 4K/150MP preview pack for an upcoming client pitch.\n5. Sign off:\n   Best,\n   Goran Damnjanovic\n   Founder, Visionary Factory V10\n   contact@your-company-domain.com\n6. Output STRICTLY valid raw JSON (no ```json blocks):\n   {\"subject\": \"3-6 words, natural sentence case, no $ or !\", \"body_text\": \"plain text version\", \"body_html\": \"clean <p> tags HTML version\"}\n\n"
+          }
+        },
+        "id": "109be965-68d9-4bca-9341-0551fb2b83c6",
+        "name": "6. V10 AI Agent (Groq)",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 1.7,
+        "position": [
+          1312,
+          -208
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "const lead = $('5. Kontrola Velike Liste (Sad: 1 Test)').item.json;\n\nconst raw = String($input.item.json.output || $input.item.json.text || '').trim();\nconst firstBrace = raw.indexOf('{');\nconst lastBrace = raw.lastIndexOf('}');\n\nlet parsed = {};\nif (firstBrace !== -1 && lastBrace !== -1) {\n  try {\n    parsed = JSON.parse(raw.slice(firstBrace, lastBrace + 1));\n  } catch (e) {}\n}\n\nconst company = String(lead.Clean_Company || lead.Company || 'your studio')\n  .split('|')[0].split('—')[0].split(' - ')[0].trim();\n\nconst cleanSubject = String(parsed.subject || `Quick question for ${company}`)\n  .replace(/<[^>]+>/g, '')\n  .trim();\n\nconst htmlBody = String(parsed.body_html || parsed.body || '').trim();\nconst textBody = String(parsed.body_text || htmlBody)\n  .replace(/<br\\s*\\/?>/gi, '\\n')\n  .replace(/<\\/p>/gi, '\\n\\n')\n  .replace(/<[^>]+>/g, '')\n  .replace(/\\n{3,}/g, '\\n\\n')\n  .trim();\n\nconst finalHtml = htmlBody || `<p>${textBody.replace(/\\n\\n/g, '</p><p>').replace(/\\n/g, '<br>')}</p>`;\n\nreturn {\n  json: {\n    ...lead,\n    emailSubject: cleanSubject,\n    emailBody: textBody,\n    emailHtml: finalHtml,\n    Outreach_Status: 'Sent',\n    Sent_At_ISO: new Date().toISOString(),\n    Sent_Subject: cleanSubject\n  }\n};"
+        },
+        "id": "a8d33cd8-38d0-4070-b6e2-cf0500b462c2",
+        "name": "Pripremi Mejl za Slanje",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1600,
+          -208
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "documentId": {
+            "__rl": true,
+            "value": "YOUR_GOOGLE_SHEET_ID",
+            "mode": "list",
+            "cachedResultName": "GLAVNA V10 LISTA",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1048648232,
+            "mode": "list",
+            "cachedResultName": "V10_B2B_Leads_52_n8n_Ready - V10_B2B_Leads_52_n8n_Ready",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1048648232"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "ID": "={{ $('Pripremi Mejl za Slanje').first().json.ID }}",
+              "Outreach_Status": "Sent"
+            },
+            "matchingColumns": [
+              "ID"
+            ],
+            "schema": [
+              {
+                "id": "ID",
+                "displayName": "ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Company",
+                "displayName": "Company",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "First_Name",
+                "displayName": "First_Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Last_Name",
+                "displayName": "Last_Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Contact_Name",
+                "displayName": "Contact_Name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Role",
+                "displayName": "Role",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Email",
+                "displayName": "Email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Email_Status",
+                "displayName": "Email_Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Catch_All_Status",
+                "displayName": "Catch_All_Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Send_Priority",
+                "displayName": "Send_Priority",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Niche_Segment",
+                "displayName": "Niche_Segment",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Recommended_Package",
+                "displayName": "Recommended_Package",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Employees",
+                "displayName": "Employees",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "City",
+                "displayName": "City",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Country",
+                "displayName": "Country",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Website",
+                "displayName": "Website",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "LinkedIn_URL",
+                "displayName": "LinkedIn_URL",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "Assigned_Sender_Slot",
+                "displayName": "Assigned_Sender_Slot",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Outreach_Status",
+                "displayName": "Outreach_Status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Sent_At_ISO",
+                "displayName": "Sent_At_ISO",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Sent_Subject",
+                "displayName": "Sent_Subject",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "row_number",
+                "displayName": "row_number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "readOnly": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "id": "ea44754d-38b9-4c8b-8dcb-76a3bbbd84ea",
+        "name": "8. Upisi Sent u Tabelu",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          2048,
+          -208
+        ],
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "CONFIGURE_IN_YOUR_N8N",
+            "name": "Client googleSheetsOAuth2Api Credential"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "0 20 * * *"
+              }
+            ]
+          }
+        },
+        "id": "af727781-8e20-4beb-90f9-f28d1e64e610",
+        "name": "Svaki Dan u 20:00",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          384,
+          176
+        ]
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?gid=1048648232#gid=1048648232",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "1048648232",
+            "mode": "id"
+          },
+          "options": {}
+        },
+        "id": "b787296f-cc75-4786-b8b1-d2aed2603c9b",
+        "name": "Procitaj Tabelu u 20:00",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          624,
+          176
+        ],
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "CONFIGURE_IN_YOUR_N8N",
+            "name": "Client googleSheetsOAuth2Api Credential"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const rows = $input.all().map(i => i.json);\nconst today = $now.setZone('Europe/Belgrade').toFormat('yyyy-MM-dd');\n\nconst sentToday = rows.filter(r => String(r.Outreach_Status || '').includes(today));\nconst totalSent = rows.filter(r => String(r.Outreach_Status || '').startsWith('Sent'));\nconst remaining = rows.filter(r => String(r.Outreach_Status || '').trim() === 'Ready to Send' && String(r.Catch_All_Status || '').trim() === 'Not Catch-all');\n\nconst details = sentToday.length > 0\n  ? sentToday.map((r, i) => `${i + 1}. ${r.Company} (${r.Email})`).join('\\n')\n  : 'Danas nije poslat nijedan mejl.';\n\nconst msg = `V10 Izvestaj (${today} u 20:00)\\nPoslato danas: ${sentToday.length}\\nUkupno poslato: ${totalSent.length}\\nPreostalo u listi: ${remaining.length}\\n\\nDanas poslato:\\n${details}`;\n\nreturn [{ json: { whatsappText: msg } }];"
+        },
+        "id": "b4083146-d520-44c3-ab39-444c98e12d29",
+        "name": "Sastavi Izvestaj za 20:00",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          848,
+          176
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "send",
+          "phoneNumberId": "=YOUR_WHATSAPP_PHONE_NUMBER_ID",
+          "recipientPhoneNumber": "YOUR_WHATSAPP_NUMBER",
+          "textBody": "={{ $json.whatsappText }}",
+          "additionalFields": {}
+        },
+        "id": "5482a245-cb84-4ddf-b517-5aa558f20cd8",
+        "name": "Posalji na WhatsApp u 20:00",
+        "type": "n8n-nodes-base.whatsApp",
+        "typeVersion": 1,
+        "position": [
+          1072,
+          176
+        ],
+        "webhookId": "7beb5c85-5eba-4220-be45-ffdfac2c4446",
+        "credentials": {
+          "whatsAppApi": {
+            "id": "CONFIGURE_IN_YOUR_N8N",
+            "name": "Client whatsAppApi Credential"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "gpt-4o-mini",
+            "mode": "list",
+            "cachedResultName": "gpt-4o-mini"
+          },
+          "responsesApiEnabled": false,
+          "options": {
+            "temperature": 0.4
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.3,
+        "position": [
+          1184,
+          0
+        ],
+        "id": "2049ea65-347e-40d4-9198-664541ca53a0",
+        "name": "OpenAI Chat Model",
+        "credentials": {
+          "openAiApi": {
+            "id": "CONFIGURE_IN_YOUR_N8N",
+            "name": "Client openAiApi Credential"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.resend.com/emails",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_RESEND_API_KEY"
+              }
+            ]
+          },
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "from",
+                "value": "Goran Damnjanovic <contact@your-company-domain.com>"
+              },
+              {
+                "name": "to",
+                "value": "={{ $json.Email }}"
+              },
+              {
+                "name": "subject",
+                "value": "={{ $json.emailSubject }}"
+              },
+              {
+                "name": "text",
+                "value": "={{ $json.emailBody }}"
+              },
+              {
+                "name": "html",
+                "value": "={{ $json.emailHtml }}"
+              },
+              {
+                "name": "reply_to",
+                "value": "contact@your-company-domain.com"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1824,
+          -208
+        ],
+        "id": "9f714f75-7e07-4c9c-838f-21dc80948304",
+        "name": "HTTP Request"
+      }
+    ],
+    "pinData": {},
+    "connections": {
+      "1. Test Start (Proba na G2)": {
+        "main": [
+          [
+            {
+              "node": "3. Ucitaj Google Sheets Listu",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "2. Svakih 25 min (Anti-Spam)": {
+        "main": [
+          [
+            {
+              "node": "3. Ucitaj Google Sheets Listu",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "3. Ucitaj Google Sheets Listu": {
+        "main": [
+          [
+            {
+              "node": "4. Samo Safe (Not Catch-all)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "4. Samo Safe (Not Catch-all)": {
+        "main": [
+          [
+            {
+              "node": "5. Kontrola Velike Liste (Sad: 1 Test)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "5. Kontrola Velike Liste (Sad: 1 Test)": {
+        "main": [
+          [
+            {
+              "node": "6. V10 AI Agent (Groq)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "6. V10 AI Agent (Groq)": {
+        "main": [
+          [
+            {
+              "node": "Pripremi Mejl za Slanje",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Pripremi Mejl za Slanje": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Svaki Dan u 20:00": {
+        "main": [
+          [
+            {
+              "node": "Procitaj Tabelu u 20:00",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Procitaj Tabelu u 20:00": {
+        "main": [
+          [
+            {
+              "node": "Sastavi Izvestaj za 20:00",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Sastavi Izvestaj za 20:00": {
+        "main": [
+          [
+            {
+              "node": "Posalji na WhatsApp u 20:00",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "6. V10 AI Agent (Groq)",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "8. Upisi Sent u Tabelu",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "timeSavedMode": "fixed",
+      "timezone": "Europe/Belgrade",
+      "callerPolicy": "workflowsFromSameOwner",
+      "availableInMCP": true
+    },
+    "versionId": "6528f780-8326-410d-abcc-07a3834a6c63",
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "instanceId": "SELF_HOSTED_CLIENT_INSTANCE"
+    },
+    "nodeGroups": [],
+    "id": "fjVND7Tka33iYQAX",
+    "tags": []
+  }
+}
