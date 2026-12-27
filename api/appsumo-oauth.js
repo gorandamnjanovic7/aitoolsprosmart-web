@@ -1,15 +1,28 @@
 /* global process */
+
+async function parseJsonSafe(response) {
+  const rawText = await response.text();
+  if (!rawText) return {};
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    return { raw: rawText };
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const { code } = req.query || {};
+  const rawCode = req.query?.code;
+  const code = String(Array.isArray(rawCode) ? rawCode[0] : rawCode || '').trim();
 
   // 1. Kada AppSumo klikne "Validate" na OAuth redirect URL, šalje prazan GET bez ?code=
   // Mora da vrati čist 200 OK text/html (bez 302 redirekcije!)
   if (!code) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(200).send(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,30 +46,36 @@ export default async function handler(req, res) {
   }
 
   // 2. Kada kupac (ili AppSumo OAuth test) dođe sa ?code=...
-  const clientId = process.env.APPSUMO_CLIENT_ID || '082800402862';
-  const clientSecret = process.env.APPSUMO_CLIENT_SECRET;
+  const clientId = (process.env.APPSUMO_CLIENT_ID || '').trim() || '082800402862';
+  const clientSecret = (process.env.APPSUMO_CLIENT_SECRET || '').trim();
   const redirectUri =
-    process.env.APPSUMO_REDIRECT_URI || 'https://aitoolsprosmart.com/api/appsumo-oauth';
+    (process.env.APPSUMO_REDIRECT_URI || '').trim() ||
+    'https://aitoolsprosmart.com/api/appsumo-oauth';
 
-  if (!clientSecret) {
-    return res.status(500).json({ error: 'APPSUMO_CLIENT_SECRET is missing in server environment' });
+  if (!clientId || !clientSecret) {
+    return res.status(500).json({
+      error: 'APPSUMO_CLIENT_ID or APPSUMO_CLIENT_SECRET is missing in server environment',
+    });
   }
 
   try {
-    // Razmena code -> access_token
+    // Čist JSON POST za razmenu code -> access_token (bez Basic Auth hedera)
     const tokenResp = await fetch('https://appsumo.com/openid/token/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
       body: JSON.stringify({
         client_id: clientId,
         client_secret: clientSecret,
-        code: String(code),
+        code,
         redirect_uri: redirectUri,
         grant_type: 'authorization_code',
       }),
     });
 
-    const tokenData = await tokenResp.json();
+    const tokenData = await parseJsonSafe(tokenResp);
     if (!tokenResp.ok || !tokenData.access_token) {
       return res.status(400).json({
         error: 'Failed to exchange AppSumo OAuth code',
@@ -65,10 +84,17 @@ export default async function handler(req, res) {
     }
 
     // Dohvatanje license_key pomoću access_token-a
+    const accessToken = String(tokenData.access_token).trim();
     const licenseResp = await fetch(
-      `https://appsumo.com/openid/license_key/?access_token=${encodeURIComponent(tokenData.access_token)}`
+      `https://appsumo.com/openid/license_key/?access_token=${encodeURIComponent(accessToken)}`,
+      {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+        },
+      }
     );
-    const licenseData = await licenseResp.json();
+    const licenseData = await parseJsonSafe(licenseResp);
 
     if (!licenseResp.ok || !licenseData.license_key) {
       return res.status(400).json({
@@ -113,6 +139,7 @@ export default async function handler(req, res) {
 
     // Return HTTP 200 HTML (no HTTP 302 redirect), persist payload to localStorage, and navigate client-side to /appsumo-activate
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(200).send(`<!DOCTYPE html>
 <html lang="en">
 <head>
