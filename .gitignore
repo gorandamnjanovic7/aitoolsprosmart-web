@@ -31,3 +31,4 @@ dist-ssr
 serviceAccountKey.json
 *.zip
 !public/downloads/v10-vault/*.zip
+!public/downloads/ai-agents/*.zip
