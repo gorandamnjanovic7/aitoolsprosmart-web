@@ -54,14 +54,16 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
 
   const uid = user?.uid || '';
   const isAdmin = isV10AdminUser(user);
+  // AppSumo Browser Studios license unlocks ONLY the Browser Studios on /apps.
+  const allowAppSumo = appSlug !== 'saas-protocol';
   const idsKey = packageIds.join('|');
   const session = useMemo(
-    () => ({ uid, isAdmin, appSlug, idsKey }),
-    [uid, isAdmin, appSlug, idsKey]
+    () => ({ uid, isAdmin, appSlug, idsKey, allowAppSumo }),
+    [uid, isAdmin, appSlug, idsKey, allowAppSumo]
   );
 
   useEffect(() => {
-    const { uid: activeUid, isAdmin: adminFlag } = session;
+    const { uid: activeUid, isAdmin: adminFlag, allowAppSumo: appSumoAllowed } = session;
     if (!activeUid || adminFlag) return undefined;
 
     const allIds = [
@@ -73,7 +75,7 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
         'v10-agency-whitelabel-annual',
       ]),
     ];
-    const sources = ['license', 'appsumo', ...ORDER_COLLECTIONS];
+    const sources = appSumoAllowed ? ['license', 'appsumo', ...ORDER_COLLECTIONS] : ['license', ...ORDER_COLLECTIONS];
     const grants = new Map();
     let disposed = false;
 
@@ -117,8 +119,8 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
             const valid =
               !snapshot.metadata.hasPendingWrites &&
               isLicenseDocActive(data) &&
-              (data?.approved === true ||
-                data?.allAgentsUnlocked === true ||
+              (data?.browserStudiosUnlocked === true ||
+                data?.approved === true ||
                 String(data?.source || '').toLowerCase() === 'appsumo');
             publish(source, valid ? { orderId: data?.licenseKey || '' } : null);
             return;
@@ -155,7 +157,7 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
     if (isAdmin) {
       return { pro: true, isAdmin: true, checking: false, source: 'admin', orderId: '' };
     }
-    if (isLocalAppSumoActive()) {
+    if (allowAppSumo && isLocalAppSumoActive()) {
       return { pro: true, isAdmin: false, checking: false, source: 'appsumo', orderId: '' };
     }
     if (!uid) {
@@ -165,7 +167,7 @@ export function useV10AppEntitlement(appSlug, packageIds = []) {
       return result.access;
     }
     return { pro: false, isAdmin: false, checking: true, source: 'demo', orderId: '' };
-  }, [isAdmin, uid, result, session]);
+  }, [isAdmin, allowAppSumo, uid, result, session]);
 
   return { user, ...access };
 }

@@ -30,7 +30,7 @@ import { V10SeoHelmet } from '../seo/V10SeoHelmet';
 
 const LICENSE_STORAGE_KEY = 'v10_appsumo_license';
 const ACTIVE_FLAG_KEY = 'v10_appsumo_active';
-const UNLOCKED_AGENTS_KEY = 'v10_unlocked_agents';
+const LEGACY_UNLOCKED_AGENTS_KEY = 'v10_unlocked_agents';
 
 function sanitizeLicenseKey(raw) {
   return String(raw || '')
@@ -118,7 +118,7 @@ function resolveLicenseFromSearch(search) {
   };
 }
 
-function unlockAllAgentsInLocalStorage({ licenseKey, planId, status, uid, email, scopes = [] }) {
+function unlockBrowserStudiosInLocalStorage({ licenseKey, planId, status, uid, email, scopes = [] }) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(ACTIVE_FLAG_KEY, 'true');
@@ -128,6 +128,7 @@ function unlockAllAgentsInLocalStorage({ licenseKey, planId, status, uid, email,
         license_key: licenseKey,
         plan_id: planId || 'appsumo-lifetime',
         status: status || 'active',
+        scope: 'browser_studios_only',
         scopes,
         uid: uid || '',
         email: (email || '').toLowerCase(),
@@ -137,17 +138,22 @@ function unlockAllAgentsInLocalStorage({ licenseKey, planId, status, uid, email,
     localStorage.setItem('vf_v10_appsumo_license', licenseKey);
     localStorage.setItem('vf_v10_appsumo_status', status || 'active');
 
-    let existing = [];
+    // Clean up any legacy AI Agents tokens written by earlier builds — AppSumo unlocks ONLY /apps Browser Studios.
     try {
-      const parsed = JSON.parse(localStorage.getItem(UNLOCKED_AGENTS_KEY) || '[]');
-      if (Array.isArray(parsed)) existing = parsed;
+      const parsed = JSON.parse(localStorage.getItem(LEGACY_UNLOCKED_AGENTS_KEY) || '[]');
+      if (Array.isArray(parsed)) {
+        const cleaned = parsed.filter(
+          (id) => id !== 'ALL_V10_AGENTS' && id !== 'v10-agent-all-58-master-json'
+        );
+        if (cleaned.length > 0) {
+          localStorage.setItem(LEGACY_UNLOCKED_AGENTS_KEY, JSON.stringify(cleaned));
+        } else {
+          localStorage.removeItem(LEGACY_UNLOCKED_AGENTS_KEY);
+        }
+      }
     } catch {
-      existing = [];
+      // Ignore malformed legacy storage entry
     }
-    const merged = Array.from(
-      new Set([...existing, 'ALL_V10_AGENTS', 'v10-agent-all-58-master-json'])
-    );
-    localStorage.setItem(UNLOCKED_AGENTS_KEY, JSON.stringify(merged));
   } catch {
     // Ignore storage quota issues
   }
@@ -249,8 +255,8 @@ export default function AppSumoActivatePage() {
       const normalizedEmail = (activeUser.email || '').toLowerCase();
       const resolvedPlanId = activePlan || 'appsumo-tier1';
 
-      // Always unlock localStorage immediately so reviewer/buyer never hits a paywall
-      unlockAllAgentsInLocalStorage({
+      // Always unlock Browser Studios in localStorage immediately so buyer never hits a paywall on /apps
+      unlockBrowserStudiosInLocalStorage({
         licenseKey: activeKey,
         planId: resolvedPlanId,
         status: activeStatus || 'active',
@@ -261,7 +267,7 @@ export default function AppSumoActivatePage() {
 
       const writeFailures = [];
 
-      // 1. Write/merge v8_appsumo_licenses/{licenseKey}
+      // 1. Write/merge v8_appsumo_licenses/{licenseKey} (scoped strictly to /apps Browser Studios)
       try {
         await setDoc(
           doc(db, 'v8_appsumo_licenses', activeKey),
@@ -271,6 +277,9 @@ export default function AppSumoActivatePage() {
             uid: activeUser.uid,
             email: normalizedEmail,
             status: 'active',
+            entitlementScope: 'browser_studios_only',
+            browserStudiosUnlocked: true,
+            allAgentsUnlocked: false,
             activatedAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           },
@@ -280,7 +289,7 @@ export default function AppSumoActivatePage() {
         writeFailures.push(`v8_appsumo_licenses: ${err?.code || err?.message || 'write skipped'}`);
       }
 
-      // 2. Write/merge v8_kupci/{user.uid}
+      // 2. Write/merge v8_kupci/{user.uid} (scoped strictly to /apps Browser Studios; /ai-agents stays paywalled)
       try {
         await setDoc(
           doc(db, 'v8_kupci', activeUser.uid),
@@ -293,7 +302,9 @@ export default function AppSumoActivatePage() {
             source: 'appsumo',
             licenseKey: activeKey,
             planId: resolvedPlanId,
-            allAgentsUnlocked: true,
+            entitlementScope: 'browser_studios_only',
+            browserStudiosUnlocked: true,
+            allAgentsUnlocked: false,
             unlockedAt: serverTimestamp(),
           },
           { merge: true }

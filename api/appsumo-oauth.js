@@ -38,7 +38,7 @@ export default async function handler(req, res) {
 <body>
   <div class="card">
     <h1>Visionary Factory V10</h1>
-    <p>AppSumo Licensing Endpoint Ready. Activate your purchase from your AppSumo dashboard to unlock your V10 workspace and all 58 AI Agents.</p>
+    <p>AppSumo Licensing Endpoint Ready. Activate your purchase from your AppSumo dashboard to unlock your V10 workspace and all 24 Browser Studios.</p>
     <a href="https://aitoolsprosmart.com/appsumo-activate">Open License Activation</a>
   </div>
 </body>
@@ -120,6 +120,7 @@ export default async function handler(req, res) {
       license_key: licenseKey,
       plan_id: planId,
       status: licenseStatus || 'active',
+      scope: 'browser_studios_only',
       scopes,
       received_at: new Date().toISOString(),
     };

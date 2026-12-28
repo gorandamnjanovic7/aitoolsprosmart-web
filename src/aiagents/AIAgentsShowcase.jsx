@@ -18,7 +18,7 @@ import {
 
 import { auth, db } from '../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection, doc, query, where, getDoc, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
 import {
   isV10AdminUser,
   useV10AntiTheftShield,
@@ -791,12 +791,18 @@ const MASTER_58_AGENTS_CHECKOUT_PAYLOAD = {
   disableExclusiveBuyout: true
 };
 
-const isLocalAppSumoActive = () => {
-  try {
-    return typeof window !== 'undefined' && localStorage.getItem('v10_appsumo_active') === 'true';
-  } catch {
-    return false;
-  }
+const isAppSumoBrowserStudiosRecord = (data) => {
+  if (!data || typeof data !== 'object') return false;
+  const src = String(data.source || '').toLowerCase().trim();
+  const plan = String(data.planId || data.plan_id || '').toLowerCase().trim();
+  const scope = String(data.entitlementScope || '').toLowerCase().trim();
+  return (
+    src === 'appsumo' ||
+    src.includes('appsumo') ||
+    plan.includes('appsumo') ||
+    scope === 'browser_studios_only' ||
+    Boolean(data.licenseKey && !data.agentId && !data.paketId)
+  );
 };
 
 export default function AIAgentsShowcase() {
@@ -805,91 +811,65 @@ export default function AIAgentsShowcase() {
   const [activeModalAgent, setActiveModalAgent] = useState(null);
   const [pendingLoginPayload, setPendingLoginPayload] = useState(null);
   const [activeCheckoutPayload, setActiveCheckoutPayload] = useState(null);
-  const [unlockedAgentIds, setUnlockedAgentIds] = useState(() => {
-    try {
-      const parsed = JSON.parse(localStorage.getItem('v10_unlocked_agents') || '[]');
-      const base = Array.isArray(parsed) ? parsed : [];
-      if (isLocalAppSumoActive()) {
-        return Array.from(new Set([...base, 'ALL_V10_AGENTS', 'v10-agent-all-58-master-json']));
-      }
-      return base;
-    } catch {
-      return isLocalAppSumoActive() ? ['ALL_V10_AGENTS', 'v10-agent-all-58-master-json'] : [];
-    }
-  });
+  // Strictly populated from verified Firestore AI Agent purchases for the signed-in user
+  // (never from AppSumo Browser Studios license or unverified localStorage flags).
+  const [unlockedAgentIds, setUnlockedAgentIds] = useState([]);
 
   useV10AntiTheftShield(isAdmin);
 
   const loadUnlockedAgents = useCallback(async (user) => {
-    let localIds = [];
-    try {
-      const parsed = JSON.parse(localStorage.getItem('v10_unlocked_agents') || '[]');
-      if (Array.isArray(parsed)) localIds = parsed;
-    } catch {
-      localIds = [];
-    }
-    if (isLocalAppSumoActive()) {
-      localIds = Array.from(
-        new Set([...localIds, 'ALL_V10_AGENTS', 'v10-agent-all-58-master-json'])
-      );
-    }
     if (!user?.uid || user.isAnonymous) {
-      setUnlockedAgentIds(localIds);
-      return localIds;
+      setUnlockedAgentIds([]);
+      return [];
     }
 
     const cloudIds = [];
     const INACTIVE_STATUSES = ['REVOKED', 'DEACTIVATED', 'CANCELED', 'CANCELLED', 'REFUNDED'];
+    const PAID_STATUSES = ['PAID', 'COMPLETED', 'ACTIVE', 'PLACENO', 'PLAĆENO'];
 
-    const collectFromKupacDoc = (data, isUidDirectDoc = false) => {
+    const collectFromAgentPurchaseDoc = (data) => {
       if (!data || typeof data !== 'object') return;
+      // AppSumo Browser Studios licenses unlock ONLY the 24 Browser Studios on /apps — NEVER /ai-agents.
+      if (isAppSumoBrowserStudiosRecord(data)) return;
+
       const statusUpper = String(data.status || '').toUpperCase();
       if (INACTIVE_STATUSES.includes(statusUpper)) return;
-
-      const isAppSumoOrFullUnlock =
-        data.allAgentsUnlocked === true ||
-        String(data.source || '').toLowerCase() === 'appsumo' ||
-        (isUidDirectDoc && data.approved === true) ||
-        (data.approved === true && !data.agentId && !data.paketId);
-
-      if (isAppSumoOrFullUnlock) {
-        cloudIds.push('ALL_V10_AGENTS', 'v10-agent-all-58-master-json');
-      }
 
       const isConfirmed =
         data.approved === true ||
         data.isPaid === true ||
-        data.allAgentsUnlocked === true ||
-        String(data.source || '').toLowerCase() === 'appsumo' ||
-        statusUpper === 'PAID' ||
-        statusUpper === 'COMPLETED' ||
-        statusUpper === 'ACTIVE' ||
-        statusUpper === 'PLACENO' ||
-        statusUpper === 'PLAĆENO';
+        PAID_STATUSES.includes(statusUpper);
       if (!isConfirmed) return;
 
-      if (data.agentId) cloudIds.push(data.agentId);
-      if (data.paketId) {
-        cloudIds.push(data.paketId);
-        if (String(data.paketId).startsWith('v10-agent-')) {
-          cloudIds.push(String(data.paketId).replace(/^v10-agent-/, ''));
+      if (data.agentId) {
+        const cleanAgentId = String(data.agentId).trim();
+        if (cleanAgentId) {
+          cloudIds.push(cleanAgentId);
+          if (cleanAgentId === 'ALL_V10_AGENTS') {
+            cloudIds.push('v10-agent-all-58-master-json');
+          }
         }
       }
-      if (Array.isArray(data.agentIds)) cloudIds.push(...data.agentIds);
+      if (data.paketId) {
+        const cleanPaketId = String(data.paketId).trim();
+        if (cleanPaketId.startsWith('v10-agent-')) {
+          cloudIds.push(cleanPaketId);
+          cloudIds.push(cleanPaketId.replace(/^v10-agent-/, ''));
+          if (cleanPaketId === 'v10-agent-all-58-master-json') {
+            cloudIds.push('ALL_V10_AGENTS');
+          }
+        }
+      }
+      if (Array.isArray(data.agentIds)) {
+        data.agentIds.forEach((id) => {
+          const clean = String(id || '').trim();
+          if (clean) cloudIds.push(clean);
+        });
+      }
     };
 
     try {
-      // 1. Direct lookup on v8_kupci/{user.uid} (AppSumo / full entitlement record)
-      try {
-        const directSnap = await getDoc(doc(db, 'v8_kupci', user.uid));
-        if (directSnap.exists()) {
-          collectFromKupacDoc(directSnap.data(), true);
-        }
-      } catch {
-        // Ignore single-doc read failure
-      }
-
-      // 2. Query v8_kupci by email
+      // 1. Query v8_kupci by email (strictly explicit AI Agent purchases; AppSumo records excluded)
       if (user.email) {
         try {
           const emailQ = query(
@@ -898,37 +878,59 @@ export default function AIAgentsShowcase() {
           );
           const emailSnap = await getDocs(emailQ);
           emailSnap.forEach((docSnap) => {
-            collectFromKupacDoc(docSnap.data(), docSnap.id === user.uid);
+            collectFromAgentPurchaseDoc(docSnap.data());
           });
         } catch {
           // Ignore email query failure
         }
       }
 
-      // 3. Query v8_kupci by uid
+      // 2. Query v8_kupci by uid (strictly explicit AI Agent purchases; AppSumo records excluded)
       try {
         const uidQ = query(collection(db, 'v8_kupci'), where('uid', '==', user.uid));
         const uidSnap = await getDocs(uidQ);
         uidSnap.forEach((docSnap) => {
-          collectFromKupacDoc(docSnap.data(), docSnap.id === user.uid);
+          collectFromAgentPurchaseDoc(docSnap.data());
         });
       } catch {
         // Ignore uid query failure
       }
 
-      const merged = Array.from(new Set([...localIds, ...cloudIds]));
-      if (merged.includes('ALL_V10_AGENTS')) {
-        try {
-          localStorage.setItem('v10_unlocked_agents', JSON.stringify(merged));
-        } catch {
-          // Ignore storage quota issues
-        }
-      }
+      // 3. Verify paid AI Agent orders in checkout ledger collections (paketId starting with v10-agent-)
+      const orderCollections = ['v8_paypal_requests', 'v8_payoneer_requests', 'v8_crypto_requests'];
+      await Promise.all(
+        orderCollections.map(async (colName) => {
+          try {
+            const orderQ = query(collection(db, colName), where('uid', '==', user.uid));
+            const orderSnap = await getDocs(orderQ);
+            orderSnap.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (!data || isAppSumoBrowserStudiosRecord(data)) return;
+              const statusUpper = String(data.status || '').toUpperCase();
+              if (INACTIVE_STATUSES.includes(statusUpper)) return;
+              const isPaidOrder = data.isPaid === true || PAID_STATUSES.includes(statusUpper);
+              if (!isPaidOrder) return;
+              const cleanPaketId = String(data.paketId || '').trim();
+              if (cleanPaketId.startsWith('v10-agent-')) {
+                cloudIds.push(cleanPaketId);
+                cloudIds.push(cleanPaketId.replace(/^v10-agent-/, ''));
+                if (cleanPaketId === 'v10-agent-all-58-master-json') {
+                  cloudIds.push('ALL_V10_AGENTS');
+                }
+              }
+            });
+          } catch {
+            // Ignore per-collection read failure
+          }
+        })
+      );
+
+      const merged = Array.from(new Set(cloudIds));
       setUnlockedAgentIds(merged);
       return merged;
     } catch {
-      setUnlockedAgentIds(localIds);
-      return localIds;
+      setUnlockedAgentIds([]);
+      return [];
     }
   }, []);
 
@@ -978,8 +980,8 @@ export default function AIAgentsShowcase() {
 
   const isAgentEntitled = useCallback(
     (agentIdOrSlug) => {
-      if (isLocalAppSumoActive()) return true;
       if (!currentUser || currentUser.isAnonymous) return false;
+      if (isV10AdminUser(currentUser)) return true;
       const slug = String(agentIdOrSlug || '').trim();
       if (!slug) return false;
       return Boolean(
@@ -1024,8 +1026,9 @@ export default function AIAgentsShowcase() {
           ? currentUser
           : null;
 
-      // 1. If AppSumo active locally OR already entitled/paid in Firestore (v8_kupci / unlockedAgentIds) -> instant $0 download
-      if (isLocalAppSumoActive() || (liveUser && isAgentEntitled(cleanSlug))) {
+      // 1. Only explicit Admin or verified buyer of this AI Agent package -> instant download
+      // (AppSumo Browser Studios licenses stay paywalled on /ai-agents)
+      if (liveUser && (isV10AdminUser(liveUser) || isAgentEntitled(cleanSlug))) {
         const filename = format === 'json' ? `V10_${cleanSlug}.json` : `V10_${cleanSlug}.zip`;
         let downloadUrl = payload.zipLink;
         if (format === 'zip') {
@@ -1049,7 +1052,7 @@ export default function AIAgentsShowcase() {
         return;
       }
 
-      // 3. If signed in (including Admin) -> open official V8SecureCheckout
+      // 3. Signed-in non-admin without AI Agent purchase (incl. AppSumo Browser Studios users) -> paywalled checkout
       await openCheckoutWithResolvedVaultUrl(payload);
     },
     [
@@ -1070,7 +1073,7 @@ export default function AIAgentsShowcase() {
         ? currentUser
         : null;
 
-    if (isLocalAppSumoActive() || (liveUser && isAgentEntitled('ALL_V10_AGENTS'))) {
+    if (liveUser && (isV10AdminUser(liveUser) || isAgentEntitled('ALL_V10_AGENTS'))) {
       let downloadUrl = payload.zipLink;
       try {
         const resolved = await lookupProtectedVaultUrl(db, {
@@ -1099,15 +1102,7 @@ export default function AIAgentsShowcase() {
       if (!targetPayload) return;
 
       const unlockedTokens = [targetPayload.agentId, targetPayload.paketId].filter(Boolean);
-      setUnlockedAgentIds((prev) => {
-        const next = Array.from(new Set([...prev, ...unlockedTokens]));
-        try {
-          localStorage.setItem('v10_unlocked_agents', JSON.stringify(next));
-        } catch {
-          // Ignore storage quota issues
-        }
-        return next;
-      });
+      setUnlockedAgentIds((prev) => Array.from(new Set([...prev, ...unlockedTokens])));
 
       const signedInUser = auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : currentUser;
       if (signedInUser?.email) {
@@ -1115,6 +1110,7 @@ export default function AIAgentsShowcase() {
           await addDoc(collection(db, 'v8_kupci'), {
             uid: signedInUser.uid,
             email: signedInUser.email.toLowerCase(),
+            source: 'v10-ai-agents',
             agentId: targetPayload.agentId,
             paketId: targetPayload.paketId,
             productName: targetPayload.productName,
@@ -1126,7 +1122,7 @@ export default function AIAgentsShowcase() {
             unlockedAt: serverTimestamp()
           });
         } catch {
-          // Local storage + V8SecureCheckout ledger still unlock the user
+          // In-memory state + V8SecureCheckout ledger still unlock the user
         }
         void loadUnlockedAgents(signedInUser);
       }
@@ -1847,7 +1843,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           }
           if (nextPayload) {
             const isNowEntitled =
-              isLocalAppSumoActive() ||
+              isV10AdminUser(loggedInUser) ||
               refreshedIds.includes('ALL_V10_AGENTS') ||
               refreshedIds.includes(nextPayload.agentId) ||
               refreshedIds.includes(nextPayload.paketId);
