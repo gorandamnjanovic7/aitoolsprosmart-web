@@ -1987,11 +1987,102 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
     });
   }, [all58Agents, scopedProductAgents, standaloneProduct, agentFilterGroup, agentSearchQuery]);
 
+  const getAgentLiveDemos = (agent) => {
+    if (!agent) return [];
+    const demos = [];
+    if (
+      agent.hasHermesHunterStudio ||
+      agent.id === 'hermes-02-autonomous-b2b-sdr-outreach' ||
+      agent.id === 'enterprise-hermes-04-multi-agent-outbound'
+    ) {
+      demos.push({
+        key: 'hermes-hunter',
+        label: '⚡ Launch Live Hermes Hunter',
+        onClick: () => setIsHermesHunterOpen(true),
+        btnClass:
+          'bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-400 hover:brightness-110 text-black shadow-amber-500/20'
+      });
+    }
+    if (agent.hasAureliaPulseStudio) {
+      demos.push({
+        key: 'aurelia-pulse',
+        label: '✦ Launch Aurelia Pulse Bar',
+        onClick: () => setIsAureliaStudioOpen(true),
+        btnClass:
+          'bg-gradient-to-r from-[#facc15] to-[#eab308] hover:from-amber-300 hover:to-amber-400 text-black shadow-amber-500/20'
+      });
+    }
+    if (agent.hasLeadHunterStudio) {
+      demos.push({
+        key: 'lead-hunter',
+        label: '🎯 Launch Lead Hunter Studio',
+        onClick: () => setIsLeadHunterStudioOpen(true),
+        btnClass:
+          'bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-black shadow-cyan-500/20'
+      });
+    }
+    if (agent.hasB2BWebhookStudio && !agent.hasLiveStudio) {
+      demos.push({
+        key: 'b2b-webhook',
+        label: '🤖 Launch Live B2B Webhook Studio',
+        onClick: () => setIsB2BWebhookStudioOpen(true),
+        btnClass:
+          'bg-gradient-to-r from-[#d4af37] to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black shadow-amber-500/20'
+      });
+    }
+    if (agent.hasAlertStudio) {
+      demos.push({
+        key: 'sale-alert',
+        label: '🔔 Launch Sale Alert Studio',
+        onClick: () => setIsAlertStudioOpen(true),
+        btnClass:
+          'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-black shadow-amber-500/20'
+      });
+    }
+    if (agent.hasBookingStudio) {
+      demos.push({
+        key: 'booking-studio',
+        label: '📅 Launch Booking Studio',
+        onClick: () => setIsBookingStudioOpen(true),
+        btnClass:
+          'bg-gradient-to-r from-cyan-400 to-teal-500 hover:from-cyan-300 hover:to-teal-400 text-black shadow-cyan-500/20'
+      });
+    }
+    if (agent.hasLiveStudio) {
+      demos.push({
+        key: 'mockup-studio',
+        label: '⚡ Launch Mockup Studio',
+        onClick: () => setIsMockupStudioOpen(true),
+        btnClass:
+          'bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-black shadow-cyan-500/20'
+      });
+    }
+    if (agent.hasSeoStudio) {
+      demos.push({
+        key: 'seo-studio',
+        label: '🔍 Launch SEO & CRO Auditor',
+        onClick: () => setIsSeoStudioOpen(true),
+        btnClass:
+          'bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-black shadow-emerald-500/20'
+      });
+    }
+    if (agent.hasCampaignStudio) {
+      demos.push({
+        key: 'campaign-studio',
+        label: '📣 Launch Campaign Studio',
+        onClick: () => setIsCampaignStudioOpen(true),
+        btnClass:
+          'bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-black shadow-cyan-500/20'
+      });
+    }
+    return demos;
+  };
+
   const renderAgentDownloadActions = (agent, { closeModalFirst = false } = {}) => {
     const cleanSlug = normalizeAgentSlug(agent);
     const unlocked = isAgentEntitled(cleanSlug, standaloneProduct?.bundleUnlockToken || '');
     return (
-      <div className="flex items-stretch gap-2 w-full">
+      <div className="grid grid-cols-2 gap-2.5 w-full">
         <button
           type="button"
           onClick={() => {
@@ -1999,15 +2090,15 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             void handleAgentDownloadClick(agent, 'zip');
           }}
           title="Complete Turnkey .ZIP Package (includes production n8n .JSON workflow, frontend code & Setup Guide)"
-          className={`flex-1 py-3.5 px-4 rounded-xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg transition transform hover:brightness-110 cursor-pointer ${
+          className={`w-full py-3 px-2.5 rounded-xl font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 whitespace-nowrap shadow-lg transition transform hover:brightness-110 cursor-pointer ${
             unlocked
               ? 'bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 text-black shadow-emerald-500/30'
               : 'bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 text-black shadow-amber-500/25 border border-amber-200/70'
           }`}
         >
-          <span>⬇ DOWNLOAD ZIP</span>
+          <span className="truncate">⬇ DOWNLOAD ZIP</span>
           {unlocked && (
-            <span className="px-1.5 py-0.5 rounded bg-black/20 text-[9px] font-black">UNLOCKED</span>
+            <span className="px-1 py-0.5 rounded bg-black/20 text-[8.5px] font-black shrink-0">✓</span>
           )}
         </button>
         <button
@@ -2017,9 +2108,9 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             setActiveSetupGuideAgent(agent);
           }}
           title="Free Pre-Purchase Setup Guide & BYOK Requirements (No Login Required)"
-          className="px-3.5 py-3.5 rounded-xl bg-[#091224] hover:bg-[#11203d] border-2 border-[#D4AF37]/70 hover:border-[#F3E5AB] text-[#F3E5AB] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shrink-0 shadow-md transition cursor-pointer"
+          className="w-full py-3 px-2.5 rounded-xl bg-[#091224] hover:bg-[#11203d] border-2 border-[#D4AF37]/70 hover:border-[#F3E5AB] text-[#F3E5AB] font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md transition cursor-pointer"
         >
-          <span>📄 SETUP GUIDE</span>
+          <span className="truncate">📄 SETUP GUIDE</span>
         </button>
       </div>
     );
@@ -3484,6 +3575,24 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               </div>
             </div>
 
+            {getAgentLiveDemos(activeModalAgent).length > 0 && (
+              <div className="mt-5 flex flex-col sm:flex-row flex-wrap gap-2.5">
+                {getAgentLiveDemos(activeModalAgent).map((demo) => (
+                  <button
+                    key={demo.key}
+                    type="button"
+                    onClick={() => {
+                      setActiveModalAgent(null);
+                      demo.onClick();
+                    }}
+                    className={`flex-1 text-center ${demo.btnClass} text-xs font-black uppercase tracking-widest py-3 px-4 rounded-xl transition shadow-lg cursor-pointer`}
+                  >
+                    {demo.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="mt-5">
               {renderAgentDownloadActions(activeModalAgent, { closeModalFirst: true })}
             </div>
@@ -4279,150 +4388,62 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 relative z-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 items-stretch relative z-10">
               {filtered58Agents.map((agent) => {
                 const themeClasses = getColorClasses(agent.colorTheme);
                 const Icon = agent.icon;
-                const hasLiveInteractiveDemo = Boolean(
-                  agent.hasHermesHunterStudio ||
-                    agent.hasAureliaPulseStudio ||
-                    agent.hasLeadHunterStudio ||
-                    agent.hasLiveStudio ||
-                    agent.hasSeoStudio ||
-                    agent.hasCampaignStudio ||
-                    agent.hasAlertStudio ||
-                    agent.hasBookingStudio ||
-                    agent.hasB2BWebhookStudio ||
-                    agent.id === 'hermes-02-autonomous-b2b-sdr-outreach' ||
-                    agent.id === 'enterprise-hermes-04-multi-agent-outbound'
-                );
+                const liveDemos = getAgentLiveDemos(agent);
+                const primaryLiveDemo = liveDemos[0] || null;
 
                 return (
-                  <div key={agent.id} className="flex flex-col gap-3">
-                    <div className={`bg-[#050914] border ${themeClasses.border} rounded-3xl p-6 flex flex-col justify-between ${themeClasses.shadow} h-full relative`}>
-                      <div>
-                        <div className="w-full flex items-center justify-between gap-2 mb-4">
-                          <span className="text-[9.5px] font-black uppercase tracking-widest px-2.5 py-1 bg-white/5 text-cyan-300 border border-cyan-500/30 rounded-full">
-                            #{String(agent.vaultIndex).padStart(2, '0')} · {agent.hermesCode || agent.vaultGroupLabel}
-                          </span>
-                          {hasLiveInteractiveDemo && (
-                            <span className="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full">
-                              ● Live Demo
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex flex-col items-center text-center">
-                          <div className={`w-14 h-14 rounded-2xl ${themeClasses.bg} border ${themeClasses.border} flex items-center justify-center ${themeClasses.text} mb-4`}>
-                            <Icon size={28} />
-                          </div>
-                          <h3 className="text-white font-black text-base sm:text-lg uppercase leading-snug mb-1">
-                            {agent.name}
-                          </h3>
-                          <p className={`${themeClasses.text} text-[11px] font-bold uppercase tracking-widest mb-3`}>
-                            {agent.shortDesc}
-                          </p>
-                          <p className="text-slate-300 text-xs font-medium leading-relaxed line-clamp-3">
-                            {agent.longDesc}
-                          </p>
-                        </div>
+                  <div key={agent.id} className="flex flex-col gap-3 h-full">
+                    <div className={`bg-[#050914] border ${themeClasses.border} rounded-3xl p-6 flex flex-col flex-1 ${themeClasses.shadow} relative`}>
+                      <div className="w-full flex items-center justify-between gap-2 mb-4 min-h-[26px]">
+                        <span className="text-[9.5px] font-black uppercase tracking-wider px-2.5 py-1 bg-white/5 text-cyan-300 border border-cyan-500/30 rounded-full whitespace-nowrap truncate">
+                          #{String(agent.vaultIndex).padStart(2, '0')} · {agent.hermesCode || agent.vaultGroupLabel}
+                        </span>
+                        {primaryLiveDemo && (
+                          <button
+                            type="button"
+                            onClick={primaryLiveDemo.onClick}
+                            title={primaryLiveDemo.label}
+                            className="text-[9px] font-black uppercase tracking-wider px-2.5 py-1 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/50 rounded-full whitespace-nowrap shrink-0 transition cursor-pointer"
+                          >
+                            ● Live Demo ↗
+                          </button>
+                        )}
                       </div>
 
-                      <div className="w-full mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
-                        <span className="text-slate-400 font-bold uppercase tracking-wider">One-Time License</span>
-                        <span className={`font-black text-base ${themeClasses.text}`}>{agent.whiteLabelPrice}</span>
+                      <div className="flex-1 flex flex-col items-center text-center">
+                        <div className={`w-14 h-14 rounded-2xl ${themeClasses.bg} border ${themeClasses.border} flex items-center justify-center ${themeClasses.text} mb-4 shrink-0`}>
+                          <Icon size={28} />
+                        </div>
+                        <h3 className="text-white font-black text-base sm:text-lg uppercase leading-snug mb-1.5">
+                          {agent.name}
+                        </h3>
+                        <p className={`${themeClasses.text} text-[11px] font-bold uppercase tracking-widest mb-3`}>
+                          {agent.shortDesc}
+                        </p>
+                        <p className="text-slate-300 text-xs font-medium leading-relaxed line-clamp-4">
+                          {agent.longDesc}
+                        </p>
+                      </div>
+
+                      <div className="w-full mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] shrink-0">
+                        <span className="text-slate-400 font-bold uppercase tracking-wider whitespace-nowrap">
+                          One-Time License
+                        </span>
+                        <span className={`font-black text-sm sm:text-[15px] text-right whitespace-nowrap ${themeClasses.text}`}>
+                          {agent.whiteLabelPrice}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="mt-auto flex flex-col gap-2">
-                      {(agent.hasHermesHunterStudio ||
-                        agent.id === 'hermes-02-autonomous-b2b-sdr-outreach' ||
-                        agent.id === 'enterprise-hermes-04-multi-agent-outbound') && (
-                        <button
-                          type="button"
-                          onClick={() => setIsHermesHunterOpen(true)}
-                          className="w-full text-center bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-400 hover:brightness-110 text-black text-xs font-black uppercase tracking-widest py-3 rounded-xl transition shadow-lg cursor-pointer"
-                        >
-                          ⚡ Launch Live Hermes Hunter
-                        </button>
-                      )}
-                      {agent.hasAureliaPulseStudio && (
-                        <button
-                          type="button"
-                          onClick={() => setIsAureliaStudioOpen(true)}
-                          className="w-full text-center bg-gradient-to-r from-[#facc15] to-[#eab308] hover:from-amber-300 hover:to-amber-400 text-black text-xs font-black uppercase tracking-widest py-3 rounded-xl transition shadow-lg shadow-amber-500/20 cursor-pointer"
-                        >
-                          ✦ Launch Aurelia Pulse Bar
-                        </button>
-                      )}
-                      {agent.hasLeadHunterStudio && (
-                        <button
-                          type="button"
-                          onClick={() => setIsLeadHunterStudioOpen(true)}
-                          className="w-full text-center bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-black text-xs font-black uppercase tracking-widest py-3 rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer"
-                        >
-                          🎯 Launch Lead Hunter Studio
-                        </button>
-                      )}
-                      {agent.hasB2BWebhookStudio && !agent.hasLiveStudio && (
-                        <button
-                          type="button"
-                          onClick={() => setIsB2BWebhookStudioOpen(true)}
-                          className="w-full text-center bg-gradient-to-r from-[#d4af37] to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black text-xs font-black uppercase tracking-widest py-3 rounded-xl transition shadow-lg shadow-amber-500/20 cursor-pointer"
-                        >
-                          🤖 Launch Live B2B Webhook Studio
-                        </button>
-                      )}
-                      {agent.hasAlertStudio && (
-                        <button
-                          type="button"
-                          onClick={() => setIsAlertStudioOpen(true)}
-                          className="w-full text-center bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-black text-xs font-black uppercase tracking-widest py-3 rounded-xl transition shadow-lg shadow-amber-500/20 cursor-pointer"
-                        >
-                          🔔 Launch Sale Alert Studio
-                        </button>
-                      )}
-                      {agent.hasBookingStudio && (
-                        <button
-                          type="button"
-                          onClick={() => setIsBookingStudioOpen(true)}
-                          className="w-full text-center bg-gradient-to-r from-cyan-400 to-teal-500 hover:from-cyan-300 hover:to-teal-400 text-black text-xs font-black uppercase tracking-widest py-3 rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer"
-                        >
-                          📅 Launch Booking Studio
-                        </button>
-                      )}
-                      {agent.hasLiveStudio && (
-                        <button
-                          type="button"
-                          onClick={() => setIsMockupStudioOpen(true)}
-                          className="w-full text-center bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-black text-xs font-black uppercase tracking-widest py-3 rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer"
-                        >
-                          ⚡ Launch Mockup Studio
-                        </button>
-                      )}
-                      {agent.hasSeoStudio && (
-                        <button
-                          type="button"
-                          onClick={() => setIsSeoStudioOpen(true)}
-                          className="w-full text-center bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-black text-xs font-black uppercase tracking-widest py-3 rounded-xl transition shadow-lg shadow-emerald-500/20 cursor-pointer"
-                        >
-                          🔍 Launch SEO &amp; CRO Auditor
-                        </button>
-                      )}
-                      {agent.hasCampaignStudio && (
-                        <button
-                          type="button"
-                          onClick={() => setIsCampaignStudioOpen(true)}
-                          className="w-full text-center bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-black text-xs font-black uppercase tracking-widest py-3 rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer"
-                        >
-                          📣 Launch Campaign Studio
-                        </button>
-                      )}
-
+                    <div className="shrink-0 flex flex-col gap-2.5">
                       <button
                         type="button"
                         onClick={() => setActiveModalAgent(agent)}
-                        className={`w-full text-center ${themeClasses.button} text-xs font-black uppercase tracking-widest py-3.5 rounded-xl transition shadow-lg cursor-pointer`}
+                        className={`w-full text-center ${themeClasses.button} text-[11px] font-black uppercase tracking-wider py-3.5 px-3 rounded-xl whitespace-nowrap truncate transition shadow-lg cursor-pointer`}
                       >
                         Specs &amp; License ({agent.whiteLabelPrice})
                       </button>
