@@ -27,6 +27,7 @@ import {
 import V10HermesHunterModal from '../dodatno/V10HermesHunterModal';
 import { APPS_REGISTRY } from '../apps/appsRegistry';
 import V10WhiteLabelConciergeShowcase from './V10WhiteLabelConciergeShowcase';
+import V10AgentSetupGuideModal from './V10AgentSetupGuideModal';
 import LoginRequiredModal from '../LoginRequiredModal';
 import V8SecureCheckout from '../V8SecureCheckout';
 import { PENDING_CHECKOUT_REDIRECT_KEY } from '../utils/v10Auth';
@@ -809,6 +810,7 @@ export default function AIAgentsShowcase() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [activeModalAgent, setActiveModalAgent] = useState(null);
+  const [activeSetupGuideAgent, setActiveSetupGuideAgent] = useState(null);
   const [pendingLoginPayload, setPendingLoginPayload] = useState(null);
   const [activeCheckoutPayload, setActiveCheckoutPayload] = useState(null);
   // Strictly populated from verified Firestore AI Agent purchases for the signed-in user
@@ -1297,6 +1299,7 @@ export default function AIAgentsShowcase() {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setActiveModalAgent(null);
+        setActiveSetupGuideAgent(null);
         setPendingLoginPayload(null);
         setActiveCheckoutPayload(null);
         setIsHermesHunterOpen(false);
@@ -1783,6 +1786,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             if (closeModalFirst) setActiveModalAgent(null);
             void handleAgentDownloadClick(agent, 'zip');
           }}
+          title="Complete Turnkey .ZIP Package (includes production n8n .JSON workflow, frontend code & Setup Guide)"
           className={`flex-1 py-3.5 px-4 rounded-xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg transition transform hover:brightness-110 cursor-pointer ${
             unlocked
               ? 'bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 text-black shadow-emerald-500/30'
@@ -1798,12 +1802,12 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           type="button"
           onClick={() => {
             if (closeModalFirst) setActiveModalAgent(null);
-            void handleAgentDownloadClick(agent, 'json');
+            setActiveSetupGuideAgent(agent);
           }}
-          title="Download sanitized n8n workflow & manifest (.JSON)"
-          className="px-3.5 py-3.5 rounded-xl bg-[#0b152a] hover:bg-[#132344] border-2 border-cyan-400/70 hover:border-cyan-300 text-cyan-200 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1 shrink-0 shadow-md transition cursor-pointer"
+          title="Free Pre-Purchase Setup Guide & BYOK Requirements (No Login Required)"
+          className="px-3.5 py-3.5 rounded-xl bg-[#091224] hover:bg-[#11203d] border-2 border-[#D4AF37]/70 hover:border-[#F3E5AB] text-[#F3E5AB] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shrink-0 shadow-md transition cursor-pointer"
         >
-          <span>⬇ JSON</span>
+          <span>📄 SETUP GUIDE</span>
         </button>
       </div>
     );
@@ -1823,6 +1827,16 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
       <V10HermesHunterModal
         isOpen={isHermesHunterOpen}
         onClose={() => setIsHermesHunterOpen(false)}
+      />
+
+      <V10AgentSetupGuideModal
+        agent={activeSetupGuideAgent}
+        isOpen={Boolean(activeSetupGuideAgent)}
+        onClose={() => setActiveSetupGuideAgent(null)}
+        isZipUnlocked={
+          activeSetupGuideAgent ? isAgentEntitled(normalizeAgentSlug(activeSetupGuideAgent)) : false
+        }
+        onDownloadZipClick={(targetAgent) => void handleAgentDownloadClick(targetAgent, 'zip')}
       />
 
       <LoginRequiredModal

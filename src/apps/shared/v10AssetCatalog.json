@@ -1,11 +1,11 @@
 {
   "version": "10.6.0",
-  "generatedAt": "2026-12-27T17:21:38.793Z",
+  "generatedAt": "2026-12-28T01:21:10.992Z",
   "remoteSyncStatus": "live",
   "hermesThreeDayScan": {
     "intervalHours": 72,
-    "lastScanAt": "2026-12-27T17:21:38.793Z",
-    "nextScanAt": "2026-12-30T17:21:38.793Z",
+    "lastScanAt": "2026-12-28T01:21:10.992Z",
+    "nextScanAt": "2026-12-31T01:21:10.992Z",
     "trigger": "scheduled-72h",
     "previousTotalImages": 1653,
     "totalVerifiedImages": 1653,
@@ -1056,7 +1056,7 @@
     }
   ],
   "cleanStandardMockups": {
-    "syncedAt": "2026-12-27T17:21:38.793Z",
+    "syncedAt": "2026-12-28T01:21:10.992Z",
     "syncIntervalDays": 3,
     "remoteSyncStatus": "live",
     "counts": {
