@@ -2,8 +2,8 @@
 
 > **Audit Status:** ✅ PASS · **Broken Internal Links:** `0` · **Missing OG Images:** `0` · **Missing Home/AI/Video Media:** `0` · **Forbidden Links:** `0` · **Stale Studio Counters:** `0`
 
-- **Last Synced (UTC):** `2026-12-28T14:33:46.073Z`
-- **Next Scheduled Sync (+72h):** `2026-12-31T14:33:46.073Z`
+- **Last Synced (UTC):** `2026-12-28T16:02:19.024Z`
+- **Next Scheduled Sync (+72h):** `2026-12-31T16:02:19.024Z`
 - **Production Origin:** `https://aitoolsprosmart.com`
 - **Safety Mode:** Strictly read-only on React `.jsx` components, `backend/server.js`, `backend/v10_dtp_translator.py`, and payment flows. **Zero automatic `git commit` / `git push`.**
 
@@ -13,7 +13,7 @@
 
 | Artifact | Role | Status |
 |---|---|---|
-| `src/data/v10AutoCatalogManifest.json` | Central live manifest consumed by Hermes Concierge (client + Netlify serverless) & Home V10 Arsenal Showcase | ✅ Synced (2026-12-28T14:33:46.073Z) |
+| `src/data/v10AutoCatalogManifest.json` | Central live manifest consumed by Hermes Concierge (client + Netlify serverless) & Home V10 Arsenal Showcase | ✅ Synced (2026-12-28T16:02:19.024Z) |
 | `public/sitemap.xml` | Canonical public XML sitemap with fresh `lastmod` (2026-12-28) | ✅ Synced (99 canonical URLs) |
 | `V10_72H_AUDIT_REPORT.md` | Human-readable 72h self-audit report & route discovery checklist | ✅ Synced |
 
@@ -27,9 +27,9 @@
 | **Single Studio Pro Price Range** | **$199 – $790** | `src/apps/appsRegistry.js` |
 | **Single Studio White-Label Range** | **$690 – $2,490** | `src/apps/appsRegistry.js` |
 | **Agency Annual All-Access Pass** | **$1,490/yr** (~$62/app/yr) · **$199/mo** | Dynamic `1490 / 24` |
-| **V10 Verified Image Archive** | **1,653** images · **1,404+** clean campaign scenes · **142** videos · **113** bundles | `src/apps/shared/v10AssetCatalog.json` |
-| **Verified Clean Blank Mockups (`/standard-mockup`)** | **225** (57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 57 Device Screens) | `src/apps/shared/v10AssetCatalog.json` |
-| **Storefront Synced Bundles** | Stock I: **20** · Stock II: **5** · Mockups: **30** · UI/UX: **54** | `src/apps/shared/v10AssetCatalog.json` |
+| **V10 Verified Image Archive** | **1,593** images · **1,404+** clean campaign scenes · **142** videos · **105** bundles | `src/apps/shared/v10AssetCatalog.json` |
+| **Verified Clean Blank Mockups (`/standard-mockup`)** | **185** (57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 17 Device Screens) | `src/apps/shared/v10AssetCatalog.json` |
+| **Storefront Synced Bundles** | Stock I: **20** · Stock II: **5** · Mockups: **22** · UI/UX: **54** | `src/apps/shared/v10AssetCatalog.json` |
 | **Obsidian & 24K Gold Prompt Vault** | **7,200** composition-locked prompts | `src/hide/obsidianGoldPromptsData.js` |
 | **60FPS Luxury Showcases (`/ui-ux/showcases`)** | **6** verticals · **22** live portals (incl. **10** Sunlit 60FPS Restaurants) | `src/web/LuxuryShowcasesHub.jsx` & `restaurantPortalsData.js` |
 | **White-Label AI Agents (`/ai-agents`)** | **29+** turnkey AI agents (**29** standard + **15** Hermes White-Label + **5** Enterprise Multi-Agent = **49** catalog items) | `src/aiagents/AIAgentsShowcase.jsx` |

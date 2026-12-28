@@ -2,20 +2,20 @@
   "schemaVersion": "10.72h.2",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-28T14:33:46.073Z",
-  "nextScheduledSyncAt": "2026-12-31T14:33:46.073Z",
+  "lastSyncedAt": "2026-12-28T16:02:19.024Z",
+  "nextScheduledSyncAt": "2026-12-31T16:02:19.024Z",
   "hermesThreeDayScan": {
     "intervalHours": 72,
-    "lastScanAt": "2026-12-28T14:33:44.958Z",
-    "nextScanAt": "2026-12-31T14:33:44.958Z",
+    "lastScanAt": "2026-12-28T16:02:18.835Z",
+    "nextScanAt": "2026-12-31T16:02:18.835Z",
     "trigger": "scheduled-72h",
     "newImagesFound": 0,
     "routedImagesCount": 0,
     "routedByCategory": {},
-    "totalVerifiedImages": 1653,
+    "totalVerifiedImages": 1593,
     "brokenLinksCount": 0,
     "status": "ok",
-    "summary": "Verified 1,653 clean images & 225 blank mockups · 0 duplicates · 0 broken links"
+    "summary": "Verified 1,593 clean images & 185 blank mockups · 0 duplicates · 0 broken links"
   },
   "health": {
     "status": "PASS",
@@ -160,14 +160,14 @@
         "completedAudit": true,
         "title": "V10 · Billboard & Perspective Mockup Studio",
         "shortTitle": "Billboard & Perspective Mockup",
-        "subtitle": "225 Blank 150MP/4K Surfaces, 4-Corner Homography, Day/Golden/Night LED & 4K Pitch Board",
+        "subtitle": "185 Blank 150MP/4K Surfaces, 4-Corner Homography, Day/Golden/Night LED & 4K Pitch Board",
         "category": "Ad Campaigns, Mockups & Print",
         "path": "/apps/mockup-composer",
         "aliases": [
           "/mockup-composer"
         ],
         "image": "/og/og-mockup-composer.jpg",
-        "badge": "225 BLANK",
+        "badge": "185 BLANK",
         "price": "$390 Pro / $1,690 White-Label",
         "proPriceUsd": 390,
         "whiteLabelPriceUsd": 1690
@@ -510,20 +510,20 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-28T14:33:44.958Z",
+      "catalogGeneratedAt": "2026-12-28T16:02:18.835Z",
       "remoteSyncStatus": "live",
-      "totalImages": 1653,
+      "totalImages": 1593,
       "cleanCampaignScenes": 1404,
       "totalVideos": 142,
-      "totalBundles": 113,
-      "cleanMockupSurfaces": 225,
+      "totalBundles": 105,
+      "cleanMockupSurfaces": 185,
       "cleanMockupBreakdown": {
         "billboards": 57,
         "walls": 72,
         "glassPlaques": 39,
-        "deviceMockups": 57
+        "deviceMockups": 17
       },
-      "cleanMockupBreakdownText": "57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 57 Device Screens",
+      "cleanMockupBreakdownText": "57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 17 Device Screens",
       "categoryCounts": {
         "billboards": 57,
         "walls": 42,
@@ -538,12 +538,12 @@
         "cinemaAndRelics": 140,
         "creativeAndSurreal": 387,
         "nature": 46,
-        "saasMockups": 81
+        "saasMockups": 21
       },
       "storefrontBundles": {
         "stock1": 20,
         "stock2": 5,
-        "standardMockups": 30,
+        "standardMockups": 22,
         "uiUxProjects": 54,
         "other": 4
       }
