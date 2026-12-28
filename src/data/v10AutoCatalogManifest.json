@@ -2,12 +2,12 @@
   "schemaVersion": "10.72h.2",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-28T02:08:24.664Z",
-  "nextScheduledSyncAt": "2026-12-31T02:08:24.664Z",
+  "lastSyncedAt": "2026-12-28T13:58:31.047Z",
+  "nextScheduledSyncAt": "2026-12-31T13:58:31.047Z",
   "hermesThreeDayScan": {
     "intervalHours": 72,
-    "lastScanAt": "2026-12-28T02:08:23.765Z",
-    "nextScanAt": "2026-12-31T02:08:23.765Z",
+    "lastScanAt": "2026-12-28T13:58:30.090Z",
+    "nextScanAt": "2026-12-31T13:58:30.090Z",
     "trigger": "scheduled-72h",
     "newImagesFound": 0,
     "routedImagesCount": 0,
@@ -510,7 +510,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-28T02:08:23.765Z",
+      "catalogGeneratedAt": "2026-12-28T13:58:30.090Z",
       "remoteSyncStatus": "live",
       "totalImages": 1653,
       "cleanCampaignScenes": 1404,
@@ -624,8 +624,8 @@
     }
   },
   "routes": {
-    "totalAppRoutes": 177,
-    "sitemapUrlsCount": 96,
+    "totalAppRoutes": 180,
+    "sitemapUrlsCount": 99,
     "canonicalPublicRoutes": [
       "/",
       "/ai-agents",
@@ -663,6 +663,7 @@
       "/apps/ux-audit-studio",
       "/abyss-chronograph",
       "/aegean-yacht-kit",
+      "/ai-workflows",
       "/apps/pdf",
       "/atelier-horology",
       "/aurelia-lumina-maison",
@@ -673,9 +674,11 @@
       "/aviation-skyglass-kit",
       "/celeste-orbital-vault",
       "/coastal-cliff-estates",
+      "/enterprise-agents",
       "/enxance",
       "/extractor",
       "/grid-system",
+      "/hermes-agents",
       "/ignis-gold-restaurant",
       "/kling",
       "/kurokawa-kaiseki",
@@ -769,6 +772,7 @@
       "/abyss-chronograph",
       "/aegean-yacht-kit",
       "/ai-agents",
+      "/ai-workflows",
       "/apps",
       "/apps/ad-campaign-engine",
       "/apps/ad-preflight-lab",
@@ -804,9 +808,11 @@
       "/aviation-skyglass-kit",
       "/celeste-orbital-vault",
       "/coastal-cliff-estates",
+      "/enterprise-agents",
       "/enxance",
       "/extractor",
       "/grid-system",
+      "/hermes-agents",
       "/ignis-gold-restaurant",
       "/kling",
       "/kurokawa-kaiseki",
@@ -941,6 +947,13 @@
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
       {
+        "route": "/showroom",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
         "route": "/portfolio",
         "inFooter": false,
         "inSeo": true,
@@ -949,6 +962,13 @@
       },
       {
         "route": "/premium-menu",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/ui-ux",
         "inFooter": false,
         "inSeo": true,
         "inHermesClient": true,
@@ -1019,7 +1039,7 @@
       },
       {
         "route": "/ai-agents",
-        "navbar": true,
+        "navbar": false,
         "footer": true,
         "home": true,
         "seo": true,
@@ -1037,7 +1057,7 @@
       },
       {
         "route": "/ui-ux",
-        "navbar": true,
+        "navbar": false,
         "footer": false,
         "home": false,
         "seo": true,
@@ -1046,7 +1066,7 @@
       },
       {
         "route": "/ui-ux/vault",
-        "navbar": true,
+        "navbar": false,
         "footer": true,
         "home": true,
         "seo": true,

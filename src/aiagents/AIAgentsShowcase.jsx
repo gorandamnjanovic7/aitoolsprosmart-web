@@ -755,6 +755,141 @@ const MASTER_58_AGENTS_CHECKOUT_PAYLOAD = {
   disableExclusiveBuyout: true
 };
 
+const STANDALONE_PRODUCT_CONFIGS = {
+  'ai-workflows': {
+    routeKey: '/ai-workflows',
+    allowedGroups: ['catalog'],
+    bundleUnlockToken: 'BUNDLE_29_WORKFLOWS',
+    heroBadge: '29 Autonomous n8n Workflows • Sanitized BYOK Business Vault',
+    heroTitle: '29 Autonomous n8n Business Workflows Vault',
+    heroSubtitle:
+      'Production-ready BYOK n8n business automations engineered for zero hardcoded secrets, one-time commercial ownership, and $0 recurring SaaS fees. Inspect any workflow\'s free Setup Guide before acquiring its turnkey .ZIP archive.',
+    bundleAnchorId: 'bundle-29-workflows',
+    bundleBadge: '29-WORKFLOW BUNDLE • COMPLETE n8n BUSINESS VAULT',
+    bundlePriceTag: '$2,490 Master 29-Workflow JSON · $4,990 Full 29-Workflow .ZIP Vault',
+    bundleTitle: '29-Workflow Complete n8n Business Bundle',
+    bundleDesc:
+      'Acquire all 29 sanitized BYOK n8n business workflows in one package — covering outreach, calendar booking, CRM triage, invoice OCR, voice receptionists, e-commerce, and real-time mobile alerts with 100% source ownership.',
+    bundleButtonLabel: '⬇ ACQUIRE ALL 29 WORKFLOWS (.ZIP / JSON)',
+    bundleTheme: 'cyan',
+    searchPlaceholder: 'Search all 29 n8n business workflows...',
+    countUnitLabel: 'Autonomous n8n Business Workflows',
+    checkoutPayload: {
+      source: 'v10-ai-agents',
+      agentId: 'BUNDLE_29_WORKFLOWS',
+      downloadFormat: 'master-json',
+      paketId: 'v10-agent-bundle-29-workflows',
+      productName: '29 Autonomous n8n Business Workflows Vault — Complete Bundle (.ZIP + n8n JSONs)',
+      price: 2490,
+      availableTiers: [
+        {
+          id: 'v10-bundle-29-workflows-json',
+          name: '29 Autonomous n8n Business Workflows — Master Workflows (.JSON)',
+          desc: 'All 29 sanitized BYOK n8n business workflows + master manifest JSON',
+          price: 2490
+        },
+        {
+          id: 'v10-bundle-29-workflows-zip',
+          name: '29 Autonomous n8n Business Workflows — Full Turnkey Vault (.ZIP + UIs)',
+          desc: 'All 29 turnkey .ZIP archives + HTML/React consoles + n8n JSONs',
+          price: 4990
+        }
+      ],
+      zipLink: '/downloads/ai-agents/V10_ALL_58_AI_AGENTS_MASTER.json',
+      productCategory: 'software_studio',
+      disableExclusiveBuyout: true
+    }
+  },
+  'hermes-agents': {
+    routeKey: '/hermes-agents',
+    allowedGroups: ['hermes'],
+    bundleUnlockToken: 'BUNDLE_15_HERMES',
+    heroBadge: '15 Hermes White-Label AI Client Agents • Nous Hermes 3 Function-Calling',
+    heroTitle: '15 Hermes White-Label AI Client Agents',
+    heroSubtitle:
+      'Domain-branded Nous Hermes 3 function-calling client agents spanning B2B Sales, Finance, Legal, Marketing, HR, Private Clinics, and Competitive Intelligence. Preview every agent\'s free Setup Guide before downloading its white-label .ZIP package.',
+    bundleAnchorId: 'bundle-15-hermes',
+    bundleBadge: '15-AGENT HERMES BUNDLE • FULL WHITE-LABEL CLIENT SUITE',
+    bundlePriceTag: '$2,990 Master 15-Agent JSON · $5,990 Full 15-Agent White-Label .ZIP Vault',
+    bundleTitle: '15-Agent Hermes White-Label Suite Bundle',
+    bundleDesc:
+      'Acquire all 15 white-label Hermes client agents (Sales Concierge, SDR Outreach, Pro-Forma Quoter, Luxury Real Estate, VIP Charter, ERP Extractor, Legal Auditor, RFP Writer & more) under one white-label commercial license.',
+    bundleButtonLabel: '⬇ ACQUIRE ALL 15 HERMES AGENTS (.ZIP / JSON)',
+    bundleTheme: 'amber',
+    searchPlaceholder: 'Search all 15 Hermes white-label agents...',
+    countUnitLabel: 'Hermes White-Label AI Client Agents',
+    checkoutPayload: {
+      source: 'v10-ai-agents',
+      agentId: 'BUNDLE_15_HERMES',
+      downloadFormat: 'master-json',
+      paketId: 'v10-agent-bundle-15-hermes',
+      productName: '15 Hermes White-Label AI Client Agents — Complete Bundle (.ZIP + Node/n8n JSONs)',
+      price: 2990,
+      availableTiers: [
+        {
+          id: 'v10-bundle-15-hermes-json',
+          name: '15 Hermes White-Label AI Agents — Master Schemas & Workflows (.JSON)',
+          desc: 'All 15 sanitized Hermes function-calling engines & JSON schemas',
+          price: 2990
+        },
+        {
+          id: 'v10-bundle-15-hermes-zip',
+          name: '15 Hermes White-Label AI Agents — Complete Turnkey Vault (.ZIP + React UIs)',
+          desc: 'All 15 white-label .ZIP bundles + custom React UIs + Railway routes',
+          price: 5990
+        }
+      ],
+      zipLink: '/downloads/ai-agents/V10_ALL_58_AI_AGENTS_MASTER.json',
+      productCategory: 'software_studio',
+      disableExclusiveBuyout: true
+    }
+  },
+  'enterprise-agents': {
+    routeKey: '/enterprise-agents',
+    allowedGroups: ['flagship', 'core', 'enterprise'],
+    bundleUnlockToken: 'BUNDLE_14_ENTERPRISE',
+    heroBadge: '14 Flagship & Multi-Agent Enterprise AI Systems • 3-Agent Architecture',
+    heroTitle: '14 Flagship & Multi-Agent Enterprise AI Systems',
+    heroSubtitle:
+      'Our 9 Flagship & Core commercial engines combined with 5 Enterprise Multi-Agent Hermes Operating Systems — featuring Deal Desk OS, Private RAG Vaults, VIP Charter Quoting, Autonomous Client Hunters, and Omnichannel Command Centers.',
+    bundleAnchorId: 'bundle-14-enterprise',
+    bundleBadge: '14-SYSTEM ENTERPRISE BUNDLE • FLAGSHIP (9) + MULTI-AGENT OS (5)',
+    bundlePriceTag: '$4,490 Master 14-System JSON · $8,900 Full 14-System Enterprise .ZIP Vault',
+    bundleTitle: '14-System Enterprise AI Operating Bundle',
+    bundleDesc:
+      'Acquire all 14 Flagship Core and Multi-Agent Enterprise AI operating systems together — 100% source code ownership, zero recurring SaaS fees, sanitized BYOK deployment, and verified instant download unlock.',
+    bundleButtonLabel: '⬇ ACQUIRE ALL 14 ENTERPRISE SYSTEMS (.ZIP / JSON)',
+    bundleTheme: 'indigo',
+    searchPlaceholder: 'Search all 14 flagship & enterprise AI systems...',
+    countUnitLabel: 'Flagship & Multi-Agent Enterprise AI Systems',
+    checkoutPayload: {
+      source: 'v10-ai-agents',
+      agentId: 'BUNDLE_14_ENTERPRISE',
+      downloadFormat: 'master-json',
+      paketId: 'v10-agent-bundle-14-enterprise',
+      productName: '14 Flagship & Multi-Agent Enterprise AI Systems — Complete Bundle (.ZIP + JSONs)',
+      price: 4490,
+      availableTiers: [
+        {
+          id: 'v10-bundle-14-enterprise-json',
+          name: '14 Flagship & Multi-Agent Enterprise AI Systems — Master Workflows (.JSON)',
+          desc: 'All 14 sanitized Flagship Core (9) + Multi-Agent Enterprise (5) workflows',
+          price: 4490
+        },
+        {
+          id: 'v10-bundle-14-enterprise-zip',
+          name: '14 Flagship & Multi-Agent Enterprise AI Systems — Complete Turnkey Vault (.ZIP)',
+          desc: 'All 14 turnkey .ZIP archives + Multi-Agent UIs + Railway/n8n stacks',
+          price: 8900
+        }
+      ],
+      zipLink: '/downloads/ai-agents/V10_ALL_58_AI_AGENTS_MASTER.json',
+      productCategory: 'software_studio',
+      disableExclusiveBuyout: true
+    }
+  }
+};
+
 const isAppSumoBrowserStudiosRecord = (data) => {
   if (!data || typeof data !== 'object') return false;
   const src = String(data.source || '').toLowerCase().trim();
@@ -822,6 +957,12 @@ export default function AIAgentsShowcase({ mode } = {}) {
           cloudIds.push(cleanPaketId.replace(/^v10-agent-/, ''));
           if (cleanPaketId === 'v10-agent-all-58-master-json') {
             cloudIds.push('ALL_V10_AGENTS');
+          } else if (cleanPaketId === 'v10-agent-bundle-29-workflows') {
+            cloudIds.push('BUNDLE_29_WORKFLOWS');
+          } else if (cleanPaketId === 'v10-agent-bundle-15-hermes') {
+            cloudIds.push('BUNDLE_15_HERMES');
+          } else if (cleanPaketId === 'v10-agent-bundle-14-enterprise') {
+            cloudIds.push('BUNDLE_14_ENTERPRISE');
           }
         }
       }
@@ -881,6 +1022,12 @@ export default function AIAgentsShowcase({ mode } = {}) {
                 cloudIds.push(cleanPaketId.replace(/^v10-agent-/, ''));
                 if (cleanPaketId === 'v10-agent-all-58-master-json') {
                   cloudIds.push('ALL_V10_AGENTS');
+                } else if (cleanPaketId === 'v10-agent-bundle-29-workflows') {
+                  cloudIds.push('BUNDLE_29_WORKFLOWS');
+                } else if (cleanPaketId === 'v10-agent-bundle-15-hermes') {
+                  cloudIds.push('BUNDLE_15_HERMES');
+                } else if (cleanPaketId === 'v10-agent-bundle-14-enterprise') {
+                  cloudIds.push('BUNDLE_14_ENTERPRISE');
                 }
               }
             });
@@ -944,13 +1091,14 @@ export default function AIAgentsShowcase({ mode } = {}) {
   }, []);
 
   const isAgentEntitled = useCallback(
-    (agentIdOrSlug) => {
+    (agentIdOrSlug, bundleUnlockToken = '') => {
       if (!currentUser || currentUser.isAnonymous) return false;
       if (isV10AdminUser(currentUser)) return true;
       const slug = String(agentIdOrSlug || '').trim();
       if (!slug) return false;
       return Boolean(
         unlockedAgentIds.includes('ALL_V10_AGENTS') ||
+          (bundleUnlockToken && unlockedAgentIds.includes(bundleUnlockToken)) ||
           unlockedAgentIds.includes(slug) ||
           unlockedAgentIds.includes(`v10-agent-${slug}`)
       );
@@ -993,7 +1141,8 @@ export default function AIAgentsShowcase({ mode } = {}) {
 
       // 1. Only explicit Admin or verified buyer of this AI Agent package -> instant download
       // (AppSumo Browser Studios licenses stay paywalled on /ai-agents)
-      if (liveUser && (isV10AdminUser(liveUser) || isAgentEntitled(cleanSlug))) {
+      const activeBundleToken = STANDALONE_PRODUCT_CONFIGS[mode]?.bundleUnlockToken || '';
+      if (liveUser && (isV10AdminUser(liveUser) || isAgentEntitled(cleanSlug, activeBundleToken))) {
         const filename = format === 'json' ? `V10_${cleanSlug}.json` : `V10_${cleanSlug}.zip`;
         let downloadUrl = payload.zipLink;
         if (format === 'zip') {
@@ -1024,9 +1173,46 @@ export default function AIAgentsShowcase({ mode } = {}) {
       buildAgentCheckoutPayload,
       currentUser,
       isAgentEntitled,
+      mode,
       openCheckoutWithResolvedVaultUrl,
       triggerDirectFileDownload
     ]
+  );
+
+  const handleStandaloneBundleClick = useCallback(
+    async (bundlePayload) => {
+      if (!bundlePayload) return;
+      const payload = { ...bundlePayload };
+      const liveUser =
+        auth.currentUser && !auth.currentUser.isAnonymous
+          ? auth.currentUser
+          : currentUser && !currentUser.isAnonymous
+          ? currentUser
+          : null;
+
+      if (liveUser && (isV10AdminUser(liveUser) || isAgentEntitled(payload.agentId, payload.agentId))) {
+        let downloadUrl = payload.zipLink;
+        try {
+          const resolved = await lookupProtectedVaultUrl(db, {
+            paketId: payload.paketId,
+            fallbackZipLink: payload.zipLink
+          });
+          if (resolved) downloadUrl = resolved;
+        } catch {
+          // Fall back to local master bundle
+        }
+        triggerDirectFileDownload(downloadUrl, `V10_${payload.agentId}.json`);
+        return;
+      }
+
+      if (!liveUser) {
+        setPendingLoginPayload(payload);
+        return;
+      }
+
+      await openCheckoutWithResolvedVaultUrl(payload);
+    },
+    [currentUser, isAgentEntitled, openCheckoutWithResolvedVaultUrl, triggerDirectFileDownload]
   );
 
   const handleMasterAll58JsonClick = useCallback(async () => {
@@ -1242,6 +1428,7 @@ export default function AIAgentsShowcase({ mode } = {}) {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const standaloneProduct = STANDALONE_PRODUCT_CONFIGS[mode] || null;
   const isTurnkeyMode =
     mode === 'turnkey' || (!mode && location.pathname === '/turnkey-kits');
   const [agentFilterGroup, setAgentFilterGroup] = useState('all');
@@ -1776,23 +1963,33 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
     [all58Agents.length]
   );
 
+  const scopedProductAgents = useMemo(() => {
+    if (!standaloneProduct) return all58Agents;
+    return all58Agents
+      .filter((agent) => standaloneProduct.allowedGroups.includes(agent.vaultGroup))
+      .map((agent, idx) => ({ ...agent, vaultIndex: idx + 1 }));
+  }, [all58Agents, standaloneProduct]);
+
   const filtered58Agents = useMemo(() => {
     const q = agentSearchQuery.trim().toLowerCase();
-    return all58Agents.filter((agent) => {
-      if (agentFilterGroup === 'flagship-core') {
-        if (agent.vaultGroup !== 'flagship' && agent.vaultGroup !== 'core') return false;
-      } else if (agentFilterGroup !== 'all' && agent.vaultGroup !== agentFilterGroup) {
-        return false;
+    const baseList = standaloneProduct ? scopedProductAgents : all58Agents;
+    return baseList.filter((agent) => {
+      if (!standaloneProduct) {
+        if (agentFilterGroup === 'flagship-core') {
+          if (agent.vaultGroup !== 'flagship' && agent.vaultGroup !== 'core') return false;
+        } else if (agentFilterGroup !== 'all' && agent.vaultGroup !== agentFilterGroup) {
+          return false;
+        }
       }
       if (!q) return true;
       const hay = `${agent.name || ''} ${agent.shortDesc || ''} ${agent.longDesc || ''} ${agent.deliverables || ''} ${agent.hermesCode || ''} ${agent.vaultGroupLabel || ''} ${agent.id || ''}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [all58Agents, agentFilterGroup, agentSearchQuery]);
+  }, [all58Agents, scopedProductAgents, standaloneProduct, agentFilterGroup, agentSearchQuery]);
 
   const renderAgentDownloadActions = (agent, { closeModalFirst = false } = {}) => {
     const cleanSlug = normalizeAgentSlug(agent);
-    const unlocked = isAgentEntitled(cleanSlug);
+    const unlocked = isAgentEntitled(cleanSlug, standaloneProduct?.bundleUnlockToken || '');
     return (
       <div className="flex items-stretch gap-2 w-full">
         <button
@@ -1837,7 +2034,15 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
       data-v10-protected="true"
       onContextMenu={(e) => !isAdmin && e.preventDefault()}
     >
-      <V10SeoHelmet routeKey={isTurnkeyMode ? '/turnkey-kits' : '/ai-agents'} />
+      <V10SeoHelmet
+        routeKey={
+          standaloneProduct
+            ? standaloneProduct.routeKey
+            : isTurnkeyMode
+            ? '/turnkey-kits'
+            : '/ai-agents'
+        }
+      />
 
       <V10HermesHunterModal
         isOpen={isHermesHunterOpen}
@@ -1849,7 +2054,12 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
         isOpen={Boolean(activeSetupGuideAgent)}
         onClose={() => setActiveSetupGuideAgent(null)}
         isZipUnlocked={
-          activeSetupGuideAgent ? isAgentEntitled(normalizeAgentSlug(activeSetupGuideAgent)) : false
+          activeSetupGuideAgent
+            ? isAgentEntitled(
+                normalizeAgentSlug(activeSetupGuideAgent),
+                standaloneProduct?.bundleUnlockToken || ''
+              )
+            : false
         }
         onDownloadZipClick={(targetAgent) => void handleAgentDownloadClick(targetAgent, 'zip')}
       />
@@ -3791,105 +4001,214 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
         ) : (
           <>
         {/* =============================================================== */}
-        {/* ROUTE: /ai-agents — CLEAN 58 AUTONOMOUS BYOK AI AGENTS VAULT    */}
+        {/* ROUTE: /ai-agents OR STANDALONE PRODUCT (/ai-workflows, /hermes-agents, /enterprise-agents) */}
         {/* =============================================================== */}
         <section className="space-y-8">
           <div className="text-center max-w-4xl mx-auto relative">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-cyan-500/15 blur-[120px] pointer-events-none z-0"></div>
-            <span className="relative z-10 inline-flex items-center gap-2 text-[10px] sm:text-xs font-black uppercase tracking-[0.24em] px-4 py-1.5 bg-cyan-500/15 text-cyan-300 border border-cyan-400/40 rounded-full mb-4">
-              <Bot size={14} /> 58 Autonomous BYOK AI Agents • Sanitized Self-Hosted n8n Vault
+            <div
+              className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 blur-[120px] pointer-events-none z-0 ${
+                standaloneProduct?.bundleTheme === 'amber'
+                  ? 'bg-amber-500/15'
+                  : standaloneProduct?.bundleTheme === 'indigo'
+                  ? 'bg-indigo-500/20'
+                  : 'bg-cyan-500/15'
+              }`}
+            ></div>
+            <span
+              className={`relative z-10 inline-flex items-center gap-2 text-[10px] sm:text-xs font-black uppercase tracking-[0.24em] px-4 py-1.5 rounded-full mb-4 border ${
+                standaloneProduct?.bundleTheme === 'amber'
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-400/40'
+                  : standaloneProduct?.bundleTheme === 'indigo'
+                  ? 'bg-indigo-500/15 text-indigo-300 border-indigo-400/40'
+                  : 'bg-cyan-500/15 text-cyan-300 border-cyan-400/40'
+              }`}
+            >
+              <Bot size={14} />{' '}
+              {standaloneProduct
+                ? standaloneProduct.heroBadge
+                : '58 Autonomous BYOK AI Agents • Sanitized Self-Hosted n8n Vault'}
             </span>
-            <h1 className="relative z-10 text-3xl sm:text-5xl font-black uppercase tracking-wider mb-4 drop-shadow-[0_0_24px_rgba(6,182,212,0.45)]">
-              58 Autonomous AI Agents Vault
+            <h1
+              className={`relative z-10 text-3xl sm:text-5xl font-black uppercase tracking-wider mb-4 ${
+                standaloneProduct?.bundleTheme === 'amber'
+                  ? 'drop-shadow-[0_0_24px_rgba(245,158,11,0.45)]'
+                  : standaloneProduct?.bundleTheme === 'indigo'
+                  ? 'drop-shadow-[0_0_24px_rgba(99,102,241,0.5)]'
+                  : 'drop-shadow-[0_0_24px_rgba(6,182,212,0.45)]'
+              }`}
+            >
+              {standaloneProduct ? standaloneProduct.heroTitle : '58 Autonomous AI Agents Vault'}
             </h1>
             <p className="relative z-10 text-slate-300 text-sm sm:text-base font-medium max-w-3xl mx-auto leading-relaxed">
-              Sanitized BYOK production n8n workflows and frontend consoles engineered for zero hardcoded secrets, one-time ownership, and $0 recurring SaaS fees. Inspect any agent&apos;s <strong className="text-[#F3E5AB]">free Setup Guide</strong> before acquiring its turnkey <strong className="text-emerald-300">.ZIP</strong> package.
+              {standaloneProduct ? (
+                standaloneProduct.heroSubtitle
+              ) : (
+                <>
+                  Sanitized BYOK production n8n workflows and frontend consoles engineered for zero hardcoded secrets, one-time ownership, and $0 recurring SaaS fees. Inspect any agent&apos;s <strong className="text-[#F3E5AB]">free Setup Guide</strong> before acquiring its turnkey <strong className="text-emerald-300">.ZIP</strong> package.
+                </>
+              )}
             </p>
 
-            {/* Discreet Banner to /turnkey-kits */}
-            <div className="relative z-10 mt-6 inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2.5 rounded-2xl bg-[#090d17]/90 border border-amber-400/35 text-xs text-slate-300 shadow-lg">
-              <Crown size={15} className="text-amber-400 shrink-0" />
-              <span>
-                Need a complete <strong className="text-amber-200">$3.5K–$10K White-Label SaaS</strong>, 150MP Rebranding Kit, or White-Glove VIP Concierge?
-              </span>
-              <Link
-                to="/turnkey-kits"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="font-black uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4 transition"
-              >
-                View Turnkey SaaS Kits →
-              </Link>
-            </div>
-          </div>
-
-          {/* MASTER ALL-58 BUNDLE SECTION (ANCHOR FOR DROPDOWN ITEM #3) */}
-          <div
-            id="master-all-58-bundle"
-            className="scroll-mt-28 rounded-3xl bg-gradient-to-r from-[#06121b] via-[#091522] to-[#081713] border-2 border-emerald-400/55 p-6 sm:p-8 shadow-[0_0_65px_rgba(16,185,129,0.16)] relative overflow-hidden"
-          >
-            <div className="pointer-events-none absolute -top-20 right-0 w-72 h-72 rounded-full bg-emerald-500/10 blur-[100px]" />
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2.5 max-w-3xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black uppercase tracking-[0.2em]">
-                    <Layers size={12} /> FULL BUNDLE • ALL 58 SANITIZED n8n ENGINES
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-slate-300 text-[10px] font-bold uppercase tracking-wider">
-                    $4,990 Master JSON · $9,900 Full .ZIP Vault
-                  </span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
-                  All-58 Master AI Agents Vault Bundle
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Acquire the entire collection of all 58 sanitized BYOK n8n workflows, master JSON catalog, and turnkey archives in one acquisition — 100% source code ownership, zero hardcoded keys, and instant automated checkout unlock.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row lg:flex-col items-stretch gap-2.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => void handleMasterAll58JsonClick()}
-                  className="px-6 py-4 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:brightness-110 text-black font-black text-xs uppercase tracking-widest rounded-2xl shadow-[0_0_32px_rgba(16,185,129,0.45)] border border-emerald-200/80 transition transform hover:scale-[1.02] cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <Download size={16} />
-                  <span>⬇ DOWNLOAD ALL 58 AGENTS (.JSON)</span>
-                </button>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-center text-emerald-300/90">
-                  Zero Secrets · Instant Verified Delivery
+            {/* Discreet Banner to /turnkey-kits (only on legacy /ai-agents overview) */}
+            {!standaloneProduct && (
+              <div className="relative z-10 mt-6 inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2.5 rounded-2xl bg-[#090d17]/90 border border-amber-400/35 text-xs text-slate-300 shadow-lg">
+                <Crown size={15} className="text-amber-400 shrink-0" />
+                <span>
+                  Need a complete <strong className="text-amber-200">$3.5K–$10K White-Label SaaS</strong>, 150MP Rebranding Kit, or White-Glove VIP Concierge?
                 </span>
+                <Link
+                  to="/turnkey-kits"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="font-black uppercase tracking-wider text-amber-300 hover:text-amber-200 underline underline-offset-4 transition"
+                >
+                  View Turnkey SaaS Kits →
+                </Link>
               </div>
-            </div>
+            )}
           </div>
 
-          {/* FILTER TABS & INSTANT SEARCH ACROSS ALL 58 AGENTS */}
-          <div className="rounded-2xl bg-[#070b15]/90 border border-white/10 p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {agentFilterTabs.map((tab) => {
-                const active = agentFilterGroup === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setAgentFilterGroup(tab.id)}
-                    className={`px-3.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition cursor-pointer flex items-center gap-2 border ${
-                      active
-                        ? 'bg-cyan-400 text-black border-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.4)]'
-                        : 'bg-white/[0.04] text-slate-300 border-white/10 hover:border-cyan-400/50 hover:text-white'
-                    }`}
-                  >
-                    <span>{tab.label}</span>
+          {/* DEDICATED BUNDLE BANNER */}
+          {standaloneProduct ? (
+            <div
+              id={standaloneProduct.bundleAnchorId}
+              className={`scroll-mt-32 rounded-3xl p-6 sm:p-8 relative overflow-hidden border-2 ${
+                standaloneProduct.bundleTheme === 'amber'
+                  ? 'bg-gradient-to-r from-[#1a1306] via-[#130f0a] to-[#0b101b] border-amber-400/60 shadow-[0_0_65px_rgba(245,158,11,0.18)]'
+                  : standaloneProduct.bundleTheme === 'indigo'
+                  ? 'bg-gradient-to-r from-[#0e0c22] via-[#101228] to-[#08131d] border-indigo-400/60 shadow-[0_0_65px_rgba(99,102,241,0.2)]'
+                  : 'bg-gradient-to-r from-[#06121b] via-[#091522] to-[#081713] border-cyan-400/55 shadow-[0_0_65px_rgba(6,182,212,0.18)]'
+              }`}
+            >
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2.5 max-w-3xl">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
-                        active ? 'bg-black/20 text-black' : 'bg-white/10 text-cyan-300'
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.2em] border ${
+                        standaloneProduct.bundleTheme === 'amber'
+                          ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                          : standaloneProduct.bundleTheme === 'indigo'
+                          ? 'bg-indigo-500/20 border-indigo-400/50 text-indigo-300'
+                          : 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300'
                       }`}
                     >
-                      {tab.count}
+                      <Layers size={12} /> {standaloneProduct.bundleBadge}
                     </span>
+                    <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-slate-300 text-[10px] font-bold uppercase tracking-wider">
+                      {standaloneProduct.bundlePriceTag}
+                    </span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
+                    {standaloneProduct.bundleTitle}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {standaloneProduct.bundleDesc}
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row lg:flex-col items-stretch gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void handleStandaloneBundleClick(standaloneProduct.checkoutPayload)}
+                    className={`px-6 py-4 text-black font-black text-xs uppercase tracking-widest rounded-2xl border transition transform hover:scale-[1.02] hover:brightness-110 cursor-pointer flex items-center justify-center gap-2 ${
+                      standaloneProduct.bundleTheme === 'amber'
+                        ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 border-amber-200/80 shadow-[0_0_32px_rgba(245,158,11,0.45)]'
+                        : standaloneProduct.bundleTheme === 'indigo'
+                        ? 'bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-400 border-indigo-200/80 shadow-[0_0_32px_rgba(99,102,241,0.45)]'
+                        : 'bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 border-cyan-200/80 shadow-[0_0_32px_rgba(34,211,238,0.45)]'
+                    }`}
+                  >
+                    <Download size={16} />
+                    <span>{standaloneProduct.bundleButtonLabel}</span>
                   </button>
-                );
-              })}
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-center text-emerald-300/90">
+                    100% BYOK · Zero Secrets · Verified Delivery
+                  </span>
+                </div>
+              </div>
             </div>
+          ) : (
+            <div
+              id="master-all-58-bundle"
+              className="scroll-mt-32 rounded-3xl bg-gradient-to-r from-[#06121b] via-[#091522] to-[#081713] border-2 border-emerald-400/55 p-6 sm:p-8 shadow-[0_0_65px_rgba(16,185,129,0.16)] relative overflow-hidden"
+            >
+              <div className="pointer-events-none absolute -top-20 right-0 w-72 h-72 rounded-full bg-emerald-500/10 blur-[100px]" />
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2.5 max-w-3xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black uppercase tracking-[0.2em]">
+                      <Layers size={12} /> FULL BUNDLE • ALL 58 SANITIZED n8n ENGINES
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-slate-300 text-[10px] font-bold uppercase tracking-wider">
+                      $4,990 Master JSON · $9,900 Full .ZIP Vault
+                    </span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
+                    All-58 Master AI Agents Vault Bundle
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Acquire the entire collection of all 58 sanitized BYOK n8n workflows, master JSON catalog, and turnkey archives in one acquisition — 100% source code ownership, zero hardcoded keys, and instant automated checkout unlock.
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row lg:flex-col items-stretch gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void handleMasterAll58JsonClick()}
+                    className="px-6 py-4 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 hover:brightness-110 text-black font-black text-xs uppercase tracking-widest rounded-2xl shadow-[0_0_32px_rgba(16,185,129,0.45)] border border-emerald-200/80 transition transform hover:scale-[1.02] cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <Download size={16} />
+                    <span>⬇ DOWNLOAD ALL 58 AGENTS (.JSON)</span>
+                  </button>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-center text-emerald-300/90">
+                    Zero Secrets · Instant Verified Delivery
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SEARCH BAR (+ LEGACY FILTER TABS ONLY ON /ai-agents; ZERO CROSS-GROUP TABS ON STANDALONE PAGES) */}
+          <div className="rounded-2xl bg-[#070b15]/90 border border-white/10 p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            {standaloneProduct ? (
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="px-3.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-white/[0.06] border border-white/15 text-white flex items-center gap-2">
+                  <span>{standaloneProduct.countUnitLabel}</span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-400 text-black">
+                    {scopedProductAgents.length}
+                  </span>
+                </span>
+                <span className="text-[11px] font-semibold text-slate-400">
+                  100% Standalone Product Catalog · Free Setup Guides + Verified .ZIP Vault
+                </span>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                {agentFilterTabs.map((tab) => {
+                  const active = agentFilterGroup === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setAgentFilterGroup(tab.id)}
+                      className={`px-3.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition cursor-pointer flex items-center gap-2 border ${
+                        active
+                          ? 'bg-cyan-400 text-black border-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.4)]'
+                          : 'bg-white/[0.04] text-slate-300 border-white/10 hover:border-cyan-400/50 hover:text-white'
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                          active ? 'bg-black/20 text-black' : 'bg-white/10 text-cyan-300'
+                        }`}
+                      >
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="relative w-full lg:w-80 shrink-0">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -3897,8 +4216,16 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 type="text"
                 value={agentSearchQuery}
                 onChange={(e) => setAgentSearchQuery(e.target.value)}
-                placeholder="Search all 58 AI agents..."
-                aria-label="Search all 58 AI agents"
+                placeholder={
+                  standaloneProduct
+                    ? standaloneProduct.searchPlaceholder
+                    : 'Search all 58 AI agents...'
+                }
+                aria-label={
+                  standaloneProduct
+                    ? standaloneProduct.searchPlaceholder
+                    : 'Search all 58 AI agents'
+                }
                 className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-black/60 border border-white/15 focus:border-cyan-400 text-xs font-semibold text-white placeholder-slate-500 outline-none"
               />
               {agentSearchQuery && (
@@ -3917,7 +4244,12 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
             <span>
               Showing <strong className="text-white">{filtered58Agents.length}</strong> of{' '}
-              <strong className="text-cyan-300">{all58Agents.length}</strong> Autonomous BYOK AI Agents
+              <strong className="text-cyan-300">
+                {standaloneProduct ? scopedProductAgents.length : all58Agents.length}
+              </strong>{' '}
+              {standaloneProduct
+                ? standaloneProduct.countUnitLabel
+                : 'Autonomous BYOK AI Agents'}
             </span>
             <span className="text-[11px] font-semibold text-slate-400">
               Every card includes a free <strong className="text-[#F3E5AB]">📄 SETUP GUIDE</strong> &amp; verified{' '}
@@ -3925,12 +4257,16 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
             </span>
           </div>
 
-          {/* CLEAN 3-COLUMN CATALOG OF ALL 58 AUTONOMOUS AI AGENTS */}
+          {/* CLEAN 3-COLUMN CATALOG */}
           {filtered58Agents.length === 0 ? (
             <div className="rounded-3xl bg-[#060a14] border border-white/10 p-12 text-center space-y-3">
               <Bot className="w-10 h-10 text-cyan-400 mx-auto" />
               <h3 className="text-lg font-black uppercase text-white">No matching AI agents found</h3>
-              <p className="text-xs text-slate-400">Try clearing your search term or switching back to All Agents (58).</p>
+              <p className="text-xs text-slate-400">
+                {standaloneProduct
+                  ? `Try clearing your search term to view all ${scopedProductAgents.length} items.`
+                  : 'Try clearing your search term or switching back to All Agents (58).'}
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -3939,7 +4275,7 @@ Founder | AI Tools Pro Smart (Visionary Factory V10)`;
                 }}
                 className="px-5 py-2.5 rounded-xl bg-cyan-400 text-black font-black text-xs uppercase tracking-wider cursor-pointer"
               >
-                Reset Filters
+                Reset Search
               </button>
             </div>
           ) : (

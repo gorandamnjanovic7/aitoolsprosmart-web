@@ -573,6 +573,57 @@ const CORE_PUBLIC_SEO_ENTRIES = [
     },
   },
   {
+    path: '/ai-workflows',
+    title: '29 Autonomous n8n Business Workflows Vault | BYOK | V10',
+    description:
+      'Acquire 29 sanitized BYOK n8n business automation workflows with free pre-purchase Setup Guides, turnkey .ZIP packages, and the 29-Workflow Master Bundle.',
+    image: '/og/og-ai-agents.jpg',
+    imageAlt: 'V10 29 Autonomous n8n Business Workflows Vault',
+    schemaType: 'CollectionPage',
+    priority: '0.9',
+    changefreq: 'weekly',
+    offer: {
+      name: 'V10 29 Autonomous n8n Business Workflows Vault',
+      lowPrice: '199',
+      highPrice: '4990',
+      category: 'Autonomous n8n Workflows',
+    },
+  },
+  {
+    path: '/hermes-agents',
+    title: '15 Hermes White-Label AI Client Agents | Nous Hermes 3',
+    description:
+      'Deploy 15 white-label Nous Hermes 3 function-calling AI client agents for sales, finance, legal, HR, clinics, and e-commerce with free Setup Guides and .ZIP delivery.',
+    image: '/og/og-ai-agents.jpg',
+    imageAlt: 'V10 15 Hermes White-Label AI Client Agents Suite',
+    schemaType: 'CollectionPage',
+    priority: '0.9',
+    changefreq: 'weekly',
+    offer: {
+      name: 'V10 15 Hermes White-Label AI Client Agents',
+      lowPrice: '1650',
+      highPrice: '5990',
+      category: 'White-Label AI Client Agents',
+    },
+  },
+  {
+    path: '/enterprise-agents',
+    title: '14 Flagship & Multi-Agent Enterprise AI Systems | V10',
+    description:
+      'Explore 14 Flagship Core engines and Multi-Agent Enterprise Hermes Operating Systems with 3-agent orchestration, private RAG vaults, and turnkey .ZIP delivery.',
+    image: '/og/og-ai-agents.jpg',
+    imageAlt: 'V10 14 Flagship and Multi-Agent Enterprise AI Systems',
+    schemaType: 'CollectionPage',
+    priority: '0.9',
+    changefreq: 'weekly',
+    offer: {
+      name: 'V10 14 Flagship & Multi-Agent Enterprise AI Systems',
+      lowPrice: '2900',
+      highPrice: '14500',
+      category: 'Enterprise Multi-Agent AI Systems',
+    },
+  },
+  {
     path: '/ui-ux',
     title: 'UI/UX Design Systems, Turnkey Kits & 60FPS Portals',
     description:

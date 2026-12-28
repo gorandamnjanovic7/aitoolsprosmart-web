@@ -62,6 +62,9 @@ import V10PdfTranslator from './apps/pdf/V10PdfTranslator';
 
 // 🔥 SHOWCASE (aiagents folder) 🔥
 import AIAgentsShowcase from './aiagents/AIAgentsShowcase';
+import AIWorkflowsPage from './aiagents/AIWorkflowsPage';
+import HermesAgentsPage from './aiagents/HermesAgentsPage';
+import EnterpriseAgentsPage from './aiagents/EnterpriseAgentsPage';
 
 // 🔥 TURNKEY B2B BRAND & WEB KITS (pages/kits folder) - 5 JETS KITS 🔥
 import PrivateAviationKit from './pages/kits/aviation/PrivateAviationKit';
@@ -731,7 +734,7 @@ function AppContent({ appsData, refreshData }) {
         {!isPublicMenuRoute && <V8Navbar handleHomeClick={handleHomeClick} />}
         {!isPublicMenuRoute && <V8AdminLiveNotifier />}
         {!isPublicMenuRoute && <V8UnlockModal />}
-        <div className={`flex-1 text-left ${isPublicMenuRoute ? '' : 'pt-20'}`}>
+        <div className={`flex-1 text-left ${isPublicMenuRoute ? '' : 'pt-20 lg:pt-[108px]'}`}>
           {!isPublicMenuRoute && <V10VipPitchBar variant="platform" />}
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<V8PageWrapper><HomePage apps={appsData} openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
@@ -868,6 +871,9 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/m/:menuId" element={<PublicMenuTestQRMenu />} />
               <Route path="/turnkey-kits" element={<V8PageWrapper><AIAgentsShowcase mode="turnkey" /></V8PageWrapper>} />
               <Route path="/ai-agents" element={<V8PageWrapper><AIAgentsShowcase mode="agents" /></V8PageWrapper>} />
+              <Route path="/ai-workflows" element={<V8PageWrapper><AIWorkflowsPage /></V8PageWrapper>} />
+              <Route path="/hermes-agents" element={<V8PageWrapper><HermesAgentsPage /></V8PageWrapper>} />
+              <Route path="/enterprise-agents" element={<V8PageWrapper><EnterpriseAgentsPage /></V8PageWrapper>} />
               <Route path="/ui-ux" element={<V8PageWrapper><UiUxHub /></V8PageWrapper>} />
               <Route path="/pdf-translator" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />
               <Route path="/apps/pdf" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />

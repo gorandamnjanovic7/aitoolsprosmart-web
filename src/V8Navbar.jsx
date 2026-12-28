@@ -28,40 +28,6 @@ import { trackV8Action } from './utils/analytics';
 import { APPS_REGISTRY } from './apps/appsRegistry';
 import VisitorCounter from './VisitorCounter';
 
-// ============================================================================
-// AI & TURNKEY UNIFIED ENTERPRISE DROPDOWN ITEMS
-// ============================================================================
-const AI_TURNKEY_MENU_ITEMS = [
-  {
-    id: 'turnkey-saas-kits',
-    title: 'Turnkey SaaS Kits',
-    subtitle: 'Complete Multi-Studio & 150MP Rebranding Systems',
-    badge: 'ENTERPRISE • $3.5K–$10K',
-    path: '/turnkey-kits',
-    icon: Crown,
-    accent: 'amber'
-  },
-  {
-    id: 'ai-agents-58',
-    title: '58 Autonomous AI Agents',
-    subtitle: 'Individual Production Workflows + Free Setup Guides',
-    badge: 'BYOK n8n VAULT',
-    path: '/ai-agents',
-    icon: Bot,
-    accent: 'cyan'
-  },
-  {
-    id: 'all-58-master-vault',
-    title: 'All-58 Master Vault',
-    subtitle: 'Acquire All 58 Sanitized n8n Engines at Once',
-    badge: 'FULL BUNDLE',
-    path: '/ai-agents#master-all-58-bundle',
-    hashTarget: 'master-all-58-bundle',
-    icon: Layers,
-    accent: 'emerald'
-  }
-];
-
 const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 
 const AppsDirectNavLink = ({ mobile = false, active = false, onNavigate }) => {
@@ -105,17 +71,17 @@ const AppsDirectNavLink = ({ mobile = false, active = false, onNavigate }) => {
       to="/apps"
       data-v8-apps-link="desktop"
       onClick={onNavigate}
-      className={`shrink-0 min-w-max flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full border-2 font-black text-[8.5px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 whitespace-nowrap cursor-pointer ${
+      className={`shrink-0 min-w-max flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full border-2 font-black text-[8px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 whitespace-nowrap cursor-pointer ${
         active
           ? 'bg-emerald-400 border-emerald-200 text-black shadow-[0_0_24px_rgba(16,185,129,0.7)] scale-105'
           : 'bg-emerald-950/60 border-emerald-500 text-emerald-300 hover:bg-emerald-500 hover:text-black hover:scale-105 shadow-[0_0_15px_rgba(16,185,129,0.32)] hover:shadow-[0_0_25px_rgba(16,185,129,0.65)]'
       }`}
     >
-      <Grid3X3 className="w-3.5 h-3.5 shrink-0" />
-      <span className="shrink-0 whitespace-nowrap tracking-wider 2xl:tracking-widest">APPS</span>
+      <Grid3X3 className="w-3 h-3 xl:w-3.5 xl:h-3.5 shrink-0" />
+      <span className="shrink-0 whitespace-nowrap tracking-wide xl:tracking-wider 2xl:tracking-widest">APPS</span>
       <span
         data-v8-apps-count={LIVE_APPS_COUNT}
-        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-black leading-none ${
+        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[7.5px] xl:text-[8px] font-black leading-none ${
           active ? 'bg-black text-emerald-300' : 'bg-emerald-400 text-black'
         }`}
       >
@@ -129,7 +95,7 @@ const V8Navbar = ({ handleHomeClick }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
-  
+
   const [user, setUser] = useState(() => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null));
   const [isVIPInDB, setIsVIPInDB] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
@@ -139,20 +105,20 @@ const V8Navbar = ({ handleHomeClick }) => {
   const [authError, setAuthError] = useState('');
   const accountMenuRef = useRef(null);
   const accountCloseTimerRef = useRef(null);
-  const [isAiTurnkeyOpen, setIsAiTurnkeyOpen] = useState(false);
-  const [isAiTurnkeyPinned, setIsAiTurnkeyPinned] = useState(false);
-  const aiTurnkeyMenuRef = useRef(null);
-  const aiTurnkeyCloseTimerRef = useRef(null);
-  
+
+  const [isStockMenuOpen, setIsStockMenuOpen] = useState(false);
+  const [isStockMenuPinned, setIsStockMenuPinned] = useState(false);
+  const stockMenuRef = useRef(null);
+  const stockCloseTimerRef = useRef(null);
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMobileAiTurnkeyOpen, setIsMobileAiTurnkeyOpen] = useState(true);
   const [isMobileStockOpen, setIsMobileStockOpen] = useState(false);
-  const [isMobileUiUxOpen, setIsMobileUiUxOpen] = useState(false);
   const [userCredits, setUserCredits] = useState({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
 
   const currentUserEmail = user?.email?.toLowerCase() || "";
   const isAdmin = isAdminEmail(currentUserEmail);
   const isVIP = isAdmin || isVIPInDB;
+
   const isOnHome = location.pathname === '/';
   const isOnTurnkey =
     location.pathname === '/turnkey-kits' ||
@@ -160,17 +126,17 @@ const V8Navbar = ({ handleHomeClick }) => {
     location.pathname === '/abyss-chronograph' ||
     location.pathname === '/ignis-gold-restaurant' ||
     location.pathname === '/solis-sky-penthouses';
-  const isOnVideoAds = location.pathname === '/video-ads' || location.pathname === '/motion-ads';
-  const isOnAiAgents = location.pathname === '/ai-agents';
-  const isOnAiOrTurnkey = isOnTurnkey || isOnAiAgents;
-  const isOnStock =
-    location.pathname === '/stock' ||
-    location.pathname === '/stock-2' ||
-    location.pathname === '/showroom';
-  const isOnMockups = location.pathname === '/standard-mockup';
-  const isOnUiUx = location.pathname.startsWith('/ui-ux');
-  const isOnPdfTranslator = location.pathname === '/pdf-translator' || location.pathname === '/apps/pdf';
+  const isOnAiWorkflows = location.pathname === '/ai-workflows';
+  const isOnHermesAgents = location.pathname === '/hermes-agents';
+  const isOnEnterpriseAgents = location.pathname === '/enterprise-agents';
   const isOnApps = location.pathname === '/apps' || (location.pathname.startsWith('/apps/') && location.pathname !== '/apps/pdf');
+  const isOnPdfTranslator = location.pathname === '/pdf-translator' || location.pathname === '/apps/pdf';
+  const isOnStock = location.pathname === '/stock' || location.pathname === '/stock-2';
+  const isOnVideoAds = location.pathname === '/video-ads' || location.pathname === '/motion-ads';
+  const isOnMockups = location.pathname === '/standard-mockup';
+  const isOnUiUxShowcases = location.pathname === '/ui-ux/showcases';
+  const isOnUiUxDesign = location.pathname.startsWith('/ui-ux') && !isOnUiUxShowcases;
+  const uiUxDesignTarget = isAdmin ? "/ui-ux" : "/ui-ux/vault";
 
   const ensureUserProfile = async (loggedUser) => {
     if (!loggedUser?.uid) return;
@@ -268,23 +234,23 @@ const V8Navbar = ({ handleHomeClick }) => {
     if (accountCloseTimerRef.current) {
       window.clearTimeout(accountCloseTimerRef.current);
     }
-    if (aiTurnkeyCloseTimerRef.current) {
-      window.clearTimeout(aiTurnkeyCloseTimerRef.current);
+    if (stockCloseTimerRef.current) {
+      window.clearTimeout(stockCloseTimerRef.current);
     }
   }, []);
 
   useEffect(() => {
-    if (!isAiTurnkeyOpen) return undefined;
+    if (!isStockMenuOpen) return undefined;
     const handleOutsideClick = (event) => {
-      if (aiTurnkeyMenuRef.current && !aiTurnkeyMenuRef.current.contains(event.target)) {
-        setIsAiTurnkeyOpen(false);
-        setIsAiTurnkeyPinned(false);
+      if (stockMenuRef.current && !stockMenuRef.current.contains(event.target)) {
+        setIsStockMenuOpen(false);
+        setIsStockMenuPinned(false);
       }
     };
     const handleEsc = (event) => {
       if (event.key === 'Escape') {
-        setIsAiTurnkeyOpen(false);
-        setIsAiTurnkeyPinned(false);
+        setIsStockMenuOpen(false);
+        setIsStockMenuPinned(false);
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
@@ -293,7 +259,7 @@ const V8Navbar = ({ handleHomeClick }) => {
       document.removeEventListener('mousedown', handleOutsideClick);
       window.removeEventListener('keydown', handleEsc);
     };
-  }, [isAiTurnkeyOpen]);
+  }, [isStockMenuOpen]);
 
   useEffect(() => {
     if (!isAccountMenuOpen) return undefined;
@@ -346,11 +312,10 @@ const V8Navbar = ({ handleHomeClick }) => {
   const [prevNavKey, setPrevNavKey] = useState(navKey);
   if (navKey !== prevNavKey) {
     setPrevNavKey(navKey);
-    setIsAiTurnkeyOpen(false);
-    setIsAiTurnkeyPinned(false);
+    setIsStockMenuOpen(false);
+    setIsStockMenuPinned(false);
     setIsMobileMenuOpen(false);
     setIsMobileStockOpen(false);
-    setIsMobileUiUxOpen(false);
   }
 
   useEffect(() => {
@@ -397,6 +362,43 @@ const V8Navbar = ({ handleHomeClick }) => {
     }
   };
 
+  const handleStockMouseEnter = () => {
+    if (stockCloseTimerRef.current) {
+      window.clearTimeout(stockCloseTimerRef.current);
+      stockCloseTimerRef.current = null;
+    }
+    setIsStockMenuOpen(true);
+  };
+
+  const handleStockMouseLeave = () => {
+    if (isStockMenuPinned) return;
+    if (stockCloseTimerRef.current) {
+      window.clearTimeout(stockCloseTimerRef.current);
+    }
+    stockCloseTimerRef.current = window.setTimeout(() => {
+      setIsStockMenuOpen(false);
+      stockCloseTimerRef.current = null;
+    }, 200);
+  };
+
+  const handleStockToggleClick = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (stockCloseTimerRef.current) {
+      window.clearTimeout(stockCloseTimerRef.current);
+      stockCloseTimerRef.current = null;
+    }
+    if (isStockMenuPinned && isStockMenuOpen) {
+      setIsStockMenuPinned(false);
+      setIsStockMenuOpen(false);
+    } else {
+      setIsStockMenuPinned(true);
+      setIsStockMenuOpen(true);
+    }
+  };
+
   const handleLogout = async (e) => {
     if (e) {
       e.preventDefault();
@@ -412,7 +414,6 @@ const V8Navbar = ({ handleHomeClick }) => {
     setIsAccountPinned(false);
     setIsAccountMenuOpen(false);
     setIsMobileMenuOpen(false);
-    // Immediately reset UI back to LOGIN state so click feels instantaneous
     setUser(null);
     setIsVIPInDB(false);
     setUserCredits({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
@@ -459,75 +460,13 @@ const V8Navbar = ({ handleHomeClick }) => {
       const userRef = doc(db, "v8_users", user.uid);
       await updateDoc(userRef, { credits_16mp: 5, credits_33mp: 3, credits_45mp: 3, trialClaimed: true });
       trackV8Action("trial_claimed", { email: user.email });
-      if(typeof v8Toast !== 'undefined') v8Toast.success("TRIAL UNLOCKED: 11 Premium Credits Added!");
+      if (typeof v8Toast !== 'undefined') v8Toast.success("TRIAL UNLOCKED: 11 Premium Credits Added!");
     } catch (error) { console.error("Error claiming trial:", error); }
-  };
-
-  const handleAiTurnkeyMouseEnter = () => {
-    if (aiTurnkeyCloseTimerRef.current) {
-      window.clearTimeout(aiTurnkeyCloseTimerRef.current);
-      aiTurnkeyCloseTimerRef.current = null;
-    }
-    setIsAiTurnkeyOpen(true);
-  };
-
-  const handleAiTurnkeyMouseLeave = () => {
-    if (isAiTurnkeyPinned) return;
-    if (aiTurnkeyCloseTimerRef.current) {
-      window.clearTimeout(aiTurnkeyCloseTimerRef.current);
-    }
-    aiTurnkeyCloseTimerRef.current = window.setTimeout(() => {
-      setIsAiTurnkeyOpen(false);
-      aiTurnkeyCloseTimerRef.current = null;
-    }, 200);
-  };
-
-  const handleAiTurnkeyToggleClick = (e) => {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    if (aiTurnkeyCloseTimerRef.current) {
-      window.clearTimeout(aiTurnkeyCloseTimerRef.current);
-      aiTurnkeyCloseTimerRef.current = null;
-    }
-    if (isAiTurnkeyPinned && isAiTurnkeyOpen) {
-      setIsAiTurnkeyPinned(false);
-      setIsAiTurnkeyOpen(false);
-    } else {
-      setIsAiTurnkeyPinned(true);
-      setIsAiTurnkeyOpen(true);
-    }
-  };
-
-  const handleAiTurnkeyItemSelect = (item, { closeMobile = false } = {}) => {
-    setIsAiTurnkeyOpen(false);
-    setIsAiTurnkeyPinned(false);
-    if (closeMobile) {
-      setIsMobileMenuOpen(false);
-      setIsMobileStockOpen(false);
-      setIsMobileUiUxOpen(false);
-    }
-    if (item.hashTarget) {
-      if (location.pathname === '/ai-agents') {
-        const targetEl = document.getElementById(item.hashTarget);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        window.history.replaceState(null, '', `/ai-agents#${item.hashTarget}`);
-      } else {
-        navigate(item.path);
-      }
-      return;
-    }
-    navigate(item.path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleMobileLinkClick = () => {
     setIsMobileMenuOpen(false);
     setIsMobileStockOpen(false);
-    setIsMobileUiUxOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -539,227 +478,249 @@ const V8Navbar = ({ handleHomeClick }) => {
 
   return (
     <div className="fixed inset-x-0 top-0 z-[1000] w-full max-w-[100vw] pointer-events-auto">
-      <nav 
-        className={`w-full max-w-[100vw] transition-all duration-500 border-b-2 ${
-          scrolled 
-          ? 'py-3 md:py-3.5 bg-black/70 backdrop-blur-xl border-orange-500/60 shadow-[0_10px_40px_rgba(234,88,12,0.3)]' 
-          : 'py-4 md:py-6 bg-transparent border-transparent shadow-none'
+      <nav
+        className={`w-full max-w-[100vw] overflow-visible transition-all duration-500 border-b-2 ${
+          scrolled
+            ? 'bg-black/80 backdrop-blur-xl border-orange-500/60 shadow-[0_10px_40px_rgba(234,88,12,0.3)]'
+            : 'bg-black/55 backdrop-blur-md border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.45)]'
         }`}
         style={{
-          backgroundImage: scrolled 
-            ? `linear-gradient(rgba(5, 5, 5, 0.8), rgba(5, 5, 5, 0.8)), url(${navBg})`
-            : `url(${navBg})`,
+          backgroundImage: scrolled
+            ? `linear-gradient(rgba(5, 5, 5, 0.86), rgba(5, 5, 5, 0.88)), url(${navBg})`
+            : `linear-gradient(rgba(5, 5, 5, 0.72), rgba(5, 5, 5, 0.78)), url(${navBg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'left center',
           backgroundRepeat: 'no-repeat'
         }}
       >
-        <div className="mx-auto flex w-full max-w-[1640px] min-w-0 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 lg:px-4 2xl:px-6">
-          
+        {/* =================================================================== */}
+        {/* ROW 1 — LOGO LEFT | 8 PRIMARY BUTTONS CENTER | ACCOUNT / LOGIN RIGHT */}
+        {/* =================================================================== */}
+        <div className={`relative z-[60] mx-auto flex w-full max-w-[1680px] min-w-0 items-center justify-between gap-1.5 sm:gap-2.5 px-3 sm:px-4 lg:px-4 2xl:px-6 transition-all duration-300 ${
+          scrolled ? 'py-2 lg:py-2' : 'py-3 lg:py-2.5'
+        }`}>
           {/* LOGO */}
-          <Link to="/" onClick={() => { if (typeof handleHomeClick === 'function') handleHomeClick(); setIsMobileMenuOpen(false); }} className="relative z-50 group flex min-w-0 max-w-[calc(100%_-_3.5rem)] flex-1 items-center gap-1.5 overflow-hidden pr-1 sm:max-w-[calc(100%_-_3.75rem)] sm:gap-2 lg:max-w-none lg:flex-none lg:shrink-0">
-            <img src={data.logoUrl} className={`object-contain transition-all duration-500 shrink-0 ${scrolled ? 'h-8 md:h-9' : 'h-8 md:h-9 2xl:h-10'} animate-pulse group-hover:scale-105`} alt="logo" />
+          <Link
+            to="/"
+            onClick={() => { if (typeof handleHomeClick === 'function') handleHomeClick(); setIsMobileMenuOpen(false); }}
+            className="relative z-50 group flex min-w-0 max-w-[calc(100%_-_3.5rem)] flex-1 items-center gap-1.5 overflow-hidden pr-1 sm:max-w-[calc(100%_-_3.75rem)] sm:gap-2 lg:max-w-none lg:flex-none lg:shrink-0"
+          >
+            <img
+              src={data.logoUrl}
+              className={`object-contain transition-all duration-500 shrink-0 ${scrolled ? 'h-8' : 'h-8 lg:h-9'} animate-pulse group-hover:scale-105`}
+              alt="logo"
+            />
             <div className="flex flex-col justify-center overflow-hidden min-w-0">
-              <span className={`font-black uppercase tracking-[0.08em] 2xl:tracking-[0.1em] text-blue-500 italic group-hover:text-orange-500 transition-all duration-500 whitespace-nowrap leading-none ${scrolled ? 'text-[10px] 2xl:text-[11px]' : 'text-[11px] 2xl:text-[12px]'} mb-0.5`}>AI TOOLS</span>
-              <span className={`font-black uppercase tracking-[0.08em] 2xl:tracking-[0.1em] text-orange-500 italic group-hover:text-blue-500 transition-all duration-500 whitespace-nowrap leading-none ${scrolled ? 'text-[10px] 2xl:text-[11px]' : 'text-[11px] 2xl:text-[12px]'}`}>PRO SMART</span>
+              <span className="font-black uppercase tracking-[0.08em] 2xl:tracking-[0.1em] text-blue-500 italic group-hover:text-orange-500 transition-all duration-500 whitespace-nowrap leading-none text-[10px] 2xl:text-[11px] mb-0.5">
+                AI TOOLS
+              </span>
+              <span className="font-black uppercase tracking-[0.08em] 2xl:tracking-[0.1em] text-orange-500 italic group-hover:text-blue-500 transition-all duration-500 whitespace-nowrap leading-none text-[10px] 2xl:text-[11px]">
+                PRO SMART
+              </span>
             </div>
           </Link>
 
-          {/* Desktop navigacija — 100% HIDDEN on < 1024px (hidden lg:flex), original vibrant pills evenly spaced on >= 1024px */}
-          <div className="relative z-50 hidden lg:flex flex-1 max-w-[1320px] mx-auto items-center justify-evenly gap-1 xl:gap-1.5 2xl:gap-2 px-1 2xl:px-2 min-w-0 font-black uppercase tracking-wide xl:tracking-wider 2xl:tracking-widest">
-            
-            {/* HOME DUGME — Clean Direct Link to / (NO dropdown) */}
+          {/* DESKTOP ROW 1 — 8 DIRECT NAVIGATION BUTTONS (1 BUTTON = 1 PAGE + PREMIUM STOCK ▾) */}
+          <div className="relative z-[60] hidden lg:flex flex-1 max-w-[1380px] mx-auto items-center justify-evenly gap-1 xl:gap-1.5 2xl:gap-2 px-1 2xl:px-2 min-w-0 font-black uppercase tracking-wide xl:tracking-wider">
+
+            {/* 1) HOME -> / */}
             <Link
               to="/"
               onClick={() => { if (typeof handleHomeClick === 'function') handleHomeClick(); }}
-              className={`shrink-0 flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full border text-[8.5px] xl:text-[9px] 2xl:text-[10px] transition-all cursor-pointer whitespace-nowrap ${
+              className={`shrink-0 flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full border text-[8px] xl:text-[9px] 2xl:text-[10px] transition-all cursor-pointer whitespace-nowrap ${
                 isOnHome
-                  ? 'bg-emerald-700/60 border-emerald-400 text-white shadow-[0_0_20px_rgba(16,185,129,0.45)]'
+                  ? 'bg-emerald-700/70 border-emerald-400 text-white shadow-[0_0_20px_rgba(16,185,129,0.45)]'
                   : 'bg-emerald-900/30 border-emerald-500/40 text-emerald-400 hover:text-white hover:bg-emerald-800/50 hover:border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.15)]'
               }`}
             >
-              <Globe className="w-3.5 h-3.5 shrink-0" /> 
+              <Globe className="w-3 h-3 xl:w-3.5 xl:h-3.5 shrink-0" />
               <span>HOME</span>
             </Link>
 
-            {/* AI & TURNKEY UNIFIED LUXURY DROPDOWN (HOVER + CLICK + OUTSIDE-CLICK CLOSE) */}
+            {/* 2) TURNKEY KITS -> /turnkey-kits (DIRECT LINK, NO DROPDOWN) */}
+            <Link
+              to="/turnkey-kits"
+              onClick={() => window.scrollTo(0, 0)}
+              className={`shrink-0 flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full border-2 text-[8px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                isOnTurnkey
+                  ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 border-white text-black shadow-[0_0_24px_rgba(251,191,36,0.65)] scale-105'
+                  : 'bg-amber-500/15 border-amber-400/80 text-amber-200 hover:bg-amber-400 hover:text-black hover:scale-105 shadow-[0_0_16px_rgba(245,158,11,0.28)]'
+              }`}
+            >
+              <Crown className="w-3 h-3 xl:w-3.5 xl:h-3.5 shrink-0" />
+              <span>TURNKEY KITS</span>
+            </Link>
+
+            {/* 3) AI WORKFLOWS 29 -> /ai-workflows */}
+            <Link
+              to="/ai-workflows"
+              onClick={() => window.scrollTo(0, 0)}
+              className={`shrink-0 flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full border-2 text-[8px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                isOnAiWorkflows
+                  ? 'bg-cyan-400 border-cyan-100 text-black shadow-[0_0_24px_rgba(34,211,238,0.7)] scale-105'
+                  : 'bg-cyan-950/60 border-cyan-400/80 text-cyan-200 hover:bg-cyan-400 hover:text-black hover:scale-105 shadow-[0_0_16px_rgba(6,182,212,0.3)]'
+              }`}
+            >
+              <Bot className="w-3 h-3 xl:w-3.5 xl:h-3.5 shrink-0" />
+              <span>AI WORKFLOWS</span>
+              <span
+                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[7.5px] xl:text-[8px] font-black leading-none ${
+                  isOnAiWorkflows ? 'bg-black text-cyan-300' : 'bg-cyan-400 text-black'
+                }`}
+              >
+                29
+              </span>
+            </Link>
+
+            {/* 4) HERMES AGENTS 15 -> /hermes-agents */}
+            <Link
+              to="/hermes-agents"
+              onClick={() => window.scrollTo(0, 0)}
+              className={`shrink-0 flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full border-2 text-[8px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                isOnHermesAgents
+                  ? 'bg-amber-300 border-white text-black shadow-[0_0_24px_rgba(251,191,36,0.7)] scale-105'
+                  : 'bg-[#1a1306]/85 border-[#D4AF37]/85 text-[#F3E5AB] hover:bg-[#D4AF37] hover:text-black hover:scale-105 shadow-[0_0_16px_rgba(212,175,55,0.28)]'
+              }`}
+            >
+              <Sparkles className="w-3 h-3 xl:w-3.5 xl:h-3.5 shrink-0" />
+              <span>HERMES AGENTS</span>
+              <span
+                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[7.5px] xl:text-[8px] font-black leading-none ${
+                  isOnHermesAgents ? 'bg-black text-amber-300' : 'bg-[#F3E5AB] text-black'
+                }`}
+              >
+                15
+              </span>
+            </Link>
+
+            {/* 5) ENTERPRISE AI 14 -> /enterprise-agents */}
+            <Link
+              to="/enterprise-agents"
+              onClick={() => window.scrollTo(0, 0)}
+              className={`shrink-0 flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full border-2 text-[8px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                isOnEnterpriseAgents
+                  ? 'bg-indigo-400 border-white text-black shadow-[0_0_24px_rgba(129,140,248,0.7)] scale-105'
+                  : 'bg-indigo-950/70 border-indigo-400/80 text-indigo-200 hover:bg-indigo-400 hover:text-black hover:scale-105 shadow-[0_0_16px_rgba(99,102,241,0.3)]'
+              }`}
+            >
+              <Layers className="w-3 h-3 xl:w-3.5 xl:h-3.5 shrink-0" />
+              <span>ENTERPRISE AI</span>
+              <span
+                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[7.5px] xl:text-[8px] font-black leading-none ${
+                  isOnEnterpriseAgents ? 'bg-black text-indigo-300' : 'bg-indigo-400 text-black'
+                }`}
+              >
+                14
+              </span>
+            </Link>
+
+            {/* 6) APPS 24 -> /apps (AppsDirectNavLink + data-v8-apps-link) */}
+            <AppsDirectNavLink active={isOnApps} onNavigate={() => window.scrollTo(0, 0)} />
+
+            {/* 7) PDF TRANSLATOR -> /pdf-translator */}
+            <Link
+              to="/pdf-translator"
+              data-v8-pdf-translator-link="desktop"
+              onClick={() => window.scrollTo(0, 0)}
+              className={`shrink-0 min-w-max flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full border-2 font-black text-[8px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                isOnPdfTranslator
+                  ? 'bg-teal-400 border-teal-200 text-black shadow-[0_0_24px_rgba(45,212,191,0.75)] scale-105'
+                  : 'bg-teal-600 border-teal-400 text-white hover:bg-teal-500 hover:scale-105 shadow-[0_0_18px_rgba(20,184,166,0.5)] hover:shadow-[0_0_24px_rgba(45,212,191,0.75)]'
+              }`}
+            >
+              <FileText className="w-3 h-3 xl:w-3.5 xl:h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.7)]" />
+              <span className="shrink-0 whitespace-nowrap tracking-wide xl:tracking-wider 2xl:tracking-widest">PDF TRANSLATOR</span>
+            </Link>
+
+            {/* 8) PREMIUM STOCK ▾ (EXCLUSIVELY STOCK VAULT I & STOCK VAULT II, z-[9999]) */}
             <div
-              ref={aiTurnkeyMenuRef}
-              onMouseEnter={handleAiTurnkeyMouseEnter}
-              onMouseLeave={handleAiTurnkeyMouseLeave}
+              ref={stockMenuRef}
+              onMouseEnter={handleStockMouseEnter}
+              onMouseLeave={handleStockMouseLeave}
               className="relative shrink-0"
             >
               <button
                 type="button"
-                aria-expanded={isAiTurnkeyOpen}
+                aria-expanded={isStockMenuOpen}
                 aria-haspopup="menu"
-                data-testid="v8-navbar-ai-turnkey-btn"
+                data-testid="v8-navbar-premium-stock-btn"
                 onMouseDown={(e) => e.stopPropagation()}
-                onClick={handleAiTurnkeyToggleClick}
-                className={`shrink-0 flex items-center gap-1.5 px-2.5 xl:px-3 2xl:px-3.5 py-1.5 2xl:py-2 rounded-full border-2 font-black text-[8.5px] xl:text-[9px] 2xl:text-[10px] transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                  isOnAiOrTurnkey || isAiTurnkeyOpen
-                    ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-300 border-white text-black shadow-[0_0_26px_rgba(251,191,36,0.65)] scale-105'
-                    : 'bg-gradient-to-r from-amber-500/20 via-[#0d1424] to-cyan-600/25 border-amber-400/85 text-white hover:border-amber-300 hover:scale-105 shadow-[0_0_22px_rgba(245,158,11,0.4)] hover:shadow-[0_0_28px_rgba(34,211,238,0.5)]'
+                onClick={handleStockToggleClick}
+                className={`shrink-0 flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full border-2 font-black text-[8px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                  isOnStock || isStockMenuOpen
+                    ? 'bg-blue-500 border-white text-white shadow-[0_0_24px_rgba(59,130,246,0.75)] scale-105'
+                    : 'bg-blue-600 border-blue-400 text-white hover:bg-blue-500 hover:scale-105 shadow-[0_0_18px_rgba(37,99,235,0.55)]'
                 }`}
               >
-                <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isOnAiOrTurnkey || isAiTurnkeyOpen ? 'text-black' : 'text-amber-300'}`} />
-                <span className="tracking-wide xl:tracking-wider 2xl:tracking-widest">AI &amp; TURNKEY</span>
-                <span
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[7.5px] font-black uppercase leading-none ${
-                    isOnAiOrTurnkey || isAiTurnkeyOpen
-                      ? 'bg-black text-emerald-300'
-                      : 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-300'
-                  }`}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  LIVE
-                </span>
+                <ImageIcon className="w-3 h-3 xl:w-3.5 xl:h-3.5 text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] shrink-0" />
+                <span>PREMIUM STOCK</span>
                 <ChevronDown
-                  className={`w-3 h-3 shrink-0 transition-transform duration-300 ${
-                    isAiTurnkeyOpen ? 'rotate-180' : ''
-                  } ${isOnAiOrTurnkey || isAiTurnkeyOpen ? 'text-black' : 'text-amber-300'}`}
+                  className={`w-3 h-3 text-white transition-transform duration-300 shrink-0 ${
+                    isStockMenuOpen ? 'rotate-180' : ''
+                  }`}
                 />
               </button>
 
               <div
                 role="menu"
-                onMouseEnter={handleAiTurnkeyMouseEnter}
+                onMouseEnter={handleStockMouseEnter}
                 onMouseDown={(e) => e.stopPropagation()}
-                className={`absolute top-full left-1/2 -translate-x-1/2 pt-4 transition-all duration-300 z-[9999] ${
-                  isAiTurnkeyOpen
+                className={`absolute top-full right-0 pt-3 transition-all duration-200 z-[9999] ${
+                  isStockMenuOpen
                     ? 'pointer-events-auto opacity-100 translate-y-0 visible'
-                    : 'pointer-events-none opacity-0 translate-y-4 invisible'
+                    : 'pointer-events-none opacity-0 translate-y-3 invisible'
                 }`}
               >
-                <div className="bg-black/95 backdrop-blur-2xl border border-white/10 border-t-2 border-t-amber-400 border-b-cyan-500/40 rounded-2xl p-2.5 w-[360px] shadow-[0_30px_60px_rgba(0,0,0,0.92)] flex flex-col gap-1.5 relative overflow-hidden">
-                  <div className="absolute -top-12 -right-12 w-36 h-36 bg-amber-500/20 rounded-full blur-[45px] pointer-events-none z-0"></div>
-                  <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-cyan-500/15 rounded-full blur-[45px] pointer-events-none z-0"></div>
-
-                  {AI_TURNKEY_MENU_ITEMS.map((item) => {
-                    const Icon = item.icon;
-                    const isAmber = item.accent === 'amber';
-                    const isCyan = item.accent === 'cyan';
-                    const rowClass = isAmber
-                      ? 'bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-transparent hover:from-amber-500/25 hover:via-yellow-500/20 border border-amber-400/35 hover:border-amber-300'
-                      : isCyan
-                      ? 'bg-white/[0.03] hover:bg-cyan-500/15 border border-transparent hover:border-cyan-400/45'
-                      : 'bg-white/[0.03] hover:bg-emerald-500/15 border border-transparent hover:border-emerald-400/45';
-                    const iconBoxClass = isAmber
-                      ? 'bg-gradient-to-br from-amber-400 to-yellow-500 text-black shadow-[0_0_12px_rgba(251,191,36,0.45)]'
-                      : isCyan
-                      ? 'bg-cyan-500/15 text-cyan-300 group-hover/item:bg-cyan-500/30'
-                      : 'bg-emerald-500/15 text-emerald-300 group-hover/item:bg-emerald-500/30';
-                    const badgeClass = isAmber
-                      ? 'bg-amber-400 text-black'
-                      : isCyan
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
-                      : 'bg-emerald-400 text-black';
-                    const titleClass = isAmber
-                      ? 'text-amber-200 group-hover/item:text-white'
-                      : isCyan
-                      ? 'text-cyan-100 group-hover/item:text-white'
-                      : 'text-emerald-200 group-hover/item:text-white';
-
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handleAiTurnkeyItemSelect(item)}
-                        className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl transition-all group/item relative z-10 cursor-pointer text-left ${rowClass}`}
-                      >
-                        <div className={`p-2 rounded-lg shrink-0 transition-transform group-hover/item:scale-110 ${iconBoxClass}`}>
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <div className="flex flex-col text-left overflow-hidden flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className={`text-[11px] font-black uppercase tracking-wider truncate transition-colors ${titleClass}`}>
-                              {item.title}
-                            </span>
-                            <span className={`text-[7.5px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 tracking-wider ${badgeClass}`}>
-                              {item.badge}
-                            </span>
-                          </div>
-                          <span className="text-[9.5px] font-semibold text-zinc-400 normal-case tracking-normal truncate mt-0.5">
-                            {item.subtitle}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* 🔥 VIDEO ADS DUGME — DIREKTAN KLIK SA Z-[80] I NAVIGATE 🔥 */}
-            <button
-              type="button"
-              onClick={goToVideoAds}
-              className={`relative z-[80] pointer-events-auto shrink-0 flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full border-2 font-black hover:scale-105 active:scale-95 transition-all whitespace-nowrap cursor-pointer ${
-                isOnVideoAds
-                  ? 'bg-gradient-to-r from-fuchsia-400 via-amber-300 to-fuchsia-400 border-white text-black shadow-[0_0_28px_rgba(217,70,239,0.75)]'
-                  : 'bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 border-fuchsia-300/80 text-white hover:brightness-110 shadow-[0_0_22px_rgba(192,38,211,0.55)]'
-              }`}
-            >
-              <Clapperboard className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]" />
-              <span className="text-[8.5px] xl:text-[9px] 2xl:text-[10px] uppercase tracking-wide xl:tracking-wider 2xl:tracking-widest">VIDEO ADS</span>
-            </button>
-
-            {/* PREMIUM STOCK */}
-            <div className="relative group shrink-0">
-              <button
-                type="button"
-                className="shrink-0 flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-blue-600 border-2 border-blue-400 text-white font-black text-[8.5px] xl:text-[9px] 2xl:text-[10px] hover:bg-blue-500 hover:scale-105 transition-all shadow-[0_0_20px_rgba(37,99,235,0.6)] cursor-pointer whitespace-nowrap"
-              >
-                <ImageIcon className="w-3.5 h-3.5 text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] shrink-0" /> 
-                <span>PREMIUM STOCK</span>
-                <ChevronDown className="w-3 h-3 text-white group-hover:rotate-180 transition-transform duration-300 shrink-0" />
-              </button>
-              <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full left-1/2 -translate-x-1/2 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
-                <div className="bg-black/85 backdrop-blur-2xl border border-white/10 border-t-blue-500/60 border-b-purple-500/30 rounded-2xl p-2 w-72 shadow-[0_30px_60px_rgba(0,0,0,0.8)] flex flex-col gap-1 relative overflow-hidden">
+                <div className="bg-black/95 backdrop-blur-2xl border border-white/15 border-t-2 border-t-blue-500 border-b-emerald-500/40 rounded-2xl p-2.5 w-72 shadow-[0_30px_60px_rgba(0,0,0,0.92)] flex flex-col gap-1.5 relative overflow-hidden">
                   <div className="absolute -top-12 -right-12 w-32 h-32 bg-blue-600/20 rounded-full blur-[40px] pointer-events-none z-0"></div>
-                  
-                  <Link to="/stock" className="flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-white/5 text-zinc-400 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-blue-500/30">
-                    <div className="bg-blue-500/10 p-2 rounded-lg group-hover/item:bg-blue-500/20 transition-colors shrink-0">
+
+                  <Link
+                    to="/stock"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsStockMenuOpen(false);
+                      setIsStockMenuPinned(false);
+                      window.scrollTo(0, 0);
+                    }}
+                    className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-white/5 text-zinc-300 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-blue-500/40"
+                  >
+                    <div className="bg-blue-500/15 p-2 rounded-lg group-hover/item:bg-blue-500/30 transition-colors shrink-0">
                       <Layers className="w-5 h-5 text-blue-400 transition-transform group-hover/item:scale-110" />
                     </div>
                     <div className="flex flex-col text-left overflow-hidden">
-                      <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:drop-shadow-[0_0_8px_rgba(59,130,246,0.5)] transition-all truncate">STOCK VAULT I</span>
-                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">150MP Luxury, Home Tech &amp; 4K</span>
+                      <span className="text-[11px] font-black uppercase tracking-widest text-white transition-all truncate">
+                        STOCK VAULT I
+                      </span>
+                      <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">
+                        150MP Luxury, Home Tech &amp; 4K
+                      </span>
                     </div>
                   </Link>
 
-                  <Link to="/stock-2" className="flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-emerald-500/10 text-zinc-400 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-emerald-500/40 mt-0.5">
+                  <Link
+                    to="/stock-2"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsStockMenuOpen(false);
+                      setIsStockMenuPinned(false);
+                      window.scrollTo(0, 0);
+                    }}
+                    className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-emerald-500/10 text-zinc-300 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-emerald-500/40"
+                  >
                     <div className="bg-emerald-500/15 p-2 rounded-lg group-hover/item:bg-emerald-500/30 transition-colors shrink-0">
                       <Sparkles className="w-5 h-5 text-emerald-400 transition-transform group-hover/item:scale-110" />
                     </div>
                     <div className="flex flex-col text-left overflow-hidden">
-                      <span className="text-[11px] font-black uppercase tracking-widest text-emerald-200 group-hover/item:text-white transition-all truncate">STOCK VAULT II</span>
-                      <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">Cinema, 1:1 Macro &amp; Imperial Relics</span>
+                      <span className="text-[11px] font-black uppercase tracking-widest text-emerald-200 group-hover/item:text-white transition-all truncate">
+                        STOCK VAULT II
+                      </span>
+                      <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">
+                        Cinema, 1:1 Macro &amp; Imperial Relics
+                      </span>
                     </div>
                   </Link>
 
-                  <button type="button" onClick={goToVideoAds} className="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-fuchsia-500/10 text-zinc-400 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-fuchsia-500/40 mt-0.5 cursor-pointer text-left">
-                    <div className="bg-fuchsia-500/15 p-2 rounded-lg group-hover/item:bg-fuchsia-500/30 transition-colors shrink-0">
-                      <Clapperboard className="w-5 h-5 text-fuchsia-400 transition-transform group-hover/item:scale-110" />
-                    </div>
-                    <div className="flex flex-col text-left overflow-hidden">
-                      <span className="text-[11px] font-black uppercase tracking-widest text-fuchsia-200 group-hover/item:text-white transition-all truncate">MOTION &amp; VIDEO ADS</span>
-                      <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">$199 Vaults • $490 Custom Ad</span>
-                    </div>
-                  </button>
-                  
-                  <Link to="/showroom" className="flex items-center gap-4 px-4 py-3.5 rounded-xl hover:bg-white/5 text-zinc-400 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-purple-500/30 mt-0.5">
-                    <div className="bg-purple-500/10 p-2 rounded-lg group-hover/item:bg-purple-500/20 transition-colors shrink-0">
-                      <ImageIcon className="w-5 h-5 text-purple-400 transition-transform group-hover/item:scale-110" />
-                    </div>
-                    <div className="flex flex-col text-left overflow-hidden">
-                      <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:drop-shadow-[0_0_8px_rgba(168,85,247,0.5)] transition-all truncate">Showroom</span>
-                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">Visual Gallery</span>
-                    </div>
-                  </Link>
-
-                  <div className="mt-1 px-3 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-start gap-2 relative z-10 overflow-hidden w-full">
+                  <div className="mt-0.5 px-3 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-start gap-2 relative z-10 overflow-hidden w-full">
                     <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                     <span className="text-[7px] font-black uppercase tracking-widest text-emerald-400 leading-relaxed whitespace-normal break-words w-full">
                       INCLUDES FULL COMMERCIAL RIGHTS LICENSE AND 100% IP-SAFE METADATA CLEANUP
@@ -768,245 +729,158 @@ const V8Navbar = ({ handleHomeClick }) => {
                 </div>
               </div>
             </div>
-            {/* B2B SERVISI — u istom objedinjenom redu radi ravnomernog rasporeda */}
-            <Link
-              to="/standard-mockup"
-              onClick={() => window.scrollTo(0, 0)}
-              className="shrink-0 flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-orange-500 border-2 border-orange-400 text-white font-black hover:bg-orange-400 hover:scale-105 transition-all shadow-[0_0_20px_rgba(249,115,22,0.6)] whitespace-nowrap cursor-pointer"
-            >
-              <MonitorPlay className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]" />
-              <span className="text-[8.5px] xl:text-[9px] 2xl:text-[10px] uppercase tracking-wide xl:tracking-wider 2xl:tracking-widest">SaaS MOCKUPS</span>
-            </Link>
-
-            {/* UI/UX DUGME SA PADAJUĆIM MENIJEM — PUBLIC ITEMS ONLY */}
-            <div className="relative group shrink-0">
-              <Link 
-                to={isAdmin ? "/ui-ux" : "/ui-ux/vault"} 
-                onClick={() => window.scrollTo(0,0)} 
-                className="shrink-0 flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-black border-2 border-orange-500 text-orange-500 font-black hover:bg-orange-500 hover:text-black transition-colors duration-150 shadow-[0_0_15px_rgba(249,115,22,0.4)] hover:shadow-[0_0_25px_rgba(249,115,22,0.8)] whitespace-nowrap cursor-pointer"
-              >
-                <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-                <span className="text-[8.5px] xl:text-[9px] 2xl:text-[10px] uppercase tracking-wide xl:tracking-wider 2xl:tracking-widest">UI/UX</span>
-                <ChevronDown className="w-3 h-3 shrink-0 group-hover:rotate-180 transition-transform duration-300" />
-              </Link>
-
-              <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full right-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
-                <div className="bg-black/95 backdrop-blur-2xl border border-white/10 border-t-2 border-t-orange-500 border-b-amber-500/40 rounded-2xl p-2.5 w-72 shadow-[0_30px_60px_rgba(0,0,0,0.9)] flex flex-col gap-1.5 relative overflow-hidden">
-                  <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/20 rounded-full blur-[40px] pointer-events-none z-0"></div>
-
-                  <Link
-                    to={isAdmin ? "/ui-ux" : "/ui-ux/vault"}
-                    onClick={() => window.scrollTo(0, 0)}
-                    className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-white/5 text-zinc-300 hover:text-white transition-all group/item relative z-10 border border-transparent hover:border-orange-500/40"
-                  >
-                    <div className="bg-orange-500/15 p-2 rounded-lg group-hover/item:bg-orange-500/30 transition-colors shrink-0">
-                      <LayoutGrid className="w-5 h-5 text-orange-400 transition-transform group-hover/item:scale-110" />
-                    </div>
-                    <div className="flex flex-col text-left overflow-hidden">
-                      <span className="text-[11px] font-black uppercase tracking-widest text-white group-hover/item:text-orange-400 transition-all truncate">
-                        ULTRA DESIGN KITS
-                      </span>
-                      <span className="text-[9px] font-bold text-zinc-500 tracking-wider truncate">
-                        Storytelling &amp; Web Systems
-                      </span>
-                    </div>
-                  </Link>
-
-                  <Link
-                    to="/ui-ux/showcases"
-                    onClick={() => window.scrollTo(0, 0)}
-                    className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-transparent hover:from-amber-500/25 hover:via-orange-500/20 text-zinc-200 hover:text-white transition-all group/item relative z-10 border border-amber-500/30 hover:border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.12)]"
-                  >
-                    <div className="bg-gradient-to-br from-amber-400 to-orange-500 p-2 rounded-lg text-black shadow-[0_0_12px_rgba(251,191,36,0.45)] shrink-0">
-                      <Sparkles className="w-5 h-5 transition-transform group-hover/item:scale-110" />
-                    </div>
-                    <div className="flex flex-col text-left overflow-hidden flex-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-[11px] font-black uppercase tracking-widest text-amber-200 group-hover/item:text-white transition-all truncate">
-                          60FPS SHOWCASES
-                        </span>
-                        <span className="text-[7px] font-black px-1.5 py-0.5 rounded uppercase bg-emerald-400 text-black shrink-0">
-                          LIVE
-                        </span>
-                      </div>
-                      <span className="text-[9px] font-bold text-zinc-400 tracking-wider truncate">
-                        22 Live Portals • 6 Luxury Verticals
-                      </span>
-                    </div>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <AppsDirectNavLink active={isOnApps} onNavigate={() => window.scrollTo(0, 0)} />
-
-            {/* PDF TRANSLATOR DUGME — Top-level direct route to /pdf-translator */}
-            <Link
-              to="/pdf-translator"
-              data-v8-pdf-translator-link="desktop"
-              onClick={() => window.scrollTo(0, 0)}
-              className={`shrink-0 min-w-max flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full border-2 font-black text-[8.5px] xl:text-[9px] 2xl:text-[10px] transition-all duration-150 whitespace-nowrap cursor-pointer ${
-                isOnPdfTranslator
-                  ? 'bg-teal-400 border-teal-200 text-black shadow-[0_0_24px_rgba(45,212,191,0.75)] scale-105'
-                  : 'bg-teal-600 border-teal-400 text-white hover:bg-teal-500 hover:scale-105 shadow-[0_0_20px_rgba(20,184,166,0.55)] hover:shadow-[0_0_26px_rgba(45,212,191,0.75)]'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.7)]" />
-              <span className="shrink-0 whitespace-nowrap tracking-wide xl:tracking-wider 2xl:tracking-widest">PDF TRANSLATOR</span>
-            </Link>
           </div>
 
           {/* AUTH SYSTEM (Desktop >= 1024px only; inside mobile drawer on < 1024px) */}
           {user ? (
-             <div
-               ref={accountMenuRef}
-               onMouseEnter={handleAccountMouseEnter}
-               onMouseLeave={handleAccountMouseLeave}
-               className="relative z-50 hidden lg:flex items-center gap-2 lg:border-l lg:border-white/10 lg:pl-2.5 shrink-0"
-             >
-                 <button
-                   type="button"
-                   aria-expanded={isAccountMenuOpen}
-                   aria-haspopup="menu"
-                   data-testid="v8-navbar-account-btn"
-                   onMouseDown={(e) => e.stopPropagation()}
-                   onClick={handleAccountToggleClick}
-                   className="flex items-center gap-1.5 px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-[#0b0e15]/90 hover:bg-[#141925] border border-white/15 hover:border-amber-400/50 text-zinc-200 hover:text-white transition-all shadow-[0_2px_12px_rgba(0,0,0,0.45)] cursor-pointer whitespace-nowrap backdrop-blur-md"
-                 >
-                   {userCredits?.trialClaimed === false && !isAdmin ? (
-                     <>
-                        <Gift className="w-3.5 h-3.5 text-fuchsia-400 animate-pulse shrink-0" /> 
-                        <span className="font-black text-[9px] 2xl:text-[10px] tracking-widest uppercase">CLAIM TRIAL</span>
-                     </>
-                   ) : (
-                     <>
-                        {user.photoURL ? (
-                           <img src={user.photoURL} alt="User Avatar" className="w-4 h-4 rounded-full object-cover border border-white/20 shrink-0" referrerPolicy="no-referrer" />
-                        ) : (
-                           <Zap className="w-3.5 h-3.5 text-emerald-400 animate-pulse shrink-0" />
-                        )}
-                        <span className="font-black text-[9px] 2xl:text-[10px] tracking-widest uppercase">{isAdmin ? 'ADMIN' : 'ACCOUNT'}</span>
-                     </>
-                   )}
-                   <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform duration-200 shrink-0 ${isAccountMenuOpen ? 'rotate-180' : ''}`} />
-                 </button>
+            <div
+              ref={accountMenuRef}
+              onMouseEnter={handleAccountMouseEnter}
+              onMouseLeave={handleAccountMouseLeave}
+              className="relative z-[70] hidden lg:flex items-center gap-2 lg:border-l lg:border-white/10 lg:pl-2.5 shrink-0"
+            >
+              <button
+                type="button"
+                aria-expanded={isAccountMenuOpen}
+                aria-haspopup="menu"
+                data-testid="v8-navbar-account-btn"
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={handleAccountToggleClick}
+                className="flex items-center gap-1.5 px-2.5 2xl:px-3 py-1.5 rounded-full bg-[#0b0e15]/90 hover:bg-[#141925] border border-white/15 hover:border-amber-400/50 text-zinc-200 hover:text-white transition-all shadow-[0_2px_12px_rgba(0,0,0,0.45)] cursor-pointer whitespace-nowrap backdrop-blur-md"
+              >
+                {userCredits?.trialClaimed === false && !isAdmin ? (
+                  <>
+                    <Gift className="w-3.5 h-3.5 text-fuchsia-400 animate-pulse shrink-0" />
+                    <span className="font-black text-[9px] 2xl:text-[10px] tracking-widest uppercase">CLAIM TRIAL</span>
+                  </>
+                ) : (
+                  <>
+                    {user.photoURL ? (
+                      <img src={user.photoURL} alt="User Avatar" className="w-4 h-4 rounded-full object-cover border border-white/20 shrink-0" referrerPolicy="no-referrer" />
+                    ) : (
+                      <Zap className="w-3.5 h-3.5 text-emerald-400 animate-pulse shrink-0" />
+                    )}
+                    <span className="font-black text-[9px] 2xl:text-[10px] tracking-widest uppercase">{isAdmin ? 'ADMIN' : 'ACCOUNT'}</span>
+                  </>
+                )}
+                <ChevronDown className={`w-3 h-3 text-zinc-400 transition-transform duration-200 shrink-0 ${isAccountMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
 
-                 <div
-                   role="menu"
-                   onMouseEnter={handleAccountMouseEnter}
-                   onMouseDown={(e) => e.stopPropagation()}
-                   className={`absolute top-full right-0 pt-2 transition-all duration-200 z-[9999] ${
-                     isAccountMenuOpen
-                       ? 'pointer-events-auto opacity-100 translate-y-0 visible'
-                       : 'pointer-events-none opacity-0 translate-y-2 invisible'
-                   }`}
-                 >
-                   <div className="bg-black/95 backdrop-blur-2xl border border-white/10 border-t-emerald-500 rounded-2xl p-4 w-64 shadow-2xl flex flex-col gap-2 relative overflow-hidden">
-                     <div className="text-left border-b border-white/10 pb-2 mb-0.5">
-                       <p className="text-[11px] font-black text-white truncate">{user.displayName || 'V10 Account'}</p>
-                       <p className="text-[10px] font-medium text-zinc-400 truncate normal-case">{user.email}</p>
-                     </div>
+              <div
+                role="menu"
+                onMouseEnter={handleAccountMouseEnter}
+                onMouseDown={(e) => e.stopPropagation()}
+                className={`absolute top-full right-0 pt-2 transition-all duration-200 z-[9999] ${
+                  isAccountMenuOpen
+                    ? 'pointer-events-auto opacity-100 translate-y-0 visible'
+                    : 'pointer-events-none opacity-0 translate-y-2 invisible'
+                }`}
+              >
+                <div className="bg-black/95 backdrop-blur-2xl border border-white/10 border-t-emerald-500 rounded-2xl p-4 w-64 shadow-2xl flex flex-col gap-2 relative overflow-hidden">
+                  <div className="text-left border-b border-white/10 pb-2 mb-0.5">
+                    <p className="text-[11px] font-black text-white truncate">{user.displayName || 'V10 Account'}</p>
+                    <p className="text-[10px] font-medium text-zinc-400 truncate normal-case">{user.email}</p>
+                  </div>
 
-                     <Link
-                       to="/my-vault"
-                       onClick={() => setIsAccountMenuOpen(false)}
-                       className="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-500/20 via-amber-400/15 to-emerald-500/15 hover:from-amber-400 hover:to-amber-300 border border-amber-400/50 px-3 py-2.5 rounded-xl text-amber-200 hover:text-black transition-all shadow-sm"
-                     >
-                       <span className="font-black text-[10px] uppercase tracking-widest flex items-center gap-2">
-                         <FolderOpen className="w-3.5 h-3.5 shrink-0" /> MY VAULT (PURCHASES)
-                       </span>
-                     </Link>
-                     
-                     {userCredits?.trialClaimed === false && !isAdmin && (
-                        <div className="mb-2 border-b border-white/10 pb-3">
-                            <p className="text-zinc-400 text-[10px] font-bold mb-2">Unlock the Master Engines for free.</p>
-                            <button type="button" onClick={handleClaimTrial} className="w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-black uppercase text-[11px] py-3 rounded-xl hover:scale-[1.02] transition-all shadow-[0_0_15px_rgba(168,85,247,0.5)]">
-                              CLAIM 11 CREDITS NOW
-                            </button>
-                        </div>
-                     )}
+                  <Link
+                    to="/my-vault"
+                    onClick={() => setIsAccountMenuOpen(false)}
+                    className="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-500/20 via-amber-400/15 to-emerald-500/15 hover:from-amber-400 hover:to-amber-300 border border-amber-400/50 px-3 py-2.5 rounded-xl text-amber-200 hover:text-black transition-all shadow-sm"
+                  >
+                    <span className="font-black text-[10px] uppercase tracking-widest flex items-center gap-2">
+                      <FolderOpen className="w-3.5 h-3.5 shrink-0" /> MY VAULT (PURCHASES)
+                    </span>
+                  </Link>
 
-                     <div className="text-left border-b border-white/10 pb-2 mb-1">
-                        <h4 className="text-zinc-400 font-bold uppercase tracking-widest text-[10px]">Processing Power</h4>
-                     </div>
-                     
-                     <Link to="/v8-standard-16mp" className="flex items-center justify-between bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 px-3 py-2 rounded-xl transition-all">
-                        <span className="text-blue-400 font-black text-[10px] uppercase flex items-center gap-2"><ImageIcon className="w-3.5 h-3.5 shrink-0"/> 16MP Standard</span>
-                        <span className="text-white font-black text-[11px] drop-shadow-md">{isAdmin ? '∞' : userCredits.credits_16mp}</span>
-                     </Link>
-                     
-                     <Link to="/master-33mp" className="flex items-center justify-between bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/30 px-3 py-2 rounded-xl transition-all mt-1">
-                        <span className="text-yellow-400 font-black text-[10px] uppercase flex items-center gap-2"><Cpu className="w-3.5 h-3.5 shrink-0"/> 33.2MP Master</span>
-                        <span className="text-white font-black text-[11px] drop-shadow-md">{isAdmin ? '∞' : userCredits.credits_33mp}</span>
-                     </Link>
+                  {userCredits?.trialClaimed === false && !isAdmin && (
+                    <div className="mb-2 border-b border-white/10 pb-3">
+                      <p className="text-zinc-400 text-[10px] font-bold mb-2">Unlock the Master Engines for free.</p>
+                      <button type="button" onClick={handleClaimTrial} className="w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-black uppercase text-[11px] py-3 rounded-xl hover:scale-[1.02] transition-all shadow-[0_0_15px_rgba(168,85,247,0.5)]">
+                        CLAIM 11 CREDITS NOW
+                      </button>
+                    </div>
+                  )}
 
-                     <Link to="/master-45mp" className="flex items-center justify-between bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-3 py-2 rounded-xl transition-all mt-1">
-                        <span className="text-amber-400 font-black text-[10px] uppercase flex items-center gap-2"><Zap className="w-3.5 h-3.5 shrink-0"/> 45.1MP Extreme</span>
-                        <span className="text-white font-black text-[11px] drop-shadow-md">{isAdmin ? '∞' : userCredits.credits_45mp}</span>
-                     </Link>
-                     
-                     <Link to="/master-60mp" className="flex items-center justify-between bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-3 py-2 rounded-xl transition-all mt-1">
-                        <span className="text-rose-400 font-black text-[10px] uppercase flex items-center gap-2"><Cpu className="w-3.5 h-3.5 shrink-0"/> 60MP Extreme</span>
-                        <span className="text-white font-black text-[11px] drop-shadow-md">{isAdmin ? '∞' : '0'}</span>
-                     </Link>
+                  <div className="text-left border-b border-white/10 pb-2 mb-1">
+                    <h4 className="text-zinc-400 font-bold uppercase tracking-widest text-[10px]">Processing Power</h4>
+                  </div>
 
-                     {(isAdmin || isVIP) && (
+                  <Link to="/v8-standard-16mp" className="flex items-center justify-between bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 px-3 py-2 rounded-xl transition-all">
+                    <span className="text-blue-400 font-black text-[10px] uppercase flex items-center gap-2"><ImageIcon className="w-3.5 h-3.5 shrink-0" /> 16MP Standard</span>
+                    <span className="text-white font-black text-[11px] drop-shadow-md">{isAdmin ? '∞' : userCredits.credits_16mp}</span>
+                  </Link>
+
+                  <Link to="/master-33mp" className="flex items-center justify-between bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/30 px-3 py-2 rounded-xl transition-all mt-1">
+                    <span className="text-yellow-400 font-black text-[10px] uppercase flex items-center gap-2"><Cpu className="w-3.5 h-3.5 shrink-0" /> 33.2MP Master</span>
+                    <span className="text-white font-black text-[11px] drop-shadow-md">{isAdmin ? '∞' : userCredits.credits_33mp}</span>
+                  </Link>
+
+                  <Link to="/master-45mp" className="flex items-center justify-between bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 px-3 py-2 rounded-xl transition-all mt-1">
+                    <span className="text-amber-400 font-black text-[10px] uppercase flex items-center gap-2"><Zap className="w-3.5 h-3.5 shrink-0" /> 45.1MP Extreme</span>
+                    <span className="text-white font-black text-[11px] drop-shadow-md">{isAdmin ? '∞' : userCredits.credits_45mp}</span>
+                  </Link>
+
+                  <Link to="/master-60mp" className="flex items-center justify-between bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-3 py-2 rounded-xl transition-all mt-1">
+                    <span className="text-rose-400 font-black text-[10px] uppercase flex items-center gap-2"><Cpu className="w-3.5 h-3.5 shrink-0" /> 60MP Extreme</span>
+                    <span className="text-white font-black text-[11px] drop-shadow-md">{isAdmin ? '∞' : '0'}</span>
+                  </Link>
+
+                  {(isAdmin || isVIP) && (
+                    <>
+                      <div className="text-left border-b border-white/10 pb-2 mt-2 mb-1">
+                        <h4 className="text-zinc-400 font-bold uppercase tracking-widest text-[10px]">Portal Access</h4>
+                      </div>
+                      {isAdmin && (
                         <>
-                            <div className="text-left border-b border-white/10 pb-2 mt-2 mb-1">
-                                <h4 className="text-zinc-400 font-bold uppercase tracking-widest text-[10px]">Portal Access</h4>
-                            </div>
-                            {isAdmin && (
-                                <>
-                                   <Link to="/admin" className="flex items-center gap-3 px-3 py-2 hover:bg-white/5 rounded-xl text-red-400 transition-all">
-                                      <Settings className="w-3.5 h-3.5 shrink-0" /> <span className="font-black text-[10px] uppercase tracking-widest">CMS DB</span>
-                                   </Link>
-                                   <Link to="/dashboard" className="flex items-center gap-3 px-3 py-2 hover:bg-white/5 rounded-xl text-yellow-400 transition-all mt-1">
-                                      <ShieldAlert className="w-3.5 h-3.5 shrink-0" /> <span className="font-black text-[10px] uppercase tracking-widest">DASHBOARD</span>
-                                   </Link>
-                                </>
-                            )}
-                            {isVIP && (
-                                <Link to="/trezor" className="flex items-center gap-3 px-3 py-2 hover:bg-white/5 rounded-xl text-orange-400 transition-all mt-1">
-                                   <Lock className="w-3.5 h-3.5 shrink-0" /> <span className="font-black text-[10px] uppercase tracking-widest">VAULT</span>
-                                </Link>
-                            )}
+                          <Link to="/admin" className="flex items-center gap-3 px-3 py-2 hover:bg-white/5 rounded-xl text-red-400 transition-all">
+                            <Settings className="w-3.5 h-3.5 shrink-0" /> <span className="font-black text-[10px] uppercase tracking-widest">CMS DB</span>
+                          </Link>
+                          <Link to="/dashboard" className="flex items-center gap-3 px-3 py-2 hover:bg-white/5 rounded-xl text-yellow-400 transition-all mt-1">
+                            <ShieldAlert className="w-3.5 h-3.5 shrink-0" /> <span className="font-black text-[10px] uppercase tracking-widest">DASHBOARD</span>
+                          </Link>
                         </>
-                     )}
+                      )}
+                      {isVIP && (
+                        <Link to="/trezor" className="flex items-center gap-3 px-3 py-2 hover:bg-white/5 rounded-xl text-orange-400 transition-all mt-1">
+                          <Lock className="w-3.5 h-3.5 shrink-0" /> <span className="font-black text-[10px] uppercase tracking-widest">VAULT</span>
+                        </Link>
+                      )}
+                    </>
+                  )}
 
-                     <div className="mt-2 pt-2 border-t border-white/10">
-                        <button
-                          type="button"
-                          data-testid="v8-navbar-logout-btn"
-                          disabled={authBusy === 'logout'}
-                          onMouseDown={(e) => e.stopPropagation()}
-                          onClick={handleLogout}
-                          className="w-full flex items-center justify-center gap-2 py-2.5 bg-red-500/15 hover:bg-red-500/30 text-red-400 hover:text-red-200 rounded-xl transition-all cursor-pointer disabled:opacity-60"
-                        >
-                           {authBusy === 'logout' ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> : <LogOut className="w-3.5 h-3.5 shrink-0" />}
-                           <span className="font-black text-[10px] uppercase tracking-widest">{authBusy === 'logout' ? 'Signing Out...' : 'Sign Out'}</span>
-                        </button>
-                     </div>
-
-                   </div>
-                 </div>
-               </div>
+                  <div className="mt-2 pt-2 border-t border-white/10">
+                    <button
+                      type="button"
+                      data-testid="v8-navbar-logout-btn"
+                      disabled={authBusy === 'logout'}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onClick={handleLogout}
+                      className="w-full flex items-center justify-center gap-2 py-2.5 bg-red-500/15 hover:bg-red-500/30 text-red-400 hover:text-red-200 rounded-xl transition-all cursor-pointer disabled:opacity-60"
+                    >
+                      {authBusy === 'logout' ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> : <LogOut className="w-3.5 h-3.5 shrink-0" />}
+                      <span className="font-black text-[10px] uppercase tracking-widest">{authBusy === 'logout' ? 'Signing Out...' : 'Sign Out'}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           ) : (
-             <div className="relative z-50 hidden lg:block border-l border-white/10 pl-2.5 shrink-0">
-               <button
-                 type="button"
-                 data-testid="v8-navbar-login-btn"
-                 disabled={authBusy === 'login'}
-                 onClick={handleLogin}
-                 className="flex items-center gap-1.5 bg-[#0b0e15]/90 px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full text-zinc-200 shadow-[0_2px_12px_rgba(0,0,0,0.45)] hover:bg-[#141925] hover:border-amber-400/50 hover:text-white transition-all border border-white/15 backdrop-blur-md cursor-pointer whitespace-nowrap text-[9px] 2xl:text-[10px] font-black uppercase tracking-wider 2xl:tracking-widest shrink-0 disabled:opacity-60"
-               >
-                 {authBusy === 'login' ? (
-                   <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin shrink-0" />
-                 ) : (
-                   <User className="w-3.5 h-3.5 text-amber-400/90 shrink-0" />
-                 )}
-                 <span>{authBusy === 'login' ? 'CONNECTING...' : 'LOGIN'}</span>
-               </button>
-             </div>
+            <div className="relative z-[70] hidden lg:block border-l border-white/10 pl-2.5 shrink-0">
+              <button
+                type="button"
+                data-testid="v8-navbar-login-btn"
+                disabled={authBusy === 'login'}
+                onClick={handleLogin}
+                className="flex items-center gap-1.5 bg-[#0b0e15]/90 px-2.5 2xl:px-3 py-1.5 rounded-full text-zinc-200 shadow-[0_2px_12px_rgba(0,0,0,0.45)] hover:bg-[#141925] hover:border-amber-400/50 hover:text-white transition-all border border-white/15 backdrop-blur-md cursor-pointer whitespace-nowrap text-[9px] 2xl:text-[10px] font-black uppercase tracking-wider 2xl:tracking-widest shrink-0 disabled:opacity-60"
+              >
+                {authBusy === 'login' ? (
+                  <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin shrink-0" />
+                ) : (
+                  <User className="w-3.5 h-3.5 text-amber-400/90 shrink-0" />
+                )}
+                <span>{authBusy === 'login' ? 'CONNECTING...' : 'LOGIN'}</span>
+              </button>
+            </div>
           )}
 
           {/* HAMBURGER DUGME (strict < 1024px: lg:hidden, min 44x44px tap target) */}
@@ -1020,7 +894,80 @@ const V8Navbar = ({ handleHomeClick }) => {
           >
             {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
+        </div>
 
+        {/* =================================================================== */}
+        {/* ROW 2 — DESKTOP CENTER-OUT SYMMETRICAL DOCK (NO SHOWROOM)           */}
+        {/* =================================================================== */}
+        <div className="relative z-[40] hidden lg:flex w-full justify-center border-t border-white/[0.08] py-1.5 px-4">
+          <div className="mx-auto w-fit flex items-center justify-center gap-3 xl:gap-4 px-4 py-1 rounded-full bg-black/55 border border-white/10 backdrop-blur-md shadow-[0_6px_22px_rgba(0,0,0,0.45)] font-black uppercase">
+            {/* LEFT OF CENTER SEPARATOR: VIDEO ADS + SAAS MOCKUPS */}
+            <button
+              type="button"
+              onClick={goToVideoAds}
+              className={`shrink-0 flex items-center gap-1.5 px-3 py-1 rounded-full border-2 font-black hover:scale-105 active:scale-95 transition-all whitespace-nowrap cursor-pointer text-[8.5px] xl:text-[9.5px] tracking-wider ${
+                isOnVideoAds
+                  ? 'bg-gradient-to-r from-fuchsia-400 via-amber-300 to-fuchsia-400 border-white text-black shadow-[0_0_22px_rgba(217,70,239,0.75)]'
+                  : 'bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 border-fuchsia-300/80 text-white hover:brightness-110 shadow-[0_0_16px_rgba(192,38,211,0.45)]'
+              }`}
+            >
+              <Clapperboard className="w-3.5 h-3.5 shrink-0" />
+              <span>VIDEO ADS</span>
+            </button>
+
+            <Link
+              to="/standard-mockup"
+              onClick={() => window.scrollTo(0, 0)}
+              className={`shrink-0 flex items-center gap-1.5 px-3 py-1 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[8.5px] xl:text-[9.5px] tracking-wider ${
+                isOnMockups
+                  ? 'bg-orange-400 border-white text-black shadow-[0_0_22px_rgba(249,115,22,0.7)]'
+                  : 'bg-orange-500 border-orange-300/90 text-white hover:bg-orange-400 shadow-[0_0_16px_rgba(249,115,22,0.45)]'
+              }`}
+            >
+              <MonitorPlay className="w-3.5 h-3.5 shrink-0" />
+              <span>SAAS MOCKUPS</span>
+            </Link>
+
+            {/* CENTRAL SYMMETRY SEPARATOR */}
+            <span
+              aria-hidden="true"
+              className="h-4 w-px bg-gradient-to-b from-transparent via-amber-400/75 to-transparent shrink-0"
+            />
+
+            {/* RIGHT OF CENTER SEPARATOR: UI/UX DESIGN + 60FPS SHOWCASES */}
+            <Link
+              to={uiUxDesignTarget}
+              onClick={() => window.scrollTo(0, 0)}
+              className={`shrink-0 flex items-center gap-1.5 px-3 py-1 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[8.5px] xl:text-[9.5px] tracking-wider ${
+                isOnUiUxDesign
+                  ? 'bg-orange-500 border-white text-black shadow-[0_0_22px_rgba(249,115,22,0.7)]'
+                  : 'bg-black/90 border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-black shadow-[0_0_14px_rgba(249,115,22,0.35)]'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+              <span>UI/UX DESIGN</span>
+            </Link>
+
+            <Link
+              to="/ui-ux/showcases"
+              onClick={() => window.scrollTo(0, 0)}
+              className={`shrink-0 flex items-center gap-1.5 px-3 py-1 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[8.5px] xl:text-[9.5px] tracking-wider ${
+                isOnUiUxShowcases
+                  ? 'bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 border-white text-black shadow-[0_0_24px_rgba(251,191,36,0.75)]'
+                  : 'bg-gradient-to-r from-amber-500/20 via-[#151109] to-orange-500/20 border-amber-400/80 text-amber-200 hover:bg-amber-400 hover:text-black shadow-[0_0_16px_rgba(245,158,11,0.3)]'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>60FPS SHOWCASES</span>
+              <span
+                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[7px] font-black leading-none ${
+                  isOnUiUxShowcases ? 'bg-black text-emerald-300' : 'bg-emerald-400 text-black'
+                }`}
+              >
+                LIVE
+              </span>
+            </Link>
+          </div>
         </div>
       </nav>
 
@@ -1048,7 +995,7 @@ const V8Navbar = ({ handleHomeClick }) => {
         </div>
       )}
 
-      {/* MOBILNI MENI — Clean Full-Screen Dark Glassmorphic Drawer */}
+      {/* MOBILNI MENI — IDENTICAL ROUTE STRUCTURE (ZERO SHOWROOM) */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -1080,9 +1027,9 @@ const V8Navbar = ({ handleHomeClick }) => {
 
             <div className="flex w-full max-w-full min-w-0 flex-col gap-3.5 overflow-x-hidden px-4 py-5 pb-[calc(5rem+env(safe-area-inset-bottom))]">
 
-              {/* ALL 8 PUBLIC CATEGORIES — Clean Direct HOME + Color-Coded Public Navigation */}
+              {/* ROW 1 EQUIVALENT ITEMS */}
               <div className="flex flex-col gap-2.5 w-full min-w-0">
-                {/* 1. HOME — Clean Direct Link to / (NO sub-dropdown) */}
+                {/* 1. HOME */}
                 <Link
                   to="/"
                   onClick={() => { if (typeof handleHomeClick === 'function') handleHomeClick(); handleMobileLinkClick(); }}
@@ -1101,230 +1048,111 @@ const V8Navbar = ({ handleHomeClick }) => {
                   </div>
                 </Link>
 
-                {/* 2. AI & TURNKEY ACCORDION */}
-                <div className="flex flex-col gap-2 w-full min-w-0">
-                  <button
-                    type="button"
-                    aria-expanded={isMobileAiTurnkeyOpen}
-                    onClick={() => setIsMobileAiTurnkeyOpen((prev) => !prev)}
-                    className={`flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 cursor-pointer text-left ${
-                      isMobileAiTurnkeyOpen || isOnAiOrTurnkey
-                        ? 'bg-gradient-to-r from-amber-500/25 via-[#121622] to-cyan-500/20 border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.25)]'
-                        : 'bg-amber-950/25 border-amber-400/55 hover:border-amber-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                      <div className="bg-gradient-to-br from-amber-400 to-cyan-400 text-black p-2 rounded-xl shrink-0">
-                        <Sparkles className="w-5 h-5" />
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">AI &amp; Turnkey</span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black uppercase shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            LIVE
-                          </span>
-                        </div>
-                        <span className="text-[12px] font-medium text-amber-200/80 truncate">Turnkey SaaS Kits &amp; 58 AI Agents</span>
-                      </div>
-                    </div>
-                    <ChevronDown className={`w-5 h-5 text-amber-300 shrink-0 transition-transform duration-300 ${isMobileAiTurnkeyOpen ? 'rotate-180' : ''}`} />
-                  </button>
-
-                  {isMobileAiTurnkeyOpen && (
-                    <div className="flex flex-col gap-2 pl-3 border-l-2 border-amber-400/50 ml-2">
-                      {AI_TURNKEY_MENU_ITEMS.map((item) => {
-                        const Icon = item.icon;
-                        const isAmber = item.accent === 'amber';
-                        const isCyan = item.accent === 'cyan';
-                        const borderStyle = isAmber
-                          ? 'bg-[#121622] border-amber-400/45'
-                          : isCyan
-                          ? 'bg-[#111520] border-cyan-400/45'
-                          : 'bg-[#10191a] border-emerald-400/45';
-                        const iconColor = isAmber
-                          ? 'text-amber-300'
-                          : isCyan
-                          ? 'text-cyan-300'
-                          : 'text-emerald-300';
-                        const badgeStyle = isAmber
-                          ? 'bg-amber-400 text-black'
-                          : isCyan
-                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
-                          : 'bg-emerald-400 text-black';
-
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => handleAiTurnkeyItemSelect(item, { closeMobile: true })}
-                            className={`flex items-center gap-3 min-h-[52px] px-3.5 py-2.5 rounded-xl w-full min-w-0 border text-left active:scale-[0.98] transition-transform cursor-pointer ${borderStyle}`}
-                          >
-                            <Icon className={`w-4 h-4 shrink-0 ${iconColor}`} />
-                            <div className="flex flex-col min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-[13px] font-black text-white truncate">{item.title}</span>
-                                <span className={`text-[9.5px] font-black px-2 py-0.5 rounded uppercase shrink-0 ${badgeStyle}`}>
-                                  {item.badge}
-                                </span>
-                              </div>
-                              <span className="text-[11.5px] text-zinc-400 truncate mt-0.5">{item.subtitle}</span>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* 3. VIDEO ADS STUDIO */}
-                <button
-                  type="button"
-                  onClick={goToVideoAds}
-                  className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 cursor-pointer text-left ${
-                    isOnVideoAds
-                      ? 'bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 border-white shadow-[0_0_24px_rgba(217,70,239,0.5)]'
-                      : 'bg-gradient-to-r from-fuchsia-600/90 via-purple-600/90 to-indigo-600/90 border-fuchsia-300/70 shadow-[0_0_20px_rgba(192,38,211,0.35)]'
-                  }`}
-                >
-                  <div className="bg-white/20 p-2 rounded-xl shrink-0">
-                    <Clapperboard className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="flex flex-col min-w-0 flex-1">
-                    <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">Video Ads</span>
-                    <span className="text-[12px] font-medium text-fuchsia-100 truncate">4K Hooks &amp; Brand Simulator ($79–$1,490)</span>
-                  </div>
-                </button>
-
-                {/* 5. PREMIUM STOCK ACCORDION */}
-                <div className="flex flex-col gap-2 w-full min-w-0">
-                  <button
-                    type="button"
-                    aria-expanded={isMobileStockOpen}
-                    onClick={() => setIsMobileStockOpen((prev) => !prev)}
-                    className={`flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 cursor-pointer text-left ${
-                      isMobileStockOpen || isOnStock
-                        ? 'bg-blue-600 border-blue-300 shadow-[0_0_22px_rgba(37,99,235,0.45)]'
-                        : 'bg-blue-600/90 border-blue-400/80 shadow-[0_0_18px_rgba(37,99,235,0.35)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                      <div className="bg-white/20 p-2 rounded-xl shrink-0">
-                        <ImageIcon className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">Premium Stock</span>
-                        <span className="text-[12px] font-medium text-blue-100 truncate">Vault I, Vault II &amp; Showroom</span>
-                      </div>
-                    </div>
-                    <ChevronDown className={`w-5 h-5 text-white shrink-0 transition-transform duration-300 ${isMobileStockOpen ? 'rotate-180' : ''}`} />
-                  </button>
-
-                  {isMobileStockOpen && (
-                    <div className="flex flex-col gap-2 pl-3 border-l-2 border-blue-400/50 ml-2">
-                      <Link to="/stock" onClick={handleMobileLinkClick} className="flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#111520] border border-blue-400/40 w-full min-w-0">
-                        <Layers className="w-4 h-4 text-blue-400 shrink-0" />
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-[13px] font-black uppercase text-white truncate">Stock Vault I</span>
-                          <span className="text-[12px] text-blue-200/80 truncate">150MP Luxury, Home Tech &amp; 4K</span>
-                        </div>
-                      </Link>
-                      <Link to="/stock-2" onClick={handleMobileLinkClick} className="flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#111520] border border-emerald-400/35 w-full min-w-0">
-                        <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-[13px] font-black uppercase text-white truncate">Stock Vault II</span>
-                          <span className="text-[12px] text-zinc-400 truncate">Cinema, 1:1 Macro &amp; Imperial Relics</span>
-                        </div>
-                      </Link>
-                      <Link to="/showroom" onClick={handleMobileLinkClick} className="flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#111520] border border-purple-400/35 w-full min-w-0">
-                        <ImageIcon className="w-4 h-4 text-purple-400 shrink-0" />
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-[13px] font-black uppercase text-white truncate">V8 Visual Showroom</span>
-                          <span className="text-[12px] text-zinc-400 truncate">Visual Gallery</span>
-                        </div>
-                      </Link>
-                    </div>
-                  )}
-                </div>
-
-                {/* 6. SaaS MOCKUPS */}
+                {/* 2. TURNKEY KITS */}
                 <Link
-                  to="/standard-mockup"
+                  to="/turnkey-kits"
                   onClick={handleMobileLinkClick}
                   className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 ${
-                    isOnMockups
-                      ? 'bg-orange-500 border-orange-200 shadow-[0_0_22px_rgba(249,115,22,0.5)]'
-                      : 'bg-orange-500/90 border-orange-400/80 shadow-[0_0_18px_rgba(249,115,22,0.35)]'
+                    isOnTurnkey
+                      ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 border-white text-black shadow-[0_0_22px_rgba(251,191,36,0.45)]'
+                      : 'bg-amber-950/30 border-amber-400/60 text-white'
                   }`}
                 >
-                  <div className="bg-white/20 p-2 rounded-xl shrink-0">
-                    <MonitorPlay className="w-5 h-5 text-white" />
+                  <div className={`p-2 rounded-xl shrink-0 ${isOnTurnkey ? 'bg-black/15 text-black' : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'}`}>
+                    <Crown className="w-5 h-5" />
                   </div>
                   <div className="flex flex-col min-w-0 flex-1 text-left">
-                    <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">SaaS Mockups</span>
-                    <span className="text-[12px] font-medium text-orange-100 truncate">150MP Billboards, Walls &amp; Plaques</span>
+                    <span className={`text-[14px] font-black uppercase tracking-wider truncate ${isOnTurnkey ? 'text-black' : 'text-white'}`}>
+                      Turnkey Kits
+                    </span>
+                    <span className={`text-[12px] font-medium truncate ${isOnTurnkey ? 'text-black/80' : 'text-amber-200/80'}`}>
+                      Enterprise SaaS &amp; 150MP Rebranding Systems
+                    </span>
                   </div>
                 </Link>
 
-                {/* 7. UI/UX ENGINEERING ACCORDION — PUBLIC ITEMS ONLY */}
-                <div className="flex flex-col gap-2 w-full min-w-0">
-                  <button
-                    type="button"
-                    aria-expanded={isMobileUiUxOpen}
-                    onClick={() => setIsMobileUiUxOpen((prev) => !prev)}
-                    className={`flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 cursor-pointer text-left ${
-                      isMobileUiUxOpen || isOnUiUx
-                        ? 'bg-black border-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.35)]'
-                        : 'bg-black/90 border-orange-500/75 hover:border-orange-400 shadow-[0_0_14px_rgba(249,115,22,0.22)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                      <div className="bg-orange-500/15 border border-orange-500/40 p-2 rounded-xl shrink-0">
-                        <LayoutGrid className="w-5 h-5 text-orange-400" />
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[14px] font-black uppercase tracking-wider text-orange-400 truncate">UI/UX</span>
-                        <span className="text-[12px] font-medium text-zinc-300 truncate">Ultra Design Kits &amp; 60FPS Showcases</span>
-                      </div>
-                    </div>
-                    <ChevronDown className={`w-5 h-5 text-orange-400 shrink-0 transition-transform duration-300 ${isMobileUiUxOpen ? 'rotate-180' : ''}`} />
-                  </button>
+                {/* 3. AI WORKFLOWS 29 */}
+                <Link
+                  to="/ai-workflows"
+                  onClick={handleMobileLinkClick}
+                  className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 ${
+                    isOnAiWorkflows
+                      ? 'bg-cyan-400 border-white text-black shadow-[0_0_22px_rgba(34,211,238,0.45)]'
+                      : 'bg-cyan-950/40 border-cyan-400/65 text-white'
+                  }`}
+                >
+                  <div className={`p-2 rounded-xl shrink-0 ${isOnAiWorkflows ? 'bg-black/15 text-black' : 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/35'}`}>
+                    <Bot className="w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col min-w-0 flex-1 text-left">
+                    <span className={`text-[14px] font-black uppercase tracking-wider truncate ${isOnAiWorkflows ? 'text-black' : 'text-white'}`}>
+                      AI Workflows
+                    </span>
+                    <span className={`text-[12px] font-medium truncate ${isOnAiWorkflows ? 'text-black/80' : 'text-cyan-200/85'}`}>
+                      29 Autonomous n8n Business Workflows
+                    </span>
+                  </div>
+                  <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black ${isOnAiWorkflows ? 'bg-black text-cyan-300' : 'bg-cyan-400 text-black'}`}>
+                    29
+                  </span>
+                </Link>
 
-                  {isMobileUiUxOpen && (
-                    <div className="flex flex-col gap-2 pl-3 border-l-2 border-orange-500/45 ml-2">
-                      <Link
-                        to={isAdmin ? "/ui-ux" : "/ui-ux/vault"}
-                        onClick={handleMobileLinkClick}
-                        className="flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#111520] border border-orange-500/35 w-full min-w-0"
-                      >
-                        <LayoutGrid className="w-4 h-4 text-orange-400 shrink-0" />
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-[13px] font-black uppercase text-white truncate">Ultra Design Kits</span>
-                          <span className="text-[12px] text-zinc-400 truncate">Premium Web Systems</span>
-                        </div>
-                      </Link>
-                      <Link
-                        to="/ui-ux/showcases"
-                        onClick={handleMobileLinkClick}
-                        className="flex items-center justify-between gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#121622] border border-amber-400/45 w-full min-w-0"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
-                          <div className="flex flex-col min-w-0">
-                            <span className="text-[13px] font-black uppercase text-amber-200 truncate">60FPS Showcases</span>
-                            <span className="text-[12px] text-zinc-300 truncate">22 Live Standalone Portals</span>
-                          </div>
-                        </div>
-                        <span className="text-[11px] font-black px-2 py-0.5 rounded uppercase bg-emerald-400 text-black shrink-0">LIVE</span>
-                      </Link>
-                    </div>
-                  )}
-                </div>
+                {/* 4. HERMES AGENTS 15 */}
+                <Link
+                  to="/hermes-agents"
+                  onClick={handleMobileLinkClick}
+                  className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 ${
+                    isOnHermesAgents
+                      ? 'bg-amber-300 border-white text-black shadow-[0_0_22px_rgba(251,191,36,0.45)]'
+                      : 'bg-[#1a1306]/75 border-[#D4AF37]/70 text-white'
+                  }`}
+                >
+                  <div className={`p-2 rounded-xl shrink-0 ${isOnHermesAgents ? 'bg-black/15 text-black' : 'bg-[#D4AF37]/20 text-[#F3E5AB] border border-[#D4AF37]/40'}`}>
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col min-w-0 flex-1 text-left">
+                    <span className={`text-[14px] font-black uppercase tracking-wider truncate ${isOnHermesAgents ? 'text-black' : 'text-white'}`}>
+                      Hermes Agents
+                    </span>
+                    <span className={`text-[12px] font-medium truncate ${isOnHermesAgents ? 'text-black/80' : 'text-amber-200/85'}`}>
+                      15 White-Label AI Client Agents
+                    </span>
+                  </div>
+                  <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black ${isOnHermesAgents ? 'bg-black text-amber-300' : 'bg-[#F3E5AB] text-black'}`}>
+                    15
+                  </span>
+                </Link>
 
-                {/* 8. APPS STUDIO HUB */}
+                {/* 5. ENTERPRISE AI 14 */}
+                <Link
+                  to="/enterprise-agents"
+                  onClick={handleMobileLinkClick}
+                  className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 ${
+                    isOnEnterpriseAgents
+                      ? 'bg-indigo-400 border-white text-black shadow-[0_0_22px_rgba(129,140,248,0.45)]'
+                      : 'bg-indigo-950/50 border-indigo-400/65 text-white'
+                  }`}
+                >
+                  <div className={`p-2 rounded-xl shrink-0 ${isOnEnterpriseAgents ? 'bg-black/15 text-black' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/35'}`}>
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col min-w-0 flex-1 text-left">
+                    <span className={`text-[14px] font-black uppercase tracking-wider truncate ${isOnEnterpriseAgents ? 'text-black' : 'text-white'}`}>
+                      Enterprise AI
+                    </span>
+                    <span className={`text-[12px] font-medium truncate ${isOnEnterpriseAgents ? 'text-black/80' : 'text-indigo-200/85'}`}>
+                      14 Flagship &amp; Multi-Agent Systems
+                    </span>
+                  </div>
+                  <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black ${isOnEnterpriseAgents ? 'bg-black text-indigo-300' : 'bg-indigo-400 text-black'}`}>
+                    14
+                  </span>
+                </Link>
+
+                {/* 6. APPS STUDIO HUB */}
                 <AppsDirectNavLink mobile active={isOnApps} onNavigate={handleMobileLinkClick} />
 
-                {/* 9. PDF TRANSLATOR */}
+                {/* 7. PDF TRANSLATOR */}
                 <Link
                   to="/pdf-translator"
                   data-v8-pdf-translator-link="mobile"
@@ -1352,6 +1180,148 @@ const V8Navbar = ({ handleHomeClick }) => {
                     160+ AI
                   </span>
                 </Link>
+
+                {/* 8. PREMIUM STOCK ACCORDION (EXCLUSIVELY VAULT I & VAULT II — NO SHOWROOM) */}
+                <div className="flex flex-col gap-2 w-full min-w-0">
+                  <button
+                    type="button"
+                    aria-expanded={isMobileStockOpen}
+                    onClick={() => setIsMobileStockOpen((prev) => !prev)}
+                    className={`flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 cursor-pointer text-left ${
+                      isMobileStockOpen || isOnStock
+                        ? 'bg-blue-600 border-blue-300 shadow-[0_0_22px_rgba(37,99,235,0.45)]'
+                        : 'bg-blue-600/90 border-blue-400/80 shadow-[0_0_18px_rgba(37,99,235,0.35)]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <div className="bg-white/20 p-2 rounded-xl shrink-0">
+                        <ImageIcon className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">Premium Stock</span>
+                        <span className="text-[12px] font-medium text-blue-100 truncate">Stock Vault I &amp; Stock Vault II</span>
+                      </div>
+                    </div>
+                    <ChevronDown className={`w-5 h-5 text-white shrink-0 transition-transform duration-300 ${isMobileStockOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {isMobileStockOpen && (
+                    <div className="flex flex-col gap-2 pl-3 border-l-2 border-blue-400/50 ml-2">
+                      <Link to="/stock" onClick={handleMobileLinkClick} className="flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#111520] border border-blue-400/40 w-full min-w-0">
+                        <Layers className="w-4 h-4 text-blue-400 shrink-0" />
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-[13px] font-black uppercase text-white truncate">Stock Vault I</span>
+                          <span className="text-[12px] text-blue-200/80 truncate">150MP Luxury, Home Tech &amp; 4K</span>
+                        </div>
+                      </Link>
+                      <Link to="/stock-2" onClick={handleMobileLinkClick} className="flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[#111520] border border-emerald-400/35 w-full min-w-0">
+                        <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-[13px] font-black uppercase text-white truncate">Stock Vault II</span>
+                          <span className="text-[12px] text-zinc-400 truncate">Cinema, 1:1 Macro &amp; Imperial Relics</span>
+                        </div>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+
+                {/* ROW 2 EQUIVALENT ITEMS (CREATIVE & DESIGN DOCK — ZERO SHOWROOM) */}
+                <div className="pt-2 mt-1 border-t border-white/10 flex flex-col gap-2.5">
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 px-1">
+                    Creative, Mockups &amp; Interactive Portals
+                  </span>
+
+                  {/* VIDEO ADS */}
+                  <button
+                    type="button"
+                    onClick={goToVideoAds}
+                    className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 cursor-pointer text-left ${
+                      isOnVideoAds
+                        ? 'bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 border-white shadow-[0_0_24px_rgba(217,70,239,0.5)]'
+                        : 'bg-gradient-to-r from-fuchsia-600/90 via-purple-600/90 to-indigo-600/90 border-fuchsia-300/70 shadow-[0_0_20px_rgba(192,38,211,0.35)]'
+                    }`}
+                  >
+                    <div className="bg-white/20 p-2 rounded-xl shrink-0">
+                      <Clapperboard className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="flex flex-col min-w-0 flex-1">
+                      <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">Video Ads</span>
+                      <span className="text-[12px] font-medium text-fuchsia-100 truncate">4K Hooks &amp; Brand Simulator ($79–$1,490)</span>
+                    </div>
+                  </button>
+
+                  {/* SAAS MOCKUPS */}
+                  <Link
+                    to="/standard-mockup"
+                    onClick={handleMobileLinkClick}
+                    className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 ${
+                      isOnMockups
+                        ? 'bg-orange-500 border-orange-200 shadow-[0_0_22px_rgba(249,115,22,0.5)]'
+                        : 'bg-orange-500/90 border-orange-400/80 shadow-[0_0_18px_rgba(249,115,22,0.35)]'
+                    }`}
+                  >
+                    <div className="bg-white/20 p-2 rounded-xl shrink-0">
+                      <MonitorPlay className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="flex flex-col min-w-0 flex-1 text-left">
+                      <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">SaaS Mockups</span>
+                      <span className="text-[12px] font-medium text-orange-100 truncate">150MP Billboards, Walls &amp; Plaques</span>
+                    </div>
+                  </Link>
+
+                  {/* UI/UX DESIGN */}
+                  <Link
+                    to={uiUxDesignTarget}
+                    onClick={handleMobileLinkClick}
+                    className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 ${
+                      isOnUiUxDesign
+                        ? 'bg-orange-500 border-white text-black shadow-[0_0_20px_rgba(249,115,22,0.45)]'
+                        : 'bg-black/90 border-orange-500/75 text-orange-400 shadow-[0_0_14px_rgba(249,115,22,0.22)]'
+                    }`}
+                  >
+                    <div className={`p-2 rounded-xl shrink-0 ${isOnUiUxDesign ? 'bg-black/15 text-black' : 'bg-orange-500/15 border border-orange-500/40 text-orange-400'}`}>
+                      <LayoutGrid className="w-5 h-5" />
+                    </div>
+                    <div className="flex flex-col min-w-0 flex-1 text-left">
+                      <span className={`text-[14px] font-black uppercase tracking-wider truncate ${isOnUiUxDesign ? 'text-black' : 'text-orange-400'}`}>
+                        UI/UX Design
+                      </span>
+                      <span className={`text-[12px] font-medium truncate ${isOnUiUxDesign ? 'text-black/80' : 'text-zinc-300'}`}>
+                        Ultra Design Kits &amp; 150MP Master Vault
+                      </span>
+                    </div>
+                  </Link>
+
+                  {/* 60FPS SHOWCASES */}
+                  <Link
+                    to="/ui-ux/showcases"
+                    onClick={handleMobileLinkClick}
+                    className={`flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 ${
+                      isOnUiUxShowcases
+                        ? 'bg-gradient-to-r from-amber-300 to-yellow-300 border-white text-black shadow-[0_0_22px_rgba(251,191,36,0.45)]'
+                        : 'bg-[#121622] border-amber-400/55 text-amber-200'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <div className={`p-2 rounded-xl shrink-0 ${isOnUiUxShowcases ? 'bg-black/15 text-black' : 'bg-amber-500/20 text-amber-300 border border-amber-400/35'}`}>
+                        <Sparkles className="w-5 h-5" />
+                      </div>
+                      <div className="flex flex-col min-w-0 text-left">
+                        <span className={`text-[14px] font-black uppercase tracking-wider truncate ${isOnUiUxShowcases ? 'text-black' : 'text-amber-200'}`}>
+                          60FPS Showcases
+                        </span>
+                        <span className={`text-[12px] font-medium truncate ${isOnUiUxShowcases ? 'text-black/80' : 'text-zinc-300'}`}>
+                          22 Live Standalone Luxury Portals
+                        </span>
+                      </div>
+                    </div>
+                    <span className={`text-[11px] font-black px-2 py-0.5 rounded uppercase shrink-0 ${
+                      isOnUiUxShowcases ? 'bg-black text-emerald-300' : 'bg-emerald-400 text-black'
+                    }`}>
+                      LIVE
+                    </span>
+                  </Link>
+                </div>
               </div>
 
               {/* ACCOUNT / LOGIN SECTION */}
@@ -1360,9 +1330,9 @@ const V8Navbar = ({ handleHomeClick }) => {
                   <div className="bg-zinc-900/70 border border-white/10 rounded-2xl p-4 flex flex-col gap-3 w-full max-w-full">
                     <div className="flex items-center gap-3 pb-3 border-b border-white/10 min-w-0">
                       {user.photoURL ? (
-                         <img src={user.photoURL} alt="Avatar" className="w-10 h-10 rounded-full border border-emerald-500/40 object-cover shrink-0" referrerPolicy="no-referrer" />
+                        <img src={user.photoURL} alt="Avatar" className="w-10 h-10 rounded-full border border-emerald-500/40 object-cover shrink-0" referrerPolicy="no-referrer" />
                       ) : (
-                         <User className="w-9 h-9 text-emerald-400 bg-emerald-500/15 p-2 rounded-full shrink-0" />
+                        <User className="w-9 h-9 text-emerald-400 bg-emerald-500/15 p-2 rounded-full shrink-0" />
                       )}
                       <div className="flex flex-col flex-1 min-w-0 text-left">
                         <h3 className="font-black text-white text-[14px] uppercase tracking-wider truncate">{user.displayName || "V10 Account"}</h3>
