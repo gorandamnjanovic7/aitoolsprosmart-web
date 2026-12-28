@@ -2,12 +2,12 @@
   "schemaVersion": "10.72h.2",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-28T01:21:11.936Z",
-  "nextScheduledSyncAt": "2026-12-31T01:21:11.936Z",
+  "lastSyncedAt": "2026-12-28T02:08:24.664Z",
+  "nextScheduledSyncAt": "2026-12-31T02:08:24.664Z",
   "hermesThreeDayScan": {
     "intervalHours": 72,
-    "lastScanAt": "2026-12-28T01:21:10.992Z",
-    "nextScanAt": "2026-12-31T01:21:10.992Z",
+    "lastScanAt": "2026-12-28T02:08:23.765Z",
+    "nextScanAt": "2026-12-31T02:08:23.765Z",
     "trigger": "scheduled-72h",
     "newImagesFound": 0,
     "routedImagesCount": 0,
@@ -510,7 +510,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-28T01:21:10.992Z",
+      "catalogGeneratedAt": "2026-12-28T02:08:23.765Z",
       "remoteSyncStatus": "live",
       "totalImages": 1653,
       "cleanCampaignScenes": 1404,
@@ -624,8 +624,8 @@
     }
   },
   "routes": {
-    "totalAppRoutes": 176,
-    "sitemapUrlsCount": 95,
+    "totalAppRoutes": 177,
+    "sitemapUrlsCount": 96,
     "canonicalPublicRoutes": [
       "/",
       "/ai-agents",
@@ -704,6 +704,7 @@
       "/sovereign-island-mandates",
       "/superyacht-charter-kit",
       "/tideglass-yacht-kit",
+      "/turnkey-kits",
       "/ui-ux",
       "/ui-ux/commercial",
       "/v8-debranding-extractor",
@@ -841,6 +842,7 @@
       "/superyacht-charter-kit",
       "/terms",
       "/tideglass-yacht-kit",
+      "/turnkey-kits",
       "/ui-ux",
       "/ui-ux/commercial",
       "/ui-ux/showcases",

@@ -5,8 +5,7 @@ import {
   Globe, ChevronDown, Layers, Image as ImageIcon, Zap, Settings,
   ShieldAlert, Lock, LogOut, User, MonitorPlay, Grid3X3, ShieldCheck,
   LayoutGrid, Cpu, Gift, Menu, X, Sparkles, Bot, Clapperboard,
-  Crown, Diamond, ShoppingBag, Plane, Anchor, Watch, Glasses, Droplets, Utensils, Building2,
-  AlertTriangle, Loader2, FolderOpen, FileText
+  Crown, AlertTriangle, Loader2, FolderOpen, FileText
 } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
@@ -30,123 +29,38 @@ import { APPS_REGISTRY } from './apps/appsRegistry';
 import VisitorCounter from './VisitorCounter';
 
 // ============================================================================
-// 13 TURNKEY BRAND PAKETA (9 LIVE + 4 SOON VAULTS — DYNAMIC COUNT)
+// AI & TURNKEY UNIFIED ENTERPRISE DROPDOWN ITEMS
 // ============================================================================
-const TURNKEY_KITS_MENU = [
+const AI_TURNKEY_MENU_ITEMS = [
   {
-    title: '10 Luxury 60FPS Restaurants + Hub',
-    subtitle: '10 Sunlit Portals • 6 Drone 60FPS + 4 Sliders • Michelin Menus',
-    price: '$490 Single / $1,490 10-in-1',
-    path: '/web/restaurants/index.html',
-    external: true,
-    badge: 'LIVE • 10-IN-1',
-    icon: Utensils,
-    status: 'LIVE'
+    id: 'turnkey-saas-kits',
+    title: 'Turnkey SaaS Kits',
+    subtitle: 'Complete Multi-Studio & 150MP Rebranding Systems',
+    badge: 'ENTERPRISE • $3.5K–$10K',
+    path: '/turnkey-kits',
+    icon: Crown,
+    accent: 'amber'
   },
   {
-    title: 'Private Aviation 60FPS Fleet (4 Portals)',
-    subtitle: '603 WebP 60FPS Frames • 63 Sunlit Visuals • 3 Jets + Hub',
-    price: '$490 Source / $990 Turnkey',
-    path: '/web/aviation/index.html',
-    external: true,
-    badge: 'LIVE • 60FPS',
-    icon: Plane,
-    status: 'LIVE'
+    id: 'ai-agents-58',
+    title: '58 Autonomous AI Agents',
+    subtitle: 'Individual Production Workflows + Free Setup Guides',
+    badge: 'BYOK n8n VAULT',
+    path: '/ai-agents',
+    icon: Bot,
+    accent: 'cyan'
   },
   {
-    title: 'Private Aviation Kit',
-    subtitle: 'Aero Privé React UI + 60 Jet Files + 3 PSD',
-    price: '$349 / $1,490',
-    path: '/aviation-charter-kit',
-    icon: Plane,
-    status: 'LIVE'
-  },
-  {
-    title: 'Superyachts 60FPS Fleet (5 Portals)',
-    subtitle: '1,205 WebP 60FPS Frames • 67 Visuals • 5 Yachts',
-    price: '$490 Source / $990 Turnkey',
-    path: '/web/superyachts/index.html',
-    external: true,
-    badge: 'LIVE • 60FPS',
-    icon: Anchor,
-    status: 'LIVE'
-  },
-  {
-    title: 'Superyacht Charter Kit',
-    subtitle: 'Mare Privé React UI + 60 Yacht Files + 3 PSD',
-    price: '$349 / $1,490',
-    path: '/superyacht-charter-kit',
-    icon: Anchor,
-    status: 'LIVE'
-  },
-  {
-    title: 'Luxury Watches Kit',
-    subtitle: 'Zero-G Antigravity UI + 52× 150MP Horology',
-    price: '$349 / $1,490',
-    path: '/abyss-chronograph',
-    icon: Watch,
-    status: 'LIVE'
-  },
-  {
-    title: 'Fine Dining & Restaurant',
-    subtitle: 'Ignis & Gold Torchlight UI + Menu & Booking',
-    price: '$349 / $1,490',
-    path: '/ignis-gold-restaurant',
-    icon: Utensils,
-    status: 'LIVE'
-  },
-  {
-    title: 'Diamonds & High Jewelry',
-    subtitle: 'Zero-G Antigravity UI + 50× 150MP + 3 PSD',
-    price: '$349 / $1,490',
-    path: '/diamonds-kit',
-    icon: Diamond,
-    status: 'LIVE'
-  },
-  {
-    title: 'Real Estate & Penthouses',
-    subtitle: '5 Connected Villa & Penthouse React Portals + 150MP',
-    price: '$349 / $1,490',
-    path: '/solis-sky-penthouses',
-    icon: Building2,
-    status: 'LIVE'
-  },
-  {
-    title: 'Couture Handbags Kit',
-    subtitle: 'Maison Leather UI + 50× 150MP + 3 PSD',
-    price: '$349 / $1,490',
-    path: '#',
-    icon: ShoppingBag,
-    status: 'SOON'
-  },
-  {
-    title: 'Designer Eyewear Kit',
-    subtitle: 'Optical Flagship UI + 50× 150MP + 3 PSD',
-    price: '$349 / $1,490',
-    path: '#',
-    icon: Glasses,
-    status: 'SOON'
-  },
-  {
-    title: 'Clinical Skincare Kit',
-    subtitle: 'Cellular Lab UI + 50× 150MP + 3 PSD',
-    price: '$349 / $1,490',
-    path: '#',
-    icon: Droplets,
-    status: 'SOON'
-  },
-  {
-    title: 'Haute Perfumery & Beauty',
-    subtitle: 'Extrait de Parfum UI + 50× 150MP + 3 PSD',
-    price: '$349 / $1,490',
-    path: '#',
-    icon: Sparkles,
-    status: 'SOON'
+    id: 'all-58-master-vault',
+    title: 'All-58 Master Vault',
+    subtitle: 'Acquire All 58 Sanitized n8n Engines at Once',
+    badge: 'FULL BUNDLE',
+    path: '/ai-agents#master-all-58-bundle',
+    hashTarget: 'master-all-58-bundle',
+    icon: Layers,
+    accent: 'emerald'
   }
 ];
-
-const LIVE_KITS_COUNT = TURNKEY_KITS_MENU.filter((k) => k.status === 'LIVE').length;
-const SOON_KITS_COUNT = TURNKEY_KITS_MENU.filter((k) => k.status !== 'LIVE').length;
 
 const LIVE_APPS_COUNT = APPS_REGISTRY.length;
 
@@ -225,9 +139,13 @@ const V8Navbar = ({ handleHomeClick }) => {
   const [authError, setAuthError] = useState('');
   const accountMenuRef = useRef(null);
   const accountCloseTimerRef = useRef(null);
+  const [isAiTurnkeyOpen, setIsAiTurnkeyOpen] = useState(false);
+  const [isAiTurnkeyPinned, setIsAiTurnkeyPinned] = useState(false);
+  const aiTurnkeyMenuRef = useRef(null);
+  const aiTurnkeyCloseTimerRef = useRef(null);
   
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMobileTurnkeyOpen, setIsMobileTurnkeyOpen] = useState(false);
+  const [isMobileAiTurnkeyOpen, setIsMobileAiTurnkeyOpen] = useState(true);
   const [isMobileStockOpen, setIsMobileStockOpen] = useState(false);
   const [isMobileUiUxOpen, setIsMobileUiUxOpen] = useState(false);
   const [userCredits, setUserCredits] = useState({ credits_16mp: 0, credits_33mp: 0, credits_45mp: 0, trialClaimed: true });
@@ -237,12 +155,14 @@ const V8Navbar = ({ handleHomeClick }) => {
   const isVIP = isAdmin || isVIPInDB;
   const isOnHome = location.pathname === '/';
   const isOnTurnkey =
+    location.pathname === '/turnkey-kits' ||
     location.pathname.includes('-kit') ||
     location.pathname === '/abyss-chronograph' ||
     location.pathname === '/ignis-gold-restaurant' ||
     location.pathname === '/solis-sky-penthouses';
   const isOnVideoAds = location.pathname === '/video-ads' || location.pathname === '/motion-ads';
   const isOnAiAgents = location.pathname === '/ai-agents';
+  const isOnAiOrTurnkey = isOnTurnkey || isOnAiAgents;
   const isOnStock =
     location.pathname === '/stock' ||
     location.pathname === '/stock-2' ||
@@ -348,7 +268,32 @@ const V8Navbar = ({ handleHomeClick }) => {
     if (accountCloseTimerRef.current) {
       window.clearTimeout(accountCloseTimerRef.current);
     }
+    if (aiTurnkeyCloseTimerRef.current) {
+      window.clearTimeout(aiTurnkeyCloseTimerRef.current);
+    }
   }, []);
+
+  useEffect(() => {
+    if (!isAiTurnkeyOpen) return undefined;
+    const handleOutsideClick = (event) => {
+      if (aiTurnkeyMenuRef.current && !aiTurnkeyMenuRef.current.contains(event.target)) {
+        setIsAiTurnkeyOpen(false);
+        setIsAiTurnkeyPinned(false);
+      }
+    };
+    const handleEsc = (event) => {
+      if (event.key === 'Escape') {
+        setIsAiTurnkeyOpen(false);
+        setIsAiTurnkeyPinned(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [isAiTurnkeyOpen]);
 
   useEffect(() => {
     if (!isAccountMenuOpen) return undefined;
@@ -401,8 +346,9 @@ const V8Navbar = ({ handleHomeClick }) => {
   const [prevNavKey, setPrevNavKey] = useState(navKey);
   if (navKey !== prevNavKey) {
     setPrevNavKey(navKey);
+    setIsAiTurnkeyOpen(false);
+    setIsAiTurnkeyPinned(false);
     setIsMobileMenuOpen(false);
-    setIsMobileTurnkeyOpen(false);
     setIsMobileStockOpen(false);
     setIsMobileUiUxOpen(false);
   }
@@ -517,18 +463,72 @@ const V8Navbar = ({ handleHomeClick }) => {
     } catch (error) { console.error("Error claiming trial:", error); }
   };
 
-  const handleMobileLinkClick = () => {
-    setIsMobileMenuOpen(false);
-    setIsMobileTurnkeyOpen(false);
-    setIsMobileStockOpen(false);
-    setIsMobileUiUxOpen(false);
+  const handleAiTurnkeyMouseEnter = () => {
+    if (aiTurnkeyCloseTimerRef.current) {
+      window.clearTimeout(aiTurnkeyCloseTimerRef.current);
+      aiTurnkeyCloseTimerRef.current = null;
+    }
+    setIsAiTurnkeyOpen(true);
+  };
+
+  const handleAiTurnkeyMouseLeave = () => {
+    if (isAiTurnkeyPinned) return;
+    if (aiTurnkeyCloseTimerRef.current) {
+      window.clearTimeout(aiTurnkeyCloseTimerRef.current);
+    }
+    aiTurnkeyCloseTimerRef.current = window.setTimeout(() => {
+      setIsAiTurnkeyOpen(false);
+      aiTurnkeyCloseTimerRef.current = null;
+    }, 200);
+  };
+
+  const handleAiTurnkeyToggleClick = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (aiTurnkeyCloseTimerRef.current) {
+      window.clearTimeout(aiTurnkeyCloseTimerRef.current);
+      aiTurnkeyCloseTimerRef.current = null;
+    }
+    if (isAiTurnkeyPinned && isAiTurnkeyOpen) {
+      setIsAiTurnkeyPinned(false);
+      setIsAiTurnkeyOpen(false);
+    } else {
+      setIsAiTurnkeyPinned(true);
+      setIsAiTurnkeyOpen(true);
+    }
+  };
+
+  const handleAiTurnkeyItemSelect = (item, { closeMobile = false } = {}) => {
+    setIsAiTurnkeyOpen(false);
+    setIsAiTurnkeyPinned(false);
+    if (closeMobile) {
+      setIsMobileMenuOpen(false);
+      setIsMobileStockOpen(false);
+      setIsMobileUiUxOpen(false);
+    }
+    if (item.hashTarget) {
+      if (location.pathname === '/ai-agents') {
+        const targetEl = document.getElementById(item.hashTarget);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        window.history.replaceState(null, '', `/ai-agents#${item.hashTarget}`);
+      } else {
+        navigate(item.path);
+      }
+      return;
+    }
+    navigate(item.path);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLockedKitClick = (title) => {
-    if (typeof v8Toast !== 'undefined') {
-      v8Toast.success(`${title}: Vault in final 150MP production — coming soon.`);
-    }
+  const handleMobileLinkClick = () => {
+    setIsMobileMenuOpen(false);
+    setIsMobileStockOpen(false);
+    setIsMobileUiUxOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const goToVideoAds = () => {
@@ -582,131 +582,111 @@ const V8Navbar = ({ handleHomeClick }) => {
               <span>HOME</span>
             </Link>
 
-            {/* TURNKEY KITS */}
-            <div className="relative group shrink-0">
-              <Link
-                to="/aviation-charter-kit"
-                onClick={() => window.scrollTo(0, 0)}
-                className="flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-black font-black text-[8.5px] xl:text-[9px] 2xl:text-[10px] hover:scale-105 transition-all shadow-[0_0_25px_rgba(251,191,36,0.7)] border border-amber-200 cursor-pointer whitespace-nowrap shrink-0"
+            {/* AI & TURNKEY UNIFIED LUXURY DROPDOWN (HOVER + CLICK + OUTSIDE-CLICK CLOSE) */}
+            <div
+              ref={aiTurnkeyMenuRef}
+              onMouseEnter={handleAiTurnkeyMouseEnter}
+              onMouseLeave={handleAiTurnkeyMouseLeave}
+              className="relative shrink-0"
+            >
+              <button
+                type="button"
+                aria-expanded={isAiTurnkeyOpen}
+                aria-haspopup="menu"
+                data-testid="v8-navbar-ai-turnkey-btn"
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={handleAiTurnkeyToggleClick}
+                className={`shrink-0 flex items-center gap-1.5 px-2.5 xl:px-3 2xl:px-3.5 py-1.5 2xl:py-2 rounded-full border-2 font-black text-[8.5px] xl:text-[9px] 2xl:text-[10px] transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  isOnAiOrTurnkey || isAiTurnkeyOpen
+                    ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-300 border-white text-black shadow-[0_0_26px_rgba(251,191,36,0.65)] scale-105'
+                    : 'bg-gradient-to-r from-amber-500/20 via-[#0d1424] to-cyan-600/25 border-amber-400/85 text-white hover:border-amber-300 hover:scale-105 shadow-[0_0_22px_rgba(245,158,11,0.4)] hover:shadow-[0_0_28px_rgba(34,211,238,0.5)]'
+                }`}
               >
-                <Crown className="w-3.5 h-3.5 text-black shrink-0" />
-                <span>TURNKEY KITS</span>
-                <span className="bg-black text-amber-300 text-[8px] font-black px-1.5 py-0.5 rounded uppercase leading-none shadow-sm">
-                  {LIVE_KITS_COUNT} LIVE
+                <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isOnAiOrTurnkey || isAiTurnkeyOpen ? 'text-black' : 'text-amber-300'}`} />
+                <span className="tracking-wide xl:tracking-wider 2xl:tracking-widest">AI &amp; TURNKEY</span>
+                <span
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[7.5px] font-black uppercase leading-none ${
+                    isOnAiOrTurnkey || isAiTurnkeyOpen
+                      ? 'bg-black text-emerald-300'
+                      : 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-300'
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  LIVE
                 </span>
-                <ChevronDown className="w-3 h-3 text-black group-hover:rotate-180 transition-transform duration-300 shrink-0" />
-              </Link>
+                <ChevronDown
+                  className={`w-3 h-3 shrink-0 transition-transform duration-300 ${
+                    isAiTurnkeyOpen ? 'rotate-180' : ''
+                  } ${isOnAiOrTurnkey || isAiTurnkeyOpen ? 'text-black' : 'text-amber-300'}`}
+                />
+              </button>
 
-              <div className="pointer-events-none group-hover:pointer-events-auto absolute top-full left-0 pt-4 opacity-0 translate-y-4 invisible group-hover:opacity-100 group-hover:translate-y-0 group-hover:visible transition-all duration-300 z-[9999]">
-                <div className="bg-[#0b0c10]/95 backdrop-blur-2xl border-2 border-amber-400/70 rounded-2xl p-3 w-[680px] max-h-[82vh] overflow-y-auto shadow-[0_30px_70px_rgba(251,191,36,0.25)] flex flex-col gap-2 relative">
-                  <div className="absolute -top-12 -right-12 w-48 h-48 bg-amber-400/20 rounded-full blur-[60px] pointer-events-none z-0"></div>
+              <div
+                role="menu"
+                onMouseEnter={handleAiTurnkeyMouseEnter}
+                onMouseDown={(e) => e.stopPropagation()}
+                className={`absolute top-full left-1/2 -translate-x-1/2 pt-4 transition-all duration-300 z-[9999] ${
+                  isAiTurnkeyOpen
+                    ? 'pointer-events-auto opacity-100 translate-y-0 visible'
+                    : 'pointer-events-none opacity-0 translate-y-4 invisible'
+                }`}
+              >
+                <div className="bg-black/95 backdrop-blur-2xl border border-white/10 border-t-2 border-t-amber-400 border-b-cyan-500/40 rounded-2xl p-2.5 w-[360px] shadow-[0_30px_60px_rgba(0,0,0,0.92)] flex flex-col gap-1.5 relative overflow-hidden">
+                  <div className="absolute -top-12 -right-12 w-36 h-36 bg-amber-500/20 rounded-full blur-[45px] pointer-events-none z-0"></div>
+                  <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-cyan-500/15 rounded-full blur-[45px] pointer-events-none z-0"></div>
 
-                  <div className="px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between relative z-10">
-                    <span className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-300">
-                      ✨ {LIVE_KITS_COUNT} Live Flagship Kits + {SOON_KITS_COUNT} Upcoming 150MP Vaults ✨
-                    </span>
-                    <span className="text-[8px] font-black text-white bg-amber-500 px-2 py-0.5 rounded uppercase shadow">$349 Agency / $1,490 Buyout</span>
-                  </div>
+                  {AI_TURNKEY_MENU_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    const isAmber = item.accent === 'amber';
+                    const isCyan = item.accent === 'cyan';
+                    const rowClass = isAmber
+                      ? 'bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-transparent hover:from-amber-500/25 hover:via-yellow-500/20 border border-amber-400/35 hover:border-amber-300'
+                      : isCyan
+                      ? 'bg-white/[0.03] hover:bg-cyan-500/15 border border-transparent hover:border-cyan-400/45'
+                      : 'bg-white/[0.03] hover:bg-emerald-500/15 border border-transparent hover:border-emerald-400/45';
+                    const iconBoxClass = isAmber
+                      ? 'bg-gradient-to-br from-amber-400 to-yellow-500 text-black shadow-[0_0_12px_rgba(251,191,36,0.45)]'
+                      : isCyan
+                      ? 'bg-cyan-500/15 text-cyan-300 group-hover/item:bg-cyan-500/30'
+                      : 'bg-emerald-500/15 text-emerald-300 group-hover/item:bg-emerald-500/30';
+                    const badgeClass = isAmber
+                      ? 'bg-amber-400 text-black'
+                      : isCyan
+                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
+                      : 'bg-emerald-400 text-black';
+                    const titleClass = isAmber
+                      ? 'text-amber-200 group-hover/item:text-white'
+                      : isCyan
+                      ? 'text-cyan-100 group-hover/item:text-white'
+                      : 'text-emerald-200 group-hover/item:text-white';
 
-                  <div className="grid grid-cols-2 gap-2 relative z-10">
-                    {TURNKEY_KITS_MENU.map((kit, idx) => {
-                      const Icon = kit.icon;
-                      const isLive = kit.status === 'LIVE';
-
-                      if (!isLive) {
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => handleLockedKitClick(kit.title)}
-                            className="flex items-start gap-3 px-3.5 py-3 rounded-xl bg-white/[0.02] border border-white/5 opacity-65 hover:opacity-85 transition-all text-left cursor-not-allowed"
-                          >
-                            <div className="bg-zinc-800 text-zinc-400 p-2.5 rounded-xl shrink-0 mt-0.5 border border-white/10">
-                              <Icon className="w-4 h-4" />
-                            </div>
-                            <div className="flex flex-col text-left min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1.5">
-                                <span className="text-[10px] font-black uppercase tracking-wider text-zinc-300 truncate">
-                                  {kit.title}
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-[7px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                                  <Lock className="w-2.5 h-2.5" />
-                                  {kit.status}
-                                </span>
-                              </div>
-                              <span className="text-[9px] font-medium text-zinc-500 normal-case tracking-normal leading-snug mt-0.5 truncate">
-                                {kit.subtitle}
-                              </span>
-                              <span className="text-[9px] font-black text-zinc-400 mt-1 tracking-wider">
-                                {kit.price}
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      }
-
-                      if (kit.external) {
-                        return (
-                          <a
-                            key={idx}
-                            href={kit.path}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-start gap-3 px-3.5 py-3 rounded-xl bg-gradient-to-r from-sky-500/15 via-amber-500/10 to-white/[0.04] hover:from-sky-500/25 hover:via-amber-500/20 border border-sky-400/50 hover:border-amber-400 transition-all group/kit shadow-sm"
-                          >
-                            <div className="bg-gradient-to-br from-amber-400 to-yellow-500 text-black p-2.5 rounded-xl shrink-0 mt-0.5 shadow-[0_0_12px_rgba(251,191,36,0.4)] group-hover/kit:scale-110 transition-transform">
-                              <Icon className="w-4 h-4" />
-                            </div>
-                            <div className="flex flex-col text-left min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1.5">
-                                <span className="text-[10px] font-black uppercase tracking-wider text-amber-200 group-hover/kit:text-white truncate">
-                                  {kit.title}
-                                </span>
-                                <span className="text-[7px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 bg-emerald-400 text-black font-extrabold shadow-[0_0_8px_rgba(52,211,153,0.5)]">
-                                  {kit.badge || kit.status}
-                                </span>
-                              </div>
-                              <span className="text-[9px] font-medium text-zinc-300 normal-case tracking-normal leading-snug mt-0.5 truncate">
-                                {kit.subtitle}
-                              </span>
-                              <span className="text-[9px] font-black text-amber-400 mt-1 tracking-wider drop-shadow-[0_0_5px_rgba(251,191,36,0.3)]">
-                                {kit.price}
-                              </span>
-                            </div>
-                          </a>
-                        );
-                      }
-
-                      return (
-                        <Link
-                          key={idx}
-                          to={kit.path}
-                          onClick={() => window.scrollTo(0, 0)}
-                          className="flex items-start gap-3 px-3.5 py-3 rounded-xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/70 transition-all group/kit shadow-sm"
-                        >
-                          <div className="bg-gradient-to-br from-amber-400 to-yellow-500 text-black p-2.5 rounded-xl shrink-0 mt-0.5 shadow-[0_0_12px_rgba(251,191,36,0.4)] group-hover/kit:scale-110 transition-transform">
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <div className="flex flex-col text-left min-w-0 flex-1">
-                            <div className="flex items-center justify-between gap-1.5">
-                              <span className="text-[10px] font-black uppercase tracking-wider text-amber-200 group-hover/kit:text-white truncate">
-                                {kit.title}
-                              </span>
-                              <span className="text-[7px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 bg-emerald-400 text-black font-extrabold shadow-[0_0_8px_rgba(52,211,153,0.5)]">
-                                {kit.badge || kit.status}
-                              </span>
-                            </div>
-                            <span className="text-[9px] font-medium text-zinc-300 normal-case tracking-normal leading-snug mt-0.5 truncate">
-                              {kit.subtitle}
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleAiTurnkeyItemSelect(item)}
+                        className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl transition-all group/item relative z-10 cursor-pointer text-left ${rowClass}`}
+                      >
+                        <div className={`p-2 rounded-lg shrink-0 transition-transform group-hover/item:scale-110 ${iconBoxClass}`}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <div className="flex flex-col text-left overflow-hidden flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`text-[11px] font-black uppercase tracking-wider truncate transition-colors ${titleClass}`}>
+                              {item.title}
                             </span>
-                            <span className="text-[9px] font-black text-amber-400 mt-1 tracking-wider drop-shadow-[0_0_5px_rgba(251,191,36,0.3)]">
-                              {kit.price}
+                            <span className={`text-[7.5px] font-black px-1.5 py-0.5 rounded uppercase shrink-0 tracking-wider ${badgeClass}`}>
+                              {item.badge}
                             </span>
                           </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
+                          <span className="text-[9.5px] font-semibold text-zinc-400 normal-case tracking-normal truncate mt-0.5">
+                            {item.subtitle}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -724,16 +704,6 @@ const V8Navbar = ({ handleHomeClick }) => {
               <Clapperboard className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]" />
               <span className="text-[8.5px] xl:text-[9px] 2xl:text-[10px] uppercase tracking-wide xl:tracking-wider 2xl:tracking-widest">VIDEO ADS</span>
             </button>
-
-            {/* AI AGENTS DUGME */}
-            <Link
-              to="/ai-agents"
-              onClick={() => window.scrollTo(0, 0)}
-              className="shrink-0 flex items-center gap-1 px-2 xl:px-2.5 2xl:px-3 py-1.5 2xl:py-2 rounded-full bg-cyan-600 border-2 border-cyan-400 text-white font-black hover:bg-cyan-500 hover:scale-105 transition-all shadow-[0_0_20px_rgba(8,145,178,0.6)] whitespace-nowrap cursor-pointer"
-            >
-              <Bot className="w-3.5 h-3.5 shrink-0 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]" />
-              <span className="text-[8.5px] xl:text-[9px] 2xl:text-[10px] uppercase tracking-wide xl:tracking-wider 2xl:tracking-widest">AI AGENTS</span>
-            </Link>
 
             {/* PREMIUM STOCK */}
             <div className="relative group shrink-0">
@@ -1131,105 +1101,76 @@ const V8Navbar = ({ handleHomeClick }) => {
                   </div>
                 </Link>
 
-                {/* 2. TURNKEY KITS ACCORDION */}
+                {/* 2. AI & TURNKEY ACCORDION */}
                 <div className="flex flex-col gap-2 w-full min-w-0">
                   <button
                     type="button"
-                    aria-expanded={isMobileTurnkeyOpen}
-                    onClick={() => setIsMobileTurnkeyOpen((prev) => !prev)}
-                    className={`flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl border active:scale-[0.98] transition-all w-full min-w-0 cursor-pointer text-left ${
-                      isMobileTurnkeyOpen || isOnTurnkey
-                        ? 'bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-[#121622] border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.25)]'
-                        : 'bg-amber-950/25 border-amber-400/50 hover:border-amber-300'
+                    aria-expanded={isMobileAiTurnkeyOpen}
+                    onClick={() => setIsMobileAiTurnkeyOpen((prev) => !prev)}
+                    className={`flex items-center justify-between gap-3 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 cursor-pointer text-left ${
+                      isMobileAiTurnkeyOpen || isOnAiOrTurnkey
+                        ? 'bg-gradient-to-r from-amber-500/25 via-[#121622] to-cyan-500/20 border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.25)]'
+                        : 'bg-amber-950/25 border-amber-400/55 hover:border-amber-300'
                     }`}
                   >
                     <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                      <div className="bg-gradient-to-br from-amber-400 to-yellow-500 text-black p-2 rounded-xl shrink-0">
-                        <Crown className="w-5 h-5" />
+                      <div className="bg-gradient-to-br from-amber-400 to-cyan-400 text-black p-2 rounded-xl shrink-0">
+                        <Sparkles className="w-5 h-5" />
                       </div>
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">Turnkey Kits</span>
-                          <span className="px-2 py-0.5 rounded-full bg-amber-400 text-black text-[11px] font-black uppercase shrink-0">
-                            {LIVE_KITS_COUNT} LIVE
+                          <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">AI &amp; Turnkey</span>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black uppercase shrink-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            LIVE
                           </span>
                         </div>
-                        <span className="text-[12px] font-medium text-amber-200/80 truncate">60FPS Portals &amp; React Kits</span>
+                        <span className="text-[12px] font-medium text-amber-200/80 truncate">Turnkey SaaS Kits &amp; 58 AI Agents</span>
                       </div>
                     </div>
-                    <ChevronDown className={`w-5 h-5 text-amber-300 shrink-0 transition-transform duration-300 ${isMobileTurnkeyOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-5 h-5 text-amber-300 shrink-0 transition-transform duration-300 ${isMobileAiTurnkeyOpen ? 'rotate-180' : ''}`} />
                   </button>
 
-                  {isMobileTurnkeyOpen && (
-                    <div className="flex flex-col gap-2 pl-3 border-l-2 border-amber-400/45 ml-2">
-                      {TURNKEY_KITS_MENU.map((kit, idx) => {
-                        const Icon = kit.icon;
-                        const isLive = kit.status === 'LIVE';
-
-                        if (!isLive) {
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => handleLockedKitClick(kit.title)}
-                              className="flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl w-full min-w-0 border bg-zinc-900/50 border-white/10 opacity-70 text-left"
-                            >
-                              <Icon className="w-4 h-4 text-zinc-400 shrink-0" />
-                              <div className="flex flex-col min-w-0 flex-1">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[13px] font-bold text-zinc-300 truncate">{kit.title}</span>
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded uppercase shrink-0 bg-amber-500/15 text-amber-300">
-                                    <Lock className="w-3 h-3" /> {kit.status}
-                                  </span>
-                                </div>
-                                <span className="text-[12px] text-zinc-400 truncate">{kit.price}</span>
-                              </div>
-                            </button>
-                          );
-                        }
-
-                        if (kit.external) {
-                          return (
-                            <a
-                              key={idx}
-                              href={kit.path}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={handleMobileLinkClick}
-                              className="flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl w-full min-w-0 border bg-[#121622] border-amber-400/40 text-left active:scale-[0.98] transition-transform"
-                            >
-                              <Icon className="w-4 h-4 text-amber-300 shrink-0" />
-                              <div className="flex flex-col min-w-0 flex-1">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-[13px] font-black text-white truncate">{kit.title}</span>
-                                  <span className="text-[11px] font-black px-2 py-0.5 rounded uppercase shrink-0 bg-amber-400 text-black">
-                                    {kit.badge || kit.status}
-                                  </span>
-                                </div>
-                                <span className="text-[12px] text-amber-300 font-bold truncate">{kit.price}</span>
-                              </div>
-                            </a>
-                          );
-                        }
+                  {isMobileAiTurnkeyOpen && (
+                    <div className="flex flex-col gap-2 pl-3 border-l-2 border-amber-400/50 ml-2">
+                      {AI_TURNKEY_MENU_ITEMS.map((item) => {
+                        const Icon = item.icon;
+                        const isAmber = item.accent === 'amber';
+                        const isCyan = item.accent === 'cyan';
+                        const borderStyle = isAmber
+                          ? 'bg-[#121622] border-amber-400/45'
+                          : isCyan
+                          ? 'bg-[#111520] border-cyan-400/45'
+                          : 'bg-[#10191a] border-emerald-400/45';
+                        const iconColor = isAmber
+                          ? 'text-amber-300'
+                          : isCyan
+                          ? 'text-cyan-300'
+                          : 'text-emerald-300';
+                        const badgeStyle = isAmber
+                          ? 'bg-amber-400 text-black'
+                          : isCyan
+                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
+                          : 'bg-emerald-400 text-black';
 
                         return (
-                          <Link
-                            key={idx}
-                            to={kit.path}
-                            onClick={handleMobileLinkClick}
-                            className="flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 rounded-xl w-full min-w-0 border bg-[#121622] border-amber-400/35 text-left active:scale-[0.98] transition-transform"
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleAiTurnkeyItemSelect(item, { closeMobile: true })}
+                            className={`flex items-center gap-3 min-h-[52px] px-3.5 py-2.5 rounded-xl w-full min-w-0 border text-left active:scale-[0.98] transition-transform cursor-pointer ${borderStyle}`}
                           >
-                            <Icon className="w-4 h-4 text-amber-400 shrink-0" />
+                            <Icon className={`w-4 h-4 shrink-0 ${iconColor}`} />
                             <div className="flex flex-col min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[13px] font-black text-white truncate">{kit.title}</span>
-                                <span className="text-[11px] font-black px-2 py-0.5 rounded uppercase shrink-0 bg-amber-400/20 text-amber-300">
-                                  {kit.badge || kit.status}
+                                <span className="text-[13px] font-black text-white truncate">{item.title}</span>
+                                <span className={`text-[9.5px] font-black px-2 py-0.5 rounded uppercase shrink-0 ${badgeStyle}`}>
+                                  {item.badge}
                                 </span>
                               </div>
-                              <span className="text-[12px] text-amber-300 font-bold truncate">{kit.price}</span>
+                              <span className="text-[11.5px] text-zinc-400 truncate mt-0.5">{item.subtitle}</span>
                             </div>
-                          </Link>
+                          </button>
                         );
                       })}
                     </div>
@@ -1254,25 +1195,6 @@ const V8Navbar = ({ handleHomeClick }) => {
                     <span className="text-[12px] font-medium text-fuchsia-100 truncate">4K Hooks &amp; Brand Simulator ($79–$1,490)</span>
                   </div>
                 </button>
-
-                {/* 4. AI AGENTS */}
-                <Link
-                  to="/ai-agents"
-                  onClick={handleMobileLinkClick}
-                  className={`flex items-center gap-3.5 min-h-[48px] px-4 py-3 rounded-2xl border-2 active:scale-[0.98] transition-all w-full min-w-0 ${
-                    isOnAiAgents
-                      ? 'bg-cyan-500 border-cyan-200 shadow-[0_0_22px_rgba(6,182,212,0.5)]'
-                      : 'bg-cyan-600/90 border-cyan-400/80 shadow-[0_0_18px_rgba(8,145,178,0.35)]'
-                  }`}
-                >
-                  <div className="bg-white/20 p-2 rounded-xl shrink-0">
-                    <Bot className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="flex flex-col min-w-0 flex-1 text-left">
-                    <span className="text-[14px] font-black uppercase tracking-wider text-white truncate">AI Agents</span>
-                    <span className="text-[12px] font-medium text-cyan-100 truncate">White-Label Sales &amp; Hermes OS</span>
-                  </div>
-                </Link>
 
                 {/* 5. PREMIUM STOCK ACCORDION */}
                 <div className="flex flex-col gap-2 w-full min-w-0">

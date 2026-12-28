@@ -176,6 +176,8 @@ if (typeof window !== 'undefined') {
   const preserveHashes = [
     '#white-label-concierge',
     '#v10-enterprise-multi-agent-tier',
+    '#turnkey-enterprise-systems',
+    '#master-all-58-bundle',
     '#corporate-quote',
     '#v10-b2b-starter-deals',
     '#v10-video-ads-spotlight',
@@ -864,7 +866,8 @@ function AppContent({ appsData, refreshData }) {
               <Route path="/portfolio" element={<V8PageWrapper><Portfolio /></V8PageWrapper>} />
               <Route path="/premium-menu" element={<V8PageWrapper><V8PremiumTestMenu /></V8PageWrapper>} />
               <Route path="/m/:menuId" element={<PublicMenuTestQRMenu />} />
-              <Route path="/ai-agents" element={<V8PageWrapper><AIAgentsShowcase /></V8PageWrapper>} />
+              <Route path="/turnkey-kits" element={<V8PageWrapper><AIAgentsShowcase mode="turnkey" /></V8PageWrapper>} />
+              <Route path="/ai-agents" element={<V8PageWrapper><AIAgentsShowcase mode="agents" /></V8PageWrapper>} />
               <Route path="/ui-ux" element={<V8PageWrapper><UiUxHub /></V8PageWrapper>} />
               <Route path="/pdf-translator" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />
               <Route path="/apps/pdf" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />
