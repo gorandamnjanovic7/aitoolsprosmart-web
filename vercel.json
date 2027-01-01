@@ -79,7 +79,7 @@
       "dest": "/$1/index.html"
     },
     {
-      "src": "^/(stock|stock-2|standard-mockup|video-ads|turnkey-kits|ai-agents|ai-workflows|hermes-agents|enterprise-agents|ui-ux|ui-ux/vault|ui-ux/showcases|ui-ux/commercial|pdf-translator|portfolio|v8-standard-16mp|master-33mp|master-45mp|master-60mp|extractor|v8-debranding-extractor|grid-system|prompt-factory|raw-reality|saas-protocol|seedance|kling|enxance|showroom|premium-menu|terms|privacy|refund)/?$",
+      "src": "^/(cloud-saas|stock|stock-2|standard-mockup|video-ads|turnkey-kits|ai-agents|ai-workflows|hermes-agents|enterprise-agents|ui-ux|ui-ux/vault|ui-ux/showcases|ui-ux/commercial|pdf-translator|portfolio|v8-standard-16mp|master-33mp|master-45mp|master-60mp|extractor|v8-debranding-extractor|grid-system|prompt-factory|raw-reality|saas-protocol|seedance|kling|enxance|showroom|premium-menu|terms|privacy|refund)/?$",
       "dest": "/$1/index.html"
     },
     {

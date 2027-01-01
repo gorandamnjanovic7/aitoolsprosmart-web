@@ -7,6 +7,7 @@
 import { doc, getDoc } from 'firebase/firestore';
 import { APPS_REGISTRY, PDF_TRANSLATOR_STUDIO } from '../apps/appsRegistry';
 import { resolveVaultDownloadUrl } from './v10CatalogUtils';
+import { CLOUD_SAAS_5IN1_ARCHIVE_MAP } from '../data/v10AgencyCloud5in1Catalog';
 
 export const AURELIA_PULSE_KIT_ZIP_PATH =
   '/downloads/v10-vault/aurelia-pulse-ai-whatsapp-lead-bar-kit-v10.zip';
@@ -119,7 +120,17 @@ const PRIVATE_OBSIDIAN_ROUTE = '/' + ['obsidian', 'gold'].join('-');
 export function stripTierSuffix(rawId) {
   return String(rawId || '')
     .trim()
-    .replace(/_(standard|enterprise|buyout)$/i, '');
+    .replace(/_(standard|enterprise|buyout)$/i, '')
+    .replace(/-(pro|enterprise|master)$/i, '');
+}
+
+export function resolveCloudSaasArchiveMeta(paketId = '') {
+  const pid = String(paketId || '').trim().toLowerCase();
+  if (!pid) return null;
+  if (CLOUD_SAAS_5IN1_ARCHIVE_MAP[pid]) return CLOUD_SAAS_5IN1_ARCHIVE_MAP[pid];
+  const stripped = stripTierSuffix(pid).toLowerCase();
+  if (CLOUD_SAAS_5IN1_ARCHIVE_MAP[stripped]) return CLOUD_SAAS_5IN1_ARCHIVE_MAP[stripped];
+  return null;
 }
 
 export function getStudioPaketId(studioId) {
@@ -193,6 +204,21 @@ export function classifyOrderDelivery({
       ctaLabel: 'DOWNLOAD MASTER ARCHIVE (.ZIP)',
       launchRoute: '/my-vault',
       launchLabel: 'OPEN IN MY VAULT',
+    };
+  }
+
+  // 1.5 V10 5-in-1 Agency Cloud OS White-Label SaaS Suite (Packages 00–05)
+  const cloudSaasMeta = resolveCloudSaasArchiveMeta(pid);
+  if (cloudSaasMeta) {
+    return {
+      type: 'entitlement',
+      badge: `WHITE-LABEL CLOUD OS #${cloudSaasMeta.code} UNLOCKED`,
+      headline: `LICENSE ACTIVE — ${cloudSaasMeta.filename}`,
+      launchRoute: '/cloud-saas',
+      launchLabel: 'OPEN 5-IN-1 CLOUD SAAS SUITE',
+      secondaryRoute: '/my-vault',
+      secondaryLabel: 'VIEW ARCHIVE & MASTER KEY IN MY VAULT',
+      archiveMeta: cloudSaasMeta,
     };
   }
 
@@ -361,10 +387,14 @@ export async function lookupProtectedVaultUrl(
 
   const rawId = String(paketId || docData?.paketId || '').trim();
   const baseId = stripTierSuffix(rawId);
-  const candidateIds = [...new Set([rawId, baseId].filter(Boolean))];
+  const cloudMeta = resolveCloudSaasArchiveMeta(rawId);
+  const candidateIds = [
+    ...new Set([rawId, baseId, cloudMeta?.vaultDocId, cloudMeta?.productId].filter(Boolean)),
+  ];
 
   if (db && candidateIds.length > 0) {
     const collectionsToCheck = [
+      'v10_cloud_saas_vault_links',
       'v8_mockup_vault_links',
       'v8_stock_vault_links',
       'v10_project_vault_links',

@@ -2,20 +2,26 @@
   "schemaVersion": "10.72h.2",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-28T14:33:46.073Z",
-  "nextScheduledSyncAt": "2026-12-31T14:33:46.073Z",
+  "lastSyncedAt": "2027-01-01T21:06:41.145Z",
+  "nextScheduledSyncAt": "2027-01-04T21:06:41.145Z",
   "hermesThreeDayScan": {
     "intervalHours": 72,
-    "lastScanAt": "2026-12-28T14:33:44.958Z",
-    "nextScanAt": "2026-12-31T14:33:44.958Z",
+    "lastScanAt": "2027-01-01T21:06:39.990Z",
+    "nextScanAt": "2027-01-04T21:06:39.990Z",
     "trigger": "scheduled-72h",
-    "newImagesFound": 0,
-    "routedImagesCount": 0,
-    "routedByCategory": {},
-    "totalVerifiedImages": 1653,
+    "newImagesFound": 66,
+    "routedImagesCount": 66,
+    "routedByCategory": {
+      "billboards": 18,
+      "glassPlaques": 10,
+      "yachtsAndJets": 5,
+      "culinary": 21,
+      "creativeAndSurreal": 12
+    },
+    "totalVerifiedImages": 1621,
     "brokenLinksCount": 0,
     "status": "ok",
-    "summary": "Verified 1,653 clean images & 225 blank mockups · 0 duplicates · 0 broken links"
+    "summary": "Routed 66 new verified images into v10AssetCatalog (billboards, glassPlaques, yachtsAndJets, culinary, creativeAndSurreal) · 0 broken links"
   },
   "health": {
     "status": "PASS",
@@ -160,14 +166,14 @@
         "completedAudit": true,
         "title": "V10 · Billboard & Perspective Mockup Studio",
         "shortTitle": "Billboard & Perspective Mockup",
-        "subtitle": "225 Blank 150MP/4K Surfaces, 4-Corner Homography, Day/Golden/Night LED & 4K Pitch Board",
+        "subtitle": "213 Blank 150MP/4K Surfaces, 4-Corner Homography, Day/Golden/Night LED & 4K Pitch Board",
         "category": "Ad Campaigns, Mockups & Print",
         "path": "/apps/mockup-composer",
         "aliases": [
           "/mockup-composer"
         ],
         "image": "/og/og-mockup-composer.jpg",
-        "badge": "225 BLANK",
+        "badge": "213 BLANK",
         "price": "$390 Pro / $1,690 White-Label",
         "proPriceUsd": 390,
         "whiteLabelPriceUsd": 1690
@@ -510,25 +516,25 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-28T14:33:44.958Z",
+      "catalogGeneratedAt": "2027-01-01T21:06:39.990Z",
       "remoteSyncStatus": "live",
-      "totalImages": 1653,
+      "totalImages": 1621,
       "cleanCampaignScenes": 1404,
       "totalVideos": 142,
-      "totalBundles": 113,
-      "cleanMockupSurfaces": 225,
+      "totalBundles": 108,
+      "cleanMockupSurfaces": 213,
       "cleanMockupBreakdown": {
-        "billboards": 57,
+        "billboards": 75,
         "walls": 72,
-        "glassPlaques": 39,
-        "deviceMockups": 57
+        "glassPlaques": 49,
+        "deviceMockups": 17
       },
-      "cleanMockupBreakdownText": "57 Billboards, 72 Wall Mockups, 39 Executive Plaques & 57 Device Screens",
+      "cleanMockupBreakdownText": "75 Billboards, 72 Wall Mockups, 49 Executive Plaques & 17 Device Screens",
       "categoryCounts": {
-        "billboards": 57,
+        "billboards": 75,
         "walls": 42,
         "hospitalityWalls": 20,
-        "glassPlaques": 29,
+        "glassPlaques": 39,
         "urbanDisplays": 20,
         "watches": 155,
         "automotive": 86,
@@ -538,12 +544,12 @@
         "cinemaAndRelics": 140,
         "creativeAndSurreal": 387,
         "nature": 46,
-        "saasMockups": 81
+        "saasMockups": 21
       },
       "storefrontBundles": {
         "stock1": 20,
         "stock2": 5,
-        "standardMockups": 30,
+        "standardMockups": 25,
         "uiUxProjects": 54,
         "other": 4
       }
@@ -624,8 +630,8 @@
     }
   },
   "routes": {
-    "totalAppRoutes": 180,
-    "sitemapUrlsCount": 99,
+    "totalAppRoutes": 165,
+    "sitemapUrlsCount": 113,
     "canonicalPublicRoutes": [
       "/",
       "/ai-agents",
@@ -664,6 +670,7 @@
       "/abyss-chronograph",
       "/aegean-yacht-kit",
       "/ai-workflows",
+      "/app2",
       "/apps/pdf",
       "/atelier-horology",
       "/aurelia-lumina-maison",
@@ -672,7 +679,12 @@
       "/aviation-midnight-kit",
       "/aviation-runway-kit",
       "/aviation-skyglass-kit",
+      "/b2b-saas",
+      "/b2b-saas-30",
       "/celeste-orbital-vault",
+      "/cinematic-text",
+      "/cinematik",
+      "/cloud-saas",
       "/coastal-cliff-estates",
       "/enterprise-agents",
       "/enxance",
@@ -687,14 +699,18 @@
       "/master-33mp",
       "/master-45mp",
       "/master-60mp",
+      "/media-viewer",
       "/meridian-watch-house",
       "/monarch-timepieces",
       "/monolith-desert-villas",
       "/nautilus-yacht-kit",
       "/nordic-alpine-sanctuaries",
       "/obsidian-crown-sovereign",
+      "/payoneer-dashboard",
+      "/pitch",
       "/portfolio",
       "/premium-menu",
+      "/promo-10x",
       "/prompt-factory",
       "/raw-reality",
       "/saas-protocol",
@@ -708,12 +724,16 @@
       "/superyacht-charter-kit",
       "/tideglass-yacht-kit",
       "/turnkey-kits",
+      "/ugc-avatar",
       "/ui-ux",
       "/ui-ux/commercial",
+      "/ui-ux/split",
       "/v8-debranding-extractor",
       "/v8-standard-16mp",
+      "/vault-transition",
       "/verdant-orangerie-jewels",
       "/villa-solis",
+      "/vip",
       "/privacy",
       "/refund",
       "/terms",
@@ -807,6 +827,7 @@
       "/aviation-runway-kit",
       "/aviation-skyglass-kit",
       "/celeste-orbital-vault",
+      "/cloud-saas",
       "/coastal-cliff-estates",
       "/enterprise-agents",
       "/enxance",
@@ -907,10 +928,115 @@
         ]
       }
     },
-    "hiddenRoutesCount": 18,
-    "redirectRoutesCount": 4,
-    "aliasRoutesCount": 63,
+    "hiddenRoutesCount": 13,
+    "redirectRoutesCount": 6,
+    "aliasRoutesCount": 39,
     "newUnlistedSuggestions": [
+      {
+        "route": "/cloud-saas",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/b2b-saas-30",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/b2b-saas",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/app2",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/showroom",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/portfolio",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/apps/pdf",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/premium-menu",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/saas-protocol",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/ui-ux",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/ui-ux/split",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/ui-ux/commercial",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/raw-reality",
+        "inFooter": false,
+        "inSeo": true,
+        "inHermesClient": true,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/cinematik",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/promo-10x",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
       {
         "route": "/extractor",
         "inFooter": false,
@@ -933,59 +1059,52 @@
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
       {
-        "route": "/raw-reality",
+        "route": "/ugc-avatar",
         "inFooter": false,
-        "inSeo": true,
-        "inHermesClient": true,
-        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
-      },
-      {
-        "route": "/saas-protocol",
-        "inFooter": false,
-        "inSeo": true,
-        "inHermesClient": true,
-        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
-      },
-      {
-        "route": "/showroom",
-        "inFooter": false,
-        "inSeo": true,
-        "inHermesClient": true,
-        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
-      },
-      {
-        "route": "/portfolio",
-        "inFooter": false,
-        "inSeo": true,
-        "inHermesClient": true,
-        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
-      },
-      {
-        "route": "/premium-menu",
-        "inFooter": false,
-        "inSeo": true,
-        "inHermesClient": true,
-        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
-      },
-      {
-        "route": "/ui-ux",
-        "inFooter": false,
-        "inSeo": true,
-        "inHermesClient": true,
-        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
-      },
-      {
-        "route": "/apps/pdf",
-        "inFooter": false,
-        "inSeo": true,
+        "inSeo": false,
         "inHermesClient": false,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       },
       {
-        "route": "/ui-ux/commercial",
+        "route": "/media-viewer",
         "inFooter": false,
-        "inSeo": true,
-        "inHermesClient": true,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/vault-transition",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/cinematic-text",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/vip",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/pitch",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
+        "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
+      },
+      {
+        "route": "/payoneer-dashboard",
+        "inFooter": false,
+        "inSeo": false,
+        "inHermesClient": false,
         "note": "Public route in App.jsx without a direct link/card in V8Navbar or HomePage/HomeV10ArsenalShowcase"
       }
     ]

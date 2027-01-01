@@ -7,13 +7,14 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { V10SeoHelmet } from './seo/V10SeoHelmet';
 import {
   Film, ArrowUpRight, Layers, Sparkles, ChevronDown,
-  Tag, Clapperboard, Bot, Grid3X3, MonitorPlay
+  Tag, Clapperboard, Bot, Grid3X3, MonitorPlay, Cloud
 } from 'lucide-react';
 
 // AKTIVNI POSTOJEĆI V10 B2B BLOKOVI IZ ISTOG src/ FOLDERA
 import HeroBanner from './HeroBanner';
 import TechSlant from './TechSlant';
 import HomeB2BStarterPacks from './HomeB2BStarterPacks';
+import V10AgencyCloud5in1Section from './components/V10AgencyCloud5in1Section';
 import HomeVideoAdsSpotlight from './HomeVideoAdsSpotlight';
 import HomeShowcaseSpotlight from './web/HomeShowcaseSpotlight';
 import HomeAIAgentsSpotlight from './HomeAIAgentsSpotlight';
@@ -252,6 +253,15 @@ const MOBILE_HOME_CATEGORIES = [
     icon: Tag,
   },
   {
+    id: 'cloud_saas',
+    shortLabel: '5-in-1 Cloud SaaS ($549)',
+    badge: 'NEW · $549',
+    title: '5-in-1 Agency Cloud OS Suite',
+    subtitle: '5 White-Label React + Supabase SaaS apps + Reseller ZIPs',
+    anchorId: 'v10-agency-cloud-saas',
+    icon: Cloud,
+  },
+  {
     id: 'portals',
     shortLabel: '60FPS Web Portals',
     badge: '22 Live',
@@ -300,6 +310,7 @@ const MOBILE_HOME_CATEGORIES = [
 
 const ANCHOR_TO_MOBILE_CATEGORY = {
   'v10-b2b-starter-deals': 'starter',
+  'v10-agency-cloud-saas': 'cloud_saas',
   'v10-video-ads-spotlight': 'video',
   'interactive-showcases': 'portals',
   'v10-ai-agents-spotlight': 'agents',
@@ -363,7 +374,8 @@ function MobileCategorySection({ isMobile, category, isOpen, onToggle, children 
 }
 
 // GLAVNA KOMPONENTA NASLOVNE STRANICE
-export default function HomePage({ openCheckout }) {
+export default function HomePage({ openCheckout, handleOpenCheckout, onOpenCheckout }) {
+  const checkoutHandler = openCheckout || handleOpenCheckout || onOpenCheckout;
   const location = useLocation();
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
@@ -464,7 +476,7 @@ export default function HomePage({ openCheckout }) {
                     key={cat.id}
                     type="button"
                     onClick={() => handleMobilePillClick(cat)}
-                    className={`min-h-[48px] px-3 py-2.5 rounded-xl border text-left flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98] ${
+                    className={`${cat.id === 'cloud_saas' ? 'col-span-2' : ''} min-h-[48px] px-3 py-2.5 rounded-xl border text-left flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98] ${
                       isActive
                         ? 'bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 text-slate-950 border-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.35)]'
                         : 'bg-[#12151f] text-amber-50 border-amber-400/30 hover:border-amber-300/75'
@@ -489,7 +501,17 @@ export default function HomePage({ openCheckout }) {
         isOpen={activeMobileCategory === 'starter'}
         onToggle={() => toggleMobileSection('starter')}
       >
-        <HomeB2BStarterPacks openCheckout={openCheckout} />
+        <HomeB2BStarterPacks openCheckout={checkoutHandler} />
+      </MobileCategorySection>
+
+      {/* 2.15 NEW: V10 5-IN-1 AGENCY CLOUD OS WHITE-LABEL SAAS SUITE ($149–$549) */}
+      <MobileCategorySection
+        isMobile={isMobile}
+        category={catById.cloud_saas}
+        isOpen={activeMobileCategory === 'cloud_saas'}
+        onToggle={() => toggleMobileSection('cloud_saas')}
+      >
+        <V10AgencyCloud5in1Section openCheckout={checkoutHandler} isHomePreview />
       </MobileCategorySection>
 
       {/* 2.2 4K COMMERCIAL VIDEO ADS & LIVE BRAND SIMULATOR (HOME MAGNET) */}
@@ -499,7 +521,7 @@ export default function HomePage({ openCheckout }) {
         isOpen={activeMobileCategory === 'video'}
         onToggle={() => toggleMobileSection('video')}
       >
-        <HomeVideoAdsSpotlight openCheckout={openCheckout} />
+        <HomeVideoAdsSpotlight openCheckout={checkoutHandler} />
       </MobileCategorySection>
 
       {/* 2.5 ANIMIRANI 60FPS PORTALI (SATOVI, VILE, NAKIT, JAHTE, AVIJACIJA, 10 RESTORANA) */}
@@ -519,7 +541,7 @@ export default function HomePage({ openCheckout }) {
         isOpen={activeMobileCategory === 'agents'}
         onToggle={() => toggleMobileSection('agents')}
       >
-        <HomeAIAgentsSpotlight openCheckout={openCheckout} />
+        <HomeAIAgentsSpotlight openCheckout={checkoutHandler} />
       </MobileCategorySection>
 
       {/* 3. CENTRALNI B2B PANELI (#121822) */}
@@ -532,7 +554,7 @@ export default function HomePage({ openCheckout }) {
             onToggle={() => toggleMobileSection('apps')}
           >
             <div className="px-4 py-4">
-              <HomeV10ArsenalShowcase openCheckout={openCheckout} />
+              <HomeV10ArsenalShowcase openCheckout={checkoutHandler} />
             </div>
           </MobileCategorySection>
 
@@ -559,7 +581,7 @@ export default function HomePage({ openCheckout }) {
             <div className="absolute bottom-1/3 right-1/4 w-[400px] h-[400px] bg-[#ff5500]/10 rounded-full blur-[100px] pointer-events-none" />
 
             <div className="relative z-10">
-              <HomeV10ArsenalShowcase openCheckout={openCheckout} />
+              <HomeV10ArsenalShowcase openCheckout={checkoutHandler} />
             </div>
 
             <div className="relative z-10">

@@ -692,6 +692,23 @@ const CORE_PUBLIC_SEO_ENTRIES = [
     },
   },
   {
+    path: '/cloud-saas',
+    title: 'V10 5-in-1 Agency Cloud OS Suite | White-Label SaaS ($549)',
+    description:
+      'Own all 5 full-stack React 19 + Vite + Supabase white-label Agency Cloud OS platforms — Client Portal, DealDesk CPQ, ConciergeBot AI RAG, AuditMagnet SEO/AI Scanner & ScopeGuard SLA — $549 one-time with full source code & reseller rights.',
+    image: '/og/og-apps-suite.jpg',
+    imageAlt: 'V10 5-in-1 Agency Cloud OS White-Label SaaS Suite for agencies and resellers',
+    schemaType: 'SoftwareApplication',
+    priority: '0.95',
+    changefreq: 'weekly',
+    offer: {
+      name: 'V10 5-in-1 Agency Cloud OS White-Label Master Suite',
+      lowPrice: '149',
+      highPrice: '549',
+      applicationCategory: 'BusinessApplication',
+    },
+  },
+  {
     path: '/apps',
     title: `V10 B2B Browser Studios | ${STUDIO_SEO_COUNT} Zero-Server Agency Apps`,
     description:

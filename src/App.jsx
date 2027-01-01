@@ -146,6 +146,9 @@ import V10HermesConcierge from "./hermes/V10HermesConcierge";
 
 //novi web
 import LuxuryShowcasesHub from './web/LuxuryShowcasesHub';
+import V10B2bSaas30Hub from './app2/V10B2bSaas30Hub';
+import V10AgencyCloudSaasPage from './pages/V10AgencyCloudSaasPage';
+import V10CloudSaasEdgeTab from './components/V10CloudSaasEdgeTab';
 
 const ClientVault = React.lazy(() => import('./apps/v10-client-vault/App'));
 const Product3DStudio = React.lazy(() => import('./apps/v10-product-3d-studio/App'));
@@ -183,6 +186,7 @@ if (typeof window !== 'undefined') {
     '#master-all-58-bundle',
     '#corporate-quote',
     '#v10-b2b-starter-deals',
+    '#v10-agency-cloud-saas',
     '#v10-video-ads-spotlight',
     '#v10-ai-agents-spotlight',
     '#interactive-showcases',
@@ -734,162 +738,153 @@ function AppContent({ appsData, refreshData }) {
         {!isPublicMenuRoute && <V8Navbar handleHomeClick={handleHomeClick} />}
         {!isPublicMenuRoute && <V8AdminLiveNotifier />}
         {!isPublicMenuRoute && <V8UnlockModal />}
-        <div className={`flex-1 text-left ${isPublicMenuRoute ? '' : 'pt-20 lg:pt-[108px]'}`}>
+        <div className={`flex-1 text-left ${isPublicMenuRoute ? '' : 'pt-20 lg:pt-[144px]'}`}>
           {!isPublicMenuRoute && <V10VipPitchBar variant="platform" />}
-            <Routes location={location} key={location.pathname}>
-              <Route path="/" element={<V8PageWrapper><HomePage apps={appsData} openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/goran" element={<V10PromptGenerator />} />
-              <Route path={HIDDEN_EXIF_VAULT_ROUTE} element={<GoranExif />} />
-              <Route path="/goran-mystic" element={<GoranMysticGenerator />} />
-              <Route path={HIDDEN_LOADER_VAULT_ROUTE} element={<V10PromptLoader />} />
-              <Route path="/goran-vault" element={<V10PromptLoader />} />
-              <Route path={HIDDEN_META_ROUTE} element={<V10RealismEngine />} />
-              <Route path={HIDDEN_UNIQUE_VAULT_ROUTE} element={<UniqueKeywords />} />
-              <Route path="/unique-keywords" element={<UniqueKeywords />} />
-              <Route path="/v8-standard-16mp" element={<V8PageWrapper><V8Standard16MPWorkspace openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/master-33mp" element={<V8PageWrapper><V8MasterEngine33MP openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/master-45mp" element={<V8PageWrapper><V8MasterEngine45MP openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/master-60mp" element={<V8PageWrapper><V8MasterEngine60MP openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/extractor" element={<V8PageWrapper><V8JsonDeExtractorPage openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/v8-debranding-extractor" element={<V8PageWrapper><V8JsonDeBrendingExtractorPage openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/grid-system" element={<V8PageWrapper><V8GridSystem openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/prompt-factory" element={<V8PageWrapper><V8NeuralForge openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/neural-forge" element={<V8PageWrapper><V8NeuralForge openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/raw-reality" element={<V8PageWrapper><V8RawRealityEngine /></V8PageWrapper>} />
-              <Route path="/saas-protocol" element={<V8PageWrapper><SaaSProtocolPage openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
+          <Routes>
+            {/* HOME & CORE STOREFRONT */}
+            <Route path="/" element={<V8PageWrapper><HomePage appsData={appsData} handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} refreshData={refreshData} /></V8PageWrapper>} />
+            <Route path="/product/:id" element={<SingleProductPage appsData={appsData} handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              {/* SAFETY REDIRECT ZA STARI TYPO + GLAVNA GOOGLE SEO PUTANJA ZA MOCKUPE */}
-              <Route path="/standard-mocup" element={<Navigate to="/standard-mockup" replace />} />
-              <Route path="/standard-mocup/*" element={<Navigate to="/standard-mockup" replace />} />
-              <Route path="/standard-mockup" element={<V8PageWrapper><StandardMocup /></V8PageWrapper>} />
+            {/* 5-IN-1 AGENCY CLOUD OS WHITE-LABEL SAAS SUITE */}
+            <Route path="/cloud-saas" element={<V10AgencyCloudSaasPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/agency-cloud-os" element={<Navigate to="/cloud-saas" replace />} />
+            <Route path="/5in1-cloud-saas" element={<Navigate to="/cloud-saas" replace />} />
 
-              <Route path="/seedance" element={<V8PageWrapper><CinematikPromptEngine initialEngine="SEEDANCE 2.0" openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/kling" element={<V8PageWrapper><CinematikPromptEngine initialEngine="KLING 3.0" openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/enxance" element={<V8PageWrapper><V8Enhancer10x openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/promo" element={<V8PageWrapper><V8Promo10xPage openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/app/:id" element={<V8PageWrapper><SingleProductPage apps={appsData} openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/trezor" element={<V8PageWrapper><TrezorPage apps={appsData} /></V8PageWrapper>} />
-              <Route path="/admin" element={<V8PageWrapper><V8DatabaseAdmin apps={appsData} refreshData={refreshData} /></V8PageWrapper>} />
-              <Route path="/dashboard" element={<V8PageWrapper><V8AdminDashboard /></V8PageWrapper>} />
-              <Route path="/admin-payoneer" element={<V8PageWrapper><V8PayoneerDashboard /></V8PageWrapper>} />
+            {/* 30 WHITE-LABEL B2B SAAS APPS HUB (WITH NAVBAR) */}
+            <Route path="/b2b-saas-30" element={<V10B2bSaas30Hub />} />
+            <Route path="/b2b-saas" element={<V10B2bSaas30Hub />} />
+            <Route path="/app2" element={<V10B2bSaas30Hub />} />
 
-              {/* 🔥 5 JETS KITS 🔥 */}
-              <Route path="/aviation-charter-kit" element={<V8PageWrapper><PrivateAviationKit /></V8PageWrapper>} />
-              <Route path="/aviation-starter-kit" element={<V8PageWrapper><PrivateAviationKit /></V8PageWrapper>} />
-              <Route path="/aviation-atelier-kit" element={<Navigate to="/aviation-charter-kit" replace />} />
-              <Route path="/aviation-cloudline-kit" element={<V8PageWrapper><CloudlinePrestige /></V8PageWrapper>} />
-              <Route path="/aviation-midnight-kit" element={<MidnightAltitude />} />
-              <Route path="/aviation-runway-kit" element={<V8PageWrapper><RunwayReserve /></V8PageWrapper>} />
-              <Route path="/aviation-skyglass-aviation" element={<V8PageWrapper><SkyglassAviation /></V8PageWrapper>} />
-              <Route path="/aviation-skyglass-kit" element={<SkyglassAviation />} />
-              <Route path="/aviation-page-5" element={<V8PageWrapper><SkyglassAviation /></V8PageWrapper>} />
+            {/* STOCK VAULTS, MOCKUPS, SHOWROOM & PORTFOLIO */}
+            <Route path="/stock" element={<V8StockBerza handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/stock-2" element={<V8Stock2 handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/standard-mockup" element={<StandardMocup handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/standard-mocup" element={<Navigate to="/standard-mockup" replace />} />
+            <Route path="/showroom" element={<V8Showroom handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/portfolio" element={<Portfolio handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              {/* 🔥 SUPERYACHT KITS (1 TO 5) 🔥 */}
-              <Route path="/superyacht-charter-kit" element={<V8PageWrapper><AquaYachtCharterKit /></V8PageWrapper>} />
-              <Route path="/yacht-charter-kit" element={<V8PageWrapper><AquaYachtCharterKit /></V8PageWrapper>} />
-              <Route path="/yacht-page-1" element={<V8PageWrapper><AquaYachtCharterKit /></V8PageWrapper>} />
-              <Route path="/yacht-page-2" element={<V8PageWrapper><AegeanYachtEscape /></V8PageWrapper>} />
-              <Route path="/aegean-yacht-kit" element={<V8PageWrapper><AegeanYachtEscape /></V8PageWrapper>} />
-              <Route path="/yacht-page-3" element={<V8PageWrapper><NautilusNightCharter /></V8PageWrapper>} />
-              <Route path="/nautilus-yacht-kit" element={<V8PageWrapper><NautilusNightCharter /></V8PageWrapper>} />
-              <Route path="/yacht-page-4" element={<V8PageWrapper><SapphireVoyageYachts /></V8PageWrapper>} />
-              <Route path="/sapphire-yacht-kit" element={<V8PageWrapper><SapphireVoyageYachts /></V8PageWrapper>} />
-              <Route path="/yacht-page-5" element={<TideglassYachtSociety />} />
-              <Route path="/tideglass-yacht-kit" element={<V8PageWrapper><TideglassYachtSociety /></V8PageWrapper>} />
+            {/* 4K VIDEO ADS & MOTION STUDIO */}
+            <Route path="/video-ads" element={<V10MotionAdStudio handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/motion-ads" element={<V10MotionAdStudio handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              {/* 🔥 WATCH KITS (1 TO 5) 🔥 */}
-              <Route path="/abyss-chronograph" element={<AbyssChronograph />} />
-              <Route path="/watch-kit" element={<AbyssChronograph />} />
-              <Route path="/watch-page-1" element={<AbyssChronograph />} />
+            {/* AI AGENTS, WORKFLOWS, HERMES & ENTERPRISE AI */}
+            <Route path="/ai-agents" element={<AIAgentsShowcase handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/ai-workflows" element={<AIWorkflowsPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/hermes-agents" element={<HermesAgentsPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/enterprise-agents" element={<EnterpriseAgentsPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              <Route path="/atelier-horology" element={<AtelierHorology />} />
-              <Route path="/watch-page-2" element={<AtelierHorology />} />
+            {/* NEURAL PDF TRANSLATOR, QR MENU & SAAS PROTOCOL */}
+            <Route path="/pdf-translator" element={<V10PdfTranslator handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/apps/pdf" element={<V10PdfTranslator handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/premium-menu" element={<V8PremiumTestMenu handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/m/:menuId" element={<PublicMenuTestQRMenu />} />
+            <Route path="/m/:slug/:tableId" element={<PublicMenuTestQRMenu />} />
+            <Route path="/saas-protocol" element={<SaaSProtocolPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              <Route path="/meridian-watch-house" element={<MeridianWatchHouse />} />
-              <Route path="/watch-page-3" element={<MeridianWatchHouse />} />
+            {/* UI/UX ENGINEERING, 60FPS SHOWCASES & MY VAULT */}
+            <Route path="/ui-ux/showcases" element={<LuxuryShowcasesHub handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/ui-ux" element={<UiUxHub handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/ui-ux/vault" element={<VaultGrid handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/ui-ux/split" element={<V10SplitScreen handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/ui-ux/commercial" element={<CommercialOps handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/ui-ux/my-vault" element={<V10MyVault handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/my-vault" element={<V10MyVault handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/turnkey-kits" element={<LuxuryShowcasesHub handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              <Route path="/lumen-watch-collective" element={<LumenWatchCollective />} />
-              <Route path="/watch-page-4" element={<LumenWatchCollective />} />
+            {/* PROMPT GENERATORS, UPSCALERS & V8 MASTER ENGINES */}
+            <Route path="/prompt-factory" element={<V8PromptFactory handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/neural-forge" element={<V8NeuralForge handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/raw-reality" element={<V8RawRealityEngine handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/seedance" element={<CinematikPromptEngine mode="seedance" handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/kling" element={<CinematikPromptEngine mode="kling" handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/cinematik" element={<CinematikPromptEngine handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/enxance" element={<V8Enhancer10x handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/promo-10x" element={<V8Promo10xPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/master-60mp" element={<V8MasterEngine60MP handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/master-45mp" element={<V8MasterEngine45MP handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/master-33mp" element={<V8MasterEngine33MP handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/v8-standard-16mp" element={<V8Standard16MPWorkspace handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/extractor" element={<V8JsonDeExtractorPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/v8-debranding-extractor" element={<V8JsonDeBrendingExtractorPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/grid-system" element={<V8GridSystem handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/ugc-avatar" element={<UgcAvatar handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/media-viewer" element={<V8MediaViewer />} />
+            <Route path="/vault-transition" element={<VaultTransition />} />
+            <Route path="/cinematic-text" element={<V8CinematicText />} />
 
-              <Route path="/monarch-timepieces" element={<MonarchTimepieces />} />
-              <Route path="/watch-page-5" element={<MonarchTimepieces />} />
+            {/* PRIVATE AVIATION JSX KITS (5 KITS) */}
+            <Route path="/aviation-atelier-kit" element={<Navigate to="/aviation-charter-kit" replace />} />
+            <Route path="/aviation-charter-kit" element={<PrivateAviationKit handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/aviation-cloudline-kit" element={<CloudlinePrestige handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/aviation-midnight-kit" element={<MidnightAltitude handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/aviation-runway-kit" element={<RunwayReserve handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/aviation-skyglass-kit" element={<SkyglassAviation handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              {/* 🔥 RESTORANI KITS (1 TO 5) 🔥 */}
-              <Route path="/ignis-gold-restaurant" element={<IgnisGoldRestaurant />} />
-              <Route path="/ignis-gold" element={<IgnisGoldRestaurant />} />
-              <Route path="/villa-solis" element={<VillaSolisAmalfi />} />
-              <Route path="/kurokawa-kaiseki" element={<KurokawaKaiseki />} />
-              <Route path="/maison-lumiere" element={<MaisonLumiereParis />} />
-              <Route path="/sol-y-obsidiana" element={<SolYObsidianaNikkei />} />
+            {/* SUPERYACHT CHARTER JSX KITS (5 KITS) */}
+            <Route path="/superyacht-charter-kit" element={<AquaYachtCharterKit handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/aegean-yacht-kit" element={<AegeanYachtEscape handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/nautilus-yacht-kit" element={<NautilusNightCharter handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/sapphire-yacht-kit" element={<SapphireVoyageYachts handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/tideglass-yacht-kit" element={<TideglassYachtSociety handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              {/* 🔥 DIAMOND KITS (IMENA PO .JSX FAJLOVIMA) 🔥 */}
-              <Route path="/verdant-orangerie-jewels" element={<VerdantOrangerieJewels />} />
-              <Route path="/diamonds-kit" element={<VerdantOrangerieJewels />} />
-              <Route path="/diamond-page-1" element={<VerdantOrangerieJewels />} />
+            {/* LUXURY WATCHES JSX KITS (5 KITS) */}
+            <Route path="/watch-page-1" element={<AbyssChronograph handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/abyss-chronograph" element={<AbyssChronograph handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/atelier-horology" element={<AtelierHorology handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/meridian-watch-house" element={<MeridianWatchHouse handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/lumen-watch-collective" element={<LumenWatchCollective handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/monarch-timepieces" element={<MonarchTimepieces handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              <Route path="/solenne-high-jewelry" element={<SolenneHighJewelry />} />
-              <Route path="/diamond-page-2" element={<SolenneHighJewelry />} />
+            {/* DIAMONDS & HAUTE JOAILLERIE JSX KITS (5 KITS) */}
+            <Route path="/diamonds-kit" element={<VerdantOrangerieJewels handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/verdant-orangerie-jewels" element={<VerdantOrangerieJewels handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/solenne-high-jewelry" element={<SolenneHighJewelry handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/celeste-orbital-vault" element={<CelesteOrbitalVault handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/aurelia-lumina-maison" element={<AureliaLuminaMaison handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/obsidian-crown-sovereign" element={<ObsidianCrownSovereign handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              <Route path="/celeste-orbital-vault" element={<CelesteOrbitalVault />} />
-              <Route path="/diamond-page-3" element={<CelesteOrbitalVault />} />
+            {/* FINE DINING RESTAURANT JSX KITS (5 KITS) */}
+            <Route path="/ignis-gold-restaurant" element={<IgnisGoldRestaurant handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/villa-solis" element={<VillaSolisAmalfi handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/kurokawa-kaiseki" element={<KurokawaKaiseki handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/maison-lumiere" element={<MaisonLumiereParis handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/sol-y-obsidiana" element={<SolYObsidianaNikkei handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              <Route path="/aurelia-lumina-maison" element={<AureliaLuminaMaison />} />
-              <Route path="/diamond-page-4" element={<AureliaLuminaMaison />} />
+            {/* REAL ESTATE, VILLAS & PENTHOUSES JSX KITS (5 KITS) */}
+            <Route path="/real-estate-kit" element={<SolisSkyPenthouses handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/solis-sky-penthouses" element={<SolisSkyPenthouses handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/coastal-cliff-estates" element={<CoastalCliffEstates handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/monolith-desert-villas" element={<MonolithDesertVillas handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/nordic-alpine-sanctuaries" element={<NordicAlpineSanctuaries handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/sovereign-island-mandates" element={<SovereignIslandMandates handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
 
-              <Route path="/obsidian-crown-sovereign" element={<ObsidianCrownSovereign />} />
-              <Route path="/diamond-page-5" element={<ObsidianCrownSovereign />} />
+            {/* VIP PITCH, APPSUMO, ADMIN, VAULT & LEGAL */}
+            <Route path="/vip" element={<V10ClientPitchPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/pitch" element={<V10ClientPitchPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/appsumo-activate" element={<AppSumoActivatePage />} />
+            <Route path="/trezor" element={<TrezorPage handleOpenCheckout={handleOpenCheckout} onOpenCheckout={handleOpenCheckout} />} />
+            <Route path="/admin" element={<V8DatabaseAdmin refreshData={refreshData} />} />
+            <Route path="/dashboard" element={<V8AdminDashboard />} />
+            <Route path="/payoneer-dashboard" element={<V8PayoneerDashboard />} />
+            <Route path="/terms" element={<V8Terms />} />
+            <Route path="/privacy" element={<V8Privacy />} />
+            <Route path="/refund" element={<V8Refund />} />
 
-              {/* 🔥 REAL ESTATE & PENTHOUSES KITS (IMENA PO .JSX FAJLOVIMA) 🔥 */}
-              <Route path="/solis-sky-penthouses" element={<SolisSkyPenthouses />} />
-              <Route path="/real-estate-kit" element={<SolisSkyPenthouses />} />
-              <Route path="/coastal-cliff-estates" element={<CoastalCliffEstates />} />
-              <Route path="/villa-page-2" element={<CoastalCliffEstates />} />
-              <Route path="/monolith-desert-villas" element={<MonolithDesertVillas />} />
-              <Route path="/villa-page-3" element={<MonolithDesertVillas />} />
-              <Route path="/nordic-alpine-sanctuaries" element={<NordicAlpineSanctuaries />} />
-              <Route path="/villa-page-4" element={<NordicAlpineSanctuaries />} />
-              <Route path="/sovereign-island-mandates" element={<SovereignIslandMandates />} />
-              <Route path="/villa-page-5" element={<SovereignIslandMandates />} />
-              {/* 🔥 REAL ESTATE & PENTHOUSES KITS (IMENA PO .JSX FAJLOVIMA) 🔥 */}
+            {/* HIDDEN OWNER ROUTES */}
+            <Route path="/goran-prompts" element={<V10PromptGenerator />} />
+            <Route path={HIDDEN_EXIF_VAULT_ROUTE} element={<GoranExif />} />
+            <Route path={HIDDEN_META_ROUTE} element={<V10RealismEngine />} />
+            <Route path={HIDDEN_UNIQUE_VAULT_ROUTE} element={<UniqueKeywords />} />
+            <Route path={HIDDEN_LOADER_VAULT_ROUTE} element={<V10PromptLoader />} />
 
-              <Route path="/stock" element={<V8PageWrapper><V8StockBerza /></V8PageWrapper>} />
-              <Route path="/stock-2" element={<V8PageWrapper><V8Stock2 /></V8PageWrapper>} />
-              <Route path="/pitch/:pitchId" element={<V8PageWrapper><V10ClientPitchPage /></V8PageWrapper>} />
-              <Route path="/appsumo-activate" element={<V8PageWrapper><AppSumoActivatePage /></V8PageWrapper>} />
-
-              {/* 🔥 COMMERCIAL MOTION VAULTS & BESPOKE VIDEO ADS STUDIO 🔥 */}
-              <Route path="/video-ads" element={<V8PageWrapper><V10MotionAdStudio /></V8PageWrapper>} />
-              <Route path="/motion-ads" element={<V8PageWrapper><V10MotionAdStudio /></V8PageWrapper>} />
-
-              <Route path="/showroom" element={<V8PageWrapper><V8Showroom /></V8PageWrapper>} />
-              <Route path="/terms" element={<V8PageWrapper><V8Terms /></V8PageWrapper>} />
-              <Route path="/privacy" element={<V8PageWrapper><V8Privacy /></V8PageWrapper>} />
-              <Route path="/refund" element={<V8PageWrapper><V8Refund /></V8PageWrapper>} />
-              <Route path="/media" element={<V8PageWrapper><V8MediaViewer /></V8PageWrapper>} />
-              <Route path="/portfolio" element={<V8PageWrapper><Portfolio /></V8PageWrapper>} />
-              <Route path="/premium-menu" element={<V8PageWrapper><V8PremiumTestMenu /></V8PageWrapper>} />
-              <Route path="/m/:menuId" element={<PublicMenuTestQRMenu />} />
-              <Route path="/turnkey-kits" element={<V8PageWrapper><AIAgentsShowcase mode="turnkey" /></V8PageWrapper>} />
-              <Route path="/ai-agents" element={<V8PageWrapper><AIAgentsShowcase mode="agents" /></V8PageWrapper>} />
-              <Route path="/ai-workflows" element={<V8PageWrapper><AIWorkflowsPage /></V8PageWrapper>} />
-              <Route path="/hermes-agents" element={<V8PageWrapper><HermesAgentsPage /></V8PageWrapper>} />
-              <Route path="/enterprise-agents" element={<V8PageWrapper><EnterpriseAgentsPage /></V8PageWrapper>} />
-              <Route path="/ui-ux" element={<V8PageWrapper><UiUxHub /></V8PageWrapper>} />
-              <Route path="/pdf-translator" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />
-              <Route path="/apps/pdf" element={<V8PageWrapper><V10PdfTranslator /></V8PageWrapper>} />
-              <Route path="/ui-ux/vault" element={<V8PageWrapper><VaultGrid /></V8PageWrapper>} />
-              <Route path="/ui-ux/showcases" element={<V8PageWrapper><LuxuryShowcasesHub openCheckout={handleOpenCheckout} /></V8PageWrapper>} />
-              <Route path="/ui-ux/commercial" element={<V8PageWrapper><CommercialOps /></V8PageWrapper>} />
-              <Route path="/ui-ux/project/:projectId" element={<V8PageWrapper><V10SplitScreen /></V8PageWrapper>} />
-
-              {/* OBE PUTANJE ZA CLIENT VAULT */}
-              <Route path="/my-vault" element={<V8PageWrapper><V10MyVault /></V8PageWrapper>} />
-              <Route path="/ui-ux/my-vault" element={<V8PageWrapper><V10MyVault /></V8PageWrapper>} />
-            </Routes>
+            {/* FALLBACK */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
 
 
         </div>
         {!isPublicMenuRoute && <SmartScrollButton />}
+        {!isPublicMenuRoute && <V10CloudSaasEdgeTab />}
         {!isPublicMenuRoute && <V8ContactWidget />}
         {!isPublicMenuRoute && <V10HermesConcierge />}
         {!isPublicMenuRoute && isDesktop && (

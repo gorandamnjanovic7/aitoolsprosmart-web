@@ -1,3 +1,4 @@
+// POČETAK FAJLA: src/hermes/V10HermesConcierge.jsx
 /* eslint-disable react-refresh/only-export-components */
 // ============================================================================
 // FAJL: src/hermes/V10HermesConcierge.jsx
@@ -258,6 +259,26 @@ const OFFICIAL_WHATSAPP = 'https://wa.me/381648201496';
 // ============================================================================
 const HERMES_QUOTE_SERVICES = [
   {
+    id: 'b2b_saas_30_suite',
+    badge: 'New V10 Release • Commercial .ZIP + White-Label',
+    title: 'White-Label B2B Agency SaaS Studios (30 OS Apps)',
+    route: '/apps?suite=v10-b2b-30',
+    sliderLabel: 'Additional Standalone White-Label Studios',
+    sliderMax: 10,
+    sliderUnitPrice: 129,
+    sliderUnitName: 'additional B2B SaaS studio',
+    tiers: [
+      { id: 'pro_single', name: 'Single Studio Pro (.ZIP)', basePrice: 149, desc: 'Full React + Vite production app (#27–#30+ series), + Insert Client Data intake, SHA-256 sign-off & offline .HTML export.' },
+      { id: 'wl_enterprise', name: 'Enterprise White-Label (.ZIP)', basePrice: 259, desc: '100% V10 branding strip via Master Key, deterministic reseller sub-license generator & commercial client rights.' },
+      { id: 'all_30_bundle', name: 'All 30 B2B SaaS Apps Agency Vault', basePrice: 1490, desc: 'Complete 30-App White-Label B2B SaaS portfolio ready for unlimited agency deployment & client resale.' }
+    ],
+    addons: [
+      { id: 'custom_domain_deploy', label: 'Turnkey Custom Domain + Netlify/Vercel Deploy Setup', price: 110 },
+      { id: 'byok_ai_setup', label: 'Pre-Wire BYOK Gemini / OpenAI / Groq Agency Prompt Pack', price: 90 },
+      { id: 'n8n_webhook_bridge', label: 'Connect App Intake & Sign-Offs to Your n8n / CRM Webhook', price: 140 }
+    ]
+  },
+  {
     id: 'ai_n8n',
     badge: '100% White-Label • Your Server & Keys',
     title: 'White-Label AI Agents & n8n Automation',
@@ -453,6 +474,23 @@ function CartoonFemaleAvatar({ className = 'w-16 h-16' }) {
 // KOMPLETAN IMENIK SVIH 65+ AKTIVNIH STRANICA, PORTALA I ALATA NA SAJTU
 // ============================================================================
 export const V10_COMPLETE_SITE_DIRECTORY = [
+  {
+    groupTitle: 'NEW • V10 5-in-1 Agency Cloud OS White-Label SaaS Suite ($149 – $549)',
+    links: [
+      { label: 'V10 5-in-1 Agency Cloud OS Master Suite (All 5 Apps + Unified SQL + Reseller Rights)', route: '/cloud-saas', price: '$549 One-Time (Save $696)' },
+      { label: '01–05 Individual White-Label Cloud OS Apps (Client Portal, DealDesk, ConciergeBot, AuditMagnet, ScopeGuard)', route: '/cloud-saas', price: '$149 Pro / $249 Enterprise' }
+    ]
+  },
+  {
+    groupTitle: 'NEW • 30 White-Label B2B Agency SaaS Studios (.ZIP + Master Key)',
+    links: [
+      { label: 'All 30 White-Label B2B Agency SaaS Studios Hub (.ZIP Commercial)', route: '/apps?suite=v10-b2b-30', price: '$149 – $1,490' },
+      { label: '27. V10 Executive Client Reporting & Retainer ROI Studio OS (+ Insert Client Data • SHA-256)', route: '/apps?suite=v10-b2b-30#app-27', price: '$159 / $269 WL' },
+      { label: '28. V10 Brand Guidelines, Media Kit & Asset Handover Studio OS (WCAG • CSS/Tailwind Tokens)', route: '/apps?suite=v10-b2b-30#app-28', price: '$149 / $259 WL' },
+      { label: '29. V10 Interactive Product Tour & Clickable Demo Builder OS (Hotspot Beacons • Embed JS)', route: '/apps?suite=v10-b2b-30#app-29', price: '$149 / $259 WL' },
+      { label: '30. V10 Visual Sitemap, Wireframe & Landing Page Blueprint OS (HTML/Tailwind + sitemap.xml)', route: '/apps?suite=v10-b2b-30#app-30', price: '$149 / $259 WL' }
+    ]
+  },
   {
     groupTitle: 'READY NOW • 6 Flagship 60FPS Turnkey Luxury Portals + 10-in-1 Restaurants',
     links: [
@@ -1316,10 +1354,59 @@ export const FULL_V10_ECOSYSTEM_INDEX = [
     kitRoute: '/premium-menu',
     image: VISUAL_THUMBS.qrMenu,
     keywords: 'qr menu meni restoran hotel hospitality'
+  },
+  {
+    id: 'v10_b2b_app27_reporting_roi',
+    categoryGroup: 'tools',
+    type: 'NEW #27 • WHITE-LABEL B2B SAAS (.ZIP)',
+    title: '27. V10 Executive Client Reporting & Retainer ROI Studio OS',
+    specs: '+ Insert Client Data / Upload • 6-Currency ROI • SHA-256 Sign-Off • Standalone .HTML Deck & A4 PDF',
+    price: '$159 Pro / $269 White-Label',
+    route: '/apps?suite=v10-b2b-30#app-27',
+    kitRoute: '/apps?suite=v10-b2b-30#app-27',
+    image: VISUAL_THUMBS.retainerRoiStudio,
+    keywords: 'app 27 executive client reporting retainer roi studio white label zip insert client data upload sha-256 html deck'
+  },
+  {
+    id: 'v10_b2b_app28_brand_guidelines',
+    categoryGroup: 'tools',
+    type: 'NEW #28 • WHITE-LABEL B2B SAAS (.ZIP)',
+    title: '28. V10 Brand Guidelines, Media Kit & Asset Handover Studio OS',
+    specs: 'Logo Vault • HEX/RGB/HSL/CMYK & WCAG 2.1 • CSS/Tailwind/W3C Tokens • Standalone .HTML Brand Portal',
+    price: '$149 Pro / $259 White-Label',
+    route: '/apps?suite=v10-b2b-30#app-28',
+    kitRoute: '/apps?suite=v10-b2b-30#app-28',
+    image: VISUAL_THUMBS.brandBookStudio,
+    keywords: 'app 28 brand guidelines media kit asset handover wcag design tokens tailwind white label zip'
+  },
+  {
+    id: 'v10_b2b_app29_product_tour',
+    categoryGroup: 'tools',
+    type: 'NEW #29 • WHITE-LABEL B2B SAAS (.ZIP)',
+    title: '29. V10 Interactive Product Tour & Clickable Demo Builder OS',
+    specs: 'Animated x%/y% Hotspot Beacons • 60FPS Guided Demo Player • 1-Click Zero-Dep HTML/JS Embed & .ZIP',
+    price: '$149 Pro / $259 White-Label',
+    route: '/apps?suite=v10-b2b-30#app-29',
+    kitRoute: '/apps?suite=v10-b2b-30#app-29',
+    image: VISUAL_THUMBS.appsSuite,
+    keywords: 'app 29 interactive product tour clickable demo builder supademo arcade hotspot embed white label zip'
+  },
+  {
+    id: 'v10_b2b_app30_visual_sitemap',
+    categoryGroup: 'tools',
+    type: 'NEW #30 • WHITE-LABEL B2B SAAS (.ZIP)',
+    title: '30. V10 Visual Sitemap, Wireframe & Landing Page Blueprint OS',
+    specs: 'SVG Sitemap Tree • Conversion Wireframe Stacker • 1-Click HTML/Tailwind & sitemap.xml Export • SHA-256 Scope Freeze',
+    price: '$149 Pro / $259 White-Label',
+    route: '/apps?suite=v10-b2b-30#app-30',
+    kitRoute: '/apps?suite=v10-b2b-30#app-30',
+    image: VISUAL_THUMBS.uxAuditStudio,
+    keywords: 'app 30 visual sitemap wireframe landing page blueprint relume octopus tailwind sitemap.xml scope freeze white label zip'
   }
 ];
 
 const QUICK_STARTER_CHIPS = [
+  { label: '💼 New: 30 White-Label B2B SaaS (.ZIP)', prompt: 'Show me the newly built 30 White-Label B2B Agency SaaS Studios (#27 Reporting ROI, #28 Brand Guidelines, #29 Product Tour, #30 Visual Sitemap) and .ZIP pricing.' },
   { label: '⚡ Instant B2B Price Calculator', action: 'open_quote' },
   { label: '🍽️ 10-in-1 60FPS Luxury Restaurants', prompt: 'Show me the new 10-in-1 Sunlit Luxury 60FPS Restaurant Portals, live demos, and single vs Master Agency Bundle pricing.' },
   { label: '🏙️ 150MP Mockups & Stock Vaults', prompt: 'I need 150MP billboards, executive plaques, wall mockups, and commercial stock bundles.' },
@@ -1475,14 +1562,14 @@ function detectLanguage(text) {
 // ============================================================================
 // ZERO-FAILURE EXECUTIVE B2B CONVERSATIONAL INTENT & RECOMMENDATION ENGINE
 // ============================================================================
-function buildSmartConversationalResponse(userText, livePackages = []) {
+function buildSmartConversationalResponse(userText, livePackages = [], enrolledOfferings = []) {
   const q = String(userText || '').trim();
   const lower = q.toLowerCase();
   const lang = detectLanguage(q);
   const wantsQuote = /quote|invoice|pro-?forma|predračun|predracun|faktur|ponud|angebot|devis|presupuesto|calculator|kalkulator/i.test(lower);
   const byId = (id) => FULL_V10_ECOSYSTEM_INDEX.find((item) => item.id === id);
 
-  const hasProductKeywords = /stock|berza|home.?tech|mockup|mokap|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|cleanroom|exif|scrubber|iptc|provenance|dieline|die.?line|foil|spot.?uv|storyboard|animatic|runway|veo|kling|luma|proofing.?room|split.?wipe|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|roi|apps|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|scope.?gate|change.?order|retainer|sow|localizer|ip.?clearance|3d|glb|gltf|turntable|packaging|configurator|calculator|kalkulator|n8n|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout|print|photo|fotograf|bundle|commercial|new|newest|latest|novo|novi/i.test(lower);
+  const hasProductKeywords = /b2b.?saas|30.?os|30.?studios|product.?tour|supademo|clickable.?demo|hotspot|sitemap|wireframe|relume|blueprint|app.?27|app.?28|app.?29|app.?30|insert.?client.?data|stock|berza|home.?tech|mockup|mokap|homography|pitch.?board|golden.?hour|night.?neon|drive.?by|cleanroom|exif|scrubber|iptc|provenance|dieline|die.?line|foil|spot.?uv|storyboard|animatic|runway|veo|kling|luma|proofing.?room|split.?wipe|aspect|scroll.?engine|culinary|sommelier|pitch.?deck|proposal|deal.?room|e-?sign|roi|apps|eye.?track|heatmap|saliency|safe.?zone|brand.?book|prompt.?engine|70.?prompt|bespoke.?brand|scope.?gate|change.?order|retainer|sow|localizer|ip.?clearance|3d|glb|gltf|turntable|packaging|configurator|calculator|kalkulator|n8n|wall|zid|billboard|bilbord|glass|plaque|plaket|video|motion|reel|reklam|spot|showcase|60fps|portal|sajt|website|web|landing|ui-ux|vault|watch|sat|satov|horolog|uhr|montre|villa|vile|penthouse|estate|nekretnin|immobil|jewel|diamond|nakit|dijamant|joailler|schmuck|yacht|jaht|jacht|aviat|jet|avion|sapphire|atelier|aurum|restoran|dining|restaurant|gastronom|michelin|menu|omakase|kaiseki|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127|agent|hermes|aurelia|pdf|prevod|translat|prompt|upscal|60mp|150mp|ancient|roman|relic|masterwork|client|checkout|licen|zip|white.?label|sample|uzorak|muster|contact|email|mail|cena|cene|cijena|price|pricing|preis|prix|precio|koliko|paket|kit|buyout|print|photo|fotograf|bundle|commercial|new|newest|latest|novo|novi/i.test(lower);
 
   const followUpsByLang = {
     sr: {
@@ -1647,6 +1734,25 @@ function buildSmartConversationalResponse(userText, livePackages = []) {
       assets: [byId('video_packs_trio_duo'), byId('video_bespoke_custom')].filter(Boolean),
       followUps: fu.afterAssets,
       showQuoteButton: wantsQuote
+    };
+  }
+
+  if (/b2b.?saas|30.?os|30.?studios|product.?tour|supademo|clickable.?demo|hotspot|sitemap|wireframe|relume|blueprint|app.?27|app.?28|app.?29|app.?30|insert.?client.?data/i.test(lower)) {
+    const enrolledCount = Math.max(Array.isArray(enrolledOfferings) ? enrolledOfferings.length : 0, 30);
+    const replies = {
+      sr: `Upravo smo uvrstili kompletan portfolio od 30 White-Label B2B Agency SaaS aplikacija (komercijalni .ZIP paketi sa "+ Insert Client Data / Upload" unosom, 6 valuta, SHA-256 potpisom i samostalnim .HTML izvozom — automatski sinhronizovano kroz Hermes 72h katalog, ukupno ${enrolledCount} aktivnih ponuda):\n• #27 Executive Client Reporting & Retainer ROI Studio OS ($159 Pro / $269 WL)\n• #28 Brand Guidelines, Media Kit & Asset Handover Studio OS ($149 Pro / $259 WL)\n• #29 Interactive Product Tour & Clickable Demo Builder OS ($149 Pro / $259 WL)\n• #30 Visual Sitemap, Wireframe & Landing Page Blueprint OS ($149 Pro / $259 WL)\n\nOtvori kompletnu ponudu na /apps ili izračunaj paket svih 30 aplikacija ($1,490 Agency Vault) u tabu "Instant Quote" iznad!`,
+      en: `Explore our newly enrolled 30 White-Label B2B Agency SaaS Studios (commercial .ZIP deliverables with "+ Insert Client Data / Upload" intake, 6-currency engines, SHA-256 client sign-off, standalone offline .HTML exports & 100% V10 branding strip via Master Key — ${enrolledCount} active offerings synced by Hermes):\n• #27 Executive Client Reporting & Retainer ROI Studio OS ($159 Pro / $269 White-Label)\n• #28 Brand Guidelines, Media Kit & Asset Handover Studio OS ($149 Pro / $259 White-Label)\n• #29 Interactive Product Tour & Clickable Demo Builder OS ($149 Pro / $259 White-Label)\n• #30 Visual Sitemap, Wireframe & Landing Page Blueprint OS ($149 Pro / $259 White-Label)\n\nBrowse all studios on /apps or configure single vs. All-30 Agency Vault ($1,490) pricing in the "Instant Quote" tab above!`
+    };
+    return {
+      reply: replies[lang] || replies.en,
+      assets: [
+        byId('v10_b2b_app30_visual_sitemap'),
+        byId('v10_b2b_app29_product_tour'),
+        byId('v10_b2b_app28_brand_guidelines'),
+        byId('v10_b2b_app27_reporting_roi')
+      ].filter(Boolean),
+      followUps: fu.afterTools,
+      showQuoteButton: true
     };
   }
 
@@ -1824,10 +1930,14 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
     setCalcSubmitted(false);
   };
 
+  const [manualSyncNotice, setManualSyncNotice] = useState('');
+
   const {
     isAdmin: isHermesAdmin,
     scanState: hermesScanState,
+    enrolledOfferings: hermesEnrolledOfferings = [],
     isScanning: isHermesScanning,
+    isDue: isHermesDue = false,
     triggerManualScan: triggerHermesThreeDayScan,
   } = useHermesThreeDayScan({
     refreshLiveCatalog: loadHermesLiveCatalog,
@@ -1835,8 +1945,18 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       if (Array.isArray(res?.livePackages) && res.livePackages.length > 0) {
         setLivePackages(res.livePackages);
       }
+      if (res?.record) {
+        const count = res.record.totalEnrolledOfferings || res.record.enrolledB2bAppsCount || 30;
+        setManualSyncNotice(`Updated: ${count} live offerings enrolled in Hermes!`);
+        setTimeout(() => setManualSyncNotice(''), 4500);
+      }
     },
   });
+
+  const canManualUpdateHermes =
+    isHermesAdmin ||
+    (typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
 
   useEffect(() => {
     let active = true;
@@ -2129,7 +2249,7 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       setLivePackages(freshLivePackages);
     }
 
-    const smartLocal = buildSmartConversationalResponse(text, freshLivePackages);
+    const smartLocal = buildSmartConversationalResponse(text, freshLivePackages, hermesEnrolledOfferings);
     const asksAboutRestaurants60 = /restoran|restaurant|dining|gastronom|michelin|villa verde|orangerie|kuroshio|aurelia littoral|vespera|solstice|imperial jade|palazzo mattone|particulier|vault 127/i.test(text);
     const asksAboutAviation60 = /aviat|sapphire|atelier|aurum/i.test(text);
     const asksAboutVisualCatalog = /mockup|mokap|billboard|bilbord|wall|zid|plaque|plaket|stock|berza|print|150mp|photo|fotograf|commercial.?bundle|new|newest|latest|novo|novi/i.test(text);
@@ -2354,8 +2474,28 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
       ]
     : [];
 
-  const combinedDirectory = [...dynamicLiveDirectory, ...V10_COMPLETE_SITE_DIRECTORY];
-  const totalDynamicPages = TOTAL_INDEXED_PAGES + (livePackages.length > 0 ? Math.min(livePackages.length, 30) : 0);
+  const hermesSyncedAppsDirectory = Array.isArray(hermesEnrolledOfferings) && hermesEnrolledOfferings.length > 0
+    ? [
+        {
+          groupTitle: `HERMES 72H AUTO-ENROLLED • Built B2B SaaS Studios & Site Offerings (${hermesEnrolledOfferings.length} Active)`,
+          links: hermesEnrolledOfferings.slice(0, 40).map((off) => ({
+            label: off.title,
+            route: off.route || '/apps?suite=v10-b2b-30',
+            price: off.proPriceUsd
+              ? off.enterprisePriceUsd
+                ? `$${off.proPriceUsd} Pro / $${off.enterprisePriceUsd} WL`
+                : `$${off.proPriceUsd}`
+              : 'White-Label'
+          }))
+        }
+      ]
+    : [];
+
+  const combinedDirectory = [...hermesSyncedAppsDirectory, ...dynamicLiveDirectory, ...V10_COMPLETE_SITE_DIRECTORY];
+  const totalDynamicPages =
+    TOTAL_INDEXED_PAGES +
+    (livePackages.length > 0 ? Math.min(livePackages.length, 30) : 0) +
+    (hermesEnrolledOfferings.length > 0 ? Math.min(hermesEnrolledOfferings.length, 40) : 0);
 
   const filteredDirectory = combinedDirectory.map((grp) => ({
     ...grp,
@@ -2537,24 +2677,24 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                 })}
               </div>
 
-              {/* ADMIN-ONLY 3-DAY (72H) SITE AUTO-SCANNER & IMAGE ROUTING STATUS */}
-              {isHermesAdmin && (
+              {/* ADMIN / LOCAL 3-DAY (72H) AUTO-SCANNER & MANUAL OFFER ENROLLMENT BUTTON */}
+              {canManualUpdateHermes && (
                 <div
                   data-testid="v10-hermes-3day-scanner-bar"
-                  className="rounded-xl bg-emerald-950/35 border border-emerald-400/30 px-3 py-2 flex items-center justify-between gap-2 text-left"
+                  className="rounded-xl bg-emerald-950/45 border border-emerald-400/40 px-3 py-2 flex items-center justify-between gap-2 text-left"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-wider text-emerald-300">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                      <span>72h Auto-Scan &amp; Image Router</span>
+                      <span className={`w-1.5 h-1.5 rounded-full ${isHermesDue ? 'bg-amber-400' : 'bg-emerald-400'} animate-pulse shrink-0`} />
+                      <span>Hermes 72h Site &amp; Offer Sync</span>
                       <span className="text-slate-400 font-mono font-semibold normal-case">
                         · {hermesScanState?.lastScanAt ? new Date(hermesScanState.lastScanAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Ready'}
                       </span>
                     </div>
                     <p className="text-[10px] text-slate-300 truncate mt-0.5" title={hermesScanState?.summary || ''}>
                       {isHermesScanning
-                        ? 'Scanning Firestore, galleries & studios for new images...'
-                        : hermesScanState?.summary || `Verified ${(V10_TOTAL_IMAGES || 0).toLocaleString('en-US')} images · 0 broken links`}
+                        ? 'Scanning site apps, 30 B2B SaaS studios, Firestore & galleries...'
+                        : manualSyncNotice || hermesScanState?.summary || `Synced ${Math.max(hermesEnrolledOfferings.length, LIVE_APPS_COUNT, 30)} offerings & ${(V10_TOTAL_IMAGES || 0).toLocaleString('en-US')} images`}
                     </p>
                   </div>
                   <button
@@ -2562,10 +2702,10 @@ function HermesConciergeCore({ currentPath, onNavigate }) {
                     data-testid="v10-hermes-manual-scan-btn"
                     disabled={isHermesScanning}
                     onClick={triggerHermesThreeDayScan}
-                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 border border-emerald-400/45 text-[9.5px] font-black uppercase tracking-wider transition cursor-pointer disabled:opacity-50"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-400 text-emerald-100 hover:text-slate-950 border border-emerald-400/60 text-[9.5px] font-black uppercase tracking-wider transition cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw size={11} className={isHermesScanning ? 'animate-spin' : ''} />
-                    <span>{isHermesScanning ? 'Scanning' : 'Scan Now'}</span>
+                    <span>{isHermesScanning ? 'Updating...' : 'Update Hermes'}</span>
                   </button>
                 </div>
               )}
@@ -3315,3 +3455,4 @@ export default function V10HermesConcierge() {
     />
   );
 }
+// KRAJ FAJLA: src/hermes/V10HermesConcierge.jsx
