@@ -1,23 +1,20 @@
 {
   "version": "10.6.0",
-  "generatedAt": "2026-12-31T14:11:56.858Z",
+  "generatedAt": "2027-01-01T14:47:30.344Z",
   "remoteSyncStatus": "live",
   "hermesThreeDayScan": {
     "intervalHours": 72,
-    "lastScanAt": "2026-12-31T14:11:56.858Z",
-    "nextScanAt": "2027-01-03T14:11:56.858Z",
+    "lastScanAt": "2027-01-01T14:47:30.344Z",
+    "nextScanAt": "2027-01-04T14:47:30.344Z",
     "trigger": "scheduled-72h",
-    "previousTotalImages": 1593,
+    "previousTotalImages": 1621,
     "totalVerifiedImages": 1621,
-    "newImagesFound": 28,
-    "routedImagesCount": 28,
-    "routedByCategory": {
-      "billboards": 18,
-      "glassPlaques": 10
-    },
+    "newImagesFound": 0,
+    "routedImagesCount": 0,
+    "routedByCategory": {},
     "brokenLinksCount": 0,
     "status": "ok",
-    "summary": "Routed 28 new verified images into v10AssetCatalog (billboards, glassPlaques) · 0 broken links"
+    "summary": "Verified 1,621 clean images & 213 blank mockups · 0 duplicates · 0 broken links"
   },
   "totalImages": 1621,
   "cleanCampaignSceneCount": 1404,
@@ -1014,7 +1011,7 @@
     }
   ],
   "cleanStandardMockups": {
-    "syncedAt": "2026-12-31T14:11:56.858Z",
+    "syncedAt": "2027-01-01T14:47:30.344Z",
     "syncIntervalDays": 3,
     "remoteSyncStatus": "live",
     "counts": {
@@ -36190,8 +36187,8 @@
       "mediaType": "video",
       "format": "MP4",
       "aspect": "16:9",
-      "src": "https://res.cloudinary.com/drllxycnh/video/upload/v1796519178/uploads/yjededhdzfmcyyjiiqiu.mp4",
-      "thumb": "https://res.cloudinary.com/drllxycnh/video/upload/so_1,f_webp,q_auto:good,w_480/v1796519178/uploads/yjededhdzfmcyyjiiqiu.jpg",
+      "src": "https://res.cloudinary.com/drllxycnh/video/upload/v1796519187/uploads/wevlvdqxphs0yikwfvk1.mp4",
+      "thumb": "https://res.cloudinary.com/drllxycnh/video/upload/so_1,f_webp,q_auto:good,w_480/v1796519187/uploads/wevlvdqxphs0yikwfvk1.jpg",
       "source": "firestore",
       "collection": "v10_motion_studio_items",
       "stockRoute": "/video-ads",
@@ -36206,8 +36203,8 @@
       "mediaType": "video",
       "format": "MP4",
       "aspect": "16:9",
-      "src": "https://res.cloudinary.com/drllxycnh/video/upload/v1796531442/uploads/gvyc240mm9nnfsmlk79b.mp4",
-      "thumb": "https://res.cloudinary.com/drllxycnh/video/upload/so_1,f_webp,q_auto:good,w_480/v1796531442/uploads/gvyc240mm9nnfsmlk79b.jpg",
+      "src": "https://res.cloudinary.com/drllxycnh/video/upload/v1796519178/uploads/yjededhdzfmcyyjiiqiu.mp4",
+      "thumb": "https://res.cloudinary.com/drllxycnh/video/upload/so_1,f_webp,q_auto:good,w_480/v1796519178/uploads/yjededhdzfmcyyjiiqiu.jpg",
       "source": "firestore",
       "collection": "v10_motion_studio_items",
       "stockRoute": "/video-ads",
@@ -36222,8 +36219,8 @@
       "mediaType": "video",
       "format": "MP4",
       "aspect": "16:9",
-      "src": "https://res.cloudinary.com/drllxycnh/video/upload/v1796519187/uploads/wevlvdqxphs0yikwfvk1.mp4",
-      "thumb": "https://res.cloudinary.com/drllxycnh/video/upload/so_1,f_webp,q_auto:good,w_480/v1796519187/uploads/wevlvdqxphs0yikwfvk1.jpg",
+      "src": "https://res.cloudinary.com/drllxycnh/video/upload/v1796531442/uploads/gvyc240mm9nnfsmlk79b.mp4",
+      "thumb": "https://res.cloudinary.com/drllxycnh/video/upload/so_1,f_webp,q_auto:good,w_480/v1796531442/uploads/gvyc240mm9nnfsmlk79b.jpg",
       "source": "firestore",
       "collection": "v10_motion_studio_items",
       "stockRoute": "/video-ads",

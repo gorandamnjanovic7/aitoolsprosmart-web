@@ -2,23 +2,20 @@
   "schemaVersion": "10.72h.2",
   "siteOrigin": "https://aitoolsprosmart.com",
   "syncIntervalHours": 72,
-  "lastSyncedAt": "2026-12-31T14:11:57.078Z",
-  "nextScheduledSyncAt": "2027-01-03T14:11:57.078Z",
+  "lastSyncedAt": "2027-01-01T14:47:30.471Z",
+  "nextScheduledSyncAt": "2027-01-04T14:47:30.471Z",
   "hermesThreeDayScan": {
     "intervalHours": 72,
-    "lastScanAt": "2026-12-31T14:11:56.858Z",
-    "nextScanAt": "2027-01-03T14:11:56.858Z",
+    "lastScanAt": "2027-01-01T14:47:30.344Z",
+    "nextScanAt": "2027-01-04T14:47:30.344Z",
     "trigger": "scheduled-72h",
-    "newImagesFound": 28,
-    "routedImagesCount": 28,
-    "routedByCategory": {
-      "billboards": 18,
-      "glassPlaques": 10
-    },
+    "newImagesFound": 0,
+    "routedImagesCount": 0,
+    "routedByCategory": {},
     "totalVerifiedImages": 1621,
     "brokenLinksCount": 0,
     "status": "ok",
-    "summary": "Routed 28 new verified images into v10AssetCatalog (billboards, glassPlaques) · 0 broken links"
+    "summary": "Verified 1,621 clean images & 213 blank mockups · 0 duplicates · 0 broken links"
   },
   "health": {
     "status": "PASS",
@@ -513,7 +510,7 @@
   "collections": {
     "assets": {
       "catalogVersion": "10.6.0",
-      "catalogGeneratedAt": "2026-12-31T14:11:56.858Z",
+      "catalogGeneratedAt": "2027-01-01T14:47:30.344Z",
       "remoteSyncStatus": "live",
       "totalImages": 1621,
       "cleanCampaignScenes": 1404,
