@@ -148,7 +148,6 @@ import V10HermesConcierge from "./hermes/V10HermesConcierge";
 import LuxuryShowcasesHub from './web/LuxuryShowcasesHub';
 import V10B2bSaas30Hub from './app2/V10B2bSaas30Hub';
 import V10AgencyCloudSaasPage from './pages/V10AgencyCloudSaasPage';
-import V10CloudSaasEdgeTab from './components/V10CloudSaasEdgeTab';
 
 const ClientVault = React.lazy(() => import('./apps/v10-client-vault/App'));
 const Product3DStudio = React.lazy(() => import('./apps/v10-product-3d-studio/App'));
@@ -884,7 +883,6 @@ function AppContent({ appsData, refreshData }) {
 
         </div>
         {!isPublicMenuRoute && <SmartScrollButton />}
-        {!isPublicMenuRoute && <V10CloudSaasEdgeTab />}
         {!isPublicMenuRoute && <V8ContactWidget />}
         {!isPublicMenuRoute && <V10HermesConcierge />}
         {!isPublicMenuRoute && isDesktop && (

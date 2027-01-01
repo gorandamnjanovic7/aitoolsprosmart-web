@@ -580,7 +580,7 @@ const V8Navbar = ({ handleHomeClick }) => {
         }}
       >
         {/* =================================================================== */}
-        {/* ROW 1 — POVEĆANA VISINA: LOGO | 8 GLAVNIH DUGMIĆA | ACCOUNT | 5-IN-1 CLOUD SAAS */}
+        {/* ROW 1 — POVEĆANA VISINA: LOGO | 8 GLAVNIH DUGMIĆA | ACCOUNT         */}
         {/* =================================================================== */}
         <div className={`relative z-[60] mx-auto flex w-full max-w-[1880px] min-w-0 items-center justify-between gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 lg:px-4 2xl:px-6 transition-all duration-300 ${
           scrolled ? 'min-h-[70px] lg:min-h-[78px] py-3 lg:py-3.5' : 'min-h-[78px] lg:min-h-[88px] py-4 lg:py-4.5'
@@ -990,37 +990,6 @@ const V8Navbar = ({ handleHomeClick }) => {
             </div>
           )}
 
-          {/* FAR-RIGHT ACTION CTA (DESKTOP): 5-IN-1 CLOUD SAAS ($549 / NEW) */}
-          <Link
-            to={CLOUD_SAAS_5IN1_ROUTE}
-            data-testid="v8-navbar-cloud-saas-5in1-btn"
-            onClick={() => {
-              trackV8Action('navbar_far_right_cloud_saas_5in1_clicked');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className={`relative z-[75] hidden lg:flex shrink-0 min-h-[42px] items-center gap-1.5 xl:gap-2 px-3 xl:px-3.5 2xl:px-4 py-2 rounded-full border-2 font-black text-[9.5px] xl:text-[10.5px] 2xl:text-[11px] uppercase tracking-wider whitespace-nowrap transition-all duration-200 cursor-pointer ${
-              isOnCloudSaas5in1
-                ? 'bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 border-white text-slate-950 shadow-[0_0_28px_rgba(245,158,11,0.85)] scale-[1.03]'
-                : 'bg-gradient-to-r from-[#191408] via-[#0e1b1a] to-[#1a1306] border-amber-400 text-amber-100 hover:from-amber-300 hover:via-yellow-200 hover:to-emerald-300 hover:text-slate-950 hover:border-white hover:scale-[1.04] shadow-[0_0_22px_rgba(245,158,11,0.42)]'
-            }`}
-          >
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-            </span>
-            <Cloud className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 ${isOnCloudSaas5in1 ? 'text-slate-950' : 'text-amber-300'}`} />
-            <span>5-in-1 Cloud SaaS</span>
-            <span
-              className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8.5px] xl:text-[9px] font-black leading-none ${
-                isOnCloudSaas5in1
-                  ? 'bg-slate-950 text-amber-300'
-                  : 'bg-gradient-to-r from-amber-300 to-emerald-300 text-slate-950'
-              }`}
-            >
-              NEW · $549
-            </span>
-          </Link>
-
           {/* MOBILE FAR-RIGHT COMPACT PILL + HAMBURGER (< 1024px) */}
           <div className="relative z-[1002] ml-auto flex items-center gap-2 lg:hidden shrink-0">
             <Link
@@ -1057,34 +1026,65 @@ const V8Navbar = ({ handleHomeClick }) => {
         </div>
 
         {/* =================================================================== */}
-        {/* ROW 2 — POVEĆAN DOCK: VIDEO ADS & MOCKUPS | UI/UX, 60FPS & 30 APPS  */}
+        {/* ROW 2 — POVEĆAN DOCK: 5-IN-1 CLOUD SAAS, VIDEO ADS & MOCKUPS | UI/UX, 60FPS & 30 APPS */}
         {/* =================================================================== */}
-        <div className="relative z-[40] hidden lg:flex w-full justify-center border-t border-white/[0.12] py-2.5 xl:py-3 px-4">
-          <div className="mx-auto w-fit flex items-center justify-center gap-2.5 xl:gap-3.5 px-5 py-2 rounded-full bg-black/70 border border-white/15 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.55)] font-black uppercase">
+        <div className="relative z-[40] hidden lg:flex w-full justify-center border-t border-white/[0.12] py-2.5 xl:py-3 px-2.5 xl:px-4">
+          <div className="mx-auto w-fit max-w-full flex items-center justify-center gap-1.5 xl:gap-2.5 2xl:gap-3.5 px-2.5 xl:px-4 2xl:px-5 py-1.5 xl:py-2 rounded-full bg-black/70 border border-white/15 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.55)] font-black uppercase">
+            {/* PRVA STAVKA SKROZ LEVO: 5-IN-1 CLOUD SAAS ($549 / NEW) */}
+            <Link
+              to={CLOUD_SAAS_5IN1_ROUTE}
+              data-testid="v8-navbar-cloud-saas-5in1-btn"
+              onClick={() => {
+                trackV8Action('navbar_row2_cloud_saas_5in1_clicked');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`shrink-0 min-h-[40px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 2xl:px-4 py-2 rounded-full border-2 font-black text-[9.5px] xl:text-[10.5px] 2xl:text-[11.5px] uppercase tracking-wider whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                isOnCloudSaas5in1
+                  ? 'bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 border-white text-slate-950 shadow-[0_0_28px_rgba(245,158,11,0.85)] scale-[1.03]'
+                  : 'bg-gradient-to-r from-[#191408] via-[#0e1b1a] to-[#1a1306] border-amber-400 text-amber-100 hover:from-amber-300 hover:via-yellow-200 hover:to-emerald-300 hover:text-slate-950 hover:border-white hover:scale-105 shadow-[0_0_22px_rgba(245,158,11,0.42)]'
+              }`}
+            >
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+              </span>
+              <Cloud className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 ${isOnCloudSaas5in1 ? 'text-slate-950' : 'text-amber-300'}`} />
+              <span>5-in-1 Cloud SaaS</span>
+              <span
+                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8.5px] xl:text-[9px] font-black leading-none ${
+                  isOnCloudSaas5in1
+                    ? 'bg-slate-950 text-amber-300'
+                    : 'bg-gradient-to-r from-amber-300 to-emerald-300 text-slate-950'
+                }`}
+              >
+                NEW · $549
+              </span>
+            </Link>
+
             {/* LEVA STRANA: VIDEO ADS + SAAS MOCKUPS */}
             <button
               type="button"
               onClick={goToVideoAds}
-              className={`shrink-0 min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-full border-2 font-black hover:scale-105 active:scale-95 transition-all whitespace-nowrap cursor-pointer text-[10px] xl:text-[11px] 2xl:text-[11.5px] tracking-wider ${
+              className={`shrink-0 min-h-[40px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 2xl:px-4 py-2 rounded-full border-2 font-black hover:scale-105 active:scale-95 transition-all whitespace-nowrap cursor-pointer text-[9.5px] xl:text-[10.5px] 2xl:text-[11.5px] tracking-wider ${
                 isOnVideoAds
                   ? 'bg-gradient-to-r from-fuchsia-400 via-amber-300 to-fuchsia-400 border-white text-black shadow-[0_0_22px_rgba(217,70,239,0.75)]'
                   : 'bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 border-fuchsia-300/80 text-white hover:brightness-110 shadow-[0_0_16px_rgba(192,38,211,0.45)]'
               }`}
             >
-              <Clapperboard className="w-4 h-4 shrink-0" />
+              <Clapperboard className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
               <span>VIDEO ADS</span>
             </button>
 
             <Link
               to="/standard-mockup"
               onClick={() => window.scrollTo(0, 0)}
-              className={`shrink-0 min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[10px] xl:text-[11px] 2xl:text-[11.5px] tracking-wider ${
+              className={`shrink-0 min-h-[40px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 2xl:px-4 py-2 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[9.5px] xl:text-[10.5px] 2xl:text-[11.5px] tracking-wider ${
                 isOnMockups
                   ? 'bg-orange-400 border-white text-black shadow-[0_0_22px_rgba(249,115,22,0.7)]'
                   : 'bg-orange-500 border-orange-300/90 text-white hover:bg-orange-400 shadow-[0_0_16px_rgba(249,115,22,0.45)]'
               }`}
             >
-              <MonitorPlay className="w-4 h-4 shrink-0" />
+              <MonitorPlay className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
               <span>SAAS MOCKUPS</span>
             </Link>
 
@@ -1098,29 +1098,29 @@ const V8Navbar = ({ handleHomeClick }) => {
             <Link
               to={uiUxDesignTarget}
               onClick={() => window.scrollTo(0, 0)}
-              className={`shrink-0 min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[10px] xl:text-[11px] 2xl:text-[11.5px] tracking-wider ${
+              className={`shrink-0 min-h-[40px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 2xl:px-4 py-2 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[9.5px] xl:text-[10.5px] 2xl:text-[11.5px] tracking-wider ${
                 isOnUiUxDesign
                   ? 'bg-orange-500 border-white text-black shadow-[0_0_22px_rgba(249,115,22,0.7)]'
                   : 'bg-black/90 border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-black shadow-[0_0_14px_rgba(249,115,22,0.35)]'
               }`}
             >
-              <LayoutGrid className="w-4 h-4 shrink-0" />
+              <LayoutGrid className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
               <span>UI/UX DESIGN</span>
             </Link>
 
             <Link
               to="/ui-ux/showcases"
               onClick={() => window.scrollTo(0, 0)}
-              className={`shrink-0 min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[10px] xl:text-[11px] 2xl:text-[11.5px] tracking-wider ${
+              className={`shrink-0 min-h-[40px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 2xl:px-4 py-2 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[9.5px] xl:text-[10.5px] 2xl:text-[11.5px] tracking-wider ${
                 isOnUiUxShowcases
                   ? 'bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 border-white text-black shadow-[0_0_24px_rgba(251,191,36,0.75)]'
                   : 'bg-gradient-to-r from-amber-500/20 via-[#151109] to-orange-500/20 border-amber-400/80 text-amber-200 hover:bg-amber-400 hover:text-black shadow-[0_0_16px_rgba(245,158,11,0.3)]'
               }`}
             >
-              <Sparkles className="w-4 h-4 shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
               <span>60FPS SHOWCASES</span>
               <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[8.5px] font-black leading-none ${
+                className={`shrink-0 rounded-full px-1.5 xl:px-2 py-0.5 text-[8.5px] font-black leading-none ${
                   isOnUiUxShowcases ? 'bg-black text-emerald-300' : 'bg-emerald-400 text-black'
                 }`}
               >
@@ -1133,16 +1133,16 @@ const V8Navbar = ({ handleHomeClick }) => {
               to={B2B_SAAS_SUITE_ROUTE}
               data-testid="v8-navbar-b2b-saas-btn"
               onClick={() => window.scrollTo(0, 0)}
-              className={`shrink-0 min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[10px] xl:text-[11px] 2xl:text-[11.5px] tracking-wider ${
+              className={`shrink-0 min-h-[40px] flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 2xl:px-4 py-2 rounded-full border-2 font-black hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-[9.5px] xl:text-[10.5px] 2xl:text-[11.5px] tracking-wider ${
                 isOnB2bSaasSuite
                   ? 'bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-300 border-white text-black shadow-[0_0_26px_rgba(16,185,129,0.85)] scale-105'
                   : 'bg-gradient-to-r from-emerald-600/90 via-teal-600/90 to-emerald-500/90 border-emerald-200/90 text-white hover:from-emerald-400 hover:to-amber-300 hover:text-black shadow-[0_0_20px_rgba(16,185,129,0.45)]'
               }`}
             >
-              <Briefcase className="w-4 h-4 shrink-0" />
+              <Briefcase className="w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0" />
               <span>B2B SAAS APPS</span>
               <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[8.5px] xl:text-[9.5px] font-black leading-none ${
+                className={`shrink-0 rounded-full px-1.5 xl:px-2 py-0.5 text-[8.5px] xl:text-[9.5px] font-black leading-none ${
                   isOnB2bSaasSuite ? 'bg-black text-emerald-300' : 'bg-amber-300 text-black'
                 }`}
               >
